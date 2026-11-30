@@ -1,42 +1,68 @@
-# Audit della documentazione
+# Audit documentazione — 1.8.0 / 2026-11-30
 
-Candidata corrente: VideoTrack **1.7.275** (`2026112700`).
+Release: **1.8.0**. Versione numerica Moodle: **2026113000**.
+Rami Moodle supportati invariati: **5.0–5.3**.
 
-## Baseline accettata
+## Ambito
 
-ZIP reale 274 SHA256 31f6f085edfe3f1c82f4a6eb418bb3ce08c26b3ed934047741e9e61435bdb220:
-501 file identici all’export Git, main 5e939e64/albero ec807599; tag v1.7.274 sullo stesso main.
-Run candidata 45895305108 e main 45900637544 superano sei job ciascuno: Unit 656/6922,
-Behat 84/1571 senza retry, JS 38+harness, strict 10/0/0 e hash nativi 48 sorgenti/96 build esatti.
-Entrambi i lifecycle popolati superano tutte e tre le linee storiche; ricostruiti
-indipendentemente sei hash di conservazione. Server PHP attivi fino alla pulizia voluta.
-Report server SHA256 90e30bbfb023187db2a0fd404d9235cb5dd3e6c5db5140446a700d082649e82e:
-otto esiti superati su 50/53, canonici/lint condivisi 210 puliti, Unit 656/6922 e
-Grunt invariati. La baseline installabile ha 209 PHP; i 210 condivisi comprendono
-l’helper lifecycle solo repository. Strict del maintainer 10/0/0 su entrambi.
-Confermate il 2026-11-27 le prove manuali di duplicazione, CSV e ricalcolo ordinario.
-La 274 è completamente accettata. Restano avviso Browserslist sui dati datati e
-debito informativo Psalm: non sono dichiarati zero.
+Questa release porta nella serie 1.8 il codice funzionale della **1.7.275**, su
+richiesta del manutentore. Cambiano soltanto versione, note di rilascio e
+documentazione. Non vengono introdotti altri player né modifiche a tracciamento,
+completamento, voti, permessi, esportazioni, backup/ripristino, privacy o schema DB.
 
-## Perimetro 275 ed esecuzioni attese
+Rimangono disponibili HTML5/file caricato, YouTube e Vimeo; avanzamento validato
+dal server; reazioni, note e segnalibri personali; testi temporizzati; completamento
+e presa visione; report docente, Analytics ed esportazioni configurabili. Restano
+incluse le correzioni della serie 1.7 su tracciamento, verifica della durata della
+sorgente, duplicazione dell'attività e campi CSV. La
+[guida completa](funzionalita.md) descrive configurazione e limiti.
 
-Vedere [diagnostica dell’attività salvata](45_MICROSOFT_ACTIVITY_CHECK.md). Permessi
-sito e corso proprietario precedono la lettura del riferimento. Ogni richiesta lo
-rilegge; il POST vincolato usa solo account personale e operazione allowlist.
-GET locale. Nessun campo identità/account modificabile o credenziale nel link.
-Conservati diagnostica generale, callback OAuth core, contratto Graph, anteprima
-privata, tracciamento, voti, completamento, recupero, schema, servizi, ruoli, Privacy e AMD.
-Aggiunti quindici metodi PHP e due scenari browser, mantenendo i test precedenti.
-L’asserzione del controller conserva il POST con contesto opzionale del server.
-Nessun runtime PHP/Moodle locale: attesi lint/PHPCS/PHPUnit/Behat/analisi statica
-nativi 275, CI, entrambi i lifecycle popolati, server e prove manuali.
-I controlli sorgenti e la 274 accettata non dimostrano esecuzione nativa 275.
-HTTPS e account Microsoft non disponibili; accesso delegato reale e telemetria
-supportata restano necessari prima del player studente. Nessuno ZIP prodotto qui.
+Microsoft resta un percorso di preparazione e diagnostica per amministratori,
+compreso il collegamento dall'attività salvata introdotto nella 1.7.275. Non è
+ancora una sorgente di riproduzione abilitata agli studenti. Accesso delegato reale,
+autenticazione iframe e telemetria affidabile del player richiedono ancora verifica.
+Google, Zoom e App restano in roadmap: il cambio di versione non ne dichiara
+completata l'integrazione.
 
-## Conteggi correnti
+## Aggiornamento dalla 1.7.275
 
-534 file repository/505 distribuiti; 211 PHP repository/210 distribuiti.
-1639 dichiarazioni PHP (1632 distribuite), 668 AMD; 671 metodi unitari;
-86 scenari Behat espansi/1600 passi; 8×1083 chiavi; 48 set AMD.
-Schema invariato: 7 tabelle/152 campi/22 indici espliciti/22 FK; 9 servizi AJAX.
+Si usa il normale aggiornamento del plugin Moodle. La versione numerica passa da
+`2026112700` a `2026113000`. Non si aggiungono migrazioni dello schema, bonifiche
+dei dati o caricamenti demo. Impostazioni delle attività e dati utente rimangono
+preservati. Il solo passaggio di versione non richiede un nuovo ricalcolo del
+completamento. Restano la logica di calcolo corretta e il ricalcolo ordinario.
+
+## Base verificata e nuovi controlli
+
+La base è il commit main `5bdca2b40d6b38095203d3c3f9728c7529becad2`, albero
+`bdda75a4bd03718d3fbd80aad5310675a858a234`, corrispondente al tag `v1.7.275`.
+I 505 file dello ZIP effettivo della 1.7.275 coincidono byte per byte con
+l'esportazione Git. SHA256 dello ZIP:
+`ca9f21d79f0ce1b5ca2b6e1ac04afa2684b6a37c61185a1b8e71388f7b078cc8`.
+
+Per la **1.7.275**, i run candidato `45979564263` e main `46023712064` hanno
+superato tutti i sei job CI. Ogni matrice ha superato PHPUnit con **671 test /
+6988 asserzioni** e Behat con **86 scenari / 1600 passi** al primo tentativo.
+Superate anche entrambe le matrici lifecycle con dati presenti. I report effettivi
+del server Moodle 5.0 e 5.3 riportano esito positivo per controlli canonici, lint
+PHP, Grunt nativo e PHPUnit; le validazioni strict fornite riportano ciascuna
+**10 pass, 0 warn, 0 fail**. Rimangono registrati gli avvisi sull'età dei dati
+Browserslist, i rilievi consultivi PHPMD e quelli informativi Psalm già esistenti:
+lo strict non equivale ad assenza di rilievi in tutti gli strumenti di analisi.
+
+Non è stato comunicato l'esito delle prove manuali della nuova interfaccia
+diagnostica Microsoft della 1.7.275. La promozione di versione richiesta non ne
+implica il superamento. I report CI e del server di prova della **1.8.0** andranno
+prodotti dopo aver applicato la patch. I risultati della 1.7.275 documentano la
+base, non sono nuove esecuzioni sulla 1.8.0. La preparazione locale della release
+non disponeva di un runtime PHP/Moodle.
+
+## Inventario
+
+536 file nel repository / 507 distribuiti; 211 file PHP nel repository / 210
+distribuiti; 1639 funzioni o metodi PHP nominati (1632 distribuiti), 668 callable
+AMD nominati; 671 metodi di test unitari; 86 scenari Behat espansi / 1600 passi;
+otto lingue con 1083 chiavi; 48 gruppi AMD sorgente/build/map. XMLDB invariato:
+7 tabelle, 152 campi, 22 indici espliciti e 22 chiavi esterne; 9 metodi AJAX.
+
+Le posizioni dell'inventario funzioni sono invariate; l'inventario file aggiunge solo le due note di rilascio bilingui. Le guide storiche conservano la versione che ha introdotto la funzione descritta.

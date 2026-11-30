@@ -1,6 +1,6 @@
 # VideoTrack documentation index
 
-This is the authoritative English documentation for VideoTrack **1.7.275** (`2026112700`),
+This is the authoritative English documentation for VideoTrack **1.8.0** (`2026113000`),
 supporting Moodle 5.0–5.3. It describes the current tree only. Release history belongs in the
 root `CHANGELOG.md` and in the source tag for the relevant version.
 
@@ -92,3 +92,5 @@ trees and the root README pair agree with the current code.
 - [Activity copies, CSV availability and recalculation](44_ACTIVITY_COPY_CSV_MAINTENANCE.md).
 
 [Administrator check of the saved Microsoft activity reference](45_MICROSOFT_ACTIVITY_CHECK.md).
+
+Release **1.8.0**, 30 November 2026: [release and upgrade notes](46_RELEASE_1_8_0.md).

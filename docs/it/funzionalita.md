@@ -360,3 +360,5 @@ VTT multilingua, poi base autenticata e OneDrive/SharePoint, Zoom e Google Drive
 ## Verifica riferimento Microsoft salvato (275)
 
 L’amministratore apre la diagnostica dall’attività salvata senza ricopiare ID. Si usano solo impostazioni salvate, identità personale e permessi sito/corso. [Procedura e limiti](45_MICROSOFT_ACTIVITY_CHECK.md).
+
+Release **1.8.0**, 30 novembre 2026: [note di rilascio e aggiornamento](46_RELEASE_1_8_0.md).

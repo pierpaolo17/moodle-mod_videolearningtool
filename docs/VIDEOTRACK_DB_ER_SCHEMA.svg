@@ -16,7 +16,7 @@
   </style>
 </defs>
 <rect class="background" x="0" y="0" width="2160" height="1260"/>
-<text class="title" x="40" y="52">VideoTrack 1.7.275 / 2026112700 — database ER and Moodle core integrations</text>
+<text class="title" x="40" y="52">VideoTrack 1.8.0 / 2026113000 — database ER and Moodle core integrations</text>
 <text class="subtitle" x="40" y="82">XMLDB 2026112401 · FK = metadata XMLDB + indice; REF(C) = riferimento condizionale</text>
 <line class="relation" x1="40" y1="110" x2="105" y2="110"/><text class="legend" x="115" y="115">foreign key XMLDB stabile</text>
 <line class="indirect" x1="345" y1="110" x2="410" y2="110"/><text class="legend" x="420" y="115">integrazione gestita dalle API Moodle</text>
