@@ -1,5 +1,7 @@
 # Documentation audit — 1.8.0 / 2026-11-30
 
+VideoTrack **1.8.0** (`2026113000`).
+
 Release identifier: **1.8.0**. Moodle plugin version: **2026113000**.
 Supported Moodle branches remain **5.0–5.3**.
 

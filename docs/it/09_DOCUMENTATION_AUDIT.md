@@ -1,5 +1,7 @@
 # Audit documentazione — 1.8.0 / 2026-11-30
 
+VideoTrack **1.8.0** (`2026113000`).
+
 Release: **1.8.0**. Versione numerica Moodle: **2026113000**.
 Rami Moodle supportati invariati: **5.0–5.3**.
 
