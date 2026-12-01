@@ -1,11 +1,11 @@
 # Inventario dei file distribuiti
 
-Questo inventario è generato sull'albero repository VideoTrack 1.7.275. Elenca
+Questo inventario è generato sull'albero repository VideoTrack 1.8.0. Elenca
 sorgenti, asset, test e guide di release selezionate, inclusi nove file CI/tooling
 solo repository. Il JavaScript canonico è in `amd/src`; `amd/build` è generato.
 
-Voci: **442** — 433 file distribuiti e nove solo repository. L'albero completo ha
-534 file repository / 505 distribuiti, includendo tutta la documentazione.
+Voci: **444** — 435 file distribuiti e nove solo repository. L'albero completo ha
+536 file repository / 507 distribuiti, includendo tutta la documentazione.
 
 | File | Responsabilità |
 |---|---|
@@ -294,6 +294,7 @@ Voci: **442** — 433 file distribuiti e nove solo repository. L'albero completo
 | `docs/en/43_SOURCE_DURATION_VALIDATION.md` | Validazione durata sorgente o relativa copertura di regressione. |
 | `docs/en/44_ACTIVITY_COPY_CSV_MAINTENANCE.md` | Regole e regressioni copie attività, accesso CSV e ritiro casella di riparazione. |
 | `docs/en/45_MICROSOFT_ACTIVITY_CHECK.md` | Saved Microsoft activity check workflow, evidence, permission boundaries and real-provider gates. |
+| `docs/en/46_RELEASE_1_8_0.md` | Ambito della release 1.8.0, aggiornamento e provenienza delle verifiche. |
 | `docs/it/29_REVISIONE_SICUREZZA.md` | Implementazione delle revisioni di sicurezza e lavoro residuo in italiano. |
 | `docs/it/30_MICROSOFT_GRAPH.md` | Protocollo italiano OAuth/Graph e gate su tenant reale. |
 | `docs/it/31_SOURCE_POLICY.md` | Guida italiana alla policy sorgenti e valutazione del repository Zoom opzionale. |
@@ -311,6 +312,7 @@ Voci: **442** — 433 file distribuiti e nove solo repository. L'albero completo
 | `docs/it/43_SOURCE_DURATION_VALIDATION.md` | Validazione durata sorgente o relativa copertura di regressione. |
 | `docs/it/44_ACTIVITY_COPY_CSV_MAINTENANCE.md` | Regole e regressioni copie attività, accesso CSV e ritiro casella di riparazione. |
 | `docs/it/45_MICROSOFT_ACTIVITY_CHECK.md` | Procedura italiana della verifica Microsoft salvata, permessi, evidenze e gate reali. |
+| `docs/it/46_RELEASE_1_8_0.md` | Ambito della release 1.8.0, aggiornamento e provenienza delle verifiche. |
 | `environment.xml` | Requisiti di ambiente verificati da Moodle. |
 | `forum_post.php` | Composer Forum temporizzato; la memorizzazione finale è delegata a mod_forum. |
 | `index.php` | Indice delle attività del corso. |

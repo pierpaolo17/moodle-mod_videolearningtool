@@ -1,6 +1,6 @@
 # Indice della documentazione VideoTrack
 
-Questa è la documentazione italiana autorevole di VideoTrack **1.7.275** (`2026112700`), compatibile
+Questa è la documentazione italiana autorevole di VideoTrack **1.8.0** (`2026113000`), compatibile
 con Moodle 5.0–5.3. Descrive esclusivamente l'albero corrente. La cronologia delle release appartiene
 al `CHANGELOG.md` principale e al tag sorgente della versione interessata.
 
@@ -92,3 +92,5 @@ finché entrambi gli alberi e le README principali non concordano con il codice 
 - [Copie delle attività, disponibilità CSV e ricalcolo](44_ACTIVITY_COPY_CSV_MAINTENANCE.md).
 
 [Verifica amministrativa del riferimento Microsoft salvato](45_MICROSOFT_ACTIVITY_CHECK.md).
+
+Release **1.8.0**, 30 novembre 2026: [note di rilascio e aggiornamento](46_RELEASE_1_8_0.md).

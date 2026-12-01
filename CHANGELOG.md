@@ -1,5 +1,27 @@
 # VideoTrack changelog
 
+## 1.8.0 - 2026-11-30
+
+### Consolidate 1.7.275 as the first 1.8 release
+
+- Promote the functional code of 1.7.275 at the maintainer's request. Set the
+  release to 1.8.0 and Moodle plugin version to 2026113000, dated 30 November 2026.
+- Update current documentation, inventories, schema reference labels and bilingual
+  release notes. Preserve the historical release entries below.
+- Keep player/tracking/completion, grades, CSV, activity duplication, privacy,
+  backup/restore, services, schema, AMD source/build/maps and language packs unchanged.
+  No new data migration, cleanup or completion recalculation is required from 1.7.275.
+- Record the actual accepted 1.7.275 main/tree, install archive and server/CI evidence
+  in docs/en/46_RELEASE_1_8_0.md and its Italian counterpart. Old results are baseline
+  evidence; native 1.8.0 CI and test-server checks remain to be executed.
+- Keep Microsoft preparation/diagnostics distinct from supported student playback.
+  Retain the unreported 1.7.275 manual UI checks and live integration gates explicitly.
+- Counts: 536 repository/507 distributed files; 211 repository/210 distributed PHP;
+  1639 named PHP (1632 distributed), 668 AMD; 671 unit methods; 86 expanded Behat
+  scenarios/1600 steps; 8x1083 language keys; 48 AMD sets. Schema 7/152/22/22 and
+  9 AJAX methods unchanged.
+
+
 ## 1.7.275 - 2026-11-27
 
 ### Inspect a saved Microsoft activity reference through the existing administrator diagnostic

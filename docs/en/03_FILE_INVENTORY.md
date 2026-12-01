@@ -1,11 +1,11 @@
 # Distributed file inventory
 
-This inventory is generated against the VideoTrack 1.7.275 repository tree. It lists
+This inventory is generated against the VideoTrack 1.8.0 repository tree. It lists
 sources, assets, tests and selected release guides, including nine repository-only
 CI/tooling files. Canonical JavaScript is in `amd/src`; `amd/build` is generated.
 
-Entries: **442** — 433 distributed files and nine repository-only files. The complete
-tree has 534 repository files / 505 distributed files, including all documentation.
+Entries: **444** — 435 distributed files and nine repository-only files. The complete
+tree has 536 repository files / 507 distributed files, including all documentation.
 
 | File | Responsibility |
 |---|---|
@@ -294,6 +294,7 @@ tree has 534 repository files / 505 distributed files, including all documentati
 | `docs/en/43_SOURCE_DURATION_VALIDATION.md` | Source-duration validation or regression coverage. |
 | `docs/en/44_ACTIVITY_COPY_CSV_MAINTENANCE.md` | Activity copy, CSV access and retired-repair UI policy/regressions. |
 | `docs/en/45_MICROSOFT_ACTIVITY_CHECK.md` | Saved Microsoft activity check workflow, evidence, permission boundaries and real-provider gates. |
+| `docs/en/46_RELEASE_1_8_0.md` | Dated 1.8.0 release scope, upgrade guidance and validation provenance. |
 | `docs/it/29_REVISIONE_SICUREZZA.md` | Italian security-review implementation and remaining work. |
 | `docs/it/30_MICROSOFT_GRAPH.md` | Italian Microsoft OAuth/Graph diagnostic protocol and real-tenant gate. |
 | `docs/it/31_SOURCE_POLICY.md` | Italian source-policy guide and optional Zoom repository assessment. |
@@ -311,6 +312,7 @@ tree has 534 repository files / 505 distributed files, including all documentati
 | `docs/it/43_SOURCE_DURATION_VALIDATION.md` | Source-duration validation or regression coverage. |
 | `docs/it/44_ACTIVITY_COPY_CSV_MAINTENANCE.md` | Activity copy, CSV access and retired-repair UI policy/regressions. |
 | `docs/it/45_MICROSOFT_ACTIVITY_CHECK.md` | Procedura italiana della verifica Microsoft salvata, permessi, evidenze e gate reali. |
+| `docs/it/46_RELEASE_1_8_0.md` | Dated 1.8.0 release scope, upgrade guidance and validation provenance. |
 | `environment.xml` | Environment requirements checked by Moodle. |
 | `forum_post.php` | Timestamped Forum composer bridge; delegates final storage to mod_forum. |
 | `index.php` | Course activity index page. |

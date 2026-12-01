@@ -355,3 +355,5 @@ multilingual VTT subtitle phase, then authenticated foundation and OneDrive/Shar
 ## Saved Microsoft reference check (275)
 
 Site administrators can open the existing diagnostic from a saved activity without copying ids. Only saved settings are used; personal identity and site/course permission checks remain. [Workflow and limits](45_MICROSOFT_ACTIVITY_CHECK.md).
+
+Release **1.8.0**, 30 November 2026: [release and upgrade notes](46_RELEASE_1_8_0.md).
