@@ -55,6 +55,29 @@ Questa preparazione non ha inizializzato Moodle né eseguito comandi sul databas
 Non equivale a installazione del nuovo componente, esecuzione PHPUnit/Behat o
 accettazione in produzione. Restano i sei job CI e l'installazione sul server di test.
 
+## Revisione della CI iniziale — 2026-12-02
+
+Il run 46862171026 ha verificato il commit eb4e8d8982449437036d9751b3ac4aefb7076882,
+il cui albero coincide con la candidata consegnata. Tutti i sei job Moodle 5.0–5.3
+superano 86 scenari Behat/1600 passi, 38 gruppi JavaScript più l'harness segmenti,
+build AMD nativa e validatore strict (10 pass, 0 warn, 0 fail). I 48 sorgenti e i
+96 file compilati/mappe di ogni job coincidono con quelli consegnati. PHPStan e
+Psalm non riportano errori bloccanti; restano le rispettive segnalazioni informative.
+
+Ogni job riporta lo stesso fallimento PHPUnit su 668 test: il contratto delle
+relazioni cercava ancora nell'hook di upgrade vuoto le stringhe delle migrazioni
+del predecessore. La correzione mantiene il controllo completo delle 22 chiavi
+esterne in install.xml e i controlli sui riferimenti condizionali e sugli indici.
+I test degli hook iniziali verificano già la preservazione dei dati nelle chiamate
+ripetute, senza importare un altro componente.
+
+Il job canonico segnala inoltre nove errori di impaginazione in tre foreach su più
+righe. Il layout è corretto mantenendo identici i token eseguibili. Non si aggiungono
+esclusioni PHPCS né si modificano i controlli del workflow. Il lifecycle iniziale
+con dati è stato saltato perché i controlli precedenti erano falliti: resta
+obbligatorio. La patch incrementale richiede una nuova CI completa per l'accettazione.
+
+
 ## Measured candidate inventory
 
 539 files; 1628 named PHP callables; 668 named AMD callables; 668 PHPUnit methods; 86 expanded Behat scenarios/1600 steps. Eight language packs with1083 keys;48AMD sources;7tables/152fields/22explicitindexes/22foreignkeys;9AJAX services.

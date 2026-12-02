@@ -55,6 +55,28 @@ This preparation did not bootstrap Moodle or run database commands. It is not a
 new-component installation, PHPUnit/Behat run or production acceptance. The six
 CI jobs and subsequent test-server installation are still required.
 
+## Initial component CI review — 2026-12-02
+
+Run 46862171026 tested commit eb4e8d8982449437036d9751b3ac4aefb7076882,
+whose tree matches the delivered candidate exactly. All six Moodle 5.0–5.3 jobs
+passed the 86 Behat scenarios/1600 steps, 38 JavaScript regression groups plus the
+segment harness, native AMD build and strict validator (10 pass, 0 warn, 0 fail).
+All 48 sources and 96 native builds/maps from every job match the delivered files.
+PHPStan and Psalm report no blocking errors; their advisory findings remain.
+
+Each job reports the same PHPUnit failure out of 668 tests: the relationship
+contract still searched the new no-op upgrade hook for the predecessor's migration
+strings. The correction retains the complete 22-foreign-key install.xml assertion
+and the conditional-reference/index checks. The independent initial-hook
+preservation tests cover repeated calls without importing another component.
+
+The canonical job also reports nine spacing errors across three multi-line
+foreach statements. Their layout is corrected with identical executable tokens.
+No PHPCS exclusions or workflow gate changes are introduced. The populated initial
+lifecycle gate was skipped because earlier required checks failed; it is still
+required. The incremental patch needs a new complete CI run before acceptance.
+
+
 ## Measured candidate inventory
 
 539 files; 1628 named PHP callables; 668 named AMD callables; 668 PHPUnit methods; 86 expanded Behat scenarios/1600 steps. Eight language packs with1083 keys;48AMD sources;7tables/152fields/22explicitindexes/22foreignkeys;9AJAX services.

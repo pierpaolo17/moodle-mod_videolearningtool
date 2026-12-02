@@ -1879,24 +1879,28 @@ function videolearningtool_recalculation_userids(int $videolearningtoolid, int $
 
     $userids = [];
     if ($userid > 0) {
-        foreach ([
-            'videolearningtool_state',
-            'videolearningtool_seg',
-            'videolearningtool_reactev',
-            'videolearningtool_acknowledge',
-        ] as $table) {
+        foreach (
+            [
+                'videolearningtool_state',
+                'videolearningtool_seg',
+                'videolearningtool_reactev',
+                'videolearningtool_acknowledge',
+            ] as $table
+        ) {
             if ($DB->record_exists($table, ['videolearningtoolid' => $videolearningtoolid, 'userid' => $userid])) {
                 $userids[$userid] = true;
                 break;
             }
         }
     } else {
-        foreach ([
-            'videolearningtool_state',
-            'videolearningtool_seg',
-            'videolearningtool_reactev',
-            'videolearningtool_acknowledge',
-        ] as $table) {
+        foreach (
+            [
+                'videolearningtool_state',
+                'videolearningtool_seg',
+                'videolearningtool_reactev',
+                'videolearningtool_acknowledge',
+            ] as $table
+        ) {
             foreach (
                 $DB->get_fieldset_select(
                     $table,

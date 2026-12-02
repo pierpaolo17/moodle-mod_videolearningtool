@@ -77,15 +77,8 @@ final class xmldb_relationship_contract_test extends advanced_testcase {
         }
 
         $this->assertSame($expected, $actual);
-
-        $upgradesource = (string)file_get_contents($CFG->dirroot . '/mod/videolearningtool/db/upgrade.php');
-        foreach ($expected as $relation => $target) {
-            [, $keyname] = explode('.', $relation, 2);
-            [$fields, $reference] = explode('=>', $target, 2);
-            [$reftable, $reffields] = explode('.', $reference, 2);
-            $definition = "['{$keyname}', ['{$fields}'], '{$reftable}', ['{$reffields}']]";
-            $this->assertStringContainsString($definition, $upgradesource);
-        }
+        // This component starts from install.xml, without historical upgrade steps.
+        // The initial hooks' data-preservation contract is covered in upgrade_contract_test.
     }
 
     /**

@@ -11,6 +11,9 @@
   files, backup/restore identifiers, AMD ids, selectors, language packs and docs.
 - Use a fresh-install baseline, no old-component migration, and guarded initial
   lifecycle CI. Keep one codebase and the existing six Moodle 5.0–5.3 CI jobs.
+- Correct initial CI integration: retain the 22-key fresh-schema contract without
+  requiring predecessor migration code, and fix canonical multi-line foreach
+  formatting. No schema or tracking behaviour change is introduced.
 - Preserve functional behaviour. Defer the reported backup, mixed-role and
   YouTube 100% issues at the maintainer's request; do not claim these solved.
 - Include 48 native AMD builds/maps verified under Node 22.23.4, with PHP lint

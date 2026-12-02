@@ -1390,7 +1390,7 @@
 | `lib.php:1804` | `videolearningtool_pluginfile_send_media` | Applies download and cache rules to the validated upload. |
 | `lib.php:1831` | `videolearningtool_pluginfile` | PHP callable `videolearningtool_pluginfile`; see its DocBlock and callers for parameter, return-value and side-effect details. |
 | `lib.php:1877` | `videolearningtool_recalculation_userids` | Discovers learners with persisted tracking data in the same four activity tables. |
-| `lib.php:1930` | `videolearningtool_recalculate_all_states` | PHP callable `videolearningtool_recalculate_all_states`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:1934` | `videolearningtool_recalculate_all_states` | PHP callable `videolearningtool_recalculate_all_states`; see its DocBlock and callers for parameter, return-value and side-effect details. |
 | `locallib.php:40` | `videolearningtool_get_config_int` | PHP callable `videolearningtool_get_config_int`; see its DocBlock and callers for parameter, return-value and side-effect details. |
 | `locallib.php:64` | `videolearningtool_parse_https_media_url` | Normalises an absolute HTTPS media URL before provider-specific host and path validation. |
 | `locallib.php:92` | `videolearningtool_normalise_youtube_video_id` | Accepts only a scalar 11-character YouTube identifier with the provider alphabet. |
@@ -1814,11 +1814,11 @@
 | `tests/microsoft_activity_reference_test.php:222` | `test_unprivileged_user_cannot_change_or_clear_reference` | Reference edits and clears require course activity management permission. |
 | `tests/microsoft_activity_reference_test.php:243` | `test_form_errors_do_not_expose_submitted_contents` | Field validation reports a translatable error without reflecting private input. |
 | `tests/microsoft_activity_reference_test.php:252` | `test_activity_callbacks_preserve_active_video_and_learner_tables` | Actual activity callbacks persist metadata while retaining the playable source. |
-| `tests/microsoft_activity_reference_test.php:284` | `test_invalid_update_does_not_partially_write_the_activity` | Invalid metadata aborts a real activity update before changing any stored activity field. |
-| `tests/microsoft_activity_reference_test.php:301` | `service` | Create only local OAuth configuration; no token or HTTP client is requested. |
-| `tests/microsoft_activity_reference_test.php:317` | `editing_teacher` | Use a genuine course role when checking permitted local metadata changes. |
-| `tests/microsoft_activity_reference_test.php:329` | `reference` | Produce the fixed resource identity under a caller-selected local binding. |
-| `tests/microsoft_activity_reference_test.php:341` | `assert_invalid` | Assert a bounded validation error without exposing the submitted marker. |
+| `tests/microsoft_activity_reference_test.php:286` | `test_invalid_update_does_not_partially_write_the_activity` | Invalid metadata aborts a real activity update before changing any stored activity field. |
+| `tests/microsoft_activity_reference_test.php:303` | `service` | Create only local OAuth configuration; no token or HTTP client is requested. |
+| `tests/microsoft_activity_reference_test.php:319` | `editing_teacher` | Use a genuine course role when checking permitted local metadata changes. |
+| `tests/microsoft_activity_reference_test.php:331` | `reference` | Produce the fixed resource identity under a caller-selected local binding. |
+| `tests/microsoft_activity_reference_test.php:343` | `assert_invalid` | Assert a bounded validation error without exposing the submitted marker. |
 | `tests/microsoft_graph_test.php:46` | `setUp` | Provider diagnostic callable `setUp`; its DocBlock defines inputs, output and side effects. |
 | `tests/microsoft_graph_test.php:57` | `tearDown` | Provider diagnostic callable `tearDown`; its DocBlock defines inputs, output and side effects. |
 | `tests/microsoft_graph_test.php:66` | `test_explicit_resource_paths_and_selects` | Native regression `test_explicit_resource_paths_and_selects`; see its DocBlock for the exercised boundary. |
@@ -2298,5 +2298,5 @@
 | `tests/vimeo_seek_contract_test.php:117` | `test_blocked_seek_resume_is_generation_scoped` | Named PHP function/method `test_blocked_seek_resume_is_generation_scoped`; see source DocBlock and callers for the current contract. |
 | `tests/vimeo_seek_contract_test.php:131` | `test_seeked_fallback_uses_vimeo_playback_resolver_and_penalty` | Named PHP function/method `test_seeked_fallback_uses_vimeo_playback_resolver_and_penalty`; see source DocBlock and callers for the current contract. |
 | `tests/xmldb_relationship_contract_test.php:35` | `test_stable_foreign_keys_are_declared` | Verifies the exact 22 stable XMLDB foreign-key declarations. |
-| `tests/xmldb_relationship_contract_test.php:94` | `test_conditional_references_are_not_declared_as_foreign_keys` | Protects legitimate zero-sentinel Forum and reaction references. |
-| `tests/xmldb_relationship_contract_test.php:121` | `test_foreign_key_indexes_are_not_duplicated_explicitly` | Prevents explicit duplication of XMLDB-generated backing indexes. |
+| `tests/xmldb_relationship_contract_test.php:87` | `test_conditional_references_are_not_declared_as_foreign_keys` | Protects legitimate zero-sentinel Forum and reaction references. |
+| `tests/xmldb_relationship_contract_test.php:114` | `test_foreign_key_indexes_are_not_duplicated_explicitly` | Prevents explicit duplication of XMLDB-generated backing indexes. |

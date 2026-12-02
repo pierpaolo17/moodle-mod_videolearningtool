@@ -268,12 +268,14 @@ final class microsoft_activity_reference_test extends \advanced_testcase {
         foreach (['microsoftreference', 'videoid', 'youtubeurl', 'videosource', 'durationseconds', 'completionpercent'] as $field) {
             $this->assertEquals($before->$field, $after->$field, $field);
         }
-        foreach ([
-            'videolearningtool_seg',
-            'videolearningtool_state',
-            'videolearningtool_reactev',
-            'videolearningtool_acknowledge',
-        ] as $table) {
+        foreach (
+            [
+                'videolearningtool_seg',
+                'videolearningtool_state',
+                'videolearningtool_reactev',
+                'videolearningtool_acknowledge',
+            ] as $table
+        ) {
             $this->assertSame(0, $DB->count_records($table));
         }
     }
