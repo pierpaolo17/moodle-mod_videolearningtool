@@ -1,10 +1,10 @@
 /**
- * Shared progress UI helpers for mod_videotrack player modules.
+ * Shared progress UI helpers for mod_videolearningtool player modules.
  *
  * Keeps progress percent, accessible fallback progress and interval canvas in
  * sync after save_segment/save_reaction/save_note AJAX responses.
  *
- * @module mod_videotrack/core/progress
+ * @module mod_videolearningtool/core/progress
  */
 /* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-param-type, jsdoc/check-param-names, max-len, no-control-regex, promise/always-return, promise/no-nesting, promise/catch-or-return, no-throw-literal, promise/no-return-wrap, complexity */
 define([], function() {
@@ -52,7 +52,7 @@ define([], function() {
      * @param {number} percent Progress percentage.
      */
     function updatePercentText(percent) {
-        var target = document.getElementById('videotrack-progress-percent');
+        var target = document.getElementById('videolearningtool-progress-percent');
         if (target) {
             target.textContent = formatPercent(percent);
         }
@@ -90,8 +90,8 @@ define([], function() {
      * @param {number} percent Progress percentage.
      */
     function updateFallbackProgress(percent, updateStatus) {
-        var fallback = document.getElementById('videotrack-interval-progress');
-        var status = document.getElementById('videotrack-interval-bar-status');
+        var fallback = document.getElementById('videolearningtool-interval-progress');
+        var status = document.getElementById('videolearningtool-interval-bar-status');
         var label = formatPercent(percent);
         if (fallback) {
             fallback.value = Math.max(0, Math.min(100, Number(percent) || 0));
@@ -161,7 +161,7 @@ define([], function() {
             PlayerCore.updateIntervalBar(intervaljson, duration, Log);
         }
 
-        var coveredNode = document.getElementById('videotrack-covered-seconds');
+        var coveredNode = document.getElementById('videolearningtool-covered-seconds');
         var covered = pickNumber(response, ['uniquecoveredseconds']);
         if (state && state.playing && state.segmentstart !== null) {
             updateLiveProgress(state, state.lasttime, Utils, PlayerCore, Log);
@@ -257,7 +257,7 @@ define([], function() {
         PlayerCore.updateIntervalBar(snapshot.intervals, state.duration, Log);
         updatePercentText(snapshot.percent);
         updateFallbackProgress(snapshot.percent, false);
-        coveredNode = document.getElementById('videotrack-covered-seconds');
+        coveredNode = document.getElementById('videolearningtool-covered-seconds');
         if (coveredNode && Utils && typeof Utils.formatSeconds === 'function') {
             coveredNode.textContent = Utils.formatSeconds(snapshot.covered);
         }

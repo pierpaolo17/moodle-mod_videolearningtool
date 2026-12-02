@@ -14,15 +14,15 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
-use mod_videotrack\local\form_definition;
+use mod_videolearningtool\local\form_definition;
 use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * Native duplication, restore and browser-POST regressions for saved activity settings.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -54,8 +54,8 @@ final class activity_settings_restore_test extends \advanced_testcase {
         [$course, $activity, $forum] = $this->fixture();
         $student = $this->getDataGenerator()->create_user();
         $this->getDataGenerator()->enrol_user($student->id, $course->id);
-        $DB->insert_record('videotrack_reactev', (object)[
-            'videotrackid' => $activity->id, 'courseid' => $course->id, 'cmid' => $activity->cmid,
+        $DB->insert_record('videolearningtool_reactev', (object)[
+            'videolearningtoolid' => $activity->id, 'courseid' => $course->id, 'cmid' => $activity->cmid,
             'userid' => $student->id, 'videoid' => $activity->videoid, 'sessionid' => 'original-owned-note',
             'reactionid' => 0, 'reactionkey' => '', 'reactionlabel' => '', 'reactiondesc' => null,
             'notetext' => 'Original learner note', 'notetype' => 'note', 'videotime' => 15,
@@ -69,15 +69,21 @@ final class activity_settings_restore_test extends \advanced_testcase {
         }
         $this->assertNotNull($copy);
         $this->assert_settings((int)$activity->id, (int)$copy->instance, (int)$forum->id);
-        $tables = ['videotrack_seg', 'videotrack_state', 'videotrack_reactev', 'videotrack_integrity', 'videotrack_acknowledge'];
+        $tables = [
+            'videolearningtool_seg',
+            'videolearningtool_state',
+            'videolearningtool_reactev',
+            'videolearningtool_integrity',
+            'videolearningtool_acknowledge',
+        ];
         foreach ($tables as $table) {
-            $this->assertSame(0, $DB->count_records($table, ['videotrackid' => $copy->instance]), $table);
+            $this->assertSame(0, $DB->count_records($table, ['videolearningtoolid' => $copy->instance]), $table);
         }
-        $this->assertSame(1, $DB->count_records('videotrack_reactev', ['videotrackid' => $activity->id]));
+        $this->assertSame(1, $DB->count_records('videolearningtool_reactev', ['videolearningtoolid' => $activity->id]));
     }
 
     /**
-     * A Forum created after VideoTrack must be resolved after the complete course restore.
+     * A Forum created after Video Learning Tool must be resolved after the complete course restore.
      */
     public function test_course_restore_remaps_a_later_forum_without_user_data(): void {
         global $DB;
@@ -105,13 +111,13 @@ final class activity_settings_restore_test extends \advanced_testcase {
         global $DB;
 
         [, $activity] = $this->fixture();
-        $before = $DB->get_record('videotrack', ['id' => $activity->id], '*', MUST_EXIST);
+        $before = $DB->get_record('videolearningtool', ['id' => $activity->id], '*', MUST_EXIST);
         $data = clone $before;
         $data->instance = $activity->id;
         $data->coursemodule = $activity->cmid;
         $data->name = 'A different name';
-        $this->assertTrue(videotrack_update_instance($data));
-        $after = $DB->get_record('videotrack', ['id' => $activity->id], '*', MUST_EXIST);
+        $this->assertTrue(videolearningtool_update_instance($data));
+        $after = $DB->get_record('videolearningtool', ['id' => $activity->id], '*', MUST_EXIST);
         $fields = ['playbackspeeds', 'csvexportfields', 'csvdelimiter', 'html5controls', 'linkedforumid', 'forumpostingenabled'];
         foreach ($fields as $field) {
             $this->assertSame($before->{$field}, $after->{$field}, $field);
@@ -122,9 +128,9 @@ final class activity_settings_restore_test extends \advanced_testcase {
      * Real PHP query parsing and QuickForm must agree on fractional-rate field names and unchecked values.
      */
     public function test_fractional_speed_names_survive_php_post_parsing_and_quickform_export(): void {
-        set_config('playbackspeeds', '0.25,0.5,1,1.5,2', 'mod_videotrack');
+        set_config('playbackspeeds', '0.25,0.5,1,1.5,2', 'mod_videolearningtool');
         $course = $this->getDataGenerator()->create_course();
-        $form = new \MoodleQuickForm('videotrack_speed_post', 'post', '');
+        $form = new \MoodleQuickForm('videolearningtool_speed_post', 'post', '');
         form_definition::add_playback_speed_elements($form, \context_course::instance($course->id));
         $values = [];
         foreach ($form->getElement('playbackspeedsgroup')->getElements() as $element) {
@@ -137,20 +143,20 @@ final class activity_settings_restore_test extends \advanced_testcase {
         $this->assertSame(array_keys($values), array_keys($post));
         $form->updateSubmission($post, []);
         $data = (object)$form->exportValues();
-        videotrack_process_playbackspeeds_field($data);
+        videolearningtool_process_playbackspeeds_field($data);
         $this->assertSame('0.25,1,1.5', $data->playbackspeeds);
         foreach ($post as $name => $value) {
             $this->assertObjectNotHasProperty($name, $data);
         }
         $inherited = (object)['playbackspeeds' => '', 'html5controls' => ''];
-        foreach (videotrack_get_site_playback_speeds() as $rate) {
-            $inherited->{videotrack_playback_speed_field_name((string)$rate)} = $rate;
+        foreach (videolearningtool_get_site_playback_speeds() as $rate) {
+            $inherited->{videolearningtool_playback_speed_field_name((string)$rate)} = $rate;
         }
-        foreach (videotrack_get_html5controls($inherited) as $control) {
+        foreach (videolearningtool_get_html5controls($inherited) as $control) {
             $inherited->{'html5ctrl_' . $control} = $control;
         }
-        videotrack_process_playbackspeeds_field($inherited);
-        videotrack_process_html5controls_field($inherited);
+        videolearningtool_process_playbackspeeds_field($inherited);
+        videolearningtool_process_html5controls_field($inherited);
         $this->assertSame('', $inherited->playbackspeeds);
         $this->assertSame('', $inherited->html5controls);
     }
@@ -158,18 +164,21 @@ final class activity_settings_restore_test extends \advanced_testcase {
     /**
      * Create an already configured activity, followed by its linked Forum.
      *
-     * @return array Course, VideoTrack and Forum records.
+     * @return array Course, Video Learning Tool and Forum records.
      */
     private function fixture(): array {
         global $DB;
 
         $course = $this->getDataGenerator()->create_course();
-        $activity = $this->getDataGenerator()->create_module('videotrack', ['course' => $course->id, 'durationseconds' => 60]);
+        $activity = $this->getDataGenerator()->create_module(
+            'videolearningtool',
+            ['course' => $course->id, 'durationseconds' => 60]
+        );
         $forum = $this->getDataGenerator()->create_module('forum', [
             'course' => $course->id, 'name' => 'Later linked Forum', 'type' => 'general',
         ]);
         // Model previously saved settings independently of form checkbox normalisation.
-        $DB->update_record('videotrack', (object)[
+        $DB->update_record('videolearningtool', (object)[
             'id' => $activity->id, 'playbackspeeds' => '0.5,1,1.5',
             'csvexportfields' => 'coursefullname,instancename,email,department', 'csvdelimiter' => 'semicolon',
             'html5controls' => 'play,progress,current,volume', 'loopenabled' => 1, 'startmuted' => 1,
@@ -186,7 +195,7 @@ final class activity_settings_restore_test extends \advanced_testcase {
      * @param \stdClass $course Original course.
      * @param \stdClass $activity Original activity.
      * @param bool $wholecourse Include the later Forum.
-     * @return \stdClass Restored VideoTrack record.
+     * @return \stdClass Restored Video Learning Tool record.
      */
     private function roundtrip(\stdClass $course, \stdClass $activity, bool $wholecourse): \stdClass {
         global $USER, $DB;
@@ -224,7 +233,7 @@ final class activity_settings_restore_test extends \advanced_testcase {
         } finally {
             $restore->destroy();
         }
-        return $DB->get_record('videotrack', ['course' => $courseid], '*', MUST_EXIST);
+        return $DB->get_record('videolearningtool', ['course' => $courseid], '*', MUST_EXIST);
     }
 
     /**
@@ -237,8 +246,8 @@ final class activity_settings_restore_test extends \advanced_testcase {
     private function assert_settings(int $sourceid, int $copyid, int $forumid): void {
         global $DB;
 
-        $source = $DB->get_record('videotrack', ['id' => $sourceid], '*', MUST_EXIST);
-        $copy = $DB->get_record('videotrack', ['id' => $copyid], '*', MUST_EXIST);
+        $source = $DB->get_record('videolearningtool', ['id' => $sourceid], '*', MUST_EXIST);
+        $copy = $DB->get_record('videolearningtool', ['id' => $copyid], '*', MUST_EXIST);
         $source->linkedforumid = $forumid;
         $source->forumpostingenabled = (int)($forumid > 0);
         foreach (get_object_vars($source) as $field => $value) {

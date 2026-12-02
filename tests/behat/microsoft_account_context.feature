@@ -1,4 +1,4 @@
-@mod @mod_videotrack @mod_videotrack_provider_check @javascript
+@mod @mod_videolearningtool @mod_videolearningtool_provider_check @javascript
 Feature: Microsoft diagnostics distinguish shared and personal accounts
   In order to avoid treating a shared account as learner authorisation
   As a site administrator
@@ -6,9 +6,9 @@ Feature: Microsoft diagnostics distinguish shared and personal accounts
 
   Background:
     Given the following config values are set as admin:
-      | microsoftissuerid | 0 | mod_videotrack |
+      | microsoftissuerid | 0 | mod_videolearningtool |
     And I log in as "admin"
-    And I navigate to "Plugins > Activity modules > VideoTrack" in site administration
+    And I navigate to "Plugins > Activity modules > Video Learning Tool" in site administration
     And I follow "Microsoft connection check"
 
   Scenario: Existing diagnostics keep the shared account as the explicit default
@@ -24,4 +24,4 @@ Feature: Microsoft diagnostics distinguish shared and personal accounts
     And the field "Account to check" matches value "current_user"
     And I should see "not_configured"
     And I should see "current_user"
-    And "#page-mod-videotrack-provider_check .fatalerror" "css_element" should not exist
+    And "#page-mod-videolearningtool-provider_check .fatalerror" "css_element" should not exist

@@ -1,12 +1,12 @@
 /**
- * Watched interval canvas helpers for mod_videotrack player modules.
+ * Watched interval canvas helpers for mod_videolearningtool player modules.
  *
  * The shared player facade keeps backwards-compatible exports, while this
  * module owns the DOM/canvas work for the progress interval bar.
  *
- * @module mod_videotrack/core/player/intervalbar
+ * @module mod_videolearningtool/core/player/intervalbar
  */
-define(['mod_videotrack/core/debug'], function(Debug) {
+define(['mod_videolearningtool/core/debug'], function(Debug) {
     'use strict';
 
     var intervalBarCache = {json: null, duration: null, width: null, height: null};
@@ -57,12 +57,12 @@ define(['mod_videotrack/core/debug'], function(Debug) {
         var text = baseLabel + ' — ' + pct + '%';
         canvas.setAttribute('aria-label', text);
 
-        var status = document.getElementById('videotrack-interval-bar-status');
+        var status = document.getElementById('videolearningtool-interval-bar-status');
         if (status) {
             status.textContent = text;
         }
 
-        var progress = document.getElementById('videotrack-interval-progress');
+        var progress = document.getElementById('videolearningtool-interval-progress');
         if (progress) {
             progress.max = 100;
             progress.value = pct;
@@ -88,9 +88,9 @@ define(['mod_videotrack/core/debug'], function(Debug) {
     function drawIntervals(ctx, canvas, intervals, duration, width, height) {
         var covered = 0;
         ctx.clearRect(0, 0, width, height);
-        ctx.fillStyle = getColor(canvas, '--videotrack-interval-bg', '#e9ecef');
+        ctx.fillStyle = getColor(canvas, '--videolearningtool-interval-bg', '#e9ecef');
         ctx.fillRect(0, 0, width, height);
-        ctx.fillStyle = getColor(canvas, '--videotrack-interval-fill', '#28a745');
+        ctx.fillStyle = getColor(canvas, '--videolearningtool-interval-fill', '#28a745');
 
         intervals.forEach(function(seg) {
             if (!Array.isArray(seg) || seg.length < 2) {
@@ -117,7 +117,7 @@ define(['mod_videotrack/core/debug'], function(Debug) {
      * @param {number} duration Video duration in seconds.
      */
     function update(intervaljson, duration) {
-        var canvas = document.getElementById('videotrack-interval-bar');
+        var canvas = document.getElementById('videolearningtool-interval-bar');
         duration = Number(duration) || 0;
         if (!canvas || duration <= 0 || document.hidden) {
             return;

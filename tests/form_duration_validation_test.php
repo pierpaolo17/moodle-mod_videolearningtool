@@ -14,15 +14,15 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
-use mod_videotrack\local\form_validation;
+use mod_videolearningtool\local\form_validation;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Source-bound transient duration validation and the manual fallback.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -38,7 +38,7 @@ final class form_duration_validation_test extends \advanced_testcase {
             $input = $source === 'upload' ? '137' : 'https://example.invalid/video';
             $data = ['videosource' => $source, $field => $input, 'durationseconds' => 120.001,
                 'durationprobe' => json_encode(['source' => $source, 'input' => $input, 'seconds' => 120])];
-            $this->assertSame(['durationseconds' => get_string('durationseconds_exceeds_source', 'mod_videotrack', (object)[
+            $this->assertSame(['durationseconds' => get_string('durationseconds_exceeds_source', 'mod_videolearningtool', (object)[
                 'configured' => '120.001', 'detected' => '120',
             ])], form_validation::duration_errors($data));
             foreach ([120, 100, 0] as $manual) {
@@ -109,14 +109,14 @@ final class form_duration_validation_test extends \advanced_testcase {
         $this->assertArrayHasKey('durationseconds', form_validation::duration_errors($data));
         $data['durationseconds'] = 86401;
         $this->assertSame(
-            ['durationseconds' => get_string('durationseconds_invalid', 'mod_videotrack')],
+            ['durationseconds' => get_string('durationseconds_invalid', 'mod_videolearningtool')],
             form_validation::duration_errors($data)
         );
         $data['durationseconds'] = 0;
         $data['acknowledgementenabled'] = 1;
-        $data['acknowledgementtiming'] = \mod_videotrack\local\acknowledgement::TIMING_VIDEO_END;
+        $data['acknowledgementtiming'] = \mod_videolearningtool\local\acknowledgement::TIMING_VIDEO_END;
         $this->assertSame(
-            ['durationseconds' => get_string('durationseconds_required', 'mod_videotrack')],
+            ['durationseconds' => get_string('durationseconds_required', 'mod_videolearningtool')],
             form_validation::duration_errors($data)
         );
     }

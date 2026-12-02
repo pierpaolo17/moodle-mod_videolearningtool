@@ -14,7 +14,7 @@ assert(provider.includes('privacy:intervals_none'), 'privacy provider must disti
 assert(!provider.includes('G1 fix'), 'privacy provider comments must be neutral for stable code');
 
 const deleteReaction = read('classes/external/delete_reaction.php');
-assert(/refresh_completion\(\$videotrack, \$cm, \(int\)\$USER->id, \$summary, \$requiredreactionids\)/.test(deleteReaction), 'delete reaction must pass prefetched required reaction IDs');
+assert(/refresh_completion\(\$videolearningtool, \$cm, \(int\)\$USER->id, \$summary, \$requiredreactionids\)/.test(deleteReaction), 'delete reaction must pass prefetched required reaction IDs');
 
 const maintenance = read('tests/maintenance_static_test.js');
 const packageList = maintenance.match(/\[([\s\S]*?)\]\.forEach/) || ['', ''];

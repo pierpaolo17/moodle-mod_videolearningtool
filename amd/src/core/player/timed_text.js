@@ -1,12 +1,12 @@
 /**
  * Provider-neutral interactive transcript and chapter navigation.
  *
- * @module mod_videotrack/core/player/timed_text
+ * @module mod_videolearningtool/core/player/timed_text
  */
 /* eslint-disable promise/always-return, promise/catch-or-return */
 define([
-    'mod_videotrack/core/utils',
-    'mod_videotrack/core/debug'
+    'mod_videolearningtool/core/utils',
+    'mod_videolearningtool/core/debug'
 ], function(Utils, Debug) {
     'use strict';
 
@@ -118,9 +118,9 @@ define([
      */
     function create(options) {
         var config = options.config || {};
-        var transcriptPanel = document.getElementById('videotrack-transcript-panel');
-        var transcriptContent = document.getElementById('videotrack-transcript-content');
-        var chaptersContainer = document.getElementById('videotrack-chapters-container');
+        var transcriptPanel = document.getElementById('videolearningtool-transcript-panel');
+        var transcriptContent = document.getElementById('videolearningtool-transcript-content');
+        var chaptersContainer = document.getElementById('videolearningtool-chapters-container');
         var transcriptTracks = Array.isArray(config.transcripttracks) ? config.transcripttracks : [];
         var transcriptCues = [];
         var chapterCues = [];
@@ -145,7 +145,7 @@ define([
         function announce(message) {
             if (!statusNode) {
                 statusNode = document.createElement('p');
-                statusNode.className = 'videotrack-timed-text-status small text-muted mb-1';
+                statusNode.className = 'videolearningtool-timed-text-status small text-muted mb-1';
                 statusNode.setAttribute('role', 'status');
                 statusNode.setAttribute('aria-live', 'polite');
                 if (transcriptPanel) {
@@ -203,19 +203,19 @@ define([
          * Build transcript search and language controls.
          */
         function buildTranscriptControls() {
-            if (!transcriptPanel || transcriptPanel.querySelector('.videotrack-transcript-controls')) {
+            if (!transcriptPanel || transcriptPanel.querySelector('.videolearningtool-transcript-controls')) {
                 return;
             }
             var controls = document.createElement('div');
-            controls.className = 'videotrack-transcript-controls mb-2';
+            controls.className = 'videolearningtool-transcript-controls mb-2';
 
             if (transcriptTracks.length > 1) {
                 var languageLabel = document.createElement('label');
                 languageLabel.className = 'form-label small mb-1';
-                languageLabel.setAttribute('for', 'videotrack-transcript-language');
+                languageLabel.setAttribute('for', 'videolearningtool-transcript-language');
                 languageLabel.textContent = config.transcriptlanguagelabel || '';
                 languageSelect = document.createElement('select');
-                languageSelect.id = 'videotrack-transcript-language';
+                languageSelect.id = 'videolearningtool-transcript-language';
                 languageSelect.className = 'form-select form-select-sm mb-2';
                 transcriptTracks.forEach(function(track, index) {
                     var option = document.createElement('option');
@@ -233,16 +233,16 @@ define([
 
             var searchLabel = document.createElement('label');
             searchLabel.className = 'form-label small mb-1';
-            searchLabel.setAttribute('for', 'videotrack-transcript-search');
+            searchLabel.setAttribute('for', 'videolearningtool-transcript-search');
             searchLabel.textContent = config.transcriptsearchlabel || '';
             searchInput = document.createElement('input');
-            searchInput.id = 'videotrack-transcript-search';
+            searchInput.id = 'videolearningtool-transcript-search';
             searchInput.type = 'search';
             searchInput.className = 'form-control form-control-sm';
             searchInput.placeholder = config.transcriptsearchplaceholder || '';
             searchInput.addEventListener('input', filterTranscript);
             resultStatus = document.createElement('span');
-            resultStatus.className = 'videotrack-transcript-results small text-muted d-block mt-1';
+            resultStatus.className = 'videolearningtool-transcript-results small text-muted d-block mt-1';
             resultStatus.setAttribute('role', 'status');
             resultStatus.setAttribute('aria-live', 'polite');
             controls.appendChild(searchLabel);
@@ -279,19 +279,19 @@ define([
             transcriptItems = [];
             activeTranscript = -1;
             var list = document.createElement('ol');
-            list.className = 'videotrack-transcript-list list-unstyled mb-0';
+            list.className = 'videolearningtool-transcript-list list-unstyled mb-0';
             cues.forEach(function(cue, index) {
                 var item = document.createElement('li');
-                item.className = 'videotrack-transcript-cue';
+                item.className = 'videolearningtool-transcript-cue';
                 item.dataset.index = String(index);
                 item.dataset.search = cue.text.toLocaleLowerCase();
                 var button = document.createElement('button');
                 button.type = 'button';
-                button.className = 'btn btn-link btn-sm text-start videotrack-transcript-btn';
+                button.className = 'btn btn-link btn-sm text-start videolearningtool-transcript-btn';
                 button.setAttribute('aria-label', Utils.formatSeconds(cue.start) + ' — ' + cue.text);
-                button.setAttribute('aria-controls', 'mod-videotrack-player');
+                button.setAttribute('aria-controls', 'mod-videolearningtool-player');
                 var time = document.createElement('span');
-                time.className = 'videotrack-transcript-time text-muted me-1';
+                time.className = 'videolearningtool-transcript-time text-muted me-1';
                 time.textContent = Utils.formatSeconds(cue.start);
                 var text = document.createElement('span');
                 text.textContent = cue.text;
@@ -317,7 +317,7 @@ define([
             }
             transcriptContent.innerHTML = '';
             var message = document.createElement('p');
-            message.className = 'videotrack-transcript-empty text-muted mb-0';
+            message.className = 'videolearningtool-transcript-empty text-muted mb-0';
             message.setAttribute('role', 'status');
             message.textContent = config.transcriptunavailablelabel || '';
             transcriptContent.appendChild(message);
@@ -358,19 +358,19 @@ define([
             chapterButtons = [];
             activeChapter = -1;
             var bar = document.createElement('div');
-            bar.className = 'videotrack-chapters-bar';
+            bar.className = 'videolearningtool-chapters-bar';
             bar.setAttribute('role', 'navigation');
             bar.setAttribute('aria-label', config.chapterslabel || '');
             cues.forEach(function(cue, index) {
                 var button = document.createElement('button');
                 button.type = 'button';
-                button.className = 'videotrack-chapter-btn';
+                button.className = 'videolearningtool-chapter-btn';
                 button.setAttribute('aria-label', (config.chapterlabel || '') + ' ' + (index + 1) + ': ' + cue.text);
                 var number = document.createElement('span');
-                number.className = 'videotrack-chapter-num';
+                number.className = 'videolearningtool-chapter-num';
                 number.textContent = String(index + 1);
                 var text = document.createElement('span');
-                text.className = 'videotrack-chapter-text';
+                text.className = 'videolearningtool-chapter-text';
                 text.textContent = cue.text;
                 button.appendChild(number);
                 button.appendChild(text);
@@ -392,7 +392,7 @@ define([
             }
             chaptersContainer.innerHTML = '';
             var message = document.createElement('p');
-            message.className = 'videotrack-chapters-empty text-muted small mb-2';
+            message.className = 'videolearningtool-chapters-empty text-muted small mb-2';
             message.setAttribute('role', 'status');
             message.textContent = config.chaptersunavailablelabel || '';
             chaptersContainer.appendChild(message);
@@ -445,7 +445,7 @@ define([
             if (transcriptIndex !== activeTranscript) {
                 transcriptItems.forEach(function(item, index) {
                     var active = index === transcriptIndex;
-                    item.classList.toggle('videotrack-transcript-active', active);
+                    item.classList.toggle('videolearningtool-transcript-active', active);
                     var button = item.querySelector('button');
                     if (button) {
                         button.setAttribute('aria-current', active ? 'true' : 'false');
@@ -474,7 +474,7 @@ define([
             if (chapterIndex !== activeChapter) {
                 chapterButtons.forEach(function(button, index) {
                     var active = index === chapterIndex;
-                    button.classList.toggle('videotrack-chapter-active', active);
+                    button.classList.toggle('videolearningtool-chapter-active', active);
                     button.setAttribute('aria-current', active ? 'true' : 'false');
                 });
                 activeChapter = chapterIndex;

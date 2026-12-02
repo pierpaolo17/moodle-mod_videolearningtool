@@ -14,12 +14,12 @@ Vedere [policy sorgenti e integrazioni opzionali](31_SOURCE_POLICY.md).
 Il comando esistente `provider_status.php` verifica la configurazione OAuth locale
 senza contattare Microsoft. La 1.7.259 aggiunge `provider_probe.php` per un GET autenticato
 esplicito dei metadati drive/video attraverso l'account di sistema core. Il core può
-rinnovare/salvare token OAuth; i record VideoTrack/demo restano intatti. La riproduzione
+rinnovare/salvare token OAuth; i record Video Learning Tool/demo restano intatti. La riproduzione
 OneDrive/SharePoint richiede una fase successiva. [Guida Graph](30_MICROSOFT_GRAPH.md).
 
 Il manutentore dà ora priorità alle sorgenti autenticate: OneDrive/SharePoint, Zoom Cloud Recording e poi Google Drive; l’App seguirà. La prova App → browser/HTTPS è esplicitamente saltata. L’estensione completa dei sottotitoli multilingua è rinviata perché non è circoscrivibile con sufficiente affidabilità a una sola release tra HTML5 e overlay dei provider. Trascrizioni e sottotitoli esistenti restano disponibili. Il manuale di accessibilità Moodle 5.3 resta in standby.
 
-VideoTrack supporta media caricati/HTML5, YouTube e Vimeo tramite adapter distinti. Il core browser coordina il
+Video Learning Tool supporta media caricati/HTML5, YouTube e Vimeo tramite adapter distinti. Il core browser coordina il
 comportamento condiviso; il timing specifico degli SDK resta dentro ogni adapter.
 
 ## Selezione della sorgente
@@ -36,28 +36,28 @@ autorevoli da soli e distrugge player temporanei/timer dopo successo, errore o t
 ## Confine di storage dei file caricati
 
 Il salvataggio di video caricati e poster risolve il `context_module` dai valori `coursemodule`/`cmid` inviati,
-quando disponibili, oppure dall'istanza VideoTrack persistita insieme al corso per le chiamate lifecycle che non
+quando disponibili, oppure dall'istanza Video Learning Tool persistita insieme al corso per le chiamate lifecycle che non
 contengono quei campi del form. Se il contesto non è risolvibile l'operazione non scrive nulla; i file non vengono
 mai salvati in un contesto di sistema o di corso ipotizzato.
 
 La risoluzione dell'URL del media caricato verifica inoltre che l'id del modulo corso appartenga all'istanza
-VideoTrack richiesta prima di leggere la file area. Un chiamante non può quindi combinare l'id di un'attività con
+Video Learning Tool richiesta prima di leggere la file area. Un chiamante non può quindi combinare l'id di un'attività con
 un contesto modulo non correlato. La normalizzazione dei campi video accetta il collaboratore Moodle form fornito
 dai callback del modulo oppure `null`; ogni altro oggetto non nullo è un errore di programmazione.
 
 ## Parsing server di URL e timestamp
 
-`videotrack_parse_https_media_url()` è il confine neutrale rispetto al provider per gli URL multimediali esterni
+`videolearningtool_parse_https_media_url()` è il confine neutrale rispetto al provider per gli URL multimediali esterni
 inviati. Rifiuta valori vuoti, malformati, non HTTPS o con interruzioni di riga e restituisce host minuscolo senza
-punto finale, percorso con separatori ripetuti compressi e query sempre stringa. `videotrack_extract_videoid()` e
-`videotrack_extract_vimeo_id()` applicano poi allowlist distinte di host e percorsi. I valori della query YouTube
-passano anche da `videotrack_normalise_youtube_video_id()`, che accetta soltanto un identificatore provider scalare
+punto finale, percorso con separatori ripetuti compressi e query sempre stringa. `videolearningtool_extract_videoid()` e
+`videolearningtool_extract_vimeo_id()` applicano poi allowlist distinte di host e percorsi. I valori della query YouTube
+passano anche da `videolearningtool_normalise_youtube_video_id()`, che accetta soltanto un identificatore provider scalare
 di 11 caratteri.
 
-`videotrack_parse_video_timestamp()` accetta secondi numerici oppure due/tre componenti numeriche separate da due
+`videolearningtool_parse_video_timestamp()` accetta secondi numerici oppure due/tre componenti numeriche separate da due
 punti. La grammatica limita minuti e secondi a 0–59, consentendo ore o minuti accumulati. Valori vuoti e malformati
 restituiscono `null`; i numeri negativi conservano il clamp consolidato a zero. I filtri report richiedono prima il
-formato con due punti tramite `videotrack_parse_report_timestamp()`.
+formato con due punti tramite `videolearningtool_parse_report_timestamp()`.
 
 La configurazione localizzata è serializzata in un elemento DOM `application/json`. Il bootstrap AMD riceve solo
 l'id dell'elemento, analizza il JSON e installa listener per sorgente. Si evitano argomenti `js_call_amd()` troppo
@@ -81,14 +81,14 @@ servizio pubblico. Le promise dei loader si azzerano dopo un errore perché un t
 
 ## Pipeline di configurazione della velocità
 
-`videotrack_get_playback_speeds()` è l'entry point pubblico della policy. Delega quattro fasi esplicite: parsing e
+`videolearningtool_get_playback_speeds()` è l'entry point pubblico della policy. Delega quattro fasi esplicite: parsing e
 normalizzazione della lista configurata, calcolo del limite positivo più restrittivo tra sito e attività,
 applicazione del limite e garanzia finale della velocità normale `1.0`. I valori devono essere finiti, maggiori di
 zero e non superiori a `4.0`; i duplicati vengono eliminati e il risultato ordinato. Un'impostazione vuota o il
 valore legacy letterale `0` usa `0.75,1,1.25,1.5,2`, mentre una lista priva di valori validi torna a `1.0`. Se il
 cambio velocità è disabilitato, la pipeline viene bypassata ed è esposta soltanto `1.0`.
 
-La telemetria usa `videotrack_get_tracking_playback_speeds()`: parte dalla lista visibile al learner e può aggiungere
+La telemetria usa `videolearningtool_get_tracking_playback_speeds()`: parte dalla lista visibile al learner e può aggiungere
 soltanto la velocità configurata per il recupero da seek bloccato. Il recupero interno resta così valido senza
 diventare una scelta ordinaria dell'utente.
 

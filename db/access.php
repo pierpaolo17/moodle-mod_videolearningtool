@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * VideoTrack plugin file.
+ * Video Learning Tool plugin file.
  *
- * @package   mod_videotrack
+ * @package   mod_videolearningtool
  * @copyright 2026 videotrack contributors
  * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later.
  */
@@ -25,7 +25,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $capabilities = [
-    'mod/videotrack:addinstance' => [
+    'mod/videolearningtool:addinstance' => [
         'captype' => 'write',
         'contextlevel' => CONTEXT_COURSE,
         'archetypes' => [
@@ -34,7 +34,7 @@ $capabilities = [
         ],
         'clonepermissionsfrom' => 'moodle/course:manageactivities',
     ],
-    'mod/videotrack:view' => [
+    'mod/videolearningtool:view' => [
         'captype' => 'read',
         'contextlevel' => CONTEXT_MODULE,
         'archetypes' => [
@@ -44,7 +44,7 @@ $capabilities = [
             'manager' => CAP_ALLOW,
         ],
     ],
-    'mod/videotrack:participate' => [
+    'mod/videolearningtool:participate' => [
         'riskbitmask' => RISK_PERSONAL,
         'captype' => 'write',
         'contextlevel' => CONTEXT_MODULE,
@@ -53,7 +53,7 @@ $capabilities = [
         ],
         'clonepermissionsfrom' => 'moodle/course:isincompletionreports',
     ],
-    'mod/videotrack:viewreport' => [
+    'mod/videolearningtool:viewreport' => [
         'captype' => 'read',
         'contextlevel' => CONTEXT_MODULE,
         'archetypes' => [
@@ -64,7 +64,7 @@ $capabilities = [
     ],
 
     // Aggregate report access preserves the configured privacy threshold and does not permit learner filtering.
-    'mod/videotrack:viewaggregatereport' => [
+    'mod/videolearningtool:viewaggregatereport' => [
         'captype' => 'read',
         'contextlevel' => CONTEXT_MODULE,
         'archetypes' => [
@@ -72,10 +72,10 @@ $capabilities = [
             'editingteacher' => CAP_ALLOW,
             'manager' => CAP_ALLOW,
         ],
-        'clonepermissionsfrom' => 'mod/videotrack:viewreport',
+        'clonepermissionsfrom' => 'mod/videolearningtool:viewreport',
     ],
     // Individual report access permits learner-level detail and exact aggregate values within the Moodle learner scope.
-    'mod/videotrack:viewindividualreport' => [
+    'mod/videolearningtool:viewindividualreport' => [
         'riskbitmask' => RISK_PERSONAL,
         'captype' => 'read',
         'contextlevel' => CONTEXT_MODULE,
@@ -84,10 +84,10 @@ $capabilities = [
             'editingteacher' => CAP_ALLOW,
             'manager' => CAP_ALLOW,
         ],
-        'clonepermissionsfrom' => 'mod/videotrack:viewreport',
+        'clonepermissionsfrom' => 'mod/videolearningtool:viewreport',
     ],
     // Aggregate downloads remain privacy-thresholded unless the viewer can also inspect individual report data.
-    'mod/videotrack:exportaggregatereport' => [
+    'mod/videolearningtool:exportaggregatereport' => [
         'riskbitmask' => RISK_PERSONAL,
         'captype' => 'read',
         'contextlevel' => CONTEXT_MODULE,
@@ -96,10 +96,10 @@ $capabilities = [
             'editingteacher' => CAP_ALLOW,
             'manager' => CAP_ALLOW,
         ],
-        'clonepermissionsfrom' => 'mod/videotrack:viewreport',
+        'clonepermissionsfrom' => 'mod/videolearningtool:viewreport',
     ],
     // Individual downloads may contain learner identities and detailed activity records.
-    'mod/videotrack:exportindividualreport' => [
+    'mod/videolearningtool:exportindividualreport' => [
         'riskbitmask' => RISK_PERSONAL,
         'captype' => 'read',
         'contextlevel' => CONTEXT_MODULE,
@@ -108,10 +108,10 @@ $capabilities = [
             'editingteacher' => CAP_ALLOW,
             'manager' => CAP_ALLOW,
         ],
-        'clonepermissionsfrom' => 'mod/videotrack:viewreport',
+        'clonepermissionsfrom' => 'mod/videolearningtool:viewreport',
     ],
 
-    'mod/videotrack:viewcoursereport' => [
+    'mod/videolearningtool:viewcoursereport' => [
         'captype' => 'read',
         'contextlevel' => CONTEXT_COURSE,
         'archetypes' => [
@@ -120,7 +120,7 @@ $capabilities = [
             'manager' => CAP_ALLOW,
         ],
     ],
-    'mod/videotrack:managereactions' => [
+    'mod/videolearningtool:managereactions' => [
         'captype'      => 'write',
         'contextlevel' => CONTEXT_MODULE,
         'archetypes'   => [
@@ -128,7 +128,7 @@ $capabilities = [
             'manager'        => CAP_ALLOW,
         ],
     ],
-    'mod/videotrack:grade' => [
+    'mod/videolearningtool:grade' => [
         'captype'      => 'write',
         'contextlevel' => CONTEXT_MODULE,
         'archetypes'   => [
@@ -136,7 +136,7 @@ $capabilities = [
             'manager'        => CAP_ALLOW,
         ],
     ],
-    'mod/videotrack:viewownreport' => [
+    'mod/videolearningtool:viewownreport' => [
         'captype' => 'read',
         'contextlevel' => CONTEXT_MODULE,
         'archetypes' => [
@@ -151,7 +151,7 @@ $capabilities = [
     // (showcontrols, showfullscreen, disablekeyboard, allowseekforward,
     // allowseekbackward, allowplaybackratechange) when creating or editing
     // a Video track activity. Revoke this to enforce a platform-wide player policy.
-    'mod/videotrack:overrideplayersettings' => [
+    'mod/videolearningtool:overrideplayersettings' => [
         'captype' => 'write',
         'contextlevel' => CONTEXT_COURSE,
         'archetypes' => [
@@ -160,10 +160,10 @@ $capabilities = [
         ],
     ],
 
-    // Allows the teacher to override VideoTrack completion settings when creating
+    // Allows the teacher to override Video Learning Tool completion settings when creating
     // or editing an activity, including percentage, reaction criteria and completion
     // logic. Revoke this to enforce platform-managed completion policy.
-    'mod/videotrack:overridecompletionsettings' => [
+    'mod/videolearningtool:overridecompletionsettings' => [
         'captype' => 'write',
         'contextlevel' => CONTEXT_COURSE,
         'archetypes' => [

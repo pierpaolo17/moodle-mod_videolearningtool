@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use advanced_testcase;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -22,7 +22,7 @@ use PHPUnit\Framework\Attributes\CoversNothing;
 /**
  * Gradebook restore and duplicate-item regression tests.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -36,10 +36,10 @@ final class gradebook_restore_contract_test extends advanced_testcase {
         global $CFG;
 
         $source = file_get_contents(
-            $CFG->dirroot . '/mod/videotrack/backup/moodle2/restore_videotrack_stepslib.php'
+            $CFG->dirroot . '/mod/videolearningtool/backup/moodle2/restore_videolearningtool_stepslib.php'
         );
         $this->assertIsString($source);
-        $this->assertStringNotContainsString('videotrack_grade_item_update(', $source);
+        $this->assertStringNotContainsString('videolearningtool_grade_item_update(', $source);
         $this->assertStringContainsString('restore_activity_grades_structure_step', $source);
     }
 
@@ -50,23 +50,23 @@ final class gradebook_restore_contract_test extends advanced_testcase {
         global $CFG, $DB;
 
         $this->resetAfterTest(true);
-        require_once($CFG->dirroot . '/mod/videotrack/db/repairlib.php');
+        require_once($CFG->dirroot . '/mod/videolearningtool/db/repairlib.php');
 
         $course = $this->getDataGenerator()->create_course();
         $student = $this->getDataGenerator()->create_user();
-        $videotrack = $this->getDataGenerator()->create_module('videotrack', [
+        $videolearningtool = $this->getDataGenerator()->create_module('videolearningtool', [
             'course' => (int)$course->id,
             'name' => 'Duplicate grade item repair',
             'grade' => 100,
             'gradepass' => 50,
         ]);
-        $videotrackid = (int)$videotrack->id;
+        $videolearningtoolid = (int)$videolearningtool->id;
         $now = time();
         $original = $DB->get_record('grade_items', [
             'courseid' => (int)$course->id,
             'itemtype' => 'mod',
-            'itemmodule' => 'videotrack',
-            'iteminstance' => $videotrackid,
+            'itemmodule' => 'videolearningtool',
+            'iteminstance' => $videolearningtoolid,
             'itemnumber' => 0,
         ], '*', MUST_EXIST);
         $originalid = (int)$original->id;
@@ -86,13 +86,13 @@ final class gradebook_restore_contract_test extends advanced_testcase {
         $duplicateid = (int)$DB->insert_record('grade_items', $duplicate);
         $this->assertGreaterThan((int)$original->id, $duplicateid);
 
-        videotrack_repair_preproduction_gradebook_rows();
+        videolearningtool_repair_preproduction_gradebook_rows();
 
         $items = $DB->get_records('grade_items', [
             'courseid' => (int)$course->id,
             'itemtype' => 'mod',
-            'itemmodule' => 'videotrack',
-            'iteminstance' => $videotrackid,
+            'itemmodule' => 'videolearningtool',
+            'iteminstance' => $videolearningtoolid,
             'itemnumber' => 0,
         ]);
         $this->assertCount(1, $items);
@@ -114,11 +114,11 @@ final class gradebook_restore_contract_test extends advanced_testcase {
         global $CFG, $DB;
 
         $this->resetAfterTest(true);
-        require_once($CFG->dirroot . '/mod/videotrack/db/repairlib.php');
+        require_once($CFG->dirroot . '/mod/videolearningtool/db/repairlib.php');
 
         $course = $this->getDataGenerator()->create_course();
         $student = $this->getDataGenerator()->create_user();
-        $videotrackid = (int)$DB->insert_record('videotrack', (object)[
+        $videolearningtoolid = (int)$DB->insert_record('videolearningtool', (object)[
             'course' => (int)$course->id,
             'name' => 'Missing course module',
             'grade' => 100,
@@ -129,8 +129,8 @@ final class gradebook_restore_contract_test extends advanced_testcase {
             'courseid' => (int)$course->id,
             'itemname' => 'Missing course module',
             'itemtype' => 'mod',
-            'itemmodule' => 'videotrack',
-            'iteminstance' => $videotrackid,
+            'itemmodule' => 'videolearningtool',
+            'iteminstance' => $videolearningtoolid,
             'itemnumber' => 0,
             'grademax' => 100,
             'grademin' => 0,
@@ -149,11 +149,11 @@ final class gradebook_restore_contract_test extends advanced_testcase {
             'timemodified' => $now,
         ]);
 
-        videotrack_repair_preproduction_gradebook_rows();
+        videolearningtool_repair_preproduction_gradebook_rows();
 
         $this->assertFalse($DB->record_exists('grade_items', ['id' => $gradeitemid]));
         $this->assertFalse($DB->record_exists('grade_grades', ['itemid' => $gradeitemid]));
-        $this->assertTrue($DB->record_exists('videotrack', ['id' => $videotrackid]));
+        $this->assertTrue($DB->record_exists('videolearningtool', ['id' => $videolearningtoolid]));
     }
 
     /**
@@ -163,11 +163,11 @@ final class gradebook_restore_contract_test extends advanced_testcase {
         global $CFG, $DB;
 
         $this->resetAfterTest(true);
-        require_once($CFG->dirroot . '/mod/videotrack/db/uninstall.php');
+        require_once($CFG->dirroot . '/mod/videolearningtool/db/uninstall.php');
 
         $course = $this->getDataGenerator()->create_course();
         $student = $this->getDataGenerator()->create_user();
-        $videotrack = $this->getDataGenerator()->create_module('videotrack', [
+        $videolearningtool = $this->getDataGenerator()->create_module('videolearningtool', [
             'course' => (int)$course->id,
             'name' => 'Uninstall grade cleanup',
             'grade' => 100,
@@ -175,8 +175,8 @@ final class gradebook_restore_contract_test extends advanced_testcase {
         $validitem = $DB->get_record('grade_items', [
             'courseid' => (int)$course->id,
             'itemtype' => 'mod',
-            'itemmodule' => 'videotrack',
-            'iteminstance' => (int)$videotrack->id,
+            'itemmodule' => 'videolearningtool',
+            'iteminstance' => (int)$videolearningtool->id,
             'itemnumber' => 0,
         ], '*', MUST_EXIST);
         $now = time();
@@ -194,7 +194,7 @@ final class gradebook_restore_contract_test extends advanced_testcase {
             'courseid' => (int)$course->id,
             'itemname' => 'Orphan uninstall residue',
             'itemtype' => 'mod',
-            'itemmodule' => 'videotrack',
+            'itemmodule' => 'videolearningtool',
             'iteminstance' => 987654321,
             'itemnumber' => 0,
             'grademax' => 100,
@@ -213,17 +213,17 @@ final class gradebook_restore_contract_test extends advanced_testcase {
             'timemodified' => $now,
         ]);
 
-        $this->assertTrue(\xmldb_videotrack_uninstall());
+        $this->assertTrue(\xmldb_videolearningtool_uninstall());
 
         $this->assertFalse($DB->record_exists('grade_items', [
             'itemtype' => 'mod',
-            'itemmodule' => 'videotrack',
+            'itemmodule' => 'videolearningtool',
         ]));
         $this->assertFalse($DB->record_exists('grade_grades', ['itemid' => (int)$validitem->id]));
         $this->assertFalse($DB->record_exists('grade_grades', ['itemid' => $orphanitemid]));
-        $this->assertTrue($DB->record_exists('videotrack', ['id' => (int)$videotrack->id]));
-        $this->assertTrue($DB->record_exists('course_modules', ['id' => (int)$videotrack->cmid]));
-        $this->assertTrue($DB->record_exists('modules', ['name' => 'videotrack']));
+        $this->assertTrue($DB->record_exists('videolearningtool', ['id' => (int)$videolearningtool->id]));
+        $this->assertTrue($DB->record_exists('course_modules', ['id' => (int)$videolearningtool->cmid]));
+        $this->assertTrue($DB->record_exists('modules', ['name' => 'videolearningtool']));
     }
 
     /**
@@ -235,7 +235,7 @@ final class gradebook_restore_contract_test extends advanced_testcase {
         $this->resetAfterTest(true);
         $this->setAdminUser();
         require_once($CFG->libdir . '/gradelib.php');
-        require_once($CFG->dirroot . '/mod/videotrack/db/uninstall.php');
+        require_once($CFG->dirroot . '/mod/videolearningtool/db/uninstall.php');
         set_config('enablecompletion', 1);
         $CFG->enablecompletion = 1;
         $generator = $this->getDataGenerator();
@@ -247,14 +247,14 @@ final class gradebook_restore_contract_test extends advanced_testcase {
         $targets = [];
         foreach ($courses as $course) {
             $generator->enrol_user($student->id, $course->id, 'student');
-            $target = $generator->create_module('videotrack', [
+            $target = $generator->create_module('videolearningtool', [
                 'course' => $course->id, 'grade' => 100, 'completion' => COMPLETION_TRACKING_MANUAL,
             ]);
             $result = \grade_update(
-                'mod/videotrack',
+                'mod/videolearningtool',
                 $course->id,
                 'mod',
-                'videotrack',
+                'videolearningtool',
                 $target->id,
                 0,
                 (object)['userid' => $student->id, 'rawgrade' => 80]
@@ -272,28 +272,28 @@ final class gradebook_restore_contract_test extends advanced_testcase {
         $other = $DB->get_records('course_modules_completion', ['coursemoduleid' => $neighbour->cmid], 'id');
         $cmids = array_map(static fn($target) => (int)$target->cmid, $targets);
         for ($attempt = 0; $attempt < 2; $attempt++) {
-            $this->assertSame($attempt === 0 ? 2 : 0, $DB->count_records('grade_items', ['itemmodule' => 'videotrack']));
+            $this->assertSame($attempt === 0 ? 2 : 0, $DB->count_records('grade_items', ['itemmodule' => 'videolearningtool']));
             foreach ($targets as $target) {
                 $DB->insert_record('course_modules_completion', (object)[
                     'coursemoduleid' => $target->cmid, 'userid' => $student->id,
                     'completionstate' => COMPLETION_COMPLETE, 'timemodified' => time(),
                 ]);
             }
-            \videotrack_uninstall_delete_completion(0);
+            \videolearningtool_uninstall_delete_completion(0);
             $this->assertCount(2, $DB->get_records_list('course_modules_completion', 'coursemoduleid', $cmids, 'id'));
-            $this->assertTrue(\xmldb_videotrack_uninstall());
+            $this->assertTrue(\xmldb_videolearningtool_uninstall());
             $this->assertSame([], $DB->get_records_list('course_modules_completion', 'coursemoduleid', $cmids, 'id'));
-            $this->assertFalse($DB->record_exists('grade_items', ['itemmodule' => 'videotrack']));
+            $this->assertFalse($DB->record_exists('grade_items', ['itemmodule' => 'videolearningtool']));
             $this->assertEquals(
                 $other,
                 $DB->get_records('course_modules_completion', ['coursemoduleid' => $neighbour->cmid], 'id')
             );
             foreach ($targets as $target) {
-                $this->assertTrue($DB->record_exists('videotrack', ['id' => $target->id]));
+                $this->assertTrue($DB->record_exists('videolearningtool', ['id' => $target->id]));
                 $this->assertTrue($DB->record_exists('course_modules', ['id' => $target->cmid]));
             }
         }
-        $this->assertTrue(\xmldb_videotrack_uninstall());
+        $this->assertTrue(\xmldb_videolearningtool_uninstall());
         $this->assertEquals(
             $other,
             $DB->get_records('course_modules_completion', ['coursemoduleid' => $neighbour->cmid], 'id')

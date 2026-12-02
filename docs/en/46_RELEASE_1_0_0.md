@@ -1,0 +1,54 @@
+# Video Learning Tool 1.0.0 — 2026-12-01
+
+Video Learning Tool **1.0.0** (`2026120100`) is an independent activity
+component based on the verified internal VideoTrack1.0.0 tree. The internal project
+is unrelated to the already existing catalogue plugin with that name.
+
+Install under `mod/videolearningtool`. No activities, files, settings, grades or
+learner evidence are imported from `mod_videotrack`; the old installation remains
+independent. New activities have new Moodle ids. No production migration or repair
+is part of this candidate.
+
+HTML5, YouTube and Vimeo remain the enabled-by-default source families. The player,
+tracking, reactions, notes, bookmarks, timed text, reports, CSV, completion and
+privacy behaviour is inherited from the accepted functional baseline. Microsoft
+remains preparation and administrator diagnostics, not a tracked learner player.
+
+The first candidate is a release candidate, not an accepted/public stable release.
+All 48 AMD modules require native regeneration under the new component id. New
+PHP/native/CI/server results must be produced for this component; previous passes
+establish only the source baseline. The six-job Moodle 5.0–5.3 matrix remains.
+
+The old historical-upgrade chain has no predecessor versions in this component.
+Fresh installation uses the current XMLDB schema. Initial hooks do not import or
+repair the old component. The guarded disposable CI lifecycle now checks a fresh
+populated install, repeated core upgrade and populated uninstall while preserving
+neighbouring data and an explicit old-component configuration sentinel. Real
+backup/restore, privacy and reset tests remain part of the existing test suite.
+
+At the maintainer's explicit request, three reported baseline issues are deferred:
+whole-course backup failures on the production Moodle 5.0 site, tracking with a
+student/nonediting-teacher dual role, and some YouTube 100% boundary cases. They are
+not claimed fixed by this rename. Diagnostic backup execution is prohibited on
+production under the maintainer's zero-change requirement; use an isolated test
+environment for active reproduction. No provider/App integration is added here.
+
+## Native preparation evidence — 2026-12-02
+
+The test-server return archive has SHA-256 `a2136588267595460ef72d841d14f62dae643b8be82803c26119ae63780d104f`.
+Its input source payload matches the prepared candidate exactly. Native Grunt AMD
+completed under Node 22.23.4: all 48 source hashes are unchanged, the 48 compiled
+modules use the new component id, and all 48 maps include their matching source.
+Native PHP lint passed for all 210 PHP files. PHPCBF corrected eight language-file
+headers.
+
+The returned canonical report contains zero errors and 53 warnings: 51 long lines
+following the longer component name and two unnecessary internal guards in pure
+initial-hook libraries. Those findings are addressed in the delivered source;
+canonical revalidation of those edits remains a CI gate. No PHPCS exclusions were
+added. PHP executable-token comparison preserves the reviewed code behaviour;
+the long Behat expressions retain the same positional captures.
+
+This preparation did not bootstrap Moodle or run database commands. It is not a
+new-component installation, PHPUnit/Behat run or production acceptance. The six
+CI jobs and subsequent test-server installation are still required.

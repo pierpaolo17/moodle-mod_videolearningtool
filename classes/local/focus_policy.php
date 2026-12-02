@@ -14,21 +14,21 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 /**
  * Resolve the strict-focus accessibility exception for one course.
  *
  * The exception is represented by a hidden, non-participating Moodle core
- * group. VideoTrack stores no reason or additional learner attribute.
+ * group. Video Learning Tool stores no reason or additional learner attribute.
  *
- * @package   mod_videotrack
+ * @package   mod_videolearningtool
  * @copyright 2026 videotrack contributors
  * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class focus_policy {
     /** Stable idnumber of the course-local accessibility exception group. */
-    public const EXCEPTION_GROUP_IDNUMBER = 'mod_videotrack_focus_exception';
+    public const EXCEPTION_GROUP_IDNUMBER = 'mod_videolearningtool_focus_exception';
 
     /**
      * Return the course exception group when it already exists.
@@ -75,8 +75,8 @@ final class focus_policy {
 
         return (int)groups_create_group((object)[
             'courseid' => $courseid,
-            'name' => get_string('focus:exceptiongroupname', 'mod_videotrack'),
-            'description' => get_string('focus:exceptiongroupdescription', 'mod_videotrack'),
+            'name' => get_string('focus:exceptiongroupname', 'mod_videolearningtool'),
+            'description' => get_string('focus:exceptiongroupdescription', 'mod_videolearningtool'),
             'descriptionformat' => FORMAT_PLAIN,
             'idnumber' => self::EXCEPTION_GROUP_IDNUMBER,
             'visibility' => GROUPS_VISIBILITY_NONE,
@@ -97,7 +97,7 @@ final class focus_policy {
         $groups = $DB->get_records('groups', ['idnumber' => self::EXCEPTION_GROUP_IDNUMBER], 'id ASC', 'id');
         foreach ($groups as $group) {
             if (!groups_delete_group((int)$group->id)) {
-                throw new \coding_exception('Unable to delete a VideoTrack-owned focus exception group.');
+                throw new \coding_exception('Unable to delete a Video Learning Tool-owned focus exception group.');
             }
         }
     }

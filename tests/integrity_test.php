@@ -14,16 +14,16 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use advanced_testcase;
-use mod_videotrack\local\integrity;
+use mod_videolearningtool\local\integrity;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for privacy-safe integrity-indicator helpers.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -93,18 +93,18 @@ final class integrity_test extends advanced_testcase {
 
         $this->resetAfterTest();
 
-        unset_config('focuslosspolicy', 'mod_videotrack');
-        unset_config('focuslossgraceseconds', 'mod_videotrack');
+        unset_config('focuslosspolicy', 'mod_videolearningtool');
+        unset_config('focuslossgraceseconds', 'mod_videolearningtool');
         $this->assertSame(integrity::FOCUS_POLICY_HIDDEN_ONLY, integrity::focus_loss_policy());
         $this->assertSame(5, integrity::focus_loss_grace_seconds());
 
-        set_config('focuslosspolicy', integrity::FOCUS_POLICY_STRICT, 'mod_videotrack');
-        set_config('focuslossgraceseconds', 12, 'mod_videotrack');
+        set_config('focuslosspolicy', integrity::FOCUS_POLICY_STRICT, 'mod_videolearningtool');
+        set_config('focuslossgraceseconds', 12, 'mod_videolearningtool');
         $this->assertSame(integrity::FOCUS_POLICY_STRICT, integrity::focus_loss_policy());
         $this->assertSame(12, integrity::focus_loss_grace_seconds());
 
-        $focusguard = file_get_contents($CFG->dirroot . '/mod/videotrack/amd/src/core/player/focus_guard.js');
-        $lifecycle = file_get_contents($CFG->dirroot . '/mod/videotrack/amd/src/core/tracker/lifecycle.js');
+        $focusguard = file_get_contents($CFG->dirroot . '/mod/videolearningtool/amd/src/core/player/focus_guard.js');
+        $lifecycle = file_get_contents($CFG->dirroot . '/mod/videolearningtool/amd/src/core/tracker/lifecycle.js');
         $this->assertIsString($focusguard);
         $this->assertIsString($lifecycle);
         $this->assertStringContainsString('if (document.hidden) {', $focusguard);

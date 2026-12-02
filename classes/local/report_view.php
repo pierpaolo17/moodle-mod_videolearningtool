@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 use html_writer;
 use moodle_url;
@@ -25,7 +25,7 @@ use moodle_url;
  * Presentation-only services keep the request controller auditable without
  * changing Analytics queries, privacy thresholds or rendered contracts.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -48,36 +48,36 @@ final class report_view {
         bool $showacknowledgements
     ): string {
         $items = [
-            get_string('report:analytics_method_unique', 'mod_videotrack'),
-            get_string('report:analytics_method_retention', 'mod_videotrack'),
-            get_string('report:analytics_method_heatmap', 'mod_videotrack'),
-            get_string('report:analytics_method_reactions', 'mod_videotrack'),
+            get_string('report:analytics_method_unique', 'mod_videolearningtool'),
+            get_string('report:analytics_method_retention', 'mod_videolearningtool'),
+            get_string('report:analytics_method_heatmap', 'mod_videolearningtool'),
+            get_string('report:analytics_method_reactions', 'mod_videolearningtool'),
         ];
         if ($showbookmarks) {
-            $items[] = get_string('report:analytics_method_bookmarks', 'mod_videotrack');
+            $items[] = get_string('report:analytics_method_bookmarks', 'mod_videolearningtool');
         }
         if ($showintegrity) {
-            $items[] = get_string('integrity:methodology', 'mod_videotrack');
+            $items[] = get_string('integrity:methodology', 'mod_videolearningtool');
         }
         if ($showacknowledgements) {
-            $items[] = get_string('report:analytics_method_acknowledgements', 'mod_videotrack');
+            $items[] = get_string('report:analytics_method_acknowledgements', 'mod_videolearningtool');
         }
         $content = html_writer::tag(
             'p',
-            get_string('report:analytics_method_intro', 'mod_videotrack'),
+            get_string('report:analytics_method_intro', 'mod_videolearningtool'),
             ['class' => 'mb-2']
         );
         $content .= html_writer::alist($items, ['class' => 'mb-2']);
-        if ($minusers > \mod_videotrack\local\analytics::EXACT_REPORT_MIN_USERS) {
+        if ($minusers > \mod_videolearningtool\local\analytics::EXACT_REPORT_MIN_USERS) {
             $content .= html_writer::tag(
                 'p',
-                get_string('report:analytics_method_privacy', 'mod_videotrack', $minusers),
+                get_string('report:analytics_method_privacy', 'mod_videolearningtool', $minusers),
                 ['class' => 'mb-0']
             );
             if ($haspartialmasking) {
                 $content .= html_writer::tag(
                     'p',
-                    get_string('report:analytics_method_partial', 'mod_videotrack'),
+                    get_string('report:analytics_method_partial', 'mod_videolearningtool'),
                     ['class' => 'mt-2 mb-0']
                 );
             }
@@ -87,10 +87,10 @@ final class report_view {
             'details',
             html_writer::tag(
                 'summary',
-                get_string('report:analytics_method_toggle', 'mod_videotrack'),
+                get_string('report:analytics_method_toggle', 'mod_videolearningtool'),
                 ['class' => 'btn btn-secondary btn-sm']
-            ) . html_writer::div($content, 'videotrack-analytics-method-content'),
-            ['class' => 'videotrack-analytics-method mb-3']
+            ) . html_writer::div($content, 'videolearningtool-analytics-method-content'),
+            ['class' => 'videolearningtool-analytics-method mb-3']
         );
     }
 
@@ -119,7 +119,7 @@ final class report_view {
         } else {
             $stringkey = 'report:analytics_privacy_unavailable_reactions';
         }
-        return $OUTPUT->notification(get_string($stringkey, 'mod_videotrack', $minusers), 'warning');
+        return $OUTPUT->notification(get_string($stringkey, 'mod_videolearningtool', $minusers), 'warning');
     }
 
     /**
@@ -140,8 +140,8 @@ final class report_view {
         }
         $form = html_writer::start_tag('form', [
             'method' => 'post',
-            'action' => (new moodle_url('/mod/videotrack/report.php'))->out(false),
-            'class' => 'videotrack-analytics-download-form d-flex flex-wrap align-items-end mb-2',
+            'action' => (new moodle_url('/mod/videolearningtool/report.php'))->out(false),
+            'class' => 'videolearningtool-analytics-download-form d-flex flex-wrap align-items-end mb-2',
         ]);
         foreach ($params as $name => $value) {
             $form .= html_writer::empty_tag('input', [
@@ -157,7 +157,7 @@ final class report_view {
         ]);
         $form .= html_writer::start_div('form-group mb-0 mr-2');
         $form .= html_writer::label(
-            get_string('report:analytics_download_label', 'mod_videotrack'),
+            get_string('report:analytics_download_label', 'mod_videolearningtool'),
             'id_analyticsformat',
             false,
             ['class' => 'd-block']

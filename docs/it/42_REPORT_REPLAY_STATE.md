@@ -1,6 +1,6 @@
 # Replay da report e ordine degli eventi del player
 
-VideoTrack **1.7.272** (`2026112500`) corregge il ripristino tardivo di uno stato,
+Video Learning Tool **1.7.272** (`2026112500`) corregge il ripristino tardivo di uno stato,
 osservato nei frammenti YouTube della 1.7.270. È una correzione della riproduzione:
 schema, dati studente, regole di completamento, permessi e sorgenti non cambiano.
 Il fix non richiede bonifica del database o ricalcolo del completamento.

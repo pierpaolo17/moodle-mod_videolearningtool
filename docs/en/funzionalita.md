@@ -15,13 +15,13 @@ protected POST; ordinary diagnostics GET remains local. Native264/265 are accept
 
 Release 1.7.263 also offers an explicit [original Microsoft page action](34_MICROSOFT_PROVIDER_PAGE.md).
 It requires the personal account and a video id. The provider page opens separately;
-VideoTrack does not credit viewing in that browser tab.
+Video Learning Tool does not credit viewing in that browser tab.
 
 Release 1.7.262 adds an explicit account selector: the existing system account
 or the administrator’s own connected Microsoft account. Missing personal access
 never selects the shared account. [Setup and limits](33_MICROSOFT_USER_ACCESS.md).
 
-The Microsoft check is also available from the VideoTrack site settings.
+The Microsoft check is also available from the Video Learning Tool site settings.
 The page reads local readiness on opening and runs the remote probe only after
 an administrator submits the protected form. [Web procedure](32_MICROSOFT_WEB_CHECK.md).
 
@@ -140,7 +140,7 @@ This candidate adds a Microsoft OAuth service reference in site settings (defaul
 
 The maintainer now prioritises authenticated sources: OneDrive/SharePoint, Zoom Cloud Recording, then Google Drive; the App comes afterwards. The App-to-browser/HTTPS trial is explicitly skipped. The full multilingual subtitle extension is deferred because it is not bounded reliably to one release across HTML5 and provider overlays. Existing transcripts and captions remain supported. Manual Moodle 5.3 accessibility stays on standby.
 
-VideoTrack 1.7.256 is a Moodle activity for delivering video, recording server-validated watched evidence,
+Video Learning Tool 1.7.256 is a Moodle activity for delivering video, recording server-validated watched evidence,
 supporting study interactions and evaluating completion. Every optional collection feature must be enabled
 explicitly. Site policy can restrict which settings a teacher may override.
 
@@ -177,19 +177,19 @@ Teachers can configure:
 - learner report visibility, reaction aggregation window and export preferences;
 - grade, pass grade and completion conditions.
 
-Site administrators define defaults and may revoke `mod/videotrack:overrideplayersettings` or
-`mod/videotrack:overridecompletionsettings` to enforce central policy.
+Site administrators define defaults and may revoke `mod/videolearningtool:overrideplayersettings` or
+`mod/videolearningtool:overridecompletionsettings` to enforce central policy.
 
 ## Watched progress
 
-VideoTrack records playback requests in `videotrack_seg`. A browser play event opens a server-authorised
+Video Learning Tool records playback requests in `videolearningtool_seg`. A browser play event opens a server-authorised
 credit window. Later segment writes are accepted for progress only when session identity, elapsed server time,
 requested media interval and playback rate remain within the server budget. Rejected rows may be retained as
 non-authoritative audit evidence but do not advance watched coverage.
 
 Progress is based on the union of validated media-time intervals, not on wall-clock time or the furthest
 position reached. Rewatching an interval does not count twice. A forward jump never fills the skipped gap.
-`videotrack_state` caches unique coverage, last trusted position and completion state for efficient reads.
+`videolearningtool_state` caches unique coverage, last trusted position and completion state for efficient reads.
 
 ## Seek, speed, resume and replay
 
@@ -220,7 +220,7 @@ tokens and 160 characters and may contain only ASCII letters, digits, spaces and
 closed. Form validation and persistence use this same contract.
 
 Completion can require a minimum number of distinct reactions, every enabled reaction type, specific required
-types, or a combination. The configured `AND`/`OR` logic applies inside the single composite VideoTrack rule.
+types, or a combination. The configured `AND`/`OR` logic applies inside the single composite Video Learning Tool rule.
 
 ## Personal notes and bookmarks
 
@@ -242,13 +242,13 @@ history while respecting current visibility.
 - a poster can be displayed before playback.
 
 The teacher is responsible for valid, correctly timed and licensed content. Provider-native captions and
-uploaded VideoTrack VTT files are separate facilities. Dedicated transcript and chapter files take precedence;
+uploaded Video Learning Tool VTT files are separate facilities. Dedicated transcript and chapter files take precedence;
 the historical uploaded-caption file is used as an explicit compatibility fallback only for migrated activities.
 
 ## Timestamped Forum bridge
 
 An activity can link to a Forum in the same course. The learner action opens a composer with a validated video
-timestamp and a configurable subject template. VideoTrack validates access and timestamp authority, but the
+timestamp and a configurable subject template. Video Learning Tool validates access and timestamp authority, but the
 Forum module performs the final discussion write and applies its own permissions, groups and availability.
 
 ## Acknowledgement
@@ -260,24 +260,24 @@ satisfy the new one. Acknowledgement can participate in completion.
 
 ## Completion and gradebook
 
-The custom VideoTrack completion rule may use:
+The custom Video Learning Tool completion rule may use:
 
 - minimum viewed percentage;
 - reaction criteria;
 - confirmation of the current acknowledgement;
-- `AND` or `OR` composition of the enabled VideoTrack criteria.
+- `AND` or `OR` composition of the enabled Video Learning Tool criteria.
 
 Moodle can additionally require viewing the activity, receiving a grade or passing the grade. These remain
-separate core conditions. The activity header groups the VideoTrack logic label before the completion list
+separate core conditions. The activity header groups the Video Learning Tool logic label before the completion list
 without changing rule order, states or semantics. Gradebook supports points, scales and pass grade.
 
 ## Reports, Analytics and exports
 
-Depending on capability, VideoTrack provides:
+Depending on capability, Video Learning Tool provides:
 
 - learner self-report;
 - activity-level aggregate and individual reports;
-- course dashboard across VideoTrack activities;
+- course dashboard across Video Learning Tool activities;
 - teacher view across authorised courses;
 - same-video Analytics across course/activity contexts;
 - reaction timelines and clusters;
@@ -292,7 +292,7 @@ fields and CSV delimiter can be governed globally or per activity.
 
 Optional diagnostics include focus/visibility changes, Picture-in-Picture attempts and random attention pauses.
 The default focus policy pauses only when the document is hidden. Strict visible-window blur handling can be
-enabled site-wide; membership in the hidden course group `mod_videotrack_focus_exception` relaxes strict blur
+enabled site-wide; membership in the hidden course group `mod_videolearningtool_focus_exception` relaxes strict blur
 to hidden-only for authorised learners. It never bypasses hidden-tab handling or server validation.
 
 Integrity events are bounded diagnostic signals, not proof of misconduct. They must be interpreted with
@@ -304,7 +304,7 @@ The Moodle Privacy API declares, exports and deletes learner data. Scheduled ret
 records and rebuilds derived state from retained validated evidence. Unlimited retention requires an explicit
 administrator confirmation. Backup includes activity configuration and reaction definitions; user data is
 included only when requested and only while retained. Restore remaps users, forums and reactions and rebuilds
-derived state. Course/activity reset and deletion remove the scoped VideoTrack records.
+derived state. Course/activity reset and deletion remove the scoped Video Learning Tool records.
 
 See [`18_PRIVACY_RETENTION.md`](18_PRIVACY_RETENTION.md) and the root `PRIVACY.md` for the exact data contract.
 
@@ -356,4 +356,4 @@ multilingual VTT subtitle phase, then authenticated foundation and OneDrive/Shar
 
 Site administrators can open the existing diagnostic from a saved activity without copying ids. Only saved settings are used; personal identity and site/course permission checks remain. [Workflow and limits](45_MICROSOFT_ACTIVITY_CHECK.md).
 
-Release **1.8.0**, 30 November 2026: [release and upgrade notes](46_RELEASE_1_8_0.md).
+Release **1.8.0**, 30 November 2026: [release and upgrade notes](46_RELEASE_1_0_0.md).

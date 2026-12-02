@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use advanced_testcase;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -22,7 +22,7 @@ use PHPUnit\Framework\Attributes\CoversNothing;
 /**
  * Static regression contracts for the teacher report.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -61,7 +61,7 @@ final class report_contract_test extends advanced_testcase {
             $analytics
         );
         $this->assertStringContainsString('analytics::EXACT_REPORT_MIN_USERS', $analytics);
-        $this->assertStringContainsString("videotrack_get_config_int('analyticsminusers'", $analytics);
+        $this->assertStringContainsString("videolearningtool_get_config_int('analyticsminusers'", $analytics);
         $this->assertStringContainsString('analytics::apply_privacy_threshold($analytics, $minusers)', $analytics);
     }
 
@@ -77,25 +77,26 @@ final class report_contract_test extends advanced_testcase {
         $this->assertStringContainsString('report_access::can_export_aggregate($context)', $source);
         $this->assertStringContainsString('report_access::can_export_individual($context)', $source);
         $this->assertStringContainsString(
-            "require_capability('mod/videotrack:viewindividualreport', \$context);",
+            "require_capability('mod/videolearningtool:viewindividualreport', \$context);",
             $source
         );
         $this->assertStringContainsString(
-            "require_capability('mod/videotrack:exportaggregatereport', \$context);",
+            "require_capability('mod/videolearningtool:exportaggregatereport', \$context);",
             $source
         );
         $this->assertStringContainsString(
-            "require_capability('mod/videotrack:exportindividualreport', \$context);",
+            "require_capability('mod/videolearningtool:exportindividualreport', \$context);",
             $source
         );
         $this->assertStringContainsString('$reportreactionssuppressed', $source);
         $this->assertStringContainsString('report:cumulative_privacy_suppressed', $source);
         $this->assertStringContainsString(
-            "if (!\$canviewindividualreport) {\n        require_capability('mod/videotrack:viewindividualreport', \$context);",
+            "if (!\$canviewindividualreport) {\n"
+                . "        require_capability('mod/videolearningtool:viewindividualreport', \$context);",
             $source
         );
         $this->assertStringContainsString(
-            "\$canviewfullreport && has_capability('mod/videotrack:managereactions', \$context)",
+            "\$canviewfullreport && has_capability('mod/videolearningtool:managereactions', \$context)",
             $source
         );
     }
@@ -114,13 +115,13 @@ final class report_contract_test extends advanced_testcase {
             'exportindividualreport',
         ];
         foreach ($capabilities as $capability) {
-            $start = strpos($source, "'mod/videotrack:" . $capability . "' => [");
+            $start = strpos($source, "'mod/videolearningtool:" . $capability . "' => [");
             $this->assertNotFalse($start);
             $end = strpos($source, "\n    ],", $start);
             $this->assertNotFalse($end);
             $definition = substr($source, $start, $end - $start);
             $this->assertStringContainsString(
-                "'clonepermissionsfrom' => 'mod/videotrack:viewreport'",
+                "'clonepermissionsfrom' => 'mod/videolearningtool:viewreport'",
                 $definition
             );
         }
@@ -146,7 +147,7 @@ final class report_contract_test extends advanced_testcase {
         $source = file_get_contents(__DIR__ . '/../report.php');
         $this->assertIsString($source);
 
-        $this->assertStringContainsString('new \mod_videotrack\local\csv_event_writer(', $source);
+        $this->assertStringContainsString('new \mod_videolearningtool\local\csv_event_writer(', $source);
         $this->assertStringContainsString('$eventwriter->write(', $source);
         $this->assertStringNotContainsString('$writeeventrow = static function', $source);
     }
@@ -174,7 +175,7 @@ final class report_contract_test extends advanced_testcase {
         $source = file_get_contents(__DIR__ . '/../report.php');
         $this->assertIsString($source);
 
-        $start = strpos($source, 'new \mod_videotrack\local\csv_event_writer(');
+        $start = strpos($source, 'new \mod_videolearningtool\local\csv_event_writer(');
         $this->assertNotFalse($start);
         $end = strpos($source, ');', $start);
         $this->assertNotFalse($end);
@@ -196,7 +197,7 @@ final class report_contract_test extends advanced_testcase {
             $source
         );
         $this->assertStringNotContainsString(
-            '!has_capability(\'mod/videotrack:viewreport\', $context)',
+            '!has_capability(\'mod/videolearningtool:viewreport\', $context)',
             $source
         );
     }
@@ -208,7 +209,7 @@ final class report_contract_test extends advanced_testcase {
         $source = file_get_contents(__DIR__ . '/../view.php');
         $this->assertIsString($source);
         $this->assertStringNotContainsString("get_string('grade')", $source);
-        $this->assertStringContainsString("get_string('report:grade', 'mod_videotrack')", $source);
+        $this->assertStringContainsString("get_string('report:grade', 'mod_videolearningtool')", $source);
     }
 
     /**
@@ -221,11 +222,14 @@ final class report_contract_test extends advanced_testcase {
         $this->assertStringContainsString('$playernotices = [];', $source);
         $this->assertStringContainsString("\$playernotices[] = get_string('externalproviderprivacy_notice'", $source);
         $this->assertStringContainsString("\$playernotices[] = get_string('integrity:studentnotice'", $source);
-        $this->assertStringContainsString('videotrack-player-notice videotrack-inline-notice alert alert-info', $source);
-        $this->assertStringContainsString('btn-close videotrack-inline-notice-close ms-2', $source);
+        $this->assertStringContainsString(
+            'videolearningtool-player-notice videolearningtool-inline-notice alert alert-info',
+            $source
+        );
+        $this->assertStringContainsString('btn-close videolearningtool-inline-notice-close ms-2', $source);
         $this->assertStringContainsString("'data-bs-dismiss' => 'alert'", $source);
         $this->assertStringNotContainsString("\$OUTPUT->notification(\$playernoticehtml, 'info', true)", $source);
-        $this->assertStringNotContainsString('small text-muted videotrack-integrity-notice', $source);
+        $this->assertStringNotContainsString('small text-muted videolearningtool-integrity-notice', $source);
     }
 
     /**
@@ -274,8 +278,8 @@ final class report_contract_test extends advanced_testcase {
         $this->assertStringNotContainsString('function reaction_event_condition(', $support);
         $this->assertStringNotContainsString('function optional_time_param(', $support);
         $this->assertStringNotContainsString('function duration_filter(', $support);
-        $this->assertStringNotContainsString('function videotrack_report_user_label(', $report);
-        $this->assertStringNotContainsString('function videotrack_report_tabs(', $report);
+        $this->assertStringNotContainsString('function videolearningtool_report_user_label(', $report);
+        $this->assertStringNotContainsString('function videolearningtool_report_tabs(', $report);
         $this->assertStringNotContainsString('$clusterize = function', $report);
         $this->assertStringNotContainsString(
             "\$reactionwhere = '(' . \$reactionwhere . ') AND isdeleted = 0'",
@@ -306,19 +310,19 @@ final class report_contract_test extends advanced_testcase {
             $report
         );
         $this->assertStringNotContainsString(
-            '$eventconditions = "videotrackid = :vtid AND isdeleted = 0',
+            '$eventconditions = "videolearningtoolid = :vtid AND isdeleted = 0',
             $report
         );
         $this->assertStringNotContainsString(
-            '$bookmarkconditions = "videotrackid = :bookmarkvtid AND isdeleted = 0',
+            '$bookmarkconditions = "videolearningtoolid = :bookmarkvtid AND isdeleted = 0',
             $report
         );
         $this->assertStringNotContainsString(
-            '"videotrackid = :vtid AND {$learnerwhere}",',
+            '"videolearningtoolid = :vtid AND {$learnerwhere}",',
             $report
         );
         $this->assertStringNotContainsString(
-            '$notewhere = "videotrackid = :vtid AND isdeleted = 0 AND notetype = \'note\'',
+            '$notewhere = "videolearningtoolid = :vtid AND isdeleted = 0 AND notetype = \'note\'',
             $report
         );
     }
@@ -350,7 +354,7 @@ final class report_contract_test extends advanced_testcase {
             $report
         );
         $this->assertStringContainsString(
-            "get_string('integrity:analytics_recording_disabled_controls', 'mod_videotrack'),\n" .
+            "get_string('integrity:analytics_recording_disabled_controls', 'mod_videolearningtool'),\n" .
                 "            'warning'",
             $integrityview
         );
@@ -358,7 +362,7 @@ final class report_contract_test extends advanced_testcase {
         $this->assertStringContainsString('final class report_timeline_view', $timelineview);
         $this->assertStringContainsString('final class report_summary_view', $summaryview);
         $this->assertStringContainsString('final class report_integrity_view', $integrityview);
-        $this->assertStringNotContainsString('function videotrack_report_render_analytics_heatmap(', $report);
-        $this->assertStringNotContainsString('function videotrack_report_render_analytics_retention(', $report);
+        $this->assertStringNotContainsString('function videolearningtool_report_render_analytics_heatmap(', $report);
+        $this->assertStringNotContainsString('function videolearningtool_report_render_analytics_retention(', $report);
     }
 }

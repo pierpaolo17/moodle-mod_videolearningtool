@@ -18,12 +18,12 @@ Start from the latest real ZIP supplied by the maintainer. Record its checksum a
 
 ## Distributed diagnostics
 
-Use `php mod/videotrack/cli/validate.php --json` as a repeatable release/install diagnostic and archive its output with the server-side test evidence. Re-run `php mod/videotrack/cli/benchmark_course_analytics.php --courseid=<id> --userid=<id>` when course Analytics SQL, learner/group scope or related indexes change. Both tools are intentionally read-only; see `21_CLI_DIAGNOSTICS.md` for options and interpretation.
+Use `php mod/videolearningtool/cli/validate.php --json` as a repeatable release/install diagnostic and archive its output with the server-side test evidence. Re-run `php mod/videolearningtool/cli/benchmark_course_analytics.php --courseid=<id> --userid=<id>` when course Analytics SQL, learner/group scope or related indexes change. Both tools are intentionally read-only; see `21_CLI_DIAGNOSTICS.md` for options and interpretation.
 
 ## Trust boundaries
 
 - The browser is not trusted for ownership, watched-position or completion decisions.
-- Every learner write service validates parameters, login, module context, `mod/videotrack:participate`, ownership and feature state.
+- Every learner write service validates parameters, login, module context, `mod/videolearningtool:participate`, ownership and feature state.
 - Private text is never copied into aggregate reports.
 - Browser focus and Picture-in-Picture controls are best effort; do not promise enforcement unavailable from a browser/provider.
 - Integrity signals are diagnostic and cannot independently prove cheating.

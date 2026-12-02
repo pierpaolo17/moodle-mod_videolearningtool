@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 use context;
 use stdClass;
@@ -22,7 +22,7 @@ use stdClass;
 /**
  * CSV export configuration and formatting helpers.
  *
- * @package   mod_videotrack
+ * @package   mod_videolearningtool
  * @copyright 2026 videotrack contributors
  * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -52,11 +52,11 @@ final class csv_export {
      */
     public static function delimiter_options(): array {
         return [
-            self::DELIMITER_COMMA => get_string('setting:csvdelimiter_comma', 'mod_videotrack'),
-            self::DELIMITER_SEMICOLON => get_string('setting:csvdelimiter_semicolon', 'mod_videotrack'),
-            self::DELIMITER_SECTION => get_string('setting:csvdelimiter_section', 'mod_videotrack'),
-            self::DELIMITER_HASH => get_string('setting:csvdelimiter_hash', 'mod_videotrack'),
-            self::DELIMITER_PIPE => get_string('setting:csvdelimiter_pipe', 'mod_videotrack'),
+            self::DELIMITER_COMMA => get_string('setting:csvdelimiter_comma', 'mod_videolearningtool'),
+            self::DELIMITER_SEMICOLON => get_string('setting:csvdelimiter_semicolon', 'mod_videolearningtool'),
+            self::DELIMITER_SECTION => get_string('setting:csvdelimiter_section', 'mod_videolearningtool'),
+            self::DELIMITER_HASH => get_string('setting:csvdelimiter_hash', 'mod_videolearningtool'),
+            self::DELIMITER_PIPE => get_string('setting:csvdelimiter_pipe', 'mod_videolearningtool'),
         ];
     }
 
@@ -67,7 +67,7 @@ final class csv_export {
      */
     public static function delimiter_options_with_inherit(): array {
         return [
-            self::DELIMITER_INHERIT => get_string('setting:csvdelimiter_inherit', 'mod_videotrack'),
+            self::DELIMITER_INHERIT => get_string('setting:csvdelimiter_inherit', 'mod_videolearningtool'),
             ...self::delimiter_options(),
         ];
     }
@@ -75,13 +75,13 @@ final class csv_export {
     /**
      * Resolves the actual one-character delimiter for an activity.
      *
-     * @param stdClass $videotrack Activity record.
+     * @param stdClass $videolearningtool Activity record.
      * @return string
      */
-    public static function delimiter(stdClass $videotrack): string {
-        $configured = (string)($videotrack->csvdelimiter ?? self::DELIMITER_INHERIT);
+    public static function delimiter(stdClass $videolearningtool): string {
+        $configured = (string)($videolearningtool->csvdelimiter ?? self::DELIMITER_INHERIT);
         if ($configured === '' || $configured === self::DELIMITER_INHERIT) {
-            $configured = (string)get_config('mod_videotrack', 'csvdelimiter');
+            $configured = (string)get_config('mod_videolearningtool', 'csvdelimiter');
         }
         return match ($configured) {
             self::DELIMITER_SEMICOLON => ';',
@@ -143,12 +143,12 @@ final class csv_export {
     /**
      * Resolves activity fields, applying Moodle identity permissions.
      *
-     * @param stdClass $videotrack Activity record.
+     * @param stdClass $videolearningtool Activity record.
      * @param context $context Module context.
      * @return string[]
      */
-    public static function activity_fields(stdClass $videotrack, context $context): array {
-        return csv_export_fields::activity_fields($videotrack, $context);
+    public static function activity_fields(stdClass $videolearningtool, context $context): array {
+        return csv_export_fields::activity_fields($videolearningtool, $context);
     }
 
     /**
@@ -202,17 +202,17 @@ final class csv_export {
      */
     public static function event_headers(bool $overall): array {
         $headers = [
-            get_string('report:csvcol_eventtype', 'mod_videotrack'),
-            get_string('report:reaction', 'mod_videotrack'),
-            get_string('report:csvcol_comment', 'mod_videotrack'),
-            get_string('report:timestamp', 'mod_videotrack'),
-            get_string('report:csvcol_firsttimestamp', 'mod_videotrack'),
-            get_string('report:csvcol_lasttimestamp', 'mod_videotrack'),
-            get_string('report:csvcol_count', 'mod_videotrack'),
+            get_string('report:csvcol_eventtype', 'mod_videolearningtool'),
+            get_string('report:reaction', 'mod_videolearningtool'),
+            get_string('report:csvcol_comment', 'mod_videolearningtool'),
+            get_string('report:timestamp', 'mod_videolearningtool'),
+            get_string('report:csvcol_firsttimestamp', 'mod_videolearningtool'),
+            get_string('report:csvcol_lasttimestamp', 'mod_videolearningtool'),
+            get_string('report:csvcol_count', 'mod_videolearningtool'),
         ];
         $headers[] = get_string(
             $overall ? 'report:students' : 'report:csvcol_created',
-            'mod_videotrack'
+            'mod_videolearningtool'
         );
         return $headers;
     }
@@ -232,7 +232,7 @@ final class csv_export {
      *
      * @param array $selected Selected optional fields.
      * @param stdClass $course Course record.
-     * @param stdClass $videotrack Activity record.
+     * @param stdClass $videolearningtool Activity record.
      * @param stdClass|null $user User record.
      * @param string $userlabel Fallback label when the user record is unavailable.
      * @param int $cmid Course module id, required for uploaded-video links.
@@ -242,7 +242,7 @@ final class csv_export {
     public static function identity_values(
         array $selected,
         stdClass $course,
-        stdClass $videotrack,
+        stdClass $videolearningtool,
         ?stdClass $user,
         string $userlabel,
         int $cmid,
@@ -251,7 +251,7 @@ final class csv_export {
         return csv_export_identity::identity_values(
             $selected,
             $course,
-            $videotrack,
+            $videolearningtool,
             $user,
             $userlabel,
             $cmid,

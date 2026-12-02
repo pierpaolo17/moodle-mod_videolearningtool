@@ -4,7 +4,7 @@
  * This module is intentionally independent from core/ajax so payload checks can
  * run before requests enter the retry/timeout path.
  *
- * @module mod_videotrack/core/api/validator
+ * @module mod_videolearningtool/core/api/validator
  */
 /* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-param-type, jsdoc/check-param-names, max-len, no-control-regex, complexity */
 define([], function() {
@@ -20,7 +20,7 @@ define([], function() {
     // optional metadata while rejecting accidental blobs.
     var AJAX_MAX_STRING_ARG_LENGTH = 10000;
 
-    // Videotrack web service arguments are shallow records. A depth of four is
+    // Video Learning Tool web service arguments are shallow records. A depth of four is
     // enough for current payloads and prevents recursive structures from making
     // client validation expensive.
     var AJAX_MAX_ARG_DEPTH = 4;
@@ -33,17 +33,17 @@ define([], function() {
     // key length keeps validation cost predictable before core/ajax is called.
     var AJAX_MAX_OBJECT_KEYS = 50;
     var AJAX_MAX_OBJECT_KEY_LENGTH = 64;
-    var METHOD_PREFIX = 'mod_videotrack_';
+    var METHOD_PREFIX = 'mod_videolearningtool_';
     var ALLOWED_METHODS = {
-        mod_videotrack_save_integrity_event: true,
-        mod_videotrack_start_playback: true,
-        mod_videotrack_save_segment: true,
-        mod_videotrack_save_reaction: true,
-        mod_videotrack_delete_reaction: true,
-        mod_videotrack_save_note: true,
-        mod_videotrack_delete_note: true,
-        mod_videotrack_save_bookmark: true,
-        mod_videotrack_delete_bookmark: true
+        mod_videolearningtool_save_integrity_event: true,
+        mod_videolearningtool_start_playback: true,
+        mod_videolearningtool_save_segment: true,
+        mod_videolearningtool_save_reaction: true,
+        mod_videolearningtool_delete_reaction: true,
+        mod_videolearningtool_save_note: true,
+        mod_videolearningtool_delete_note: true,
+        mod_videolearningtool_save_bookmark: true,
+        mod_videolearningtool_delete_bookmark: true
     };
 
     /**
@@ -54,7 +54,7 @@ define([], function() {
      */
     function normaliseMethodName(methodname) {
         var name = String(methodname || '');
-        if (name.indexOf(METHOD_PREFIX) !== 0 || !/^mod_videotrack_[a-z0-9_]+$/.test(name) || !ALLOWED_METHODS[name]) {
+        if (name.indexOf(METHOD_PREFIX) !== 0 || !/^mod_videolearningtool_[a-z0-9_]+$/.test(name) || !ALLOWED_METHODS[name]) {
             var error = new Error('invalid-method');
             error.methodname = name || methodname;
             throw error;
@@ -184,48 +184,48 @@ define([], function() {
             throw createValidationError('payload-too-large', methodname, 'payload-size');
         }
 
-        if (methodname === 'mod_videotrack_start_playback') {
+        if (methodname === 'mod_videolearningtool_start_playback') {
             if (!hasNonNegativeNumber(args, 'cmid') || String(args.sessionid || '').length === 0 ||
                     String(args.requestid || '').length === 0 || !hasNonNegativeNumber(args, 'videotime')) {
                 throw createValidationError('invalid-args', methodname, 'playback-start-required-fields');
             }
-        } else if (methodname === 'mod_videotrack_save_integrity_event') {
+        } else if (methodname === 'mod_videolearningtool_save_integrity_event') {
             if (!hasNonNegativeNumber(args, 'cmid') || String(args.sessionid || '').length === 0 ||
                     typeof args.eventtype !== 'string' || args.eventtype.length === 0 ||
                     !hasNonNegativeNumber(args, 'videotime')) {
                 throw createValidationError('invalid-args', methodname, 'integrity-required-fields');
             }
-        } else if (methodname === 'mod_videotrack_save_segment') {
+        } else if (methodname === 'mod_videolearningtool_save_segment') {
             if (!hasNonNegativeNumber(args, 'cmid') || String(args.sessionid || '').length === 0 || String(args.requestid || '').length === 0 ||
                     !hasNonNegativeNumber(args, 'videotimestart') || !hasNonNegativeNumber(args, 'videotimeend') ||
                     !hasNonNegativeNumber(args, 'wallclockstart') || !hasNonNegativeNumber(args, 'wallclockend') ||
                     !hasNonNegativeNumber(args, 'durationseconds')) {
                 throw createValidationError('invalid-args', methodname, 'segment-required-fields');
             }
-        } else if (methodname === 'mod_videotrack_save_reaction') {
+        } else if (methodname === 'mod_videolearningtool_save_reaction') {
             if (!hasNonNegativeNumber(args, 'cmid') || String(args.sessionid || '').length === 0 ||
                     !hasNonNegativeNumber(args, 'videotime') || !hasNonNegativeNumber(args, 'reactionid')) {
                 throw createValidationError('invalid-args', methodname, 'reaction-required-fields');
             }
-        } else if (methodname === 'mod_videotrack_delete_reaction') {
+        } else if (methodname === 'mod_videolearningtool_delete_reaction') {
             if (!hasNonNegativeNumber(args, 'cmid') || !hasNonNegativeNumber(args, 'reactioneventid')) {
                 throw createValidationError('invalid-args', methodname, 'delete-reaction-required-fields');
             }
-        } else if (methodname === 'mod_videotrack_save_note') {
+        } else if (methodname === 'mod_videolearningtool_save_note') {
             if (!hasNonNegativeNumber(args, 'cmid') || String(args.sessionid || '').length === 0 ||
                     !hasNonNegativeNumber(args, 'videotime') || typeof args.notetext !== 'string') {
                 throw createValidationError('invalid-args', methodname, 'note-required-fields');
             }
-        } else if (methodname === 'mod_videotrack_delete_note') {
+        } else if (methodname === 'mod_videolearningtool_delete_note') {
             if (!hasNonNegativeNumber(args, 'cmid') || !hasNonNegativeNumber(args, 'noteeventid')) {
                 throw createValidationError('invalid-args', methodname, 'delete-note-required-fields');
             }
-        } else if (methodname === 'mod_videotrack_save_bookmark') {
+        } else if (methodname === 'mod_videolearningtool_save_bookmark') {
             if (!hasNonNegativeNumber(args, 'cmid') || String(args.sessionid || '').length === 0 ||
                     !hasNonNegativeNumber(args, 'videotime') || typeof args.label !== 'string') {
                 throw createValidationError('invalid-args', methodname, 'bookmark-required-fields');
             }
-        } else if (methodname === 'mod_videotrack_delete_bookmark') {
+        } else if (methodname === 'mod_videolearningtool_delete_bookmark') {
             if (!hasNonNegativeNumber(args, 'cmid') || !hasNonNegativeNumber(args, 'bookmarkeventid')) {
                 throw createValidationError('invalid-args', methodname, 'delete-bookmark-required-fields');
             }

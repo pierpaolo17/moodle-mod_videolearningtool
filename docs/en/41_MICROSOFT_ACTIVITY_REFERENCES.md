@@ -1,6 +1,6 @@
 # Microsoft activity references
 
-VideoTrack **1.7.271** (`2026112401`) prepares an optional stable Microsoft target in an
+Video Learning Tool **1.7.271** (`2026112401`) prepares an optional stable Microsoft target in an
 activity. Microsoft is still unavailable as a tracked player source. HTTPS/OAuth,
 real tenant permissions, browser events and learner progress need live acceptance.
 The active HTML5, YouTube or Vimeo video remains the playable source.
@@ -21,7 +21,7 @@ A reference has exactly these scalar fields:
 The positive issuer must name the site's selected, existing, enabled Microsoft core
 OAuth service. Drive/item ids use the existing bounded opaque-id grammar. URLs,
 paths, temporary preview addresses, secrets and additional fields are rejected.
-Storage is canonical JSON in nullable `videotrack.microsoftreference`; the 4096-byte
+Storage is canonical JSON in nullable `videolearningtool.microsoftreference`; the 4096-byte
 input bound and strict types apply before the activity write. An unchanged reference
 survives a service configuration change; sparse callbacks preserve the previous field.
 An authorised editor can clear even an obsolete reference without restoring the service.

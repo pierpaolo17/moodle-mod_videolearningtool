@@ -117,17 +117,17 @@ Ogni adapter deve fornire tempo corrente, durata, play/pausa, seek, velocità e 
 
 ## Modello dati
 
-- `videotrack`: configurazione attività.
-- `videotrack_seg`: segmenti di visione append-only.
-- `videotrack_state`: intervalli uniti, progresso e completamento per utente/attività.
-- `videotrack_react`: definizioni delle reazioni configurate.
-- `videotrack_reactev`: reazioni standard, note personali e segnalibri privati distinti da `notetype`.
-- `videotrack_integrity`: segnali diagnostici limitati.
-- `videotrack_acknowledge`: conferme versionate e fotografia del progresso.
+- `videolearningtool`: configurazione attività.
+- `videolearningtool_seg`: segmenti di visione append-only.
+- `videolearningtool_state`: intervalli uniti, progresso e completamento per utente/attività.
+- `videolearningtool_react`: definizioni delle reazioni configurate.
+- `videolearningtool_reactev`: reazioni standard, note personali e segnalibri privati distinti da `notetype`.
+- `videolearningtool_integrity`: segnali diagnostici limitati.
+- `videolearningtool_acknowledge`: conferme versionate e fotografia del progresso.
 
 Il codice ordinario di presentazione e partecipazione legge le definizioni di reazione attive tramite
-`videotrack_get_reactions()`. Le operazioni lifecycle che devono preservare i riferimenti degli eventi storici usano
-il contratto esplicito `videotrack_get_all_reactions()`, che restituisce anche le definizioni soft-deleted. I due
+`videolearningtool_get_reactions()`. Le operazioni lifecycle che devono preservare i riferimenti degli eventi storici usano
+il contratto esplicito `videolearningtool_get_all_reactions()`, che restituisce anche le definizioni soft-deleted. I due
 scope sono API separate invece di modalità booleane della stessa funzione, quindi ogni chiamante dichiara il proprio
 intento di conservazione dei dati.
 
@@ -138,15 +138,15 @@ seleziona il contratto di compatibilità soltanto quando esiste la sorgente sott
 
 ## Identità e scope
 
-Contesto modulo e capability Moodle sono autorevoli. `mod/videotrack:participate` identifica esplicitamente gli utenti per cui possono essere scritti telemetria learner e strumenti personali; l’accesso ai report è indipendente. La visibilità dei gruppi usa la modalità effettiva dell’attività. Gli Analytics tra corsi rivalutano partecipazione, report e gruppi per ogni attività e identificano lo stesso video tramite ID provider, content hash del file caricato o URL esterno canonico. `analytics_scope` possiede i contratti pubblici stabili per identità e gruppi, mentre `analytics_scope_matcher` possiede SQL dei candidati, predicati specifici della sorgente, filtro degli URL esterni canonici, controllo capability report per modulo, fallback dell’istanza corrente e ordinamento deterministico con l’attività corrente per prima. L'identità URL esterna espone un solo contratto pubblico; normalizzatori privati per authority, percorso e query rendono esplicite le regole per porte predefinite, separatori, frammenti e ordine della query.
+Contesto modulo e capability Moodle sono autorevoli. `mod/videolearningtool:participate` identifica esplicitamente gli utenti per cui possono essere scritti telemetria learner e strumenti personali; l’accesso ai report è indipendente. La visibilità dei gruppi usa la modalità effettiva dell’attività. Gli Analytics tra corsi rivalutano partecipazione, report e gruppi per ogni attività e identificano lo stesso video tramite ID provider, content hash del file caricato o URL esterno canonico. `analytics_scope` possiede i contratti pubblici stabili per identità e gruppi, mentre `analytics_scope_matcher` possiede SQL dei candidati, predicati specifici della sorgente, filtro degli URL esterni canonici, controllo capability report per modulo, fallback dell’istanza corrente e ordinamento deterministico con l’attività corrente per prima. L'identità URL esterna espone un solo contratto pubblico; normalizzatori privati per authority, percorso e query rendono esplicite le regole per porte predefinite, separatori, frammenti e ordine della query.
 
 ## Confine di fiducia del registro di riproduzione
 
-Un evento PLAY del provider apre un handshake server a credito zero tramite `mod_videotrack_start_playback`. Le richieste segmento maturano poi credito cumulativo soltanto dal tempo server trascorso a una velocità consentita. Ogni richiesta possiede un identificativo persistente di idempotenza protetto da indice univoco; i retry riutilizzano il risultato memorizzato senza inserire un nuovo segmento grezzo. `intervaljson` resta una rappresentazione di trasporto limitata, mentre la copertura unica esatta viene ricalcolata dalle righe validate al raggiungimento del limite.
+Un evento PLAY del provider apre un handshake server a credito zero tramite `mod_videolearningtool_start_playback`. Le richieste segmento maturano poi credito cumulativo soltanto dal tempo server trascorso a una velocità consentita. Ogni richiesta possiede un identificativo persistente di idempotenza protetto da indice univoco; i retry riutilizzano il risultato memorizzato senza inserire un nuovo segmento grezzo. `intervaljson` resta una rappresentazione di trasporto limitata, mentre la copertura unica esatta viene ricalcolata dalle righe validate al raggiungimento del limite.
 
 ## Architettura privacy
 
-La raccolta è subordinata alle funzioni abilitate. Gli Analytics di istanza espongono aggregati esatti soltanto a chi possiede l’accesso ai report individuali entro capability e scope gruppi Moodle; chi dispone del solo accesso aggregato mantiene la soglia minima configurata. Le dashboard separate di corso e docente mantengono il proprio comportamento capability/privacy in attesa della revisione dedicata. Le etichette dei segnalibri sono visibili solo al proprietario. Il testo delle note personali è visibile al proprietario e può essere consultato/esportato dai docenti autorizzati quando le note sono abilitate; il testo è escluso dagli Analytics aggregati. L’export Privacy elabora collezioni grandi in blocchi limitati. Cancellazione e retention pianificata eliminano i record personali invece di conservare pseudonimi deterministici. `videotrack_state` è un dato personale derivato e viene ricostruito soltanto dai segmenti validati e dagli input di completamento ancora conservati. Il backup con dati utente esclude record scaduti e stato derivato; il restore applica la retention del sito destinazione e ricostruisce lo stato dopo il ripristino del completamento Moodle. I file di configurazione dell’attività vengono eliminati dal normale ciclo di vita del modulo, non dalla cancellazione dei dati learner.
+La raccolta è subordinata alle funzioni abilitate. Gli Analytics di istanza espongono aggregati esatti soltanto a chi possiede l’accesso ai report individuali entro capability e scope gruppi Moodle; chi dispone del solo accesso aggregato mantiene la soglia minima configurata. Le dashboard separate di corso e docente mantengono il proprio comportamento capability/privacy in attesa della revisione dedicata. Le etichette dei segnalibri sono visibili solo al proprietario. Il testo delle note personali è visibile al proprietario e può essere consultato/esportato dai docenti autorizzati quando le note sono abilitate; il testo è escluso dagli Analytics aggregati. L’export Privacy elabora collezioni grandi in blocchi limitati. Cancellazione e retention pianificata eliminano i record personali invece di conservare pseudonimi deterministici. `videolearningtool_state` è un dato personale derivato e viene ricostruito soltanto dai segmenti validati e dagli input di completamento ancora conservati. Il backup con dati utente esclude record scaduti e stato derivato; il restore applica la retention del sito destinazione e ricostruisce lo stato dopo il ripristino del completamento Moodle. I file di configurazione dell’attività vengono eliminati dal normale ciclo di vita del modulo, non dalla cancellazione dei dati learner.
 
 ## Architettura accessibile
 

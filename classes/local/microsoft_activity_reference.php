@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 use core\oauth2\api;
 
@@ -24,7 +24,7 @@ use core\oauth2\api;
  * Binding zero means that a restored identity needs an explicit local association.
  * No method acquires an OAuth client, requests media or grants provider access.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -35,7 +35,7 @@ final class microsoft_activity_reference {
      * The returned fields are trusted form context, never request-selected resource ids.
      * No OAuth client, provider request, configuration write or data repair is started.
      *
-     * @param int $cmid VideoTrack course-module id, not an activity instance id.
+     * @param int $cmid Video Learning Tool course-module id, not an activity instance id.
      * @return array Current activity name and possibly empty or stale saved reference.
      */
     public static function diagnostic_context(int $cmid): array {
@@ -43,11 +43,11 @@ final class microsoft_activity_reference {
 
         require_capability('moodle/site:config', \context_system::instance());
         if ($cmid <= 0) {
-            throw new \invalid_parameter_exception('A VideoTrack course module is required.');
+            throw new \invalid_parameter_exception('A Video Learning Tool course module is required.');
         }
-        $cm = get_coursemodule_from_id('videotrack', $cmid, 0, false, MUST_EXIST);
+        $cm = get_coursemodule_from_id('videolearningtool', $cmid, 0, false, MUST_EXIST);
         require_capability('moodle/course:manageactivities', \context_course::instance((int)$cm->course));
-        $activity = $DB->get_record('videotrack', ['id' => $cm->instance, 'course' => $cm->course], '*', MUST_EXIST);
+        $activity = $DB->get_record('videolearningtool', ['id' => $cm->instance, 'course' => $cm->course], '*', MUST_EXIST);
         return ['activityname' => (string)$activity->name, 'activityreference' => (string)($activity->microsoftreference ?? '')];
     }
 
@@ -194,7 +194,7 @@ final class microsoft_activity_reference {
      * @return int Enabled selected Microsoft issuer, or zero if unavailable.
      */
     private static function selected_issuer(): int {
-        $issuerid = (int)get_config('mod_videotrack', 'microsoftissuerid');
+        $issuerid = (int)get_config('mod_videolearningtool', 'microsoftissuerid');
         if ($issuerid <= 0) {
             return 0;
         }

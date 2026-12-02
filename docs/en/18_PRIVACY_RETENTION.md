@@ -6,11 +6,11 @@ The root `PRIVACY.md` is the user-facing summary. This document describes the cu
 
 | Table/area | Personal data | Purpose |
 |---|---|---|
-| `videotrack_seg` | User, session, media intervals, rate, timestamps, validation outcome | Watched evidence and audit. |
-| `videotrack_state` | User, merged intervals, position, percentage, completion | Derived efficient state. |
-| `videotrack_reactev` | User, reaction/note/bookmark, private text, media time | Study interactions and completion. |
-| `videotrack_integrity` | User, bounded diagnostic type, session/time | Optional integrity diagnostics. |
-| `videotrack_acknowledge` | User, statement hash/version, viewed snapshot, confirmation time | Versioned acknowledgement. |
+| `videolearningtool_seg` | User, session, media intervals, rate, timestamps, validation outcome | Watched evidence and audit. |
+| `videolearningtool_state` | User, merged intervals, position, percentage, completion | Derived efficient state. |
+| `videolearningtool_reactev` | User, reaction/note/bookmark, private text, media time | Study interactions and completion. |
+| `videolearningtool_integrity` | User, bounded diagnostic type, session/time | Optional integrity diagnostics. |
+| `videolearningtool_acknowledge` | User, statement hash/version, viewed snapshot, confirmation time | Versioned acknowledgement. |
 | Moodle files | Uploaded video, VTT, poster and reaction icons in module context | Activity content. |
 
 Configured activity data and reaction definitions are not learner-owned records, though teacher-authored text may
@@ -64,8 +64,8 @@ and must all remove or recompute the same data families consistently.
 
 Privacy metadata distinguishes diagnostic playback-segment timestamps (bounded browser values), server-time
 playback-start rows and the authoritative server-credit ledger. Exporting a segment timestamp does not
-certify it as authoritative server-time evidence. The stored `videotrack_state.iscompleted` value describes
-the custom VideoTrack rule, not all Moodle activity-completion requirements. These descriptions change no
+certify it as authoritative server-time evidence. The stored `videolearningtool_state.iscompleted` value describes
+the custom Video Learning Tool rule, not all Moodle activity-completion requirements. These descriptions change no
 export payload, retention/deletion policy or stored value.
 
 ## Post-restore task regression

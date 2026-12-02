@@ -1,22 +1,22 @@
 /**
- * Shared player UI helpers for mod_videotrack AMD player modules.
+ * Shared player UI helpers for mod_videolearningtool AMD player modules.
  *
  * This module contains helper functions used by the HTML5, YouTube and Vimeo
  * player entrypoints. It intentionally avoids player-API-specific code.
  *
- * @module mod_videotrack/core/player
+ * @module mod_videolearningtool/core/player
  */
 /* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-param-type, jsdoc/check-param-names, max-len, no-control-regex, promise/always-return, promise/no-nesting, promise/catch-or-return, no-throw-literal, promise/no-return-wrap, complexity */
 define([
-    'mod_videotrack/core/session',
-    'mod_videotrack/core/player/intervalbar',
-    'mod_videotrack/core/player/resume',
-    'mod_videotrack/core/player/poster',
-    'mod_videotrack/core/player/status',
-    'mod_videotrack/core/player/notes',
-    'mod_videotrack/core/player/bookmarks',
-    'mod_videotrack/core/player/reactions',
-    'mod_videotrack/core/player/progress'
+    'mod_videolearningtool/core/session',
+    'mod_videolearningtool/core/player/intervalbar',
+    'mod_videolearningtool/core/player/resume',
+    'mod_videolearningtool/core/player/poster',
+    'mod_videolearningtool/core/player/status',
+    'mod_videolearningtool/core/player/notes',
+    'mod_videolearningtool/core/player/bookmarks',
+    'mod_videolearningtool/core/player/reactions',
+    'mod_videolearningtool/core/player/progress'
 ], function(Session, IntervalBar, Resume, Poster, PlayerStatus, PlayerNotes, PlayerBookmarks, PlayerReactions, PlayerProgress) {
     'use strict';
 

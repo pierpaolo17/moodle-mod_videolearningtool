@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 use context_module;
 use stdClass;
@@ -22,34 +22,34 @@ use stdClass;
 /**
  * Finds capability-safe Analytics scopes that share one technical video identity.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class analytics_scope_matcher {
     /**
-     * Returns matching VideoTrack activities for which the user can view reports.
+     * Returns matching Video Learning Tool activities for which the user can view reports.
      *
-     * @param stdClass $videotrack Current activity record.
+     * @param stdClass $videolearningtool Current activity record.
      * @param stdClass $cm Current course-module record.
      * @param int $userid User whose report capability must be checked.
-     * @return array Accessible activity records, keyed by VideoTrack instance id.
+     * @return array Accessible activity records, keyed by Video Learning Tool instance id.
      */
     public static function matching_accessible_instances(
-        stdClass $videotrack,
+        stdClass $videolearningtool,
         stdClass $cm,
         int $userid
     ): array {
-        $identity = analytics_scope::technical_identity($videotrack, (int)$cm->id);
-        $current = self::get_instance_record((int)$videotrack->id);
+        $identity = analytics_scope::technical_identity($videolearningtool, (int)$cm->id);
+        $current = self::get_instance_record((int)$videolearningtool->id);
         if (!$identity || !$current) {
             return $current ? [(int)$current->id => $current] : [];
         }
 
-        $candidates = self::matching_candidates((string)$videotrack->videosource, $identity);
+        $candidates = self::matching_candidates((string)$videolearningtool->videosource, $identity);
         $accessible = self::accessible_candidates($candidates, $userid);
-        self::include_accessible_current($accessible, $current, $videotrack, $cm, $userid);
-        self::sort_current_first($accessible, (int)$videotrack->id);
+        self::include_accessible_current($accessible, $current, $videolearningtool, $cm, $userid);
+        self::sort_current_first($accessible, (int)$videolearningtool->id);
         return $accessible;
     }
 
@@ -73,7 +73,7 @@ final class analytics_scope_matcher {
                                cm.id AS cmid, cm.groupmode, cm.groupingid,
                                c.fullname AS coursefullname, c.groupmode AS coursegroupmode,
                                c.groupmodeforce
-                  FROM {videotrack} vt
+                  FROM {videolearningtool} vt
                   JOIN {course_modules} cm ON cm.instance = vt.id
                   JOIN {modules} m ON m.id = cm.module AND m.name = :modname
                   JOIN {course} c ON c.id = vt.course
@@ -93,7 +93,7 @@ final class analytics_scope_matcher {
      * @return array Join SQL, predicate SQL and named parameters.
      */
     private static function candidate_query_parts(string $source, string $identitykey): array {
-        $params = ['modname' => 'videotrack', 'source' => $source];
+        $params = ['modname' => 'videolearningtool', 'source' => $source];
         $joins = '';
         $where = 'vt.videosource = :source';
 
@@ -114,7 +114,7 @@ final class analytics_scope_matcher {
             $where .= ' AND vf.contenthash = :contenthash';
             $params += [
                 'modulecontext' => \core\context\module::LEVEL,
-                'filecomponent' => 'mod_videotrack',
+                'filecomponent' => 'mod_videolearningtool',
                 'filearea' => 'videocontent',
                 'directoryfilename' => '.',
                 'contenthash' => $identitykey,
@@ -166,7 +166,7 @@ final class analytics_scope_matcher {
      *
      * @param array $accessible Accessible records, updated in place.
      * @param stdClass $current Complete current-instance record.
-     * @param stdClass $videotrack Current activity record.
+     * @param stdClass $videolearningtool Current activity record.
      * @param stdClass $cm Current course-module record.
      * @param int $userid Report viewer id.
      * @return void
@@ -174,11 +174,11 @@ final class analytics_scope_matcher {
     private static function include_accessible_current(
         array &$accessible,
         stdClass $current,
-        stdClass $videotrack,
+        stdClass $videolearningtool,
         stdClass $cm,
         int $userid
     ): void {
-        if (isset($accessible[(int)$videotrack->id])) {
+        if (isset($accessible[(int)$videolearningtool->id])) {
             return;
         }
         $currentcontext = context_module::instance((int)$cm->id, IGNORE_MISSING);
@@ -193,7 +193,7 @@ final class analytics_scope_matcher {
      * Sorts the current activity first, followed by course, activity name and id.
      *
      * @param array $accessible Accessible records, sorted in place.
-     * @param int $currentid Current VideoTrack instance id.
+     * @param int $currentid Current Video Learning Tool instance id.
      * @return void
      */
     private static function sort_current_first(array &$accessible, int $currentid): void {
@@ -208,7 +208,7 @@ final class analytics_scope_matcher {
     /**
      * Loads one instance together with course-module fields needed by Analytics.
      *
-     * @param int $instanceid VideoTrack instance id.
+     * @param int $instanceid Video Learning Tool instance id.
      * @return stdClass|null Scope record.
      */
     private static function get_instance_record(int $instanceid): ?stdClass {
@@ -223,12 +223,12 @@ final class analytics_scope_matcher {
                        cm.id AS cmid, cm.groupmode, cm.groupingid,
                        c.fullname AS coursefullname, c.groupmode AS coursegroupmode,
                        c.groupmodeforce
-                  FROM {videotrack} vt
+                  FROM {videolearningtool} vt
                   JOIN {course_modules} cm ON cm.instance = vt.id
                   JOIN {modules} m ON m.id = cm.module AND m.name = :modname
                   JOIN {course} c ON c.id = vt.course
                  WHERE vt.id = :instanceid
                    AND cm.deletioninprogress = 0";
-        return $DB->get_record_sql($sql, ['modname' => 'videotrack', 'instanceid' => $instanceid]) ?: null;
+        return $DB->get_record_sql($sql, ['modname' => 'videolearningtool', 'instanceid' => $instanceid]) ?: null;
     }
 }

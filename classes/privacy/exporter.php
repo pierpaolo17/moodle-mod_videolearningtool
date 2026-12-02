@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\privacy;
+namespace mod_videolearningtool\privacy;
 
 use core_privacy\local\request\approved_contextlist;
 use core_privacy\local\request\transform;
@@ -24,7 +24,7 @@ use core_privacy\local\request\writer;
 /**
  * Streams approved user records into the Moodle privacy export.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later.
  */
@@ -72,7 +72,7 @@ final class exporter {
     private static function export_state(int $cmid, int $userid, content_writer $writer): void {
         global $DB;
 
-        $state = $DB->get_record('videotrack_state', [
+        $state = $DB->get_record('videolearningtool_state', [
             'cmid'   => $cmid,
             'userid' => $userid,
         ]);
@@ -85,11 +85,11 @@ final class exporter {
             $state->iscompleted  = transform::yesno((bool)$state->iscompleted);
             $state->intervaljson = self::format_intervals($state->intervaljson);
             if (!empty($state->videoid)) {
-                $state->videoid = get_string('privacy:videoid_export_note', 'mod_videotrack', $state->videoid);
+                $state->videoid = get_string('privacy:videoid_export_note', 'mod_videolearningtool', $state->videoid);
             }
             unset(
                 $state->id,
-                $state->videotrackid,
+                $state->videolearningtoolid,
                 $state->courseid,
                 $state->cmid,
                 $state->userid,
@@ -99,8 +99,8 @@ final class exporter {
         if ($state) {
             $writer->export_data(
                 [
-                    get_string('watch', 'mod_videotrack'),
-                    get_string('privacy:state', 'mod_videotrack'),
+                    get_string('watch', 'mod_videolearningtool'),
+                    get_string('privacy:state', 'mod_videolearningtool'),
                 ],
                 (object)['state' => $state]
             );
@@ -131,12 +131,12 @@ final class exporter {
                 }
                 return $readable
                     ? implode(', ', $readable)
-                    : get_string('privacy:intervals_none', 'mod_videotrack');
+                    : get_string('privacy:intervals_none', 'mod_videolearningtool');
             } else {
-                return get_string('privacy:intervals_unavailable', 'mod_videotrack');
+                return get_string('privacy:intervals_unavailable', 'mod_videolearningtool');
             }
         } else {
-            return get_string('privacy:intervals_none', 'mod_videotrack');
+            return get_string('privacy:intervals_none', 'mod_videolearningtool');
         }
     }
 
@@ -160,7 +160,7 @@ final class exporter {
     private static function export_segments(int $cmid, int $userid, content_writer $writer): void {
         global $DB;
 
-        $segmentrs = $DB->get_recordset('videotrack_seg', [
+        $segmentrs = $DB->get_recordset('videolearningtool_seg', [
             'cmid'   => $cmid,
             'userid' => $userid,
         ], 'timecreated ASC');
@@ -171,11 +171,11 @@ final class exporter {
             $segment->wallclockstart = transform::datetime($segment->wallclockstart);
             $segment->wallclockend   = transform::datetime($segment->wallclockend);
             if (!empty($segment->videoid)) {
-                $segment->videoid = get_string('privacy:videoid_export_note', 'mod_videotrack', $segment->videoid);
+                $segment->videoid = get_string('privacy:videoid_export_note', 'mod_videolearningtool', $segment->videoid);
             }
             unset(
                 $segment->id,
-                $segment->videotrackid,
+                $segment->videolearningtoolid,
                 $segment->courseid,
                 $segment->cmid,
                 $segment->userid,
@@ -185,8 +185,8 @@ final class exporter {
             if (count($segments) >= 500) {
                 $writer->export_data(
                     [
-                        get_string('watch', 'mod_videotrack'),
-                        get_string('privacy:segmentschunk', 'mod_videotrack', $chunk),
+                        get_string('watch', 'mod_videolearningtool'),
+                        get_string('privacy:segmentschunk', 'mod_videolearningtool', $chunk),
                     ],
                     (object)['segments' => $segments]
                 );
@@ -198,8 +198,8 @@ final class exporter {
         if (!empty($segments)) {
             $writer->export_data(
                 [
-                    get_string('watch', 'mod_videotrack'),
-                    get_string('privacy:segmentschunk', 'mod_videotrack', $chunk),
+                    get_string('watch', 'mod_videolearningtool'),
+                    get_string('privacy:segmentschunk', 'mod_videolearningtool', $chunk),
                 ],
                 (object)['segments' => $segments]
             );
@@ -216,7 +216,7 @@ final class exporter {
     private static function export_integrity(int $cmid, int $userid, content_writer $writer): void {
         global $DB;
 
-        $integrityrs = $DB->get_recordset('videotrack_integrity', [
+        $integrityrs = $DB->get_recordset('videolearningtool_integrity', [
             'cmid' => $cmid,
             'userid' => $userid,
         ], 'timecreated ASC', 'id, eventtype, videotime, timecreated');
@@ -224,8 +224,8 @@ final class exporter {
         $integritychunk = 1;
         foreach ($integrityrs as $integrityevent) {
             $integrityevent->eventtype = get_string(
-                \mod_videotrack\local\integrity::label_string((string)$integrityevent->eventtype),
-                'mod_videotrack'
+                \mod_videolearningtool\local\integrity::label_string((string)$integrityevent->eventtype),
+                'mod_videolearningtool'
             );
             $integrityevent->videotime = self::format_interval_second((float)$integrityevent->videotime);
             $integrityevent->timecreated = transform::datetime((int)$integrityevent->timecreated);
@@ -233,8 +233,8 @@ final class exporter {
             if (count($integrityevents) >= 500) {
                 $writer->export_data(
                     [
-                        get_string('integrity:reporttitle', 'mod_videotrack'),
-                        get_string('privacy:integritychunk', 'mod_videotrack', $integritychunk),
+                        get_string('integrity:reporttitle', 'mod_videolearningtool'),
+                        get_string('privacy:integritychunk', 'mod_videolearningtool', $integritychunk),
                     ],
                     (object)['signals' => $integrityevents]
                 );
@@ -246,8 +246,8 @@ final class exporter {
         if ($integrityevents) {
             $writer->export_data(
                 [
-                    get_string('integrity:reporttitle', 'mod_videotrack'),
-                    get_string('privacy:integritychunk', 'mod_videotrack', $integritychunk),
+                    get_string('integrity:reporttitle', 'mod_videolearningtool'),
+                    get_string('privacy:integritychunk', 'mod_videolearningtool', $integritychunk),
                 ],
                 (object)['signals' => $integrityevents]
             );
@@ -264,7 +264,7 @@ final class exporter {
     private static function export_acknowledgements(int $cmid, int $userid, content_writer $writer): void {
         global $DB;
 
-        $acknowledgements = $DB->get_records('videotrack_acknowledge', [
+        $acknowledgements = $DB->get_records('videolearningtool_acknowledge', [
             'cmid' => $cmid,
             'userid' => $userid,
         ], 'timeconfirmed ASC', 'id, statementhash, instanceversion, viewedseconds, viewedpercent, timeconfirmed');
@@ -273,7 +273,7 @@ final class exporter {
         }
         if ($acknowledgements) {
             $writer->export_data(
-                [get_string('acknowledgement:privacyexport', 'mod_videotrack')],
+                [get_string('acknowledgement:privacyexport', 'mod_videolearningtool')],
                 (object)['confirmations' => array_values($acknowledgements)]
             );
         }

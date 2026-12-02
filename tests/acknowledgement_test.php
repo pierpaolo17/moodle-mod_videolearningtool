@@ -14,17 +14,17 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use advanced_testcase;
-use mod_videotrack\local\acknowledgement;
-use mod_videotrack\local\acknowledgement_analytics;
+use mod_videolearningtool\local\acknowledgement;
+use mod_videolearningtool\local\acknowledgement_analytics;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for versioned learner acknowledgement helpers.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -69,8 +69,8 @@ final class acknowledgement_test extends advanced_testcase {
             'acknowledgementtiming' => acknowledgement::TIMING_ANYTIME,
         ];
         $userid = 92002;
-        $recordid = $DB->insert_record('videotrack_acknowledge', (object)[
-            'videotrackid' => $instance->id,
+        $recordid = $DB->insert_record('videolearningtool_acknowledge', (object)[
+            'videolearningtoolid' => $instance->id,
             'courseid' => 1,
             'cmid' => 1,
             'userid' => $userid,

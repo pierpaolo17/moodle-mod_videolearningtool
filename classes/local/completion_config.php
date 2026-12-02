@@ -14,15 +14,15 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 use context_module;
 use stdClass;
 
 /**
- * Canonical helpers for VideoTrack custom completion configuration.
+ * Canonical helpers for Video Learning Tool custom completion configuration.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -33,14 +33,14 @@ final class completion_config {
     /**
      * Returns active reaction ids explicitly required for completion.
      *
-     * @param int $videotrackid Activity instance id.
+     * @param int $videolearningtoolid Activity instance id.
      * @return int[] Sorted reaction ids.
      */
-    public static function required_reaction_ids(int $videotrackid): array {
+    public static function required_reaction_ids(int $videolearningtoolid): array {
         global $DB;
 
-        $records = $DB->get_records('videotrack_react', [
-            'videotrackid' => $videotrackid,
+        $records = $DB->get_records('videolearningtool_react', [
+            'videolearningtoolid' => $videolearningtoolid,
             'requiredforcompletion' => 1,
             'isdeleted' => 0,
         ], 'sortorder ASC, id ASC', 'id');
@@ -54,29 +54,29 @@ final class completion_config {
      * Disabled reactions contribute no checks. The all-types rule reads only active
      * definitions and is omitted when no active reaction types exist.
      *
-     * @param stdClass $videotrack Activity instance.
+     * @param stdClass $videolearningtool Activity instance.
      * @param array $reactionsummary Distinct reaction counts and ids for this learner.
      * @param array $requiredreactionids Individually required reaction ids.
      * @return array Individual active reaction checks in their original order.
      */
     public static function reaction_checks(
-        stdClass $videotrack,
+        stdClass $videolearningtool,
         array $reactionsummary,
         array $requiredreactionids
     ): array {
         global $DB;
 
         $reactionchecks = [];
-        if (!empty($videotrack->reactionsenabled)) {
-            if (!empty($videotrack->reactionsrequired) && !empty($videotrack->minreactions)) {
-                $reactionchecks[] = $reactionsummary['uniquecount'] >= (int)$videotrack->minreactions;
+        if (!empty($videolearningtool->reactionsenabled)) {
+            if (!empty($videolearningtool->reactionsrequired) && !empty($videolearningtool->minreactions)) {
+                $reactionchecks[] = $reactionsummary['uniquecount'] >= (int)$videolearningtool->minreactions;
             }
             foreach ($requiredreactionids as $reactionid) {
                 $reactionchecks[] = in_array((int)$reactionid, $reactionsummary['uniqueids'], true);
             }
-            if (!empty($videotrack->requireallreactiontypes)) {
-                $allreactionids = array_map('intval', array_keys((array)$DB->get_records_menu('videotrack_react', [
-                    'videotrackid' => $videotrack->id,
+            if (!empty($videolearningtool->requireallreactiontypes)) {
+                $allreactionids = array_map('intval', array_keys((array)$DB->get_records_menu('videolearningtool_react', [
+                    'videolearningtoolid' => $videolearningtool->id,
                     'isdeleted' => 0,
                 ], '', 'id,id')));
                 if ($allreactionids) {
@@ -107,33 +107,33 @@ final class completion_config {
     }
 
     /**
-     * Returns whether the activity has at least one active VideoTrack custom rule.
+     * Returns whether the activity has at least one active Video Learning Tool custom rule.
      *
      * Reaction rules only participate while reactions are enabled. This prevents
      * stale required-reaction definitions from making an activity impossible to complete.
      *
-     * @param stdClass $videotrack Activity instance.
+     * @param stdClass $videolearningtool Activity instance.
      * @param bool|null $hasrequiredreactions Optional preloaded existence of an individually required reaction.
      * @return bool True when a custom completion condition is active.
      */
-    public static function has_custom_rules(stdClass $videotrack, ?bool $hasrequiredreactions = null): bool {
-        if (!empty($videotrack->completionpercent)) {
+    public static function has_custom_rules(stdClass $videolearningtool, ?bool $hasrequiredreactions = null): bool {
+        if (!empty($videolearningtool->completionpercent)) {
             return true;
         }
-        if (!empty($videotrack->completionacknowledgement) && acknowledgement::is_enabled($videotrack)) {
+        if (!empty($videolearningtool->completionacknowledgement) && acknowledgement::is_enabled($videolearningtool)) {
             return true;
         }
-        if (empty($videotrack->reactionsenabled)) {
+        if (empty($videolearningtool->reactionsenabled)) {
             return false;
         }
-        if (!empty($videotrack->reactionsrequired) && !empty($videotrack->minreactions)) {
+        if (!empty($videolearningtool->reactionsrequired) && !empty($videolearningtool->minreactions)) {
             return true;
         }
-        if (!empty($videotrack->requireallreactiontypes)) {
+        if (!empty($videolearningtool->requireallreactiontypes)) {
             return true;
         }
         if ($hasrequiredreactions === null) {
-            $hasrequiredreactions = self::has_required_reactions((int)$videotrack->id);
+            $hasrequiredreactions = self::has_required_reactions((int)$videolearningtool->id);
         }
         return $hasrequiredreactions;
     }
@@ -141,14 +141,14 @@ final class completion_config {
     /**
      * Returns whether the activity has an active individually required reaction.
      *
-     * @param int $videotrackid Activity instance id.
+     * @param int $videolearningtoolid Activity instance id.
      * @return bool True when at least one active reaction is individually required.
      */
-    public static function has_required_reactions(int $videotrackid): bool {
+    public static function has_required_reactions(int $videolearningtoolid): bool {
         global $DB;
 
-        return $DB->record_exists('videotrack_react', [
-            'videotrackid' => $videotrackid,
+        return $DB->record_exists('videolearningtool_react', [
+            'videolearningtoolid' => $videolearningtoolid,
             'requiredforcompletion' => 1,
             'isdeleted' => 0,
         ]);
@@ -158,19 +158,19 @@ final class completion_config {
      * Returns activity ids with individually required reactions, cached once per course/request.
      *
      * get_coursemodule_info() is called once per activity while rebuilding modinfo.
-     * Preloading this set avoids an extra reaction query for every VideoTrack whose
+     * Preloading this set avoids an extra reaction query for every Video Learning Tool whose
      * only possible custom rule is an individually required reaction.
      *
      * @param int $courseid Course id.
-     * @return array Set keyed by VideoTrack instance id.
+     * @return array Set keyed by Video Learning Tool instance id.
      */
     public static function required_reaction_activity_set(int $courseid): array {
         global $DB;
 
         if (!array_key_exists($courseid, self::$requiredreactioncoursecache)) {
-            $sql = "SELECT DISTINCT reaction.videotrackid
-                      FROM {videotrack_react} reaction
-                      JOIN {videotrack} vt ON vt.id = reaction.videotrackid
+            $sql = "SELECT DISTINCT reaction.videolearningtoolid
+                      FROM {videolearningtool_react} reaction
+                      JOIN {videolearningtool} vt ON vt.id = reaction.videolearningtoolid
                      WHERE vt.course = :courseid
                        AND reaction.requiredforcompletion = 1
                        AND reaction.isdeleted = 0";
@@ -196,31 +196,31 @@ final class completion_config {
     /**
      * Returns human-readable descriptions of the active component conditions.
      *
-     * @param stdClass $videotrack Activity instance.
+     * @param stdClass $videolearningtool Activity instance.
      * @param context_module $context Module context used to format reaction labels.
      * @return string[] Active condition descriptions in display order.
      */
-    public static function active_condition_descriptions(stdClass $videotrack, context_module $context): array {
+    public static function active_condition_descriptions(stdClass $videolearningtool, context_module $context): array {
         $descriptions = [];
-        if (!empty($videotrack->completionpercent)) {
+        if (!empty($videolearningtool->completionpercent)) {
             $descriptions[] = get_string(
                 'completiondetail:percent',
-                'mod_videotrack',
-                $videotrack->completionpercent
+                'mod_videolearningtool',
+                $videolearningtool->completionpercent
             );
         }
 
-        $reactiondescriptions = self::reaction_condition_descriptions($videotrack, $context);
+        $reactiondescriptions = self::reaction_condition_descriptions($videolearningtool, $context);
         if ($reactiondescriptions) {
-            $reactionlogic = ($videotrack->completionlogic ?? 'and') === 'or'
-                ? get_string('logicor', 'mod_videotrack')
-                : get_string('logicand', 'mod_videotrack');
-            $descriptions[] = get_string('completionreactionrules', 'mod_videotrack')
+            $reactionlogic = ($videolearningtool->completionlogic ?? 'and') === 'or'
+                ? get_string('logicor', 'mod_videolearningtool')
+                : get_string('logicand', 'mod_videolearningtool');
+            $descriptions[] = get_string('completionreactionrules', 'mod_videolearningtool')
                 . ' — ' . $reactionlogic . ': ' . implode('; ', $reactiondescriptions);
         }
 
-        if (!empty($videotrack->completionacknowledgement) && acknowledgement::is_enabled($videotrack)) {
-            $descriptions[] = get_string('completiondetail:acknowledgement', 'mod_videotrack');
+        if (!empty($videolearningtool->completionacknowledgement) && acknowledgement::is_enabled($videolearningtool)) {
+            $descriptions[] = get_string('completiondetail:acknowledgement', 'mod_videolearningtool');
         }
 
         return $descriptions;
@@ -229,28 +229,28 @@ final class completion_config {
     /**
      * Returns descriptions for the enabled reaction-based completion conditions.
      *
-     * @param stdClass $videotrack Activity instance.
+     * @param stdClass $videolearningtool Activity instance.
      * @param context_module $context Module context used to format reaction labels.
      * @return string[] Active reaction-condition descriptions in display order.
      */
-    private static function reaction_condition_descriptions(stdClass $videotrack, context_module $context): array {
+    private static function reaction_condition_descriptions(stdClass $videolearningtool, context_module $context): array {
         global $DB;
 
-        if (empty($videotrack->reactionsenabled)) {
+        if (empty($videolearningtool->reactionsenabled)) {
             return [];
         }
 
         $descriptions = [];
-        if (!empty($videotrack->reactionsrequired) && !empty($videotrack->minreactions)) {
+        if (!empty($videolearningtool->reactionsrequired) && !empty($videolearningtool->minreactions)) {
             $descriptions[] = get_string(
                 'completiondetail:minreactions',
-                'mod_videotrack',
-                $videotrack->minreactions
+                'mod_videolearningtool',
+                $videolearningtool->minreactions
             );
         }
 
-        $required = $DB->get_records('videotrack_react', [
-            'videotrackid' => $videotrack->id,
+        $required = $DB->get_records('videolearningtool_react', [
+            'videolearningtoolid' => $videolearningtool->id,
             'requiredforcompletion' => 1,
             'isdeleted' => 0,
         ], 'sortorder ASC, id ASC', 'id,label');
@@ -260,13 +260,13 @@ final class completion_config {
             }, array_values($required));
             $descriptions[] = get_string(
                 'completiondetail:requiredreactions',
-                'mod_videotrack',
+                'mod_videolearningtool',
                 implode(', ', $labels)
             );
         }
 
-        if (!empty($videotrack->requireallreactiontypes)) {
-            $descriptions[] = get_string('completiondetail:allreactiontypes', 'mod_videotrack');
+        if (!empty($videolearningtool->requireallreactiontypes)) {
+            $descriptions[] = get_string('completiondetail:allreactiontypes', 'mod_videolearningtool');
         }
 
         return $descriptions;
@@ -275,14 +275,14 @@ final class completion_config {
     /**
      * Returns a stable signature for settings that can change persisted completion state.
      *
-     * @param stdClass $videotrack Activity instance.
+     * @param stdClass $videolearningtool Activity instance.
      * @return string SHA-256 configuration signature.
      */
-    public static function signature(stdClass $videotrack): string {
+    public static function signature(stdClass $videolearningtool): string {
         global $DB;
 
-        $reactions = $DB->get_records('videotrack_react', [
-            'videotrackid' => $videotrack->id,
+        $reactions = $DB->get_records('videolearningtool_react', [
+            'videolearningtoolid' => $videolearningtool->id,
             'isdeleted' => 0,
         ], 'sortorder ASC, id ASC', 'id,requiredforcompletion');
         $activeids = [];
@@ -295,16 +295,16 @@ final class completion_config {
         }
 
         $payload = [
-            'durationseconds' => (float)($videotrack->durationseconds ?? 0),
-            'completionpercent' => (int)($videotrack->completionpercent ?? 0),
-            'reactionsenabled' => empty($videotrack->reactionsenabled) ? 0 : 1,
-            'reactionsrequired' => empty($videotrack->reactionsrequired) ? 0 : 1,
-            'minreactions' => (int)($videotrack->minreactions ?? 0),
-            'requireallreactiontypes' => empty($videotrack->requireallreactiontypes) ? 0 : 1,
-            'completionlogic' => (string)($videotrack->completionlogic ?? 'and'),
-            'acknowledgementenabled' => empty($videotrack->acknowledgementenabled) ? 0 : 1,
-            'completionacknowledgement' => empty($videotrack->completionacknowledgement) ? 0 : 1,
-            'acknowledgementhash' => acknowledgement::statement_hash($videotrack),
+            'durationseconds' => (float)($videolearningtool->durationseconds ?? 0),
+            'completionpercent' => (int)($videolearningtool->completionpercent ?? 0),
+            'reactionsenabled' => empty($videolearningtool->reactionsenabled) ? 0 : 1,
+            'reactionsrequired' => empty($videolearningtool->reactionsrequired) ? 0 : 1,
+            'minreactions' => (int)($videolearningtool->minreactions ?? 0),
+            'requireallreactiontypes' => empty($videolearningtool->requireallreactiontypes) ? 0 : 1,
+            'completionlogic' => (string)($videolearningtool->completionlogic ?? 'and'),
+            'acknowledgementenabled' => empty($videolearningtool->acknowledgementenabled) ? 0 : 1,
+            'completionacknowledgement' => empty($videolearningtool->completionacknowledgement) ? 0 : 1,
+            'acknowledgementhash' => acknowledgement::statement_hash($videolearningtool),
             'activeids' => $activeids,
             'requiredids' => $requiredids,
         ];

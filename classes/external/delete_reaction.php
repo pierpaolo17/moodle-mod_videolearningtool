@@ -14,15 +14,15 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\external;
+namespace mod_videolearningtool\external;
 
 use core_external\external_api;
 use core_external\external_function_parameters;
 use core_external\external_single_structure;
 use core_external\external_value;
 use core_external\external_warnings;
-use mod_videotrack\local\tracker;
-use mod_videotrack\event\reaction_deleted;
+use mod_videolearningtool\local\tracker;
+use mod_videolearningtool\event\reaction_deleted;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -31,7 +31,7 @@ require_once(__DIR__ . '/../../lib.php');
 /**
  * External function that soft-deletes a standard reaction owned by the current user.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -66,17 +66,17 @@ class delete_reaction extends external_api {
         helper::require_ajax_sesskey();
         $loaded = helper::load_and_validate_participant_context((int)$params['cmid']);
         $course = $loaded['course'];
-        $videotrack = $loaded['videotrack'];
+        $videolearningtool = $loaded['videolearningtool'];
         $cm = $loaded['cm'];
         $context = $loaded['context'];
         $event = $DB->get_record_select(
-            'videotrack_reactev',
-            "id = :id AND userid = :userid AND videotrackid = :videotrackid " .
+            'videolearningtool_reactev',
+            "id = :id AND userid = :userid AND videolearningtoolid = :videolearningtoolid " .
                 "AND (notetype IS NULL OR notetype = '')",
             [
                 'id' => $params['reactioneventid'],
                 'userid' => $USER->id,
-                'videotrackid' => $videotrack->id,
+                'videolearningtoolid' => $videolearningtool->id,
             ],
             '*',
             MUST_EXIST
@@ -86,10 +86,10 @@ class delete_reaction extends external_api {
         if (empty($event->isdeleted)) {
             $event->isdeleted = 1;
             $event->timemodified = time();
-            $DB->update_record('videotrack_reactev', $event);
+            $DB->update_record('videolearningtool_reactev', $event);
             $changed = true;
             // Invalidate the per-request cache so subsequent reaction counts see the soft-deleted record.
-            tracker::invalidate_reactioncountscache($videotrack->id, (int)$USER->id);
+            tracker::invalidate_reactioncountscache($videolearningtool->id, (int)$USER->id);
             // Log the event in Moodle logs.
             $moodleevent = reaction_deleted::create([
                 'objectid' => $event->id,
@@ -101,19 +101,22 @@ class delete_reaction extends external_api {
             $moodleevent->trigger();
         }
 
-        $summary = tracker::reaction_counts($videotrack->id, (int)$USER->id);
+        $summary = tracker::reaction_counts($videolearningtool->id, (int)$USER->id);
         if ($changed) {
-            $requiredreactionids = array_keys(array_filter((array)$DB->get_records_menu('videotrack_react', [
-                'videotrackid' => $videotrack->id,
+            $requiredreactionids = array_keys(array_filter((array)$DB->get_records_menu('videolearningtool_react', [
+                'videolearningtoolid' => $videolearningtool->id,
                 'requiredforcompletion' => 1,
                 'isdeleted' => 0,
             ], '', 'id,id')));
-            $state = tracker::refresh_completion($videotrack, $cm, (int)$USER->id, $summary, $requiredreactionids);
+            $state = tracker::refresh_completion($videolearningtool, $cm, (int)$USER->id, $summary, $requiredreactionids);
             $completion = new \completion_info($course);
             tracker::update_moodle_completion_if_changed($completion, $cm, (bool)$state->iscompleted, (int)$USER->id);
             $iscompleted = (bool)$state->iscompleted;
         } else {
-            $state = $DB->get_record('videotrack_state', ['videotrackid' => $videotrack->id, 'userid' => (int)$USER->id]);
+            $state = $DB->get_record(
+                'videolearningtool_state',
+                ['videolearningtoolid' => $videolearningtool->id, 'userid' => (int)$USER->id]
+            );
             $iscompleted = $state ? (bool)$state->iscompleted : false;
         }
         return [

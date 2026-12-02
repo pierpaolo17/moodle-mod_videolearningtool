@@ -14,16 +14,16 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
-use mod_videotrack\local\playback_recovery;
-use mod_videotrack\local\tracker;
+use mod_videolearningtool\local\playback_recovery;
+use mod_videolearningtool\local\tracker;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Evidence-based, explicit repair of historical missed-heartbeat rows.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -133,7 +133,7 @@ final class playback_recovery_test extends \advanced_testcase {
         $this->resetAfterTest();
         $this->setAdminUser();
         $course = $this->getDataGenerator()->create_course();
-        $activity = $this->getDataGenerator()->create_module('videotrack', [
+        $activity = $this->getDataGenerator()->create_module('videolearningtool', [
             'course' => $course->id, 'durationseconds' => 1172, 'completionpercent' => 100,
             'allowseekforward' => 0, 'reactionsenabled' => 0, 'completionacknowledgement' => 0,
         ]);
@@ -143,15 +143,15 @@ final class playback_recovery_test extends \advanced_testcase {
         $rows = [$this->row(1, 0, 0, 100, 'playstart'), $this->row(2, 0, 440, 540, 'pause')];
         foreach ($rows as $row) {
             unset($row->id);
-            $row->videotrackid = $activity->id;
+            $row->videolearningtoolid = $activity->id;
             $row->courseid = $course->id;
             $row->cmid = $cm->id;
             $row->userid = $user->id;
             $row->videoid = $activity->videoid;
-            $DB->insert_record('videotrack_seg', $row);
+            $DB->insert_record('videolearningtool_seg', $row);
         }
-        $where = ['videotrackid' => $activity->id, 'userid' => $user->id];
-        $originals = $DB->get_records('videotrack_seg', $where, 'id');
+        $where = ['videolearningtoolid' => $activity->id, 'userid' => $user->id];
+        $originals = $DB->get_records('videolearningtool_seg', $where, 'id');
         $before = tracker::rebuild_state_from_segments($activity, $cm, (int)$user->id);
         $this->assertSame(0.0, (float)$before->uniquecoveredseconds);
         $logcount = $DB->count_records('logstore_standard_log');
@@ -159,21 +159,21 @@ final class playback_recovery_test extends \advanced_testcase {
         $this->assertSame(440.0, (float)$repaired->uniquecoveredseconds);
         $this->assertSame(37.54, (float)$repaired->completionpercent);
         $this->assertTrue(tracker::has_watched_videotime((int)$activity->id, (int)$user->id, 'browser', 157));
-        $this->assertSame(3, $DB->count_records('videotrack_seg', $where));
+        $this->assertSame(3, $DB->count_records('videolearningtool_seg', $where));
         foreach ($originals as $id => $original) {
-            $this->assertEquals($original, $DB->get_record('videotrack_seg', ['id' => $id], '*', MUST_EXIST));
+            $this->assertEquals($original, $DB->get_record('videolearningtool_seg', ['id' => $id], '*', MUST_EXIST));
         }
         $again = tracker::recover_and_rebuild_state($activity, $cm, (int)$user->id);
         $this->assertSame(440.0, (float)$again->uniquecoveredseconds);
-        $this->assertSame(3, $DB->count_records('videotrack_seg', $where));
+        $this->assertSame(3, $DB->count_records('videolearningtool_seg', $where));
         $this->assertSame($logcount, $DB->count_records('logstore_standard_log'));
         // Retiring the web repair checkbox must not invalidate previously accepted repair rows.
         require_once(__DIR__ . '/../lib.php');
-        $acceptedrows = $DB->get_records('videotrack_seg', $where, 'id');
-        $this->assertSame(1, videotrack_recalculate_all_states((int)$activity->id, $cm, (int)$user->id, false));
-        $ordinary = $DB->get_record('videotrack_state', $where, '*', MUST_EXIST);
+        $acceptedrows = $DB->get_records('videolearningtool_seg', $where, 'id');
+        $this->assertSame(1, videolearningtool_recalculate_all_states((int)$activity->id, $cm, (int)$user->id, false));
+        $ordinary = $DB->get_record('videolearningtool_state', $where, '*', MUST_EXIST);
         $this->assertSame(440.0, (float)$ordinary->uniquecoveredseconds);
-        $this->assertEquals($acceptedrows, $DB->get_records('videotrack_seg', $where, 'id'));
+        $this->assertEquals($acceptedrows, $DB->get_records('videolearningtool_seg', $where, 'id'));
     }
 
     /**

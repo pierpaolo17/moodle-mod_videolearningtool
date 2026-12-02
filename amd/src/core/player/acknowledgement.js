@@ -4,7 +4,7 @@
  * Server-side validation remains authoritative. This module only removes the initial
  * disabled state after the player has saved its natural-ended segment.
  *
- * @module mod_videotrack/core/player/acknowledgement
+ * @module mod_videolearningtool/core/player/acknowledgement
  */
 define([], function() {
     'use strict';
@@ -23,7 +23,7 @@ define([], function() {
             return;
         }
 
-        document.addEventListener('videotrack:ended', function() {
+        document.addEventListener('videolearningtool:ended', function() {
             checkbox.disabled = false;
             checkbox.removeAttribute('aria-describedby');
             button.disabled = false;

@@ -28,7 +28,7 @@ const presets = read('presets.php');
 assert(/presets:deletearia/.test(presets), 'preset delete action must have contextual aria-label');
 assert(/presets:reactionlabelaria/.test(presets), 'preset reaction fields must have contextual aria-labels');
 
-const lang = read('lang/en/videotrack.php');
+const lang = read('lang/en/videolearningtool.php');
 [
     'presets:deletearia',
     'presets:reactionlabelaria',

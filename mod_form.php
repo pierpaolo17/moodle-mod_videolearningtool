@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * VideoTrack plugin file.
+ * Video Learning Tool plugin file.
  *
- * @package   mod_videotrack
+ * @package   mod_videolearningtool
  * @copyright 2026 videotrack contributors
  * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later.
  */
@@ -29,9 +29,9 @@ require_once($CFG->dirroot . '/course/moodleform_mod.php');
 require_once(__DIR__ . '/locallib.php');
 
 /**
- * Activity settings form for the VideoTrack module.
+ * Activity settings form for the Video Learning Tool module.
  */
-class mod_videotrack_mod_form extends moodleform_mod {
+class mod_videolearningtool_mod_form extends moodleform_mod {
     /** Minimum number of reaction configuration rows shown to teachers. */
     private const MIN_REACTION_ROWS = 4;
 
@@ -51,32 +51,36 @@ class mod_videotrack_mod_form extends moodleform_mod {
         // Course context for settings and per-course override permissions.
         $coursecontext = context_course::instance($COURSE->id);
 
-        $mform->addElement('text', 'name', get_string('videoname', 'mod_videotrack'), ['size' => '64']);
+        $mform->addElement('text', 'name', get_string('videoname', 'mod_videolearningtool'), ['size' => '64']);
         $mform->setType('name', PARAM_TEXT);
         $mform->addRule('name', null, 'required', null, 'client');
 
         $this->standard_intro_elements();
 
         $currentsource = !empty($this->_instance) ? (string)($this->current->videosource ?? '') : '';
-        \mod_videotrack\local\form_definition::add_source_elements($mform, $currentsource);
+        \mod_videolearningtool\local\form_definition::add_source_elements($mform, $currentsource);
 
         // YouTube URL.
-        $mform->addElement('text', 'youtubeurl', get_string('youtubeurl', 'mod_videotrack'), ['size' => '80']);
+        $mform->addElement('text', 'youtubeurl', get_string('youtubeurl', 'mod_videolearningtool'), ['size' => '80']);
         $mform->setType('youtubeurl', PARAM_URL);
-        $mform->addHelpButton('youtubeurl', 'youtubeurl', 'mod_videotrack');
+        $mform->addHelpButton('youtubeurl', 'youtubeurl', 'mod_videolearningtool');
         $mform->hideIf('youtubeurl', 'videosource', 'neq', 'youtube');
 
         // Vimeo URL.
-        $mform->addElement('text', 'vimeourl', get_string('vimeourl', 'mod_videotrack'), ['size' => '80']);
+        $mform->addElement('text', 'vimeourl', get_string('vimeourl', 'mod_videolearningtool'), ['size' => '80']);
         $mform->setType('vimeourl', PARAM_URL);
-        $mform->addHelpButton('vimeourl', 'vimeourl', 'mod_videotrack');
+        $mform->addHelpButton('vimeourl', 'vimeourl', 'mod_videolearningtool');
         $mform->hideIf('vimeourl', 'videosource', 'neq', 'vimeo');
 
         $mform->addElement(
             'static',
             'externalprovider_notice',
             '',
-            html_writer::tag('small', get_string('externalprovider_notice', 'mod_videotrack'), ['class' => 'text-muted form-text'])
+            html_writer::tag(
+                'small',
+                get_string('externalprovider_notice', 'mod_videolearningtool'),
+                ['class' => 'text-muted form-text']
+            )
         );
         $mform->hideIf('externalprovider_notice', 'videosource', 'eq', 'upload');
 
@@ -89,17 +93,17 @@ class mod_videotrack_mod_form extends moodleform_mod {
         $mform->addElement(
             'filepicker',
             'videofile',
-            get_string('videofile', 'mod_videotrack'),
+            get_string('videofile', 'mod_videolearningtool'),
             null,
             $fileoptions
         );
         $mform->setType('videofile', PARAM_INT);
-        $mform->addHelpButton('videofile', 'videofile', 'mod_videotrack');
+        $mform->addHelpButton('videofile', 'videofile', 'mod_videolearningtool');
         $mform->addElement(
             'static',
             'videofile_notice',
             '',
-            html_writer::tag('small', get_string('videofile_notice', 'mod_videotrack'), ['class' => 'text-muted form-text'])
+            html_writer::tag('small', get_string('videofile_notice', 'mod_videolearningtool'), ['class' => 'text-muted form-text'])
         );
         $mform->hideIf('videofile', 'videosource', 'neq', 'upload');
         // Poster / preview image for all video sources.
@@ -108,56 +112,60 @@ class mod_videotrack_mod_form extends moodleform_mod {
         $mform->addElement(
             'filepicker',
             'posterimage',
-            get_string('posterimage', 'mod_videotrack'),
+            get_string('posterimage', 'mod_videolearningtool'),
             null,
             $posteropt
         );
         $mform->setType('posterimage', PARAM_INT);
-        $mform->addHelpButton('posterimage', 'posterimage', 'mod_videotrack');
+        $mform->addHelpButton('posterimage', 'posterimage', 'mod_videolearningtool');
         $mform->addElement(
             'static',
             'posterimage_notice',
             '',
-            html_writer::tag('small', get_string('posterimage_notice', 'mod_videotrack'), ['class' => 'text-muted form-text'])
+            html_writer::tag(
+                'small',
+                get_string('posterimage_notice', 'mod_videolearningtool'),
+                ['class' => 'text-muted form-text']
+            )
         );
 
         $mform->hideIf('videofile_notice', 'videosource', 'neq', 'upload');
 
-        \mod_videotrack\local\form_definition::add_duration_elements($mform, $PAGE);
+        \mod_videolearningtool\local\form_definition::add_duration_elements($mform, $PAGE);
 
-        \mod_videotrack\local\form_playback_settings::add_elements($mform, $coursecontext);
+        \mod_videolearningtool\local\form_playback_settings::add_elements($mform, $coursecontext);
 
-        \mod_videotrack\local\form_definition::add_player_behavior_elements($mform, $coursecontext);
+        \mod_videolearningtool\local\form_definition::add_player_behavior_elements($mform, $coursecontext);
 
-        \mod_videotrack\local\form_definition::add_caption_elements($mform, $coursecontext);
+        \mod_videolearningtool\local\form_definition::add_caption_elements($mform, $coursecontext);
 
-        \mod_videotrack\local\form_definition::add_html5_control_elements($mform, $coursecontext);
+        \mod_videolearningtool\local\form_definition::add_html5_control_elements($mform, $coursecontext);
 
         // YouTube embed extras (iv_load_policy, rel — always applied).
         // No user-facing control needed: we always set rel=0 and iv_load_policy=3.
-        \mod_videotrack\local\form_definition::add_playback_speed_elements($mform, $coursecontext);
+        \mod_videolearningtool\local\form_definition::add_playback_speed_elements($mform, $coursecontext);
 
-        $mform->addElement('advcheckbox', 'countbyvideotime', get_string('countbyvideotime', 'mod_videotrack'));
+        $mform->addElement('advcheckbox', 'countbyvideotime', get_string('countbyvideotime', 'mod_videolearningtool'));
 
         $mform->setType('countbyvideotime', PARAM_BOOL);
-        $mform->addHelpButton('countbyvideotime', 'countbyvideotime', 'mod_videotrack');
+        $mform->addHelpButton('countbyvideotime', 'countbyvideotime', 'mod_videolearningtool');
         $mform->setDefault('countbyvideotime', 1);
 
-        \mod_videotrack\local\form_definition::add_csv_elements(
+        \mod_videolearningtool\local\form_definition::add_csv_elements(
             $mform,
             $this->context ?: $coursecontext
         );
 
-        \mod_videotrack\local\form_reaction_settings::add_elements($mform, $this->context, $coursecontext);
+        \mod_videolearningtool\local\form_reaction_settings::add_elements($mform, $this->context, $coursecontext);
 
         $this->add_reaction_elements();
-        \mod_videotrack\local\form_reaction_settings::apply_completion_lock(
+        \mod_videolearningtool\local\form_reaction_settings::apply_completion_lock(
             $mform,
             $coursecontext,
             $this->reactionrepeatcount
         );
 
-        \mod_videotrack\local\form_definition::add_forum_elements(
+        \mod_videolearningtool\local\form_definition::add_forum_elements(
             $mform,
             (int)$COURSE->id,
             $this->current ?? null
@@ -167,44 +175,44 @@ class mod_videotrack_mod_form extends moodleform_mod {
         $mform->addElement(
             'header',
             'personalstudytoolsheader',
-            get_string('personalstudytoolsheader', 'mod_videotrack')
+            get_string('personalstudytoolsheader', 'mod_videolearningtool')
         );
         $mform->addElement(
             'static',
             'personalstudytoolsintro',
             '',
-            get_string('personalstudytoolsintro', 'mod_videotrack')
+            get_string('personalstudytoolsintro', 'mod_videolearningtool')
         );
 
         // Student personal notes.
         $mform->addElement(
             'advcheckbox',
             'studentnotesenabled',
-            get_string('studentnotesenabled', 'mod_videotrack'),
-            get_string('studentnotesenabled_desc', 'mod_videotrack')
+            get_string('studentnotesenabled', 'mod_videolearningtool'),
+            get_string('studentnotesenabled_desc', 'mod_videolearningtool')
         );
 
         $mform->setType('studentnotesenabled', PARAM_BOOL);
-        $mform->setDefault('studentnotesenabled', (int)get_config('mod_videotrack', 'studentnotesenabled'));
-        $mform->addHelpButton('studentnotesenabled', 'studentnotesenabled', 'mod_videotrack');
+        $mform->setDefault('studentnotesenabled', (int)get_config('mod_videolearningtool', 'studentnotesenabled'));
+        $mform->addHelpButton('studentnotesenabled', 'studentnotesenabled', 'mod_videolearningtool');
         $mform->addElement(
             'advcheckbox',
             'bookmarksenabled',
-            get_string('bookmarksenabled', 'mod_videotrack'),
-            get_string('bookmarksenabled_desc', 'mod_videotrack')
+            get_string('bookmarksenabled', 'mod_videolearningtool'),
+            get_string('bookmarksenabled_desc', 'mod_videolearningtool')
         );
         $mform->setType('bookmarksenabled', PARAM_BOOL);
-        $mform->setDefault('bookmarksenabled', (int)get_config('mod_videotrack', 'bookmarksenabled'));
-        $mform->addHelpButton('bookmarksenabled', 'bookmarksenabled', 'mod_videotrack');
+        $mform->setDefault('bookmarksenabled', (int)get_config('mod_videolearningtool', 'bookmarksenabled'));
+        $mform->addHelpButton('bookmarksenabled', 'bookmarksenabled', 'mod_videolearningtool');
 
-        \mod_videotrack\local\form_definition::add_integrity_elements($mform);
+        \mod_videolearningtool\local\form_definition::add_integrity_elements($mform);
 
-        \mod_videotrack\local\form_definition::add_acknowledgement_elements(
+        \mod_videolearningtool\local\form_definition::add_acknowledgement_elements(
             $mform,
             $this->context
         );
 
-        \mod_videotrack\form\microsoft_activity_reference_form::add_elements($mform, (int)($this->_cm->id ?? 0));
+        \mod_videolearningtool\form\microsoft_activity_reference_form::add_elements($mform, (int)($this->_cm->id ?? 0));
 
         // Grading section using standard Moodle grading elements.
         $this->standard_grading_coursemodule_elements();
@@ -215,7 +223,7 @@ class mod_videotrack_mod_form extends moodleform_mod {
         $mform->addElement(
             'advcheckbox',
             'showgradeto',
-            get_string('showgradeto', 'mod_videotrack')
+            get_string('showgradeto', 'mod_videolearningtool')
         );
 
         $mform->setType('showgradeto', PARAM_BOOL);
@@ -223,7 +231,7 @@ class mod_videotrack_mod_form extends moodleform_mod {
         $mform->disabledIf('showgradeto', 'grade[modgrade_type]', 'eq', 'none');
 
         // Register the AMD module that pre-populates reactions when the preset changes.
-        videotrack_require_preset_amd($this->reactionrepeatcount ?: 4);
+        videolearningtool_require_preset_amd($this->reactionrepeatcount ?: 4);
 
         $this->standard_coursemodule_elements();
         $this->apply_default_section_expansion();
@@ -338,7 +346,7 @@ JS);
         ];
 
         for ($i = 0; $i < $repeatcount; $i++) {
-            \mod_videotrack\local\form_reaction_settings::add_row_elements($mform, $i, $options);
+            \mod_videolearningtool\local\form_reaction_settings::add_row_elements($mform, $i, $options);
         }
 
         if ($repeatcount < self::MAX_REACTION_ROWS) {
@@ -346,7 +354,7 @@ JS);
             $mform->addElement(
                 'submit',
                 'reaction_add_fields',
-                get_string('addreaction', 'mod_videotrack')
+                get_string('addreaction', 'mod_videolearningtool')
             );
         }
     }
@@ -364,8 +372,8 @@ JS);
             $activecount = 0;
             if (!empty($this->_instance)) {
                 $activecount = (int)$DB->count_records(
-                    'videotrack_react',
-                    ['videotrackid' => $this->_instance, 'isdeleted' => 0]
+                    'videolearningtool_react',
+                    ['videolearningtoolid' => $this->_instance, 'isdeleted' => 0]
                 );
             }
             // Always show several editable rows and one spare row when existing
@@ -380,7 +388,7 @@ JS);
     }
 
     /**
-     * Adds VideoTrack-specific completion rules.
+     * Adds Video Learning Tool-specific completion rules.
      *
      * @return array List of completion rule element names.
      */
@@ -388,8 +396,8 @@ JS);
         global $COURSE;
         $mform = $this->_form;
         $coursecontext = context_course::instance($COURSE->id);
-        $canoverride = has_capability('mod/videotrack:overridecompletionsettings', $coursecontext);
-        $defaultpercent = (int)(get_config('mod_videotrack', 'default_completionpercent') ?: 0);
+        $canoverride = has_capability('mod/videolearningtool:overridecompletionsettings', $coursecontext);
+        $defaultpercent = (int)(get_config('mod_videolearningtool', 'default_completionpercent') ?: 0);
         $suffix = $this->get_suffix();
         $completionpercent = 'completionpercent' . $suffix;
         $completionpercentgroup = 'completionpercentgroup' . $suffix;
@@ -404,7 +412,7 @@ JS);
         $mform->addGroup(
             $group,
             $completionpercentgroup,
-            get_string('completionpercent', 'mod_videotrack'),
+            get_string('completionpercent', 'mod_videolearningtool'),
             ' ',
             false
         );
@@ -412,16 +420,16 @@ JS);
         $mform->addElement(
             'advcheckbox',
             $completionacknowledgement,
-            get_string('completionacknowledgement', 'mod_videotrack'),
-            get_string('completionacknowledgement_desc', 'mod_videotrack')
+            get_string('completionacknowledgement', 'mod_videolearningtool'),
+            get_string('completionacknowledgement_desc', 'mod_videolearningtool')
         );
         $mform->setType($completionacknowledgement, PARAM_BOOL);
         $mform->setDefault($completionacknowledgement, 0);
         $mform->disabledIf($completionacknowledgement, 'acknowledgementenabled', 'notchecked');
 
-        $mform->addElement('select', $completionlogic, get_string('completionlogic', 'mod_videotrack'), [
-            'and' => get_string('logicand', 'mod_videotrack'),
-            'or' => get_string('logicor', 'mod_videotrack'),
+        $mform->addElement('select', $completionlogic, get_string('completionlogic', 'mod_videolearningtool'), [
+            'and' => get_string('logicand', 'mod_videolearningtool'),
+            'or' => get_string('logicor', 'mod_videolearningtool'),
         ]);
         $mform->setType($completionlogic, PARAM_ALPHA);
         $mform->setDefault($completionlogic, 'and');
@@ -430,7 +438,7 @@ JS);
             'static',
             $completionreactionrules,
             '',
-            get_string('completionreactionrules_desc', 'mod_videotrack')
+            get_string('completionreactionrules_desc', 'mod_videolearningtool')
         );
 
         if (!$canoverride) {
@@ -454,7 +462,7 @@ JS);
      * @return bool True when at least one custom completion condition is active.
      */
     public function completion_rule_enabled($data) {
-        return \mod_videotrack\local\form_validation::completion_rule_enabled(
+        return \mod_videolearningtool\local\form_validation::completion_rule_enabled(
             $data,
             $this->get_suffix()
         );
@@ -468,24 +476,24 @@ JS);
     public function data_preprocessing(&$defaultvalues) {
         parent::data_preprocessing($defaultvalues);
 
-        \mod_videotrack\local\form_preprocessing::reaction_defaults(
+        \mod_videolearningtool\local\form_preprocessing::reaction_defaults(
             $defaultvalues,
             (int)$this->_instance,
             $this->reactionrepeatcount
         );
-        \mod_videotrack\local\form_preprocessing::completion_defaults(
+        \mod_videolearningtool\local\form_preprocessing::completion_defaults(
             $defaultvalues,
             $this->get_suffix(),
             (int)$this->_instance
         );
-        \mod_videotrack\local\form_preprocessing::playback_defaults($defaultvalues);
-        \mod_videotrack\local\form_preprocessing::csv_defaults($defaultvalues, $this->context);
-        \mod_videotrack\local\form_preprocessing::site_defaults($defaultvalues);
+        \mod_videolearningtool\local\form_preprocessing::playback_defaults($defaultvalues);
+        \mod_videolearningtool\local\form_preprocessing::csv_defaults($defaultvalues, $this->context);
+        \mod_videolearningtool\local\form_preprocessing::site_defaults($defaultvalues);
 
         // Prepare timed-text draft areas for every provider and upload-only media areas when needed.
         if (!empty($this->_instance)) {
             $cmtimedtext = get_coursemodule_from_instance(
-                'videotrack',
+                'videolearningtool',
                 $this->_instance,
                 0,
                 false,
@@ -497,11 +505,11 @@ JS);
                 file_prepare_draft_area(
                     $transcriptdraft,
                     $timedtextcontext->id,
-                    'mod_videotrack',
+                    'mod_videolearningtool',
                     'transcripts',
                     0,
-                    \mod_videotrack\local\timed_text::file_options(
-                        \mod_videotrack\local\timed_text::MAX_TRANSCRIPT_FILES
+                    \mod_videolearningtool\local\timed_text::file_options(
+                        \mod_videolearningtool\local\timed_text::MAX_TRANSCRIPT_FILES
                     )
                 );
                 $defaultvalues['transcriptfiles'] = $transcriptdraft;
@@ -510,10 +518,10 @@ JS);
                 file_prepare_draft_area(
                     $chapterdraft,
                     $timedtextcontext->id,
-                    'mod_videotrack',
+                    'mod_videolearningtool',
                     'chapters',
                     0,
-                    \mod_videotrack\local\timed_text::file_options(1)
+                    \mod_videolearningtool\local\timed_text::file_options(1)
                 );
                 $defaultvalues['chapterfile'] = $chapterdraft;
 
@@ -522,15 +530,15 @@ JS);
                     file_prepare_draft_area(
                         $subtitleid,
                         $timedtextcontext->id,
-                        'mod_videotrack',
+                        'mod_videolearningtool',
                         'subtitles',
                         0,
-                        \mod_videotrack\local\timed_text::file_options(1)
+                        \mod_videolearningtool\local\timed_text::file_options(1)
                     );
                     $defaultvalues['vttfile'] = $subtitleid;
 
                     $videodraft = file_get_submitted_draft_itemid('videofile');
-                    file_prepare_draft_area($videodraft, $timedtextcontext->id, 'mod_videotrack', 'videocontent', 0, [
+                    file_prepare_draft_area($videodraft, $timedtextcontext->id, 'mod_videolearningtool', 'videocontent', 0, [
                         'subdirs' => false,
                         'maxfiles' => 1,
                         'accepted_types' => ['.mp4', '.webm', '.mp3', '.m4v', '.mov', '.aac', '.m4a'],
@@ -539,15 +547,15 @@ JS);
                 }
             }
         }
-        \mod_videotrack\local\form_preprocessing::reaction_notice_defaults($defaultvalues);
+        \mod_videolearningtool\local\form_preprocessing::reaction_notice_defaults($defaultvalues);
 
         // Prepare the poster image draft area for all video sources.
         if (!empty($this->_instance)) {
-            $cmforposter = get_coursemodule_from_instance('videotrack', $this->_instance, 0, false, IGNORE_MISSING);
+            $cmforposter = get_coursemodule_from_instance('videolearningtool', $this->_instance, 0, false, IGNORE_MISSING);
             if ($cmforposter) {
                 $ctxposter    = context_module::instance($cmforposter->id);
                 $draftposter  = file_get_submitted_draft_itemid('posterimage');
-                file_prepare_draft_area($draftposter, $ctxposter->id, 'mod_videotrack', 'posterimage', 0, [
+                file_prepare_draft_area($draftposter, $ctxposter->id, 'mod_videolearningtool', 'posterimage', 0, [
                     'subdirs'        => false,
                     'maxfiles'       => 1,
                     'accepted_types' => ['.jpg', '.jpeg', '.png', '.webp', '.gif'],
@@ -618,7 +626,7 @@ JS);
             if (core_text::strtolower(pathinfo($file->get_filename(), PATHINFO_EXTENSION)) !== 'vtt') {
                 return false;
             }
-            if (!\mod_videotrack\local\timed_text::is_valid_vtt_content($file->get_content())) {
+            if (!\mod_videolearningtool\local\timed_text::is_valid_vtt_content($file->get_content())) {
                 return false;
             }
         }
@@ -633,7 +641,7 @@ JS);
      */
     protected function source_errors(array $data): array {
         $source = $data['videosource'] ?? 'youtube';
-        $errors = \mod_videotrack\local\form_validation::source_availability_errors((string)$source);
+        $errors = \mod_videolearningtool\local\form_validation::source_availability_errors((string)$source);
         if ($errors) {
             return $errors;
         }
@@ -646,7 +654,7 @@ JS);
         if ($source === 'upload') {
             return self::upload_source_errors($data);
         }
-        return ['videosource' => get_string('invalidvideosource', 'mod_videotrack')];
+        return ['videosource' => get_string('invalidvideosource', 'mod_videolearningtool')];
     }
 
     /**
@@ -656,8 +664,8 @@ JS);
      * @return array YouTube validation errors.
      */
     private static function youtube_source_errors(array $data): array {
-        if (empty($data['youtubeurl']) || !videotrack_extract_videoid((string)$data['youtubeurl'])) {
-            return ['youtubeurl' => get_string('invalidyoutubeurl', 'mod_videotrack')];
+        if (empty($data['youtubeurl']) || !videolearningtool_extract_videoid((string)$data['youtubeurl'])) {
+            return ['youtubeurl' => get_string('invalidyoutubeurl', 'mod_videolearningtool')];
         }
         return [];
     }
@@ -669,8 +677,8 @@ JS);
      * @return array Vimeo validation errors.
      */
     private static function vimeo_source_errors(array $data): array {
-        if (empty($data['vimeourl']) || !videotrack_extract_vimeo_id((string)$data['vimeourl'])) {
-            return ['vimeourl' => get_string('invalidvimeourl', 'mod_videotrack')];
+        if (empty($data['vimeourl']) || !videolearningtool_extract_vimeo_id((string)$data['vimeourl'])) {
+            return ['vimeourl' => get_string('invalidvimeourl', 'mod_videolearningtool')];
         }
         return [];
     }
@@ -733,10 +741,10 @@ JS);
     ): array {
         $errors = [];
         if (!empty($transcriptinfo['filecount']) && !$this->draft_area_contains_only_vtt($transcriptdraft)) {
-            $errors['transcriptfiles'] = get_string('err:invalidvttfile', 'mod_videotrack');
+            $errors['transcriptfiles'] = get_string('err:invalidvttfile', 'mod_videolearningtool');
         }
         if (!empty($chapterinfo['filecount']) && !$this->draft_area_contains_only_vtt($chapterdraft)) {
-            $errors['chapterfile'] = get_string('err:invalidvttfile', 'mod_videotrack');
+            $errors['chapterfile'] = get_string('err:invalidvttfile', 'mod_videolearningtool');
         }
         return $errors;
     }
@@ -758,10 +766,10 @@ JS);
     ): array {
         $errors = [];
         if (!empty($data['showtranscript']) && empty($transcriptinfo['filecount']) && !$haslegacytimedtext) {
-            $errors['transcriptfiles'] = get_string('err:transcriptfilerequired', 'mod_videotrack');
+            $errors['transcriptfiles'] = get_string('err:transcriptfilerequired', 'mod_videolearningtool');
         }
         if (!empty($data['showchapters']) && empty($chapterinfo['filecount']) && !$haslegacytimedtext) {
-            $errors['chapterfile'] = get_string('err:chapterfilerequired', 'mod_videotrack');
+            $errors['chapterfile'] = get_string('err:chapterfilerequired', 'mod_videolearningtool');
         }
 
         return $errors;
@@ -802,10 +810,10 @@ JS);
         );
         if ($reactionsenabled && $rowhastext && !$hasfile) {
             $errors['reactioniconfile_' . $i] =
-                get_string('err:reactioniconfilerequired', 'mod_videotrack');
+                get_string('err:reactioniconfilerequired', 'mod_videolearningtool');
         } else if ($hasfile && !$hasvalidimagefile) {
             $errors['reactioniconfile_' . $i] =
-                get_string('err:reactioniconfileinvalid', 'mod_videotrack');
+                get_string('err:reactioniconfileinvalid', 'mod_videolearningtool');
         }
         return ['hasicon' => $hasicon, 'errors' => $errors];
     }
@@ -820,14 +828,14 @@ JS);
         if ($reactionid <= 0 || empty($this->_instance)) {
             return false;
         }
-        $cm = get_coursemodule_from_instance('videotrack', $this->_instance, 0, false, IGNORE_MISSING);
+        $cm = get_coursemodule_from_instance('videolearningtool', $this->_instance, 0, false, IGNORE_MISSING);
         if (!$cm) {
             return false;
         }
         $context = context_module::instance($cm->id);
         return !get_file_storage()->is_area_empty(
             $context->id,
-            'mod_videotrack',
+            'mod_videolearningtool',
             'reactionicon',
             $reactionid
         );
@@ -845,9 +853,9 @@ JS);
         if (!empty($data['forumpostingenabled'])) {
             $forumid = isset($data['linkedforumid']) ? (int)$data['linkedforumid'] : 0;
             if ($forumid <= 0) {
-                $errors['linkedforumid'] = get_string('forum:errorforumrequired', 'mod_videotrack');
-            } else if (!videotrack_is_compatible_forum((int)$COURSE->id, $forumid)) {
-                $errors['linkedforumid'] = get_string('forum:errorinvaliddestination', 'mod_videotrack');
+                $errors['linkedforumid'] = get_string('forum:errorforumrequired', 'mod_videolearningtool');
+            } else if (!videolearningtool_is_compatible_forum((int)$COURSE->id, $forumid)) {
+                $errors['linkedforumid'] = get_string('forum:errorinvaliddestination', 'mod_videolearningtool');
             }
         }
 
@@ -871,7 +879,7 @@ JS);
             }
         }
         if (!empty($data['reactionsenabled']) && $configuredreactioncount === 0) {
-            $errors['reactionsenabled'] = get_string('err:reactionconfigurationrequired', 'mod_videotrack');
+            $errors['reactionsenabled'] = get_string('err:reactionconfigurationrequired', 'mod_videolearningtool');
         }
 
         return $errors;
@@ -894,7 +902,7 @@ JS);
         if (!in_array($type, ['emoji', 'fa', 'file'], true)) {
             $errors = [];
             if ($reactionsenabled && $rowhastext) {
-                $errors['reactionicontype[' . $i . ']'] = get_string('err:reactionicontyperequired', 'mod_videotrack');
+                $errors['reactionicontype[' . $i . ']'] = get_string('err:reactionicontyperequired', 'mod_videolearningtool');
             }
             return ['errors' => $errors, 'configured' => false];
         }
@@ -909,7 +917,7 @@ JS);
                 $rowhastext
             );
         } else {
-            $icon = \mod_videotrack\local\reaction_form_validation::reaction_text_icon_errors(
+            $icon = \mod_videolearningtool\local\reaction_form_validation::reaction_text_icon_errors(
                 $data,
                 $i,
                 $type,
@@ -918,7 +926,7 @@ JS);
             );
         }
 
-        $details = \mod_videotrack\local\reaction_form_validation::reaction_details_errors(
+        $details = \mod_videolearningtool\local\reaction_form_validation::reaction_details_errors(
             $label,
             $description,
             $reactionsenabled,
@@ -940,7 +948,7 @@ JS);
      */
     public function validation($data, $files) {
         $errors = parent::validation($data, $files);
-        $errors = array_replace($errors, \mod_videotrack\form\microsoft_activity_reference_form::errors(
+        $errors = array_replace($errors, \mod_videolearningtool\form\microsoft_activity_reference_form::errors(
             $data,
             !empty($this->_instance) ? $this->current : null
         ));
@@ -950,21 +958,21 @@ JS);
 
         $errors = array_replace(
             $errors,
-            \mod_videotrack\local\form_validation::scalar_settings_errors($data, $this->get_suffix())
+            \mod_videolearningtool\local\form_validation::scalar_settings_errors($data, $this->get_suffix())
         );
 
         $errors = array_replace($errors, $this->reaction_errors($data));
 
         $errors = array_replace(
             $errors,
-            \mod_videotrack\local\form_validation::acknowledgement_errors($data)
+            \mod_videolearningtool\local\form_validation::acknowledgement_errors($data)
         );
 
         $errors = array_replace($errors, $this->forum_errors($data));
 
         $errors = array_replace(
             $errors,
-            \mod_videotrack\local\form_validation::duration_errors($data)
+            \mod_videolearningtool\local\form_validation::duration_errors($data)
         );
 
         return $errors;

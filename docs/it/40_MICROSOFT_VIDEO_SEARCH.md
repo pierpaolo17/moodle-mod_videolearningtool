@@ -1,6 +1,6 @@
 # Ricerca video Microsoft personale
 
-VideoTrack **1.7.270** (`2026112400`).
+Video Learning Tool **1.7.270** (`2026112400`).
 
 ## Trovare un riferimento riutilizzabile
 
@@ -20,7 +20,7 @@ desiderata. Metadati/pagina/anteprima ricontrollano l’accesso. Il risultato di
 
 Una richiesta cerca nella gerarchia del drive indicato. Microsoft documenta
 corrispondenze su nomi, metadati e contenuti e il minimo permesso delegato `Files.Read`.
-VideoTrack non aggiunge scope o concessioni. Non cerca in tutti i drive, non
+Video Learning Tool non aggiunge scope o concessioni. Non cerca in tutti i drive, non
 predispone `/me/drive` e non segue collegamenti condivisi verso altri drive.
 
 L’URL metadati Graphv1 a host fisso seleziona i facet necessari e chiede20elementi
@@ -56,7 +56,7 @@ Core gestisce i token e può aggiornarli. Non si creano riferimenti File API, dr
 import media, cache file o proxy streaming. Le credenziali private dei repository
 Moodle non vengono lette.
 
-La Privacy API dichiara esplicitamente la query inviata a Microsoft. VideoTrack
+La Privacy API dichiara esplicitamente la query inviata a Microsoft. Video Learning Tool
 non aggiunge persistenza query/candidati, stato sessione o logging applicativo.
 Il logging provider/infrastruttura resta fuori da questa dichiarazione. Il testo
 può identificare una persona: usa solo contenuti adatti al servizio configurato.

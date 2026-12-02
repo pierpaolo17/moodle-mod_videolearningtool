@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<XMLDB PATH="mod/videotrack/db" VERSION="2026112401" COMMENT="XMLDB file for mod_videotrack"
+<XMLDB PATH="mod/videolearningtool/db" VERSION="2026120100" COMMENT="XMLDB file for mod_videolearningtool"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd"
 >
   <TABLES>
-    <TABLE NAME="videotrack" COMMENT="Main table for videotrack instances">
+    <TABLE NAME="videolearningtool" COMMENT="Main table for videolearningtool instances">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="course" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
@@ -84,10 +84,10 @@
       </INDEXES>
     </TABLE>
 
-    <TABLE NAME="videotrack_seg" COMMENT="Playback requests and server-validated watched segments">
+    <TABLE NAME="videolearningtool_seg" COMMENT="Playback requests and server-validated watched segments">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
-        <FIELD NAME="videotrackid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="videolearningtoolid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
         <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
         <FIELD NAME="cmid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
         <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
@@ -105,24 +105,24 @@
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
-        <KEY NAME="videotrack_fk" TYPE="foreign" FIELDS="videotrackid" REFTABLE="videotrack" REFFIELDS="id"/>
+        <KEY NAME="videolearningtool_fk" TYPE="foreign" FIELDS="videolearningtoolid" REFTABLE="videolearningtool" REFFIELDS="id"/>
         <KEY NAME="course_fk" TYPE="foreign" FIELDS="courseid" REFTABLE="course" REFFIELDS="id"/>
         <KEY NAME="cm_fk" TYPE="foreign" FIELDS="cmid" REFTABLE="course_modules" REFFIELDS="id"/>
         <KEY NAME="user_fk" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
       </KEYS>
       <INDEXES>
-        <INDEX NAME="vt_user_idx" UNIQUE="false" FIELDS="videotrackid, userid"/>
+        <INDEX NAME="vlt_user_idx" UNIQUE="false" FIELDS="videolearningtoolid, userid"/>
         <INDEX NAME="session_idx" UNIQUE="false" FIELDS="sessionid"/>
         <INDEX NAME="cm_user_idx" UNIQUE="false" FIELDS="cmid, userid"/>
-        <INDEX NAME="vt_user_sess_time_idx" UNIQUE="false" FIELDS="videotrackid, userid, sessionid, timecreated"/>
-        <INDEX NAME="vt_user_request_uix" UNIQUE="true" FIELDS="videotrackid, userid, requestid"/>
+        <INDEX NAME="vlt_user_sess_time_idx" UNIQUE="false" FIELDS="videolearningtoolid, userid, sessionid, timecreated"/>
+        <INDEX NAME="vlt_user_request_uix" UNIQUE="true" FIELDS="videolearningtoolid, userid, requestid"/>
       </INDEXES>
     </TABLE>
 
-    <TABLE NAME="videotrack_state" COMMENT="Aggregated unique coverage per user and activity">
+    <TABLE NAME="videolearningtool_state" COMMENT="Aggregated unique coverage per user and activity">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
-        <FIELD NAME="videotrackid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="videolearningtoolid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
         <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
         <FIELD NAME="cmid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
         <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
@@ -142,21 +142,21 @@
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
-        <KEY NAME="videotrack_fk" TYPE="foreign" FIELDS="videotrackid" REFTABLE="videotrack" REFFIELDS="id"/>
+        <KEY NAME="videolearningtool_fk" TYPE="foreign" FIELDS="videolearningtoolid" REFTABLE="videolearningtool" REFFIELDS="id"/>
         <KEY NAME="course_fk" TYPE="foreign" FIELDS="courseid" REFTABLE="course" REFFIELDS="id"/>
         <KEY NAME="cm_fk" TYPE="foreign" FIELDS="cmid" REFTABLE="course_modules" REFFIELDS="id"/>
         <KEY NAME="user_fk" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
       </KEYS>
       <INDEXES>
-        <INDEX NAME="vt_user_uix" UNIQUE="true" FIELDS="videotrackid, userid"/>
+        <INDEX NAME="vlt_user_uix" UNIQUE="true" FIELDS="videolearningtoolid, userid"/>
         <INDEX NAME="cm_user_idx" UNIQUE="false" FIELDS="cmid, userid"/>
       </INDEXES>
     </TABLE>
 
-    <TABLE NAME="videotrack_integrity" COMMENT="Privacy-safe diagnostic integrity signals">
+    <TABLE NAME="videolearningtool_integrity" COMMENT="Privacy-safe diagnostic integrity signals">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
-        <FIELD NAME="videotrackid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="videolearningtoolid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
         <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
         <FIELD NAME="cmid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
         <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
@@ -168,23 +168,23 @@
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
-        <KEY NAME="videotrack_fk" TYPE="foreign" FIELDS="videotrackid" REFTABLE="videotrack" REFFIELDS="id"/>
+        <KEY NAME="videolearningtool_fk" TYPE="foreign" FIELDS="videolearningtoolid" REFTABLE="videolearningtool" REFFIELDS="id"/>
         <KEY NAME="course_fk" TYPE="foreign" FIELDS="courseid" REFTABLE="course" REFFIELDS="id"/>
         <KEY NAME="cm_fk" TYPE="foreign" FIELDS="cmid" REFTABLE="course_modules" REFFIELDS="id"/>
         <KEY NAME="user_fk" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
       </KEYS>
       <INDEXES>
-        <INDEX NAME="vt_user_idx" UNIQUE="false" FIELDS="videotrackid, userid"/>
+        <INDEX NAME="vlt_user_idx" UNIQUE="false" FIELDS="videolearningtoolid, userid"/>
         <INDEX NAME="cm_user_idx" UNIQUE="false" FIELDS="cmid, userid"/>
-        <INDEX NAME="event_idx" UNIQUE="false" FIELDS="videotrackid, eventtype"/>
+        <INDEX NAME="event_idx" UNIQUE="false" FIELDS="videolearningtoolid, eventtype"/>
         <INDEX NAME="time_idx" UNIQUE="false" FIELDS="timecreated"/>
       </INDEXES>
     </TABLE>
 
-    <TABLE NAME="videotrack_react" COMMENT="Configured reactions per activity">
+    <TABLE NAME="videolearningtool_react" COMMENT="Configured reactions per activity">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
-        <FIELD NAME="videotrackid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="videolearningtoolid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
         <FIELD NAME="reactionkey" TYPE="char" LENGTH="100" NOTNULL="true"/>
         <FIELD NAME="label" TYPE="char" LENGTH="255" NOTNULL="true"/>
         <FIELD NAME="description" TYPE="text" NOTNULL="false"/>
@@ -198,17 +198,17 @@
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
-        <KEY NAME="videotrack_fk" TYPE="foreign" FIELDS="videotrackid" REFTABLE="videotrack" REFFIELDS="id"/>
+        <KEY NAME="videolearningtool_fk" TYPE="foreign" FIELDS="videolearningtoolid" REFTABLE="videolearningtool" REFFIELDS="id"/>
       </KEYS>
       <INDEXES>
-        <INDEX NAME="vt_sort_idx" UNIQUE="false" FIELDS="videotrackid, sortorder"/>
+        <INDEX NAME="vlt_sort_idx" UNIQUE="false" FIELDS="videolearningtoolid, sortorder"/>
       </INDEXES>
     </TABLE>
 
-    <TABLE NAME="videotrack_reactev" COMMENT="Reaction click events">
+    <TABLE NAME="videolearningtool_reactev" COMMENT="Reaction click events">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
-        <FIELD NAME="videotrackid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="videolearningtoolid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
         <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
         <FIELD NAME="cmid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
         <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
@@ -228,25 +228,25 @@
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
-        <KEY NAME="videotrack_fk" TYPE="foreign" FIELDS="videotrackid" REFTABLE="videotrack" REFFIELDS="id"/>
+        <KEY NAME="videolearningtool_fk" TYPE="foreign" FIELDS="videolearningtoolid" REFTABLE="videolearningtool" REFFIELDS="id"/>
         <KEY NAME="course_fk" TYPE="foreign" FIELDS="courseid" REFTABLE="course" REFFIELDS="id"/>
         <KEY NAME="cm_fk" TYPE="foreign" FIELDS="cmid" REFTABLE="course_modules" REFFIELDS="id"/>
         <KEY NAME="user_fk" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
       </KEYS>
       <INDEXES>
-        <INDEX NAME="vt_reaction_idx" UNIQUE="false" FIELDS="videotrackid, reactionid, isdeleted"/>
-        <INDEX NAME="user_vt_idx" UNIQUE="false" FIELDS="userid, videotrackid, isdeleted"/>
-        <INDEX NAME="vt_user_sess_time_idx" UNIQUE="false" FIELDS="videotrackid, userid, sessionid, timecreated"/>
-        <INDEX NAME="vt_user_del_type_time_idx" UNIQUE="false" FIELDS="videotrackid, userid, isdeleted, notetype, timecreated"/>
-        <INDEX NAME="vt_user_reaction_del_time_idx" UNIQUE="false" FIELDS="videotrackid, userid, reactionid, isdeleted, timecreated"/>
-        <INDEX NAME="vt_user_note_del_time_idx" UNIQUE="false" FIELDS="videotrackid, userid, notetype, isdeleted, timecreated"/>
+        <INDEX NAME="vlt_reaction_idx" UNIQUE="false" FIELDS="videolearningtoolid, reactionid, isdeleted"/>
+        <INDEX NAME="user_vlt_idx" UNIQUE="false" FIELDS="userid, videolearningtoolid, isdeleted"/>
+        <INDEX NAME="vlt_user_sess_time_idx" UNIQUE="false" FIELDS="videolearningtoolid, userid, sessionid, timecreated"/>
+        <INDEX NAME="vlt_user_del_type_time_idx" UNIQUE="false" FIELDS="videolearningtoolid, userid, isdeleted, notetype, timecreated"/>
+        <INDEX NAME="vlt_user_reaction_del_time_idx" UNIQUE="false" FIELDS="videolearningtoolid, userid, reactionid, isdeleted, timecreated"/>
+        <INDEX NAME="vlt_user_note_del_time_idx" UNIQUE="false" FIELDS="videolearningtoolid, userid, notetype, isdeleted, timecreated"/>
       </INDEXES>
     </TABLE>
 
-    <TABLE NAME="videotrack_acknowledge" COMMENT="Explicit learner acknowledgements of versioned activity statements">
+    <TABLE NAME="videolearningtool_acknowledge" COMMENT="Explicit learner acknowledgements of versioned activity statements">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
-        <FIELD NAME="videotrackid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="videolearningtoolid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
         <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
         <FIELD NAME="cmid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
         <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
@@ -258,13 +258,13 @@
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
-        <KEY NAME="videotrack_fk" TYPE="foreign" FIELDS="videotrackid" REFTABLE="videotrack" REFFIELDS="id"/>
+        <KEY NAME="videolearningtool_fk" TYPE="foreign" FIELDS="videolearningtoolid" REFTABLE="videolearningtool" REFFIELDS="id"/>
         <KEY NAME="course_fk" TYPE="foreign" FIELDS="courseid" REFTABLE="course" REFFIELDS="id"/>
         <KEY NAME="cm_fk" TYPE="foreign" FIELDS="cmid" REFTABLE="course_modules" REFFIELDS="id"/>
         <KEY NAME="user_fk" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
       </KEYS>
       <INDEXES>
-        <INDEX NAME="vt_user_hash_uix" UNIQUE="true" FIELDS="videotrackid, userid, statementhash"/>
+        <INDEX NAME="vlt_user_hash_uix" UNIQUE="true" FIELDS="videolearningtoolid, userid, statementhash"/>
         <INDEX NAME="cm_user_idx" UNIQUE="false" FIELDS="cmid, userid"/>
         <INDEX NAME="time_idx" UNIQUE="false" FIELDS="timeconfirmed"/>
       </INDEXES>

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 /**
  * Keep a temporary caller-only Microsoft preview separate from JSON diagnostics.
@@ -22,7 +22,7 @@ namespace mod_videotrack\local;
  * Preview URLs may carry delegated access. They belong only to the requesting
  * administrator's response and must not be saved as activity or learner links.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

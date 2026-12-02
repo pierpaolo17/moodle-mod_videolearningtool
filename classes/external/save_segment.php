@@ -14,15 +14,15 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\external;
+namespace mod_videolearningtool\external;
 
 use core_external\external_api;
 use core_external\external_function_parameters;
 use core_external\external_value;
 use core_external\external_single_structure;
 use core_external\external_warnings;
-use mod_videotrack\local\tracker;
-use mod_videotrack\event\segment_saved;
+use mod_videolearningtool\local\tracker;
+use mod_videolearningtool\event\segment_saved;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -31,7 +31,7 @@ require_once(__DIR__ . '/../../lib.php');
 /**
  * External function that persists a watched video segment.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -92,11 +92,11 @@ class save_segment extends external_api {
         $params = self::validated_parameters($input);
         helper::require_ajax_sesskey();
         $loaded = helper::load_and_validate_context((int)$params['cmid']);
-        $videotrack = $loaded['videotrack'];
+        $videolearningtool = $loaded['videolearningtool'];
 
         // The activity duration is authoritative only when configured by the teacher.
         // Client-reported duration is diagnostic input and must never unlock completion.
-        $knownduration = (float)($videotrack->durationseconds ?? 0);
+        $knownduration = (float)($videolearningtool->durationseconds ?? 0);
         $normaliseduration = $knownduration > 0
             ? min($knownduration, self::MAX_DURATION_SECONDS)
             : 0.0;
@@ -107,8 +107,8 @@ class save_segment extends external_api {
         );
         if ($interval === null) {
             // Empty provider callbacks must not erase progress already persisted.
-            $state = $DB->get_record('videotrack_state', [
-                'videotrackid' => $videotrack->id,
+            $state = $DB->get_record('videolearningtool_state', [
+                'videolearningtoolid' => $videolearningtool->id,
                 'userid' => $USER->id,
             ]);
             return [
@@ -126,7 +126,7 @@ class save_segment extends external_api {
         }
 
         $playbackrate = (float)$params['playbackrate'];
-        self::require_allowed_playback_rate($videotrack, $playbackrate);
+        self::require_allowed_playback_rate($videolearningtool, $playbackrate);
 
         $persistence = self::persist_segment($params, $interval, $loaded, $USER, $playbackrate);
         [$state, $segmentid, $requestreplayed] = $persistence;
@@ -146,7 +146,7 @@ class save_segment extends external_api {
                     'item' => 'segment',
                     'itemid' => 0,
                     'warningcode' => 'suspicioussegment',
-                    'message' => get_string('warning:suspicioussegment', 'mod_videotrack'),
+                    'message' => get_string('warning:suspicioussegment', 'mod_videolearningtool'),
                 ]],
             ];
         }
@@ -226,7 +226,7 @@ class save_segment extends external_api {
         float $playbackrate
     ): array {
         $course = $loaded['course'];
-        $videotrack = $loaded['videotrack'];
+        $videolearningtool = $loaded['videolearningtool'];
         $cm = $loaded['cm'];
 
         $now = time();
@@ -234,14 +234,14 @@ class save_segment extends external_api {
         // Client wallclock values remain diagnostic only.
         $wstart = max(0, min($params['wallclockstart'], $now + 5));
         $wend = max($wstart, min($params['wallclockend'], $now + 5));
-        $heartbeat = \videotrack_get_config_int('heartbeatinterval', 30, 5, 300);
+        $heartbeat = \videolearningtool_get_config_int('heartbeatinterval', 30, 5, 300);
 
         $segment = (object)[
-            'videotrackid' => $videotrack->id,
+            'videolearningtoolid' => $videolearningtool->id,
             'courseid'     => $course->id,
             'cmid'         => $cm->id,
             'userid'       => $user->id,
-            'videoid'      => $videotrack->videoid,
+            'videoid'      => $videolearningtool->videoid,
             'sessionid'    => $params['sessionid'],
             'requestid'    => $params['requestid'],
             'wallclockstart' => $wstart,
@@ -259,7 +259,7 @@ class save_segment extends external_api {
         $segmentid = null;
         $requestreplayed = false;
         $state = tracker::update_state(
-            $videotrack,
+            $videolearningtool,
             $cm,
             (int)$user->id,
             $interval,
@@ -270,7 +270,7 @@ class save_segment extends external_api {
                 'nowmilliseconds' => $nowmilliseconds,
                 'heartbeat' => $heartbeat,
                 'playbackrate' => $playbackrate,
-                'allowseekforward' => !empty($videotrack->allowseekforward),
+                'allowseekforward' => !empty($videolearningtool->allowseekforward),
             ],
             $requestreplayed
         );
@@ -336,13 +336,13 @@ class save_segment extends external_api {
     /**
      * Reject a playback rate outside the configured tracking speeds.
      *
-     * @param \stdClass $videotrack Activity configuration.
+     * @param \stdClass $videolearningtool Activity configuration.
      * @param float $playbackrate Validated playback rate from the request.
      * @return void
      * @throws \invalid_parameter_exception When the rate is not allowed.
      */
-    private static function require_allowed_playback_rate(\stdClass $videotrack, float $playbackrate): void {
-        $allowedspeeds = \videotrack_get_tracking_playback_speeds($videotrack);
+    private static function require_allowed_playback_rate(\stdClass $videolearningtool, float $playbackrate): void {
+        $allowedspeeds = \videolearningtool_get_tracking_playback_speeds($videolearningtool);
         $rateallowed = false;
         foreach ($allowedspeeds as $allowedspeed) {
             if (abs((float)$allowedspeed - $playbackrate) <= 0.001) {

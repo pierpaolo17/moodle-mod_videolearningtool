@@ -1,12 +1,12 @@
 # Verificare il riferimento Microsoft salvato nell’attività
 
-VideoTrack **1.7.275** (`2026112700`) collega il riferimento facoltativo salvato
+Video Learning Tool **1.7.275** (`2026112700`) collega il riferimento facoltativo salvato
 nell’attività alla diagnostica amministrativa esistente. Non abilita Microsoft
 come sorgente studente e non implementa tracciamento della riproduzione.
 
 ## Aprire la verifica
 
-Come amministratore del sito, modificare un’attività VideoTrack esistente ed
+Come amministratore del sito, modificare un’attività Video Learning Tool esistente ed
 espandere **Preparazione video Microsoft**. Usare **Verifica il riferimento Microsoft
 salvato**. La diagnostica si apre in un’altra scheda, conservando il modulo ancora
 aperto. L’avviso chiarisce che viene usato l’ultimo riferimento salvato: le modifiche

@@ -13,7 +13,7 @@ import urllib.error
 import urllib.request
 
 
-CONTAINER = "videotrack-behat-selenium"
+CONTAINER = "videolearningtool-behat-selenium"
 
 
 def listening(port):
@@ -67,9 +67,9 @@ def run():
         raise ValueError("Behat server runner requires the disposable GitHub Actions site")
     workspace = Path(os.environ["GITHUB_WORKSPACE"]).resolve()
     moodle = Path(os.environ["MOODLE_ROOT"]).resolve()
-    plugin = Path(os.environ["VIDEOTRACK_ROOT"]).resolve()
+    plugin = Path(os.environ["VIDEOLEARNINGTOOL_ROOT"]).resolve()
     if moodle != workspace / "moodle" or plugin not in [
-        moodle / "mod/videotrack", moodle / "public/mod/videotrack"
+        moodle / "mod/videolearningtool", moodle / "public/mod/videolearningtool"
     ]:
         raise ValueError("Refusing an unexpected Moodle/plugin path")
     public = plugin.parents[1]

@@ -6,14 +6,14 @@ Il JSON `critical_config` include i booleani `enableyoutube`, `enablevimeo` e `e
 Le impostazioni assenti valgono `true`. Una sorgente volutamente disabilitata è valida
 e non fa fallire la validazione rigorosa. Il perimetro storico di benchmark/report resta invariato.
 
-VideoTrack distribuisce tre strumenti CLI in sola lettura. Eseguirli dalla root Moodle con lo stesso utente di
+Video Learning Tool distribuisce tre strumenti CLI in sola lettura. Eseguirli dalla root Moodle con lo stesso utente di
 sistema normalmente usato per la manutenzione CLI.
 
 ## Validatore installazione/release
 
 ```bash
-php mod/videotrack/cli/validate.php
-php mod/videotrack/cli/validate.php --json
+php mod/videolearningtool/cli/validate.php
+php mod/videolearningtool/cli/validate.php --json
 ```
 
 Il validatore controlla:
@@ -22,9 +22,9 @@ Il validatore controlla:
 - ramo Moodle supportato;
 - tabelle, campi, indici espliciti e indici generati dalle foreign key rispetto a `db/install.xml`;
 - rilevamento orfani per tutte le 22 relazioni stabili dichiarate;
-- coerenza di ogni `courseid`/`cmid` denormalizzato con attività padre e course module VideoTrack;
+- coerenza di ogni `courseid`/`cmid` denormalizzato con attività padre e course module Video Learning Tool;
 - riferimenti condizionali Forum e reazione, rispettando le sentinelle `0` legittime;
-- conteggio grade item VideoTrack e voti attivi, unicità dell'item canonico e risoluzione dei contesti
+- conteggio grade item Video Learning Tool e voti attivi, unicità dell'item canonico e risoluzione dei contesti
   attività/corso/course module;
 - servizi AJAX e metodi external;
 - parità chiavi/placeholder degli otto language pack;
@@ -44,13 +44,13 @@ volutamente una modalità di riparazione.
 ## Benchmark Course Analytics
 
 ```bash
-php mod/videotrack/cli/benchmark_course_analytics.php --courseid=<id> --userid=<id>
-php mod/videotrack/cli/benchmark_course_analytics.php --courseid=<id> --userid=<id> \
+php mod/videolearningtool/cli/benchmark_course_analytics.php --courseid=<id> --userid=<id>
+php mod/videolearningtool/cli/benchmark_course_analytics.php --courseid=<id> --userid=<id> \
     --activityid=<instanceid> --minusers=5 --runs=10 --perioddays=7 > benchmark.json
 ```
 
 Il benchmark emette sempre JSON; `--json` appartiene al validatore e non e una opzione del benchmark.
-Usare il percorso del plugin installato: il layout `public/` puo collocarlo in `public/mod/videotrack/`.
+Usare il percorso del plugin installato: il layout `public/` puo collocarlo in `public/mod/videolearningtool/`.
 
 `courseid` seleziona un corso esistente. `userid` seleziona un viewer attivo autorizzato. Prima di selezionare
 le attivita o misurare le query, il CLI carica il record completo dell'utente e lo imposta come utente corrente
@@ -58,7 +58,7 @@ in memoria nel processo Moodle. Il JSON registra `userid` e `current_userid`. Qu
 controlli capability al viewer scelto; non cambia ruoli, iscrizioni, impostazioni o dati degli studenti. Resta una
 misura CLI, non del caricamento della pagina nel browser.
 
-`activityid` e l'ID interno VideoTrack, non il course-module dell'URL `view.php?id=...`. Se omesso, lo strumento
+`activityid` e l'ID interno Video Learning Tool, non il course-module dell'URL `view.php?id=...`. Se omesso, lo strumento
 preferisce l'attivita con piu stati. I quattro scenari combinano all-time/periodo e attivita singola/tutte.
 `runs` ha default 5 e ammette1..50; `perioddays` ha default 7. La soglia privacy `minusers` ha default indipendente 2:
 passare esplicitamente il valore del sito per un confronto corrispondente. L'esempio usa5 senza cambiare
@@ -105,8 +105,8 @@ SQL Analytics, indici, scope gruppi/cohort o logica di aggregazione.
 La base esistente offre il riferimento al servizio OAuth Microsoft nelle impostazioni sito (predefinito: Nessuno), un servizio di verifica locale in sola lettura e provider_status.php. Le credenziali restano gestite dal core. I controlli verificano tipo provider, abilitazione/uso per servizi, configurazione client, HTTPS degli endpoint/sito e stato locale dell’account di sistema/scopi core. Non scambiano o rinnovano token e non contattano Microsoft. OneDrive/SharePoint non è ancora una sorgente video selezionabile.
 
 ```bash
-php mod/videotrack/cli/provider_status.php
-php mod/videotrack/cli/provider_status.php --provider=microsoft --strict
+php mod/videolearningtool/cli/provider_status.php
+php mod/videolearningtool/cli/provider_status.php --provider=microsoft --strict
 ```
 
 L’output è sempre JSON. Lo stato è not_configured, issuer_missing, configuration_incomplete o configuration_complete. Non vengono emessi segreti, identificatori account o richieste HTTP ai provider. L’uscita normale è0; --strict termina con2 se la configurazione locale non è completa. Provider/opzioni sconosciuti terminano con2. L’account memorizzato viene confrontato con gli scopi richiesti dal core, senza verificare consenso Microsoft o accesso a un file remoto. network_checked=false e playback_implemented=false restano espliciti anche con configurazione locale completa. La configurazione facoltativa non è richiesta per superare cli/validate.php. Il sito di test richiede HTTPS prima di una vera callback OAuth Microsoft.
@@ -115,5 +115,5 @@ L’output è sempre JSON. Lo stato è not_configured, issuer_missing, configura
 
 `provider_probe.php` effettua un GET esplicito dei metadati dopo i controlli locali.
 Diversamente da `provider_status.php`, può rinnovare e salvare credenziali OAuth del core.
-Nessuna scrittura VideoTrack/demo o download del contenuto video. Comandi, stati redatti,
+Nessuna scrittura Video Learning Tool/demo o download del contenuto video. Comandi, stati redatti,
 scopi richiesti e prova sul tenant sono nella [guida Graph](30_MICROSOFT_GRAPH.md).

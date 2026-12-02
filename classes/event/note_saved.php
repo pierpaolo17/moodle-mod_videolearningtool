@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\event;
+namespace mod_videolearningtool\event;
 
 /**
  * Fired when a student saves a personal timestamped note while watching the video.
  *
  * Distinct from reaction_saved so Moodle logs can differentiate notes from reactions.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -30,7 +30,7 @@ class note_saved extends \core\event\base {
      * Initialise event metadata.
      */
     protected function init(): void {
-        $this->data['objecttable'] = 'videotrack_reactev';
+        $this->data['objecttable'] = 'videolearningtool_reactev';
         $this->data['crud']        = 'c';
         $this->data['edulevel']    = self::LEVEL_PARTICIPATING;
     }
@@ -41,7 +41,7 @@ class note_saved extends \core\event\base {
      * @return string Event name.
      */
     public static function get_name(): string {
-        return get_string('event:note_saved', 'mod_videotrack');
+        return get_string('event:note_saved', 'mod_videolearningtool');
     }
 
     /**
@@ -53,7 +53,7 @@ class note_saved extends \core\event\base {
         $videotime = $this->other['videotime'] ?? 0;
         return "The user with id '{$this->userid}' saved a personal note " .
                "at video time {$videotime}s " .
-               "in the videotrack activity with course module id '{$this->contextinstanceid}'.";
+               "in the videolearningtool activity with course module id '{$this->contextinstanceid}'.";
     }
 
     /**
@@ -62,7 +62,7 @@ class note_saved extends \core\event\base {
      * @return \moodle_url Event URL.
      */
     public function get_url(): \moodle_url {
-        return new \moodle_url('/mod/videotrack/view.php', ['id' => $this->contextinstanceid]);
+        return new \moodle_url('/mod/videolearningtool/view.php', ['id' => $this->contextinstanceid]);
     }
 
     /**
@@ -71,6 +71,6 @@ class note_saved extends \core\event\base {
      * @return array Mapping information.
      */
     public static function get_objectid_mapping(): array {
-        return ['db' => 'videotrack_reactev', 'restore' => 'videotrack_reactev'];
+        return ['db' => 'videolearningtool_reactev', 'restore' => 'videolearningtool_reactev'];
     }
 }

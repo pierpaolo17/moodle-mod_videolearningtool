@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * Pure adapter tests for mod_videotrack.
+ * Pure adapter tests for mod_videolearningtool.
  *
  * The tests run without Moodle or browser APIs. They exercise the defensive
  * adapter helpers that player modules depend on when normalising provider

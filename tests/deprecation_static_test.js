@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * Static deprecation/compatibility checks for mod_videotrack.
+ * Static deprecation/compatibility checks for mod_videolearningtool.
  *
  * The goal is intentionally conservative: keep historical entry points stable
  * while preventing new shared logic from drifting back into provider modules.
@@ -53,7 +53,7 @@ function main() {
         'amd/src/html5_player.js',
         'amd/src/vimeo_player.js'
     ].forEach((relativePath) => {
-        assertContains(relativePath, /mod_videotrack\/core\//, 'core module dependency');
+        assertContains(relativePath, /mod_videolearningtool\/core\//, 'core module dependency');
         assertNotContains(relativePath, /XMLHttpRequest|fetch\s*\(/, 'direct network call outside core/api');
     });
 

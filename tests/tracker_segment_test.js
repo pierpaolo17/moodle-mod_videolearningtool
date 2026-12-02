@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * Pure segment/tracker checks for mod_videotrack.
+ * Pure segment/tracker checks for mod_videolearningtool.
  *
  * These tests intentionally avoid Moodle, browsers and third-party packages so
  * they can run in a clean plugin checkout during release preparation:
@@ -22,7 +22,7 @@ function assertJsonEqual(actual, expected) {
 }
 
 function getCoreStub(moduleName) {
-    if (moduleName === 'mod_videotrack/core/debug') {
+    if (moduleName === 'mod_videolearningtool/core/debug') {
         return {log() {}};
     }
     if (moduleName === 'core/log') {
@@ -36,10 +36,10 @@ function getCoreStub(moduleName) {
 }
 
 function modulePath(moduleName) {
-    if (!moduleName.startsWith('mod_videotrack/')) {
+    if (!moduleName.startsWith('mod_videolearningtool/')) {
         throw new Error(`Unsupported dependency ${moduleName}`);
     }
-    return path.join(srcRoot, `${moduleName.substring('mod_videotrack/'.length)}.js`);
+    return path.join(srcRoot, `${moduleName.substring('mod_videolearningtool/'.length)}.js`);
 }
 
 function loadAmd(moduleName) {
@@ -85,7 +85,7 @@ function loadAmd(moduleName) {
 }
 
 async function testSegmentHelpers() {
-    const Segment = loadAmd('mod_videotrack/core/segment');
+    const Segment = loadAmd('mod_videolearningtool/core/segment');
 
     assert.strictEqual(Segment.finiteSeconds(-3), 0);
     assert.strictEqual(Segment.finiteSeconds('4.5'), 4.5);
@@ -99,7 +99,7 @@ async function testSegmentHelpers() {
 }
 
 async function testTrackerStateMachine() {
-    const Tracker = loadAmd('mod_videotrack/core/tracker');
+    const Tracker = loadAmd('mod_videolearningtool/core/tracker');
     const state = {segmentstart: null};
     const transitions = [];
 
@@ -123,7 +123,7 @@ async function testTrackerStateMachine() {
 }
 
 async function testTrackerSegmentsAndHeartbeat() {
-    const Tracker = loadAmd('mod_videotrack/core/tracker');
+    const Tracker = loadAmd('mod_videolearningtool/core/tracker');
     const state = {segmentstart: null};
     const saved = [];
 
@@ -156,7 +156,7 @@ async function testTrackerSegmentsAndHeartbeat() {
 }
 
 async function testStaleHeartbeatGuard() {
-    const Tracker = loadAmd('mod_videotrack/core/tracker');
+    const Tracker = loadAmd('mod_videolearningtool/core/tracker');
     const state = {segmentstart: null};
     let resolver;
     let saveCalls = 0;
@@ -183,7 +183,7 @@ async function testStaleHeartbeatGuard() {
 }
 
 async function testTrackerRegressionFixes() {
-    const Tracker = loadAmd('mod_videotrack/core/tracker');
+    const Tracker = loadAmd('mod_videolearningtool/core/tracker');
 
     const unchanged = {trackerstate: Tracker.STATES.PLAYING, playing: false, ended: true, isSeeking: true};
     assert.strictEqual(Tracker.setTrackerState(unchanged, Tracker.STATES.PLAYING), true);

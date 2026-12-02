@@ -14,18 +14,18 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use core\oauth2\issuer;
-use mod_videotrack\form\microsoft_activity_reference_form;
-use mod_videotrack\local\microsoft_activity_reference;
-use mod_videotrack\local\microsoft_video_reference;
+use mod_videolearningtool\form\microsoft_activity_reference_form;
+use mod_videolearningtool\local\microsoft_activity_reference;
+use mod_videolearningtool\local\microsoft_video_reference;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Reference preparation must preserve playback, ownership and explicit local binding.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -124,7 +124,7 @@ final class microsoft_activity_reference_test extends \advanced_testcase {
     public function test_unchanged_and_sparse_updates_survive_configuration_changes(): void {
         $course = $this->getDataGenerator()->create_course();
         $previous = (object)['course' => $course->id, 'microsoftreference' => $this->reference(7)];
-        set_config('microsoftissuerid', 999999, 'mod_videotrack');
+        set_config('microsoftissuerid', 999999, 'mod_videolearningtool');
         foreach ([(object)[], clone $previous] as $data) {
             microsoft_activity_reference::process_form_fields($data, $previous);
             $this->assertSame($previous->microsoftreference, $data->microsoftreference);
@@ -156,7 +156,7 @@ final class microsoft_activity_reference_test extends \advanced_testcase {
             $data = (object)['course' => $course->id, 'microsoftreference' => $this->reference($id)];
             $this->assert_invalid(static fn() => microsoft_activity_reference::process_form_fields($data));
         }
-        set_config('microsoftissuerid', 999999, 'mod_videotrack');
+        set_config('microsoftissuerid', 999999, 'mod_videolearningtool');
         $data = (object)['course' => $course->id, 'microsoftreference' => $this->reference((int)$service->get('id'))];
         $this->assert_invalid(static fn() => microsoft_activity_reference::process_form_fields($data));
     }
@@ -242,7 +242,7 @@ final class microsoft_activity_reference_test extends \advanced_testcase {
      */
     public function test_form_errors_do_not_expose_submitted_contents(): void {
         $errors = microsoft_activity_reference_form::errors(['microsoftreference' => 'private-marker'], null);
-        $this->assertSame(['microsoftreference' => get_string('microsoftreference:invalid', 'mod_videotrack')], $errors);
+        $this->assertSame(['microsoftreference' => get_string('microsoftreference:invalid', 'mod_videolearningtool')], $errors);
         $this->assertStringNotContainsString('private-marker', json_encode($errors));
     }
 
@@ -252,23 +252,28 @@ final class microsoft_activity_reference_test extends \advanced_testcase {
     public function test_activity_callbacks_preserve_active_video_and_learner_tables(): void {
         global $CFG, $DB;
 
-        require_once($CFG->dirroot . '/mod/videotrack/lib.php');
+        require_once($CFG->dirroot . '/mod/videolearningtool/lib.php');
         $service = $this->service();
         $course = $this->getDataGenerator()->create_course();
-        $activity = $this->getDataGenerator()->create_module('videotrack', [
+        $activity = $this->getDataGenerator()->create_module('videolearningtool', [
             'course' => $course->id, 'durationseconds' => 5280,
             'microsoftreference' => $this->reference((int)$service->get('id')),
         ]);
-        $before = $DB->get_record('videotrack', ['id' => $activity->id], '*', MUST_EXIST);
+        $before = $DB->get_record('videolearningtool', ['id' => $activity->id], '*', MUST_EXIST);
         $data = clone $before;
         $data->instance = $activity->id;
         $data->coursemodule = $activity->cmid;
-        $this->assertTrue(videotrack_update_instance($data));
-        $after = $DB->get_record('videotrack', ['id' => $activity->id], '*', MUST_EXIST);
+        $this->assertTrue(videolearningtool_update_instance($data));
+        $after = $DB->get_record('videolearningtool', ['id' => $activity->id], '*', MUST_EXIST);
         foreach (['microsoftreference', 'videoid', 'youtubeurl', 'videosource', 'durationseconds', 'completionpercent'] as $field) {
             $this->assertEquals($before->$field, $after->$field, $field);
         }
-        foreach (['videotrack_seg', 'videotrack_state', 'videotrack_reactev', 'videotrack_acknowledge'] as $table) {
+        foreach ([
+            'videolearningtool_seg',
+            'videolearningtool_state',
+            'videolearningtool_reactev',
+            'videolearningtool_acknowledge',
+        ] as $table) {
             $this->assertSame(0, $DB->count_records($table));
         }
     }
@@ -279,13 +284,13 @@ final class microsoft_activity_reference_test extends \advanced_testcase {
     public function test_invalid_update_does_not_partially_write_the_activity(): void {
         global $CFG, $DB;
 
-        require_once($CFG->dirroot . '/mod/videotrack/lib.php');
+        require_once($CFG->dirroot . '/mod/videolearningtool/lib.php');
         $course = $this->getDataGenerator()->create_course();
-        $activity = $this->getDataGenerator()->create_module('videotrack', ['course' => $course->id]);
-        $before = $DB->get_record('videotrack', ['id' => $activity->id], '*', MUST_EXIST);
+        $activity = $this->getDataGenerator()->create_module('videolearningtool', ['course' => $course->id]);
+        $before = $DB->get_record('videolearningtool', ['id' => $activity->id], '*', MUST_EXIST);
         $data = (object)['instance' => $activity->id, 'name' => 'Should not be written', 'microsoftreference' => 'private-marker'];
-        $this->assert_invalid(static fn() => videotrack_update_instance($data));
-        $this->assertEquals($before, $DB->get_record('videotrack', ['id' => $activity->id], '*', MUST_EXIST));
+        $this->assert_invalid(static fn() => videolearningtool_update_instance($data));
+        $this->assertEquals($before, $DB->get_record('videolearningtool', ['id' => $activity->id], '*', MUST_EXIST));
     }
 
     /**
@@ -295,12 +300,12 @@ final class microsoft_activity_reference_test extends \advanced_testcase {
      */
     private function service(): issuer {
         $service = new issuer(0, (object)[
-            'name' => 'VideoTrack activity reference fixture', 'image' => '', 'servicetype' => 'microsoft',
+            'name' => 'Video Learning Tool activity reference fixture', 'image' => '', 'servicetype' => 'microsoft',
             'clientid' => 'private-client-marker', 'clientsecret' => 'private-secret-marker',
             'enabled' => true, 'showonloginpage' => issuer::SERVICEONLY,
         ]);
         $service->create();
-        set_config('microsoftissuerid', $service->get('id'), 'mod_videotrack');
+        set_config('microsoftissuerid', $service->get('id'), 'mod_videolearningtool');
         return $service;
     }
 

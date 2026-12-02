@@ -14,12 +14,12 @@ See [site source policy and optional integrations](31_SOURCE_POLICY.md).
 The existing `provider_status.php` inspects local OAuth readiness without contacting
 Microsoft. Version 1.7.259 adds `provider_probe.php` for an explicit authenticated GET
 of drive/video metadata through the core system account. Core may refresh/persist
-OAuth tokens; VideoTrack/demo records are untouched. OneDrive/SharePoint playback
+OAuth tokens; Video Learning Tool/demo records are untouched. OneDrive/SharePoint playback
 is a later gate. See [Microsoft Graph diagnostics](30_MICROSOFT_GRAPH.md).
 
 The maintainer now prioritises authenticated sources: OneDrive/SharePoint, Zoom Cloud Recording, then Google Drive; the App comes afterwards. The App-to-browser/HTTPS trial is explicitly skipped. The full multilingual subtitle extension is deferred because it is not bounded reliably to one release across HTML5 and provider overlays. Existing transcripts and captions remain supported. Manual Moodle 5.3 accessibility stays on standby.
 
-VideoTrack supports uploaded/HTML5 media, YouTube and Vimeo through separate adapters. Shared behaviour is
+Video Learning Tool supports uploaded/HTML5 media, YouTube and Vimeo through separate adapters. Shared behaviour is
 coordinated by the browser core; provider-specific SDK timing stays inside each adapter.
 
 ## Source selection
@@ -36,26 +36,26 @@ metadata authoritative by itself and destroys temporary players/timers after suc
 ## Uploaded-file storage boundary
 
 Uploaded video and poster writes resolve their `context_module` from the submitted `coursemodule`/`cmid` when
-available, or from the persisted VideoTrack instance plus course during lifecycle calls that do not carry those
+available, or from the persisted Video Learning Tool instance plus course during lifecycle calls that do not carry those
 form fields. A missing context is a no-op; files are never written to a guessed system or course context.
 
 Uploaded-media URL lookup additionally verifies that the supplied course-module id belongs to the requested
-VideoTrack instance before reading its file area. This prevents a caller from combining an activity id with an
+Video Learning Tool instance before reading its file area. This prevents a caller from combining an activity id with an
 unrelated module context. Video-field normalisation accepts the Moodle form collaborator supplied by the module
 callbacks or `null`; any other non-null object is a programming error.
 
 ## Server URL and timestamp parsing
 
-`videotrack_parse_https_media_url()` is the provider-neutral boundary for submitted external media URLs. It rejects
+`videolearningtool_parse_https_media_url()` is the provider-neutral boundary for submitted external media URLs. It rejects
 empty, malformed, non-HTTPS or line-broken values and returns a lowercase host without a trailing dot, a path with
-repeated separators collapsed and a string query. `videotrack_extract_videoid()` and
-`videotrack_extract_vimeo_id()` then apply separate host/path allowlists. YouTube query values also pass through
-`videotrack_normalise_youtube_video_id()`, which accepts only a scalar 11-character provider identifier.
+repeated separators collapsed and a string query. `videolearningtool_extract_videoid()` and
+`videolearningtool_extract_vimeo_id()` then apply separate host/path allowlists. YouTube query values also pass through
+`videolearningtool_normalise_youtube_video_id()`, which accepts only a scalar 11-character provider identifier.
 
-`videotrack_parse_video_timestamp()` accepts numeric seconds or two/three colon-separated digit components. The
+`videolearningtool_parse_video_timestamp()` accepts numeric seconds or two/three colon-separated digit components. The
 colon grammar bounds minutes and seconds to 0–59 while allowing accumulated hours or minutes. Empty and malformed
 values return `null`; numeric negatives retain the established clamp to zero. Report filters first require a colon
-form through `videotrack_parse_report_timestamp()`.
+form through `videolearningtool_parse_report_timestamp()`.
 
 Localised detector configuration is serialised in an `application/json` DOM element. The AMD bootstrap receives
 only its element id, parses the JSON and installs source-specific listeners. This avoids oversized `js_call_amd()`
@@ -79,13 +79,13 @@ public service availability. Provider loader promises reset after failure so a l
 
 ## Playback-rate configuration pipeline
 
-`videotrack_get_playback_speeds()` is the public policy entry point. It delegates four explicit stages: parse and
+`videolearningtool_get_playback_speeds()` is the public policy entry point. It delegates four explicit stages: parse and
 normalise the configured list, calculate the strictest positive site/activity cap, apply that cap and finally
 guarantee normal `1.0` playback. Values must be finite, greater than zero and no greater than `4.0`; duplicates are
 removed and the result is sorted. An empty or legacy literal `0` setting uses `0.75,1,1.25,1.5,2`, while a list
 containing no valid value falls back to `1.0`. Disabling rate changes bypasses the pipeline and exposes only `1.0`.
 
-Telemetry uses `videotrack_get_tracking_playback_speeds()`, which starts from that learner-visible list and may add
+Telemetry uses `videolearningtool_get_tracking_playback_speeds()`, which starts from that learner-visible list and may add
 only the configured blocked-seek recovery rate. This keeps internal recovery valid without presenting it as an
 ordinary learner choice.
 

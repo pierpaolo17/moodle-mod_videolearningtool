@@ -1,4 +1,4 @@
-@mod @mod_videotrack @mod_videotrack_provider_check @javascript
+@mod @mod_videolearningtool @mod_videolearningtool_provider_check @javascript
 Feature: Personal Microsoft video search requires explicit protected input
   In order to find a reusable video identity without importing media
   As a site administrator
@@ -6,9 +6,9 @@ Feature: Personal Microsoft video search requires explicit protected input
 
   Background:
     Given the following config values are set as admin:
-      | microsoftissuerid | 0 | mod_videotrack |
+      | microsoftissuerid | 0 | mod_videolearningtool |
     And I log in as "admin"
-    And I navigate to "Plugins > Activity modules > VideoTrack" in site administration
+    And I navigate to "Plugins > Activity modules > Video Learning Tool" in site administration
     And I follow "Microsoft connection check"
     And I follow "Find Microsoft videos"
 
@@ -31,4 +31,4 @@ Feature: Personal Microsoft video search requires explicit protected input
     And I press "Search videos"
     Then I should see "Verification result"
     And I should see "not_configured"
-    And "#page-mod-videotrack-provider_search .fatalerror" "css_element" should not exist
+    And "#page-mod-videolearningtool-provider_search .fatalerror" "css_element" should not exist

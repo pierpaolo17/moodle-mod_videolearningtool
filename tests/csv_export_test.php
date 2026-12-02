@@ -14,17 +14,17 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use advanced_testcase;
-use mod_videotrack\local\csv_export;
+use mod_videolearningtool\local\csv_export;
 use PHPUnit\Framework\Attributes\CoversClass;
 use stdClass;
 
 /**
  * PHPUnit coverage for CSV export configuration helpers.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -48,22 +48,22 @@ final class csv_export_test extends advanced_testcase {
      */
     public function test_delimiter_resolution(): void {
         $this->resetAfterTest();
-        set_config('csvdelimiter', csv_export::DELIMITER_SEMICOLON, 'mod_videotrack');
+        set_config('csvdelimiter', csv_export::DELIMITER_SEMICOLON, 'mod_videolearningtool');
 
-        $videotrack = (object)['csvdelimiter' => csv_export::DELIMITER_INHERIT];
-        $this->assertSame(';', csv_export::delimiter($videotrack));
+        $videolearningtool = (object)['csvdelimiter' => csv_export::DELIMITER_INHERIT];
+        $this->assertSame(';', csv_export::delimiter($videolearningtool));
 
-        $videotrack->csvdelimiter = csv_export::DELIMITER_COMMA;
-        $this->assertSame(',', csv_export::delimiter($videotrack));
+        $videolearningtool->csvdelimiter = csv_export::DELIMITER_COMMA;
+        $this->assertSame(',', csv_export::delimiter($videolearningtool));
 
-        $videotrack->csvdelimiter = csv_export::DELIMITER_SECTION;
-        $this->assertSame('§', csv_export::delimiter($videotrack));
+        $videolearningtool->csvdelimiter = csv_export::DELIMITER_SECTION;
+        $this->assertSame('§', csv_export::delimiter($videolearningtool));
 
-        $videotrack->csvdelimiter = csv_export::DELIMITER_HASH;
-        $this->assertSame('#', csv_export::delimiter($videotrack));
+        $videolearningtool->csvdelimiter = csv_export::DELIMITER_HASH;
+        $this->assertSame('#', csv_export::delimiter($videolearningtool));
 
-        $videotrack->csvdelimiter = csv_export::DELIMITER_PIPE;
-        $this->assertSame('|', csv_export::delimiter($videotrack));
+        $videolearningtool->csvdelimiter = csv_export::DELIMITER_PIPE;
+        $this->assertSame('|', csv_export::delimiter($videolearningtool));
     }
 
     /**
@@ -99,8 +99,8 @@ final class csv_export_test extends advanced_testcase {
         $detailed = csv_export::event_headers(false);
         $overall = csv_export::event_headers(true);
 
-        $this->assertSame(get_string('report:csvcol_created', 'mod_videotrack'), end($detailed));
-        $this->assertSame(get_string('report:students', 'mod_videotrack'), end($overall));
+        $this->assertSame(get_string('report:csvcol_created', 'mod_videolearningtool'), end($detailed));
+        $this->assertSame(get_string('report:students', 'mod_videolearningtool'), end($overall));
         $this->assertSame(8, count($detailed));
         $this->assertSame(8, count($overall));
     }
@@ -110,13 +110,13 @@ final class csv_export_test extends advanced_testcase {
      */
     public function test_identity_columns_split_lastname_and_firstname(): void {
         $course = (object)['id' => 7, 'fullname' => 'Course', 'shortname' => 'C'];
-        $videotrack = (object)['name' => 'Video'];
+        $videolearningtool = (object)['name' => 'Video'];
         $user = (object)['id' => 11, 'firstname' => 'Ada', 'lastname' => 'Lovelace'];
 
         $this->assertSame([get_string('lastname'), get_string('firstname')], csv_export::identity_headers([]));
         $this->assertSame(
             ['Lovelace', 'Ada'],
-            csv_export::identity_values([], $course, $videotrack, $user, 'Ada Lovelace', 1, \context_system::instance())
+            csv_export::identity_values([], $course, $videolearningtool, $user, 'Ada Lovelace', 1, \context_system::instance())
         );
     }
 

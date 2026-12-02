@@ -13,7 +13,7 @@ Moodle root after changing generators, steps or features:
 
 ```bash
 php admin/tool/behat/cli/init.php
-php admin/tool/behat/cli/run.php --tags='@mod_videotrack'
+php admin/tool/behat/cli/run.php --tags='@mod_videolearningtool'
 ```
 
 Use an isolated test database. The repository workflow runs the `chrome` profile on six Moodle/PHP/database

@@ -14,16 +14,16 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
-use mod_videotrack\local\csv_export;
-use mod_videotrack\local\form_preprocessing;
+use mod_videolearningtool\local\csv_export;
+use mod_videolearningtool\local\form_preprocessing;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Behavioural checks for activity form default preparation.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later

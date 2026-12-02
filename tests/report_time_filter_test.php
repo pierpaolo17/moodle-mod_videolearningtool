@@ -14,16 +14,16 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use invalid_parameter_exception;
-use mod_videotrack\local\report_time_filter;
+use mod_videolearningtool\local\report_time_filter;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Behavioural coverage for teacher-report time-filter handling.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later

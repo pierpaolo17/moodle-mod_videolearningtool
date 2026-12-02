@@ -14,17 +14,17 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use advanced_testcase;
-use mod_videotrack\local\analytics_scope;
-use mod_videotrack\local\analytics_scope_matcher;
+use mod_videolearningtool\local\analytics_scope;
+use mod_videolearningtool\local\analytics_scope_matcher;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * PHPUnit coverage for cross-course Analytics video identity.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -40,7 +40,7 @@ final class analytics_scope_test extends advanced_testcase {
         $matchersource = file_get_contents(__DIR__ . '/../classes/local/analytics_scope_matcher.php');
 
         $this->assertStringContainsString(
-            'return analytics_scope_matcher::matching_accessible_instances($videotrack, $cm, $userid);',
+            'return analytics_scope_matcher::matching_accessible_instances($videolearningtool, $cm, $userid);',
             $scopesource
         );
         $this->assertStringContainsString('analytics_scope::technical_identity(', $matchersource);

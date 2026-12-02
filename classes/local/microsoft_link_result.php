@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 /**
  * Separate a private provider-page link from serialisable diagnostics.
@@ -22,7 +22,7 @@ namespace mod_videotrack\local;
  * Only public-cloud SharePoint/OneDrive for Business resource pages are accepted.
  * A browser link is not proof of that browser's account or of watched progress.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

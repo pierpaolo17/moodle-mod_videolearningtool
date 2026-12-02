@@ -14,18 +14,18 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
-use mod_videotrack\local\report_integrity_view;
-use mod_videotrack\local\report_summary_view;
-use mod_videotrack\local\report_timeline_view;
-use mod_videotrack\local\report_view;
+use mod_videolearningtool\local\report_integrity_view;
+use mod_videolearningtool\local\report_summary_view;
+use mod_videolearningtool\local\report_timeline_view;
+use mod_videolearningtool\local\report_view;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Behavioural tests for teacher Analytics rendering helpers.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -101,11 +101,11 @@ final class report_view_test extends \advanced_testcase {
             'students' => 2,
         ]], 2);
 
-        $this->assertSame(3, substr_count($markup, 'class="videotrack-analytics-bin'));
+        $this->assertSame(3, substr_count($markup, 'class="videolearningtool-analytics-bin'));
         $this->assertStringContainsString('opacity="' . format_float(1.0, 3, false, true) . '"', $markup);
         $this->assertStringContainsString('opacity="' . format_float(0.5, 3, false, true) . '"', $markup);
-        $this->assertStringContainsString('url(#videotrack-analytics-suppressed-pattern)', $markup);
-        $this->assertStringContainsString('videotrack-analytics-reaction-cluster', $markup);
+        $this->assertStringContainsString('url(#videolearningtool-analytics-suppressed-pattern)', $markup);
+        $this->assertStringContainsString('videolearningtool-analytics-reaction-cluster', $markup);
         $this->assertStringContainsString('Useful', $markup);
     }
 
@@ -116,11 +116,11 @@ final class report_view_test extends \advanced_testcase {
         $markup = report_view::analytics_methodology(1, false, true, true, true);
 
         $this->assertStringContainsString(
-            get_string('report:analytics_method_intro', 'mod_videotrack'),
+            get_string('report:analytics_method_intro', 'mod_videolearningtool'),
             $markup
         );
         $this->assertStringNotContainsString(
-            get_string('report:analytics_method_privacy', 'mod_videotrack', 1),
+            get_string('report:analytics_method_privacy', 'mod_videolearningtool', 1),
             $markup
         );
     }
@@ -138,9 +138,9 @@ final class report_view_test extends \advanced_testcase {
             'retentionsuppressed' => true,
         ]], 10.0);
 
-        $message = get_string('report:analytics_retention_privacy_hidden', 'mod_videotrack');
+        $message = get_string('report:analytics_retention_privacy_hidden', 'mod_videolearningtool');
         $this->assertStringContainsString(s($message), $markup);
-        $this->assertStringContainsString('videotrack-analytics-privacy-label', $markup);
+        $this->assertStringContainsString('videolearningtool-analytics-privacy-label', $markup);
     }
 
     /**
@@ -182,9 +182,9 @@ final class report_view_test extends \advanced_testcase {
             ],
         ], 40.0);
 
-        $this->assertSame(3, substr_count($markup, 'videotrack-analytics-retention-point'));
-        $this->assertSame(1, substr_count($markup, 'videotrack-analytics-retention-line'));
-        $this->assertStringNotContainsString('videotrack-analytics-privacy-label', $markup);
+        $this->assertSame(3, substr_count($markup, 'videolearningtool-analytics-retention-point'));
+        $this->assertSame(1, substr_count($markup, 'videolearningtool-analytics-retention-line'));
+        $this->assertStringNotContainsString('videolearningtool-analytics-privacy-label', $markup);
     }
 
     /**
@@ -203,10 +203,10 @@ final class report_view_test extends \advanced_testcase {
         ], 2, 3, 2, 1);
         $this->assertStringContainsString('>4<', $visible);
         $this->assertStringContainsString('>2<', $visible);
-        $this->assertStringContainsString(videotrack_format_seconds(75.0), $visible);
+        $this->assertStringContainsString(videolearningtool_format_seconds(75.0), $visible);
         $this->assertStringContainsString(format_float(62.5, 1) . '%', $visible);
         $this->assertStringContainsString(
-            get_string('report:analytics_acknowledgements_legacy', 'mod_videotrack', 1),
+            get_string('report:analytics_acknowledgements_legacy', 'mod_videolearningtool', 1),
             $visible
         );
 
@@ -221,11 +221,11 @@ final class report_view_test extends \advanced_testcase {
             'progressmissing' => 0,
         ], 2, 3, 2, 1);
         $this->assertStringContainsString(
-            get_string('report:analytics_acknowledgements_progress_suppressed', 'mod_videotrack', 2),
+            get_string('report:analytics_acknowledgements_progress_suppressed', 'mod_videolearningtool', 2),
             $progresshidden
         );
         $this->assertStringContainsString(
-            get_string('report:analytics_notavailable_privacy', 'mod_videotrack'),
+            get_string('report:analytics_notavailable_privacy', 'mod_videolearningtool'),
             $progresshidden
         );
 
@@ -240,11 +240,11 @@ final class report_view_test extends \advanced_testcase {
             'progressmissing' => 1,
         ], 2, 3, 2, 1);
         $this->assertStringContainsString(
-            get_string('report:analytics_acknowledgements_suppressed', 'mod_videotrack', 2),
+            get_string('report:analytics_acknowledgements_suppressed', 'mod_videolearningtool', 2),
             $hidden
         );
         $this->assertStringNotContainsString(
-            get_string('report:analytics_acknowledgements_legacy', 'mod_videotrack', 1),
+            get_string('report:analytics_acknowledgements_legacy', 'mod_videolearningtool', 1),
             $hidden
         );
     }
@@ -254,7 +254,7 @@ final class report_view_test extends \advanced_testcase {
      */
     public function test_analytics_interval_uses_canonical_video_timestamp_format(): void {
         $this->assertSame(
-            videotrack_format_video_timestamp(5.0, 65.0) . '–' . videotrack_format_video_timestamp(15.0, 65.0),
+            videolearningtool_format_video_timestamp(5.0, 65.0) . '–' . videolearningtool_format_video_timestamp(15.0, 65.0),
             report_timeline_view::analytics_interval(5.0, 15.0, 65.0)
         );
     }
@@ -263,7 +263,7 @@ final class report_view_test extends \advanced_testcase {
      * Integrity rendering exposes separate contracts for enabled, disabled and control-only states.
      */
     public function test_integrity_summary_states_preserve_messages_and_privacy_table(): void {
-        $eventtype = \mod_videotrack\local\integrity::EVENT_TYPES[0];
+        $eventtype = \mod_videolearningtool\local\integrity::EVENT_TYPES[0];
         $enabled = report_integrity_view::integrity_summary([
             $eventtype => [
                 'hasdata' => true,
@@ -274,7 +274,7 @@ final class report_view_test extends \advanced_testcase {
         ], 2, 4);
 
         $this->assertStringContainsString(
-            get_string('integrity:analytics_enabled', 'mod_videotrack', 4),
+            get_string('integrity:analytics_enabled', 'mod_videolearningtool', 4),
             $enabled
         );
         $this->assertStringContainsString('<table', $enabled);
@@ -283,14 +283,14 @@ final class report_view_test extends \advanced_testcase {
 
         $disabled = report_integrity_view::integrity_disabled_summary();
         $this->assertStringContainsString(
-            get_string('integrity:analytics_disabled', 'mod_videotrack'),
+            get_string('integrity:analytics_disabled', 'mod_videolearningtool'),
             $disabled
         );
         $this->assertStringNotContainsString('<table', $disabled);
 
         $controls = report_integrity_view::integrity_controls_without_recording_summary();
         $this->assertStringContainsString(
-            get_string('integrity:analytics_recording_disabled_controls', 'mod_videotrack'),
+            get_string('integrity:analytics_recording_disabled_controls', 'mod_videolearningtool'),
             $controls
         );
         $this->assertStringNotContainsString('<table', $controls);

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 use context_course;
 use context_module;
@@ -23,20 +23,20 @@ use stdClass;
 /**
  * Cross-course, capability-safe dashboard aggregation for report viewers.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class teacher_analytics {
     /**
-     * Returns courses where the user can view the VideoTrack course report.
+     * Returns courses where the user can view the Video Learning Tool course report.
      *
      * @param int $userid Report viewer id.
      * @return array Courses keyed by id.
      */
     public static function accessible_courses(int $userid): array {
         $courses = get_user_capability_course(
-            'mod/videotrack:viewcoursereport',
+            'mod/videolearningtool:viewcoursereport',
             $userid,
             true,
             'fullname,visible'
@@ -71,7 +71,7 @@ final class teacher_analytics {
      * @param int $userid Report viewer id.
      * @param int $minusers Privacy threshold.
      * @param int $courseid Optional course filter.
-     * @param int $activityid Optional VideoTrack instance filter.
+     * @param int $activityid Optional Video Learning Tool instance filter.
      * @param int $groupid Optional group filter for the selected course.
      * @param int $perioddays Number of days to include, or zero for all time.
      * @param int|null $now Current timestamp override for tests.
@@ -95,7 +95,7 @@ final class teacher_analytics {
         $result = [];
         foreach ($courses as $course) {
             $context = context_course::instance((int)$course->id, IGNORE_MISSING);
-            if (!$context || !has_capability('mod/videotrack:viewcoursereport', $context, $userid)) {
+            if (!$context || !has_capability('mod/videolearningtool:viewcoursereport', $context, $userid)) {
                 continue;
             }
             $rows = course_analytics::get_course_rows(
@@ -118,7 +118,7 @@ final class teacher_analytics {
     }
 
     /**
-     * Returns accessible VideoTrack activities for one selected course.
+     * Returns accessible Video Learning Tool activities for one selected course.
      *
      * @param stdClass $course Course record.
      * @param int $userid Report viewer id.
@@ -126,7 +126,7 @@ final class teacher_analytics {
      */
     public static function activity_options(stdClass $course, int $userid): array {
         $modinfo = get_fast_modinfo($course, $userid);
-        $cms = $modinfo->instances['videotrack'] ?? [];
+        $cms = $modinfo->instances['videolearningtool'] ?? [];
         $coursecontext = context_course::instance((int)$course->id);
         $options = [];
         $sortnames = [];

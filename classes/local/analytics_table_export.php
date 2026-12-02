@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 /**
  * Builds privacy-safe rows for the accessible analytics table export.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -45,15 +45,15 @@ final class analytics_table_export {
      */
     public static function columns(bool $includereactions): array {
         $columns = [
-            get_string('report:analytics_interval', 'mod_videotrack'),
-            get_string('report:analytics_uniqueviewers', 'mod_videotrack'),
-            get_string('report:analytics_retention', 'mod_videotrack'),
-            get_string('report:analytics_uniquetime', 'mod_videotrack'),
-            get_string('report:analytics_repeattime', 'mod_videotrack'),
-            get_string('report:analytics_repeatviewers', 'mod_videotrack'),
+            get_string('report:analytics_interval', 'mod_videolearningtool'),
+            get_string('report:analytics_uniqueviewers', 'mod_videolearningtool'),
+            get_string('report:analytics_retention', 'mod_videolearningtool'),
+            get_string('report:analytics_uniquetime', 'mod_videolearningtool'),
+            get_string('report:analytics_repeattime', 'mod_videolearningtool'),
+            get_string('report:analytics_repeatviewers', 'mod_videolearningtool'),
         ];
         if ($includereactions) {
-            $columns[] = get_string('report:analytics_reactionclusters', 'mod_videotrack');
+            $columns[] = get_string('report:analytics_reactionclusters', 'mod_videolearningtool');
         }
         return $columns;
     }
@@ -91,9 +91,9 @@ final class analytics_table_export {
             $includereactions,
             $includeacknowledgements,
             [
-                get_string('report:analytics_export_summary', 'mod_videotrack'),
-                get_string('report:analytics_export_events', 'mod_videotrack'),
-                get_string('report:analytics_export_students', 'mod_videotrack'),
+                get_string('report:analytics_export_summary', 'mod_videolearningtool'),
+                get_string('report:analytics_export_events', 'mod_videolearningtool'),
+                get_string('report:analytics_export_students', 'mod_videolearningtool'),
             ]
         );
     }
@@ -116,7 +116,7 @@ final class analytics_table_export {
         }
 
         $columns = array_merge(
-            [get_string('report:analytics_export_recordtype', 'mod_videotrack')],
+            [get_string('report:analytics_export_recordtype', 'mod_videolearningtool')],
             self::columns($includereactions)
         );
         if ($eventsummarycolumns) {
@@ -124,14 +124,14 @@ final class analytics_table_export {
         }
         if ($includeacknowledgements) {
             $columns = array_merge($columns, [
-                get_string('report:analytics_acknowledgements_confirmations', 'mod_videotrack'),
-                get_string('report:analytics_acknowledgements_students', 'mod_videotrack'),
-                get_string('report:analytics_acknowledgements_average_seconds', 'mod_videotrack'),
-                get_string('report:analytics_acknowledgements_average_percent', 'mod_videotrack'),
-                get_string('report:analytics_acknowledgements_progressmissing', 'mod_videotrack'),
-                get_string('report:analytics_acknowledgements_enabledactivities', 'mod_videotrack'),
-                get_string('report:analytics_acknowledgements_anytimeactivities', 'mod_videotrack'),
-                get_string('report:analytics_acknowledgements_videoendactivities', 'mod_videotrack'),
+                get_string('report:analytics_acknowledgements_confirmations', 'mod_videolearningtool'),
+                get_string('report:analytics_acknowledgements_students', 'mod_videolearningtool'),
+                get_string('report:analytics_acknowledgements_average_seconds', 'mod_videolearningtool'),
+                get_string('report:analytics_acknowledgements_average_percent', 'mod_videolearningtool'),
+                get_string('report:analytics_acknowledgements_progressmissing', 'mod_videolearningtool'),
+                get_string('report:analytics_acknowledgements_enabledactivities', 'mod_videolearningtool'),
+                get_string('report:analytics_acknowledgements_anytimeactivities', 'mod_videolearningtool'),
+                get_string('report:analytics_acknowledgements_videoendactivities', 'mod_videolearningtool'),
             ]);
         }
         return $columns;
@@ -159,12 +159,12 @@ final class analytics_table_export {
     ): array {
         $rows = [];
         foreach ($bins as $bin) {
-            $interval = \videotrack_format_video_timestamp((float)$bin['start'], $duration) . '–' .
-                \videotrack_format_video_timestamp((float)$bin['end'], $duration);
+            $interval = \videolearningtool_format_video_timestamp((float)$bin['start'], $duration) . '–' .
+                \videolearningtool_format_video_timestamp((float)$bin['end'], $duration);
             if (!empty($bin['suppressed'])) {
                 $row = [
                     $interval,
-                    get_string('report:analytics_suppressed_value', 'mod_videotrack', $minusers),
+                    get_string('report:analytics_suppressed_value', 'mod_videolearningtool', $minusers),
                     '',
                     '',
                     '',
@@ -178,30 +178,30 @@ final class analytics_table_export {
             }
 
             if (!$repeatmetricsavailable) {
-                $repeatseconds = get_string('report:analytics_repeat_unavailable', 'mod_videotrack');
+                $repeatseconds = get_string('report:analytics_repeat_unavailable', 'mod_videolearningtool');
                 $repeatviewers = '';
             } else if (!empty($bin['repeatsuppressed'])) {
                 $repeatseconds = '';
-                $repeatviewers = get_string('report:analytics_suppressed_value', 'mod_videotrack', $minusers);
+                $repeatviewers = get_string('report:analytics_suppressed_value', 'mod_videolearningtool', $minusers);
             } else {
-                $repeatseconds = \videotrack_format_seconds((float)$bin['repeatseconds']);
+                $repeatseconds = \videolearningtool_format_seconds((float)$bin['repeatseconds']);
                 $repeatviewers = (int)$bin['repeatviewers'];
             }
 
             $retention = !empty($bin['retentionsuppressed'])
-                ? get_string('report:analytics_notavailable_privacy', 'mod_videotrack')
+                ? get_string('report:analytics_notavailable_privacy', 'mod_videolearningtool')
                 : format_float((float)$bin['retention'], 1) . '%';
             $row = [
                 $interval,
                 (int)$bin['viewers'],
                 $retention,
-                \videotrack_format_seconds((float)$bin['uniqueseconds']),
+                \videolearningtool_format_seconds((float)$bin['uniqueseconds']),
                 $repeatseconds,
                 $repeatviewers,
             ];
             if ($includereactions) {
                 $row[] = (int)($bin['reactionclusters'] ?? 0) > 0
-                    ? get_string('report:analytics_reactions_cell', 'mod_videotrack', [
+                    ? get_string('report:analytics_reactions_cell', 'mod_videolearningtool', [
                         'clusters' => (int)$bin['reactionclusters'],
                         'events' => (int)($bin['reactionevents'] ?? 0),
                     ])
@@ -289,7 +289,7 @@ final class analytics_table_export {
         $rows = [];
         foreach ($timelinerows as $row) {
             $rows[] = array_merge(
-                [get_string('report:analytics_export_row_viewing', 'mod_videotrack')],
+                [get_string('report:analytics_export_row_viewing', 'mod_videolearningtool')],
                 $row,
                 array_fill(0, $summarycolumncount + $acknowledgementcolumncount, '')
             );
@@ -318,8 +318,8 @@ final class analytics_table_export {
         if ($reactionsummary !== null && !empty($reactionsummary['hasdata'])) {
             [$eventvalue, $studentvalue] = self::count_summary_values($reactionsummary);
             $rows[] = self::event_summary_row(
-                get_string('report:analytics_export_row_reactions', 'mod_videotrack'),
-                get_string('report:analytics_reactions_detected', 'mod_videotrack'),
+                get_string('report:analytics_export_row_reactions', 'mod_videolearningtool'),
+                get_string('report:analytics_reactions_detected', 'mod_videolearningtool'),
                 $eventvalue,
                 $studentvalue,
                 $timelinecolumncount,
@@ -330,8 +330,8 @@ final class analytics_table_export {
         if ($bookmarksummary !== null) {
             [$eventvalue, $studentvalue] = self::count_summary_values($bookmarksummary);
             $rows[] = self::event_summary_row(
-                get_string('report:analytics_export_row_bookmarks', 'mod_videotrack'),
-                get_string('report:analytics_bookmarks_title', 'mod_videotrack'),
+                get_string('report:analytics_export_row_bookmarks', 'mod_videolearningtool'),
+                get_string('report:analytics_bookmarks_title', 'mod_videolearningtool'),
                 $eventvalue,
                 $studentvalue,
                 $timelinecolumncount,
@@ -370,8 +370,8 @@ final class analytics_table_export {
             }
             [$eventvalue, $studentvalue] = self::count_summary_values($item);
             $rows[] = self::event_summary_row(
-                get_string('report:analytics_export_row_integrity', 'mod_videotrack'),
-                get_string(integrity::label_string($eventtype), 'mod_videotrack'),
+                get_string('report:analytics_export_row_integrity', 'mod_videolearningtool'),
+                get_string(integrity::label_string($eventtype), 'mod_videolearningtool'),
                 $eventvalue,
                 $studentvalue,
                 $timelinecolumncount,
@@ -381,8 +381,8 @@ final class analytics_table_export {
 
         if (!$rows) {
             $rows[] = self::event_summary_row(
-                get_string('report:analytics_export_row_integrity', 'mod_videotrack'),
-                get_string('integrity:nodata', 'mod_videotrack'),
+                get_string('report:analytics_export_row_integrity', 'mod_videolearningtool'),
+                get_string('integrity:nodata', 'mod_videolearningtool'),
                 0,
                 0,
                 $timelinecolumncount,
@@ -409,7 +409,7 @@ final class analytics_table_export {
             self::acknowledgement_summary_values($summary);
 
         return array_merge(
-            [get_string('report:analytics_export_row_acknowledgement', 'mod_videotrack')],
+            [get_string('report:analytics_export_row_acknowledgement', 'mod_videolearningtool')],
             array_fill(0, $timelinecolumncount + $summarycolumncount, ''),
             [
                 $confirmationvalue,
@@ -431,7 +431,7 @@ final class analytics_table_export {
      * @return array Confirmation, student, seconds, percentage and missing-progress values.
      */
     private static function acknowledgement_summary_values(array $summary): array {
-        $hidden = get_string('report:analytics_notavailable_privacy', 'mod_videotrack');
+        $hidden = get_string('report:analytics_notavailable_privacy', 'mod_videolearningtool');
         if (!empty($summary['suppressed'])) {
             return [$hidden, $hidden, $hidden, $hidden, $hidden];
         }
@@ -443,7 +443,7 @@ final class analytics_table_export {
             return [$confirmationvalue, $studentvalue, $hidden, $hidden, $missingvalue];
         }
 
-        $unavailable = get_string('report:analytics_acknowledgements_unavailable', 'mod_videotrack');
+        $unavailable = get_string('report:analytics_acknowledgements_unavailable', 'mod_videolearningtool');
         $secondsvalue = $summary['averageviewedseconds'] === null
             ? $unavailable
             : round((float)$summary['averageviewedseconds'], 3);
@@ -461,7 +461,7 @@ final class analytics_table_export {
      */
     private static function count_summary_values(array $summary): array {
         if (!empty($summary['hasdata']) && !empty($summary['suppressed'])) {
-            $hidden = get_string('report:analytics_notavailable_privacy', 'mod_videotrack');
+            $hidden = get_string('report:analytics_notavailable_privacy', 'mod_videolearningtool');
             return [$hidden, $hidden];
         }
         return [

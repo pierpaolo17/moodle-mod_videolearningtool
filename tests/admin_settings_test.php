@@ -14,18 +14,18 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use advanced_testcase;
-use mod_videotrack\admin\setting_int_range;
-use mod_videotrack\admin\setting_nonnegative_int;
-use mod_videotrack\admin\setting_retention_days;
+use mod_videolearningtool\admin\setting_int_range;
+use mod_videolearningtool\admin\setting_nonnegative_int;
+use mod_videolearningtool\admin\setting_retention_days;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * PHPUnit coverage for custom admin setting validation.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -48,7 +48,7 @@ final class admin_settings_test extends advanced_testcase {
      * Non-negative integer settings accept zero and reject unsafe values.
      */
     public function test_nonnegative_int_validation_accepts_zero_and_rejects_invalid_values(): void {
-        $setting = new setting_nonnegative_int('mod_videotrack/testnonnegative', 'Test', 'Test', 0, PARAM_INT);
+        $setting = new setting_nonnegative_int('mod_videolearningtool/testnonnegative', 'Test', 'Test', 0, PARAM_INT);
 
         $this->assertTrue($setting->validate('0'));
         $this->assertTrue($setting->validate('730'));
@@ -61,7 +61,7 @@ final class admin_settings_test extends advanced_testcase {
      * Range settings enforce both configured boundaries.
      */
     public function test_int_range_validation_enforces_configured_bounds(): void {
-        $setting = new setting_int_range('mod_videotrack/testrange', 'Test', 'Test', 100, 20, 500);
+        $setting = new setting_int_range('mod_videolearningtool/testrange', 'Test', 'Test', 100, 20, 500);
 
         $this->assertTrue($setting->validate('20'));
         $this->assertTrue($setting->validate('500'));
@@ -76,11 +76,11 @@ final class admin_settings_test extends advanced_testcase {
     public function test_unlimited_retention_requires_explicit_confirmation(): void {
         $this->resetAfterTest();
 
-        unset($_POST['s_mod_videotrack_retentionunlimitedconfirmed']);
-        set_config('retentionperioddays', 730, 'mod_videotrack');
+        unset($_POST['s_mod_videolearningtool_retentionunlimitedconfirmed']);
+        set_config('retentionperioddays', 730, 'mod_videolearningtool');
 
         $setting = new setting_retention_days(
-            'mod_videotrack/retentionperioddays',
+            'mod_videolearningtool/retentionperioddays',
             'Retention',
             'Retention',
             730,
@@ -89,8 +89,8 @@ final class admin_settings_test extends advanced_testcase {
 
         $result = $setting->write_setting('0');
 
-        $this->assertSame(get_string('setting:retentionunlimitedconfirm_required', 'mod_videotrack'), $result);
-        $this->assertSame('730', get_config('mod_videotrack', 'retentionperioddays'));
+        $this->assertSame(get_string('setting:retentionunlimitedconfirm_required', 'mod_videolearningtool'), $result);
+        $this->assertSame('730', get_config('mod_videolearningtool', 'retentionperioddays'));
     }
 
     /**
@@ -100,25 +100,25 @@ final class admin_settings_test extends advanced_testcase {
         $this->resetAfterTest();
 
         $setting = new setting_retention_days(
-            'mod_videotrack/retentionperioddays',
+            'mod_videolearningtool/retentionperioddays',
             'Retention',
             'Retention',
             730,
             PARAM_INT
         );
 
-        $_POST['s_mod_videotrack_retentionunlimitedconfirmed'] = '1';
+        $_POST['s_mod_videolearningtool_retentionunlimitedconfirmed'] = '1';
         try {
-            set_config('retentionperioddays', 730, 'mod_videotrack');
+            set_config('retentionperioddays', 730, 'mod_videolearningtool');
             $this->assertSame('', $setting->write_setting('0'));
-            $this->assertSame('0', get_config('mod_videotrack', 'retentionperioddays'));
+            $this->assertSame('0', get_config('mod_videolearningtool', 'retentionperioddays'));
 
-            set_config('retentionunlimitedconfirmed', 1, 'mod_videotrack');
+            set_config('retentionunlimitedconfirmed', 1, 'mod_videolearningtool');
             $this->assertSame('', $setting->write_setting('365'));
-            $this->assertSame('365', get_config('mod_videotrack', 'retentionperioddays'));
-            $this->assertSame('0', get_config('mod_videotrack', 'retentionunlimitedconfirmed'));
+            $this->assertSame('365', get_config('mod_videolearningtool', 'retentionperioddays'));
+            $this->assertSame('0', get_config('mod_videolearningtool', 'retentionunlimitedconfirmed'));
         } finally {
-            unset($_POST['s_mod_videotrack_retentionunlimitedconfirmed']);
+            unset($_POST['s_mod_videolearningtool_retentionunlimitedconfirmed']);
         }
     }
 }

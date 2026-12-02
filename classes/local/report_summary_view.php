@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 use html_writer;
 
@@ -24,7 +24,7 @@ use html_writer;
  * Presentation-only services keep the request controller auditable without
  * changing Analytics queries, privacy thresholds or rendered contracts.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -44,9 +44,9 @@ final class report_summary_view {
             return '';
         }
 
-        $events = get_string('report:analytics_reactions_detected', 'mod_videotrack') . ' ' .
+        $events = get_string('report:analytics_reactions_detected', 'mod_videolearningtool') . ' ' .
             html_writer::tag('strong', (string)$eventcount);
-        $students = get_string('report:analytics_students_involved', 'mod_videotrack') . ' ' .
+        $students = get_string('report:analytics_students_involved', 'mod_videolearningtool') . ' ' .
             html_writer::tag('strong', (string)(int)($summary['studentcount'] ?? 0));
         return html_writer::div($events . html_writer::empty_tag('br') . $students, 'mb-3');
     }
@@ -63,43 +63,43 @@ final class report_summary_view {
 
         $hasdata = !empty($summary['hasdata']);
         $suppressed = $hasdata && !empty($summary['suppressed']);
-        $hidden = get_string('report:analytics_notavailable_privacy', 'mod_videotrack');
+        $hidden = get_string('report:analytics_notavailable_privacy', 'mod_videolearningtool');
         $eventvalue = $suppressed ? $hidden : (string)(int)($summary['eventcount'] ?? 0);
         $studentvalue = $suppressed ? $hidden : (string)(int)($summary['studentcount'] ?? 0);
 
         $cards = [
-            [get_string('report:analytics_bookmarks_saved', 'mod_videotrack'), $eventvalue],
-            [get_string('report:analytics_bookmark_students', 'mod_videotrack'), $studentvalue],
+            [get_string('report:analytics_bookmarks_saved', 'mod_videolearningtool'), $eventvalue],
+            [get_string('report:analytics_bookmark_students', 'mod_videolearningtool'), $studentvalue],
         ];
         $content = html_writer::tag(
             'h4',
-            get_string('report:analytics_bookmarks_title', 'mod_videotrack'),
-            ['id' => 'videotrack-analytics-bookmarks-title']
+            get_string('report:analytics_bookmarks_title', 'mod_videolearningtool'),
+            ['id' => 'videolearningtool-analytics-bookmarks-title']
         );
-        $content .= html_writer::start_div('videotrack-analytics-summary');
+        $content .= html_writer::start_div('videolearningtool-analytics-summary');
         foreach ($cards as [$label, $value]) {
             $content .= html_writer::div(
-                html_writer::div(s($value), 'videotrack-analytics-summary-value') .
-                    html_writer::div(s($label), 'videotrack-analytics-summary-label'),
-                'videotrack-analytics-summary-card'
+                html_writer::div(s($value), 'videolearningtool-analytics-summary-value') .
+                    html_writer::div(s($label), 'videolearningtool-analytics-summary-label'),
+                'videolearningtool-analytics-summary-card'
             );
         }
         $content .= html_writer::end_div();
         $content .= html_writer::tag(
             'p',
-            get_string('report:analytics_bookmarks_private', 'mod_videotrack'),
+            get_string('report:analytics_bookmarks_private', 'mod_videolearningtool'),
             ['class' => 'text-muted small mb-2']
         );
 
         if (!$hasdata) {
             $content .= html_writer::tag(
                 'p',
-                get_string('report:analytics_bookmarks_none', 'mod_videotrack'),
+                get_string('report:analytics_bookmarks_none', 'mod_videolearningtool'),
                 ['class' => 'text-muted mb-0']
             );
         } else if ($suppressed) {
             $content .= $OUTPUT->notification(
-                get_string('report:analytics_bookmarks_suppressed', 'mod_videotrack', $minusers),
+                get_string('report:analytics_bookmarks_suppressed', 'mod_videolearningtool', $minusers),
                 'warning'
             );
         }
@@ -108,8 +108,8 @@ final class report_summary_view {
             'section',
             $content,
             [
-                'class' => 'videotrack-analytics-bookmarks mb-4',
-                'aria-labelledby' => 'videotrack-analytics-bookmarks-title',
+                'class' => 'videolearningtool-analytics-bookmarks mb-4',
+                'aria-labelledby' => 'videolearningtool-analytics-bookmarks-title',
             ]
         );
     }
@@ -141,37 +141,37 @@ final class report_summary_view {
         );
 
         $cards = [
-            [get_string('report:analytics_acknowledgements_confirmations', 'mod_videotrack'), $confirmationvalue],
-            [get_string('report:analytics_acknowledgements_students', 'mod_videotrack'), $studentvalue],
-            [get_string('report:analytics_acknowledgements_average_seconds', 'mod_videotrack'), $secondsvalue],
-            [get_string('report:analytics_acknowledgements_average_percent', 'mod_videotrack'), $percentvalue],
+            [get_string('report:analytics_acknowledgements_confirmations', 'mod_videolearningtool'), $confirmationvalue],
+            [get_string('report:analytics_acknowledgements_students', 'mod_videolearningtool'), $studentvalue],
+            [get_string('report:analytics_acknowledgements_average_seconds', 'mod_videolearningtool'), $secondsvalue],
+            [get_string('report:analytics_acknowledgements_average_percent', 'mod_videolearningtool'), $percentvalue],
         ];
         $content = html_writer::tag(
             'h4',
-            get_string('report:analytics_acknowledgements_title', 'mod_videotrack'),
-            ['id' => 'videotrack-analytics-acknowledgements-title']
+            get_string('report:analytics_acknowledgements_title', 'mod_videolearningtool'),
+            ['id' => 'videolearningtool-analytics-acknowledgements-title']
         );
         $content .= html_writer::tag(
             'p',
-            get_string('report:analytics_acknowledgements_scope', 'mod_videotrack', [
+            get_string('report:analytics_acknowledgements_scope', 'mod_videolearningtool', [
                 'activities' => $enabledactivitycount,
                 'anytime' => $anytimeactivitycount,
                 'videoend' => $videoendactivitycount,
             ]),
             ['class' => 'text-muted small']
         );
-        $content .= html_writer::start_div('videotrack-analytics-summary');
+        $content .= html_writer::start_div('videolearningtool-analytics-summary');
         foreach ($cards as [$label, $value]) {
             $content .= html_writer::div(
-                html_writer::div(s($value), 'videotrack-analytics-summary-value') .
-                    html_writer::div(s($label), 'videotrack-analytics-summary-label'),
-                'videotrack-analytics-summary-card'
+                html_writer::div(s($value), 'videolearningtool-analytics-summary-value') .
+                    html_writer::div(s($label), 'videolearningtool-analytics-summary-label'),
+                'videolearningtool-analytics-summary-card'
             );
         }
         $content .= html_writer::end_div();
         $content .= html_writer::tag(
             'p',
-            get_string('report:analytics_acknowledgements_private', 'mod_videotrack'),
+            get_string('report:analytics_acknowledgements_private', 'mod_videolearningtool'),
             ['class' => 'text-muted small mb-2']
         );
 
@@ -184,8 +184,8 @@ final class report_summary_view {
         );
 
         return html_writer::tag('section', $content, [
-            'class' => 'videotrack-analytics-acknowledgements mb-4',
-            'aria-labelledby' => 'videotrack-analytics-acknowledgements-title',
+            'class' => 'videolearningtool-analytics-acknowledgements mb-4',
+            'aria-labelledby' => 'videolearningtool-analytics-acknowledgements-title',
         ]);
     }
 
@@ -202,7 +202,7 @@ final class report_summary_view {
         bool $suppressed,
         bool $progresssuppressed
     ): array {
-        $hidden = get_string('report:analytics_notavailable_privacy', 'mod_videotrack');
+        $hidden = get_string('report:analytics_notavailable_privacy', 'mod_videolearningtool');
         $confirmationvalue = $suppressed ? $hidden : (string)(int)($summary['confirmationcount'] ?? 0);
         $studentvalue = $suppressed ? $hidden : (string)(int)($summary['studentcount'] ?? 0);
 
@@ -210,10 +210,10 @@ final class report_summary_view {
             return [$confirmationvalue, $studentvalue, $hidden, $hidden];
         }
 
-        $unavailable = get_string('report:analytics_acknowledgements_unavailable', 'mod_videotrack');
+        $unavailable = get_string('report:analytics_acknowledgements_unavailable', 'mod_videolearningtool');
         $secondsvalue = $summary['averageviewedseconds'] === null
             ? $unavailable
-            : videotrack_format_seconds((float)$summary['averageviewedseconds']);
+            : videolearningtool_format_seconds((float)$summary['averageviewedseconds']);
         $percentvalue = $summary['averageviewedpercent'] === null
             ? $unavailable
             : format_float((float)$summary['averageviewedpercent'], 1) . '%';
@@ -243,17 +243,17 @@ final class report_summary_view {
         if (!$hasdata) {
             $markup .= html_writer::tag(
                 'p',
-                get_string('report:analytics_acknowledgements_none', 'mod_videotrack'),
+                get_string('report:analytics_acknowledgements_none', 'mod_videolearningtool'),
                 ['class' => 'text-muted mb-0']
             );
         } else if ($suppressed) {
             $markup .= $OUTPUT->notification(
-                get_string('report:analytics_acknowledgements_suppressed', 'mod_videotrack', $minusers),
+                get_string('report:analytics_acknowledgements_suppressed', 'mod_videolearningtool', $minusers),
                 'warning'
             );
         } else if ($progresssuppressed) {
             $markup .= $OUTPUT->notification(
-                get_string('report:analytics_acknowledgements_progress_suppressed', 'mod_videotrack', $minusers),
+                get_string('report:analytics_acknowledgements_progress_suppressed', 'mod_videolearningtool', $minusers),
                 'warning'
             );
         }
@@ -263,7 +263,7 @@ final class report_summary_view {
                 'p',
                 get_string(
                     'report:analytics_acknowledgements_legacy',
-                    'mod_videotrack',
+                    'mod_videolearningtool',
                     (int)$summary['progressmissing']
                 ),
                 ['class' => 'text-muted small mb-0']

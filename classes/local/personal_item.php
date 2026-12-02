@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 /**
  * Permanently erases personal study items after the endpoint validates access.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -59,20 +59,20 @@ final class personal_item {
         if (!in_array($type, ['note', 'bookmark'], true)) {
             throw new \coding_exception('Only personal notes and bookmarks can be erased here.');
         }
-        $factory = \core\lock\lock_config::get_lock_factory('mod_videotrack');
+        $factory = \core\lock\lock_config::get_lock_factory('mod_videolearningtool');
         $lock = $factory->get_lock('personalitem:' . $eventid, 10);
         if (!$lock) {
             throw new \moodle_exception('locktimeout', 'error');
         }
         try {
-            $event = $DB->get_record('videotrack_reactev', ['id' => $eventid]);
+            $event = $DB->get_record('videolearningtool_reactev', ['id' => $eventid]);
             if (!$event) {
                 return;
             }
             self::require_owner($event, $activity, $context, $userid, $type);
             $transaction = $DB->start_delegated_transaction();
             try {
-                $DB->delete_records('videotrack_reactev', ['id' => $eventid]);
+                $DB->delete_records('videolearningtool_reactev', ['id' => $eventid]);
                 self::trigger_deleted_event($event, $context, $type);
                 $transaction->allow_commit();
             } catch (\Throwable $error) {
@@ -101,11 +101,11 @@ final class personal_item {
     ): void {
         if (
             (int)$event->userid !== $userid
-            || (int)$event->videotrackid !== (int)$activity->id
+            || (int)$event->videolearningtoolid !== (int)$activity->id
             || (int)$event->cmid !== (int)$context->instanceid
             || $event->notetype !== $type
         ) {
-            throw new \dml_missing_record_exception('videotrack_reactev');
+            throw new \dml_missing_record_exception('videolearningtool_reactev');
         }
     }
 
@@ -122,10 +122,10 @@ final class personal_item {
         }
         $details = ['objectid' => $event->id, 'context' => $context];
         if ($type === 'note') {
-            $details['other'] = ['reactionlabel' => get_string('studentnotes_title', 'mod_videotrack')];
-            \mod_videotrack\event\note_deleted::create($details)->trigger();
+            $details['other'] = ['reactionlabel' => get_string('studentnotes_title', 'mod_videolearningtool')];
+            \mod_videolearningtool\event\note_deleted::create($details)->trigger();
         } else {
-            \mod_videotrack\event\bookmark_deleted::create($details)->trigger();
+            \mod_videolearningtool\event\bookmark_deleted::create($details)->trigger();
         }
     }
 }

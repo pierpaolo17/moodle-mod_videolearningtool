@@ -3,7 +3,7 @@
 > Procedura storica di recupero 269: dalla 1.7.274 la casella nel browser e il relativo parametro di richiesta sono ritirati. Il normale ricalcolo resta disponibile e continua a contare le righe `recovery269` già accettate. Il motore storico resta soltanto come API interna di compatibilità; il ricalcolo ordinario non lo invoca. Nessuna evidenza originale o recuperata viene cancellata.
 
 
-VideoTrack **1.7.269** (`2026112300`), basata sulla **1.7.267** accettata.
+Video Learning Tool **1.7.269** (`2026112300`), basata sulla **1.7.267** accettata.
 La precedente268 dedicata alla ricerca Microsoft è esclusa e resta in pausa.
 
 ## Comportamento corretto
@@ -106,7 +106,7 @@ Conservare dataset per screenshot e standby dell’accessibilità manuale 5.3.
 
 ## Esito della prima CI 269 e candidata correttiva
 
-Il [run 45227903298](https://github.com/pierpaolo17/videotrack/actions/runs/45227903298)
+Il [run 45227903298](https://github.com/pierpaolo17/moodle-mod_videolearningtool/actions/runs/45227903298)
 ha eseguito il commit `a8d58ffd21a7558b05e25bc5433344dca0aa1a16`, albero
 `80a28a42cc2e3ff3002b8e7dd35b5bc5902aa53e`. Tutti i sei job falliscono. Ciascuno
 esegue 595 metodi PHPUnit/6268 asserzioni con un solo fallimento in una vecchia
@@ -149,7 +149,7 @@ in pausa. In questa fase preparatoria i controlli nativi corretti erano ancora d
 
 ## CI corretta e compilati canonici
 
-Il [run 45240781127](https://github.com/pierpaolo17/videotrack/actions/runs/45240781127)
+Il [run 45240781127](https://github.com/pierpaolo17/moodle-mod_videolearningtool/actions/runs/45240781127)
 verifica la prima correttiva, commit `b0814083eb44e83598bb20406e7549d8e006b536`.
 Tutte le sei matrici superano PHPUnit595/6280, Behat75/1428 senza retry, test Node
 e strict10/0/0. Il job qualità supera lint, PHPCS e PHPDoc. Fallisce solo il confronto

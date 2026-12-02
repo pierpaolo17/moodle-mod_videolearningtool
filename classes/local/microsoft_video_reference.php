@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 /**
  * Explicit reusable video identity without temporary URLs or access credentials.
@@ -22,7 +22,7 @@ namespace mod_videotrack\local;
  * A reference names a local core OAuth service and opaque drive/video ids. It is
  * not an access grant, a connected-user identity or a stored activity source.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

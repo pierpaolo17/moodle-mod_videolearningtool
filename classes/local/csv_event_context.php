@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 use context;
 use stdClass;
@@ -22,7 +22,7 @@ use stdClass;
 /**
  * Stable activity and viewer context for custom teacher-report CSV rows.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -31,7 +31,7 @@ final class csv_event_context {
     public readonly stdClass $course;
 
     /** @var stdClass Activity record. */
-    public readonly stdClass $videotrack;
+    public readonly stdClass $videolearningtool;
 
     /** @var array<int, stdClass> Export users keyed by id. */
     public readonly array $usermap;
@@ -52,7 +52,7 @@ final class csv_event_context {
      * Captures the same stable context for every event row in one export.
      *
      * @param stdClass $course Course record.
-     * @param stdClass $videotrack Activity record.
+     * @param stdClass $videolearningtool Activity record.
      * @param array $usermap Export users keyed by id.
      * @param int $cmid Course-module id.
      * @param context $context Module context.
@@ -61,7 +61,7 @@ final class csv_event_context {
      */
     public function __construct(
         stdClass $course,
-        stdClass $videotrack,
+        stdClass $videolearningtool,
         array $usermap,
         int $cmid,
         context $context,
@@ -69,7 +69,7 @@ final class csv_event_context {
         bool $overall
     ) {
         $this->course = $course;
-        $this->videotrack = $videotrack;
+        $this->videolearningtool = $videolearningtool;
         $this->usermap = $usermap;
         $this->cmid = $cmid;
         $this->context = $context;

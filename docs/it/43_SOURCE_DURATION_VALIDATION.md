@@ -1,6 +1,6 @@
 # Durata della sorgente e controllo a ogni salvataggio
 
-VideoTrack **1.7.273** (`2026112501`) confronta la durata impostata con quella della
+Video Learning Tool **1.7.273** (`2026112501`) confronta la durata impostata con quella della
 sorgente all’apertura delle impostazioni e al clic su Salva e visualizza, Salva e torna al corso e Annulla.
 Il controllo vale anche modificando soltanto reazioni, note, segnalibri o altre
 impostazioni, e quando si cambia il link in un’attività duplicata. Una durata

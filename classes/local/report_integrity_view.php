@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 use html_table;
 use html_writer;
@@ -25,7 +25,7 @@ use html_writer;
  * Presentation-only services keep the request controller auditable without
  * changing Analytics queries, privacy thresholds or rendered contracts.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -49,16 +49,16 @@ final class report_integrity_view {
 
         $rows = [];
         $hassuppressed = false;
-        foreach (\mod_videotrack\local\integrity::EVENT_TYPES as $eventtype) {
+        foreach (\mod_videolearningtool\local\integrity::EVENT_TYPES as $eventtype) {
             $item = $summary[$eventtype] ?? [];
             if (empty($item['hasdata'])) {
                 continue;
             }
             $suppressed = !empty($item['suppressed']);
             $hassuppressed = $hassuppressed || $suppressed;
-            $hidden = get_string('report:analytics_notavailable_privacy', 'mod_videotrack');
+            $hidden = get_string('report:analytics_notavailable_privacy', 'mod_videolearningtool');
             $rows[] = [
-                get_string(\mod_videotrack\local\integrity::label_string($eventtype), 'mod_videotrack'),
+                get_string(\mod_videolearningtool\local\integrity::label_string($eventtype), 'mod_videolearningtool'),
                 $suppressed ? $hidden : (string)(int)($item['eventcount'] ?? 0),
                 $suppressed ? $hidden : (string)(int)($item['studentcount'] ?? 0),
             ];
@@ -67,29 +67,29 @@ final class report_integrity_view {
         $content = self::integrity_intro();
         $content .= html_writer::tag(
             'p',
-            get_string('integrity:analytics_enabled', 'mod_videotrack', max(1, $enabledactivitycount)),
+            get_string('integrity:analytics_enabled', 'mod_videolearningtool', max(1, $enabledactivitycount)),
             ['class' => 'small font-weight-bold']
         );
 
         if (!$rows) {
             $content .= html_writer::tag(
                 'p',
-                get_string('integrity:nodata', 'mod_videotrack'),
+                get_string('integrity:nodata', 'mod_videolearningtool'),
                 ['class' => 'text-muted mb-0']
             );
         } else {
             $table = new html_table();
-            $table->caption = get_string('integrity:reporttitle', 'mod_videotrack');
+            $table->caption = get_string('integrity:reporttitle', 'mod_videolearningtool');
             $table->head = [
-                get_string('integrity:signal', 'mod_videotrack'),
-                get_string('integrity:events', 'mod_videotrack'),
-                get_string('integrity:students', 'mod_videotrack'),
+                get_string('integrity:signal', 'mod_videolearningtool'),
+                get_string('integrity:events', 'mod_videolearningtool'),
+                get_string('integrity:students', 'mod_videolearningtool'),
             ];
             $table->data = $rows;
             $content .= html_writer::table($table);
             if ($hassuppressed) {
                 $content .= $OUTPUT->notification(
-                    get_string('integrity:suppressed', 'mod_videotrack', $minusers),
+                    get_string('integrity:suppressed', 'mod_videolearningtool', $minusers),
                     'warning'
                 );
             }
@@ -105,7 +105,7 @@ final class report_integrity_view {
      */
     public static function integrity_disabled_summary(): string {
         return self::integrity_unavailable_summary(
-            get_string('integrity:analytics_disabled', 'mod_videotrack'),
+            get_string('integrity:analytics_disabled', 'mod_videolearningtool'),
             'info'
         );
     }
@@ -117,7 +117,7 @@ final class report_integrity_view {
      */
     public static function integrity_controls_without_recording_summary(): string {
         return self::integrity_unavailable_summary(
-            get_string('integrity:analytics_recording_disabled_controls', 'mod_videotrack'),
+            get_string('integrity:analytics_recording_disabled_controls', 'mod_videolearningtool'),
             'warning'
         );
     }
@@ -130,12 +130,12 @@ final class report_integrity_view {
     private static function integrity_intro(): string {
         $content = html_writer::tag(
             'h4',
-            get_string('integrity:reporttitle', 'mod_videotrack'),
-            ['id' => 'videotrack-integrity-summary-title']
+            get_string('integrity:reporttitle', 'mod_videolearningtool'),
+            ['id' => 'videolearningtool-integrity-summary-title']
         );
         $content .= html_writer::tag(
             'p',
-            get_string('integrity:reportintro', 'mod_videotrack'),
+            get_string('integrity:reportintro', 'mod_videolearningtool'),
             ['class' => 'text-muted small']
         );
         return $content;
@@ -164,8 +164,8 @@ final class report_integrity_view {
      */
     private static function integrity_section(string $content): string {
         return html_writer::tag('section', $content, [
-            'class' => 'videotrack-integrity-summary mb-4',
-            'aria-labelledby' => 'videotrack-integrity-summary-title',
+            'class' => 'videolearningtool-integrity-summary mb-4',
+            'aria-labelledby' => 'videolearningtool-integrity-summary-title',
         ]);
     }
 }

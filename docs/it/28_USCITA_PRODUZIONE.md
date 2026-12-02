@@ -6,7 +6,7 @@ La release aggiunge una verifica esplicita dei metadati Microsoft Graph mediante
 l'account OAuth Microsoft di sistema già gestito da Moodle. Non aggiunge una sorgente
 selezionabile o un adapter del player. Il comando di stato locale resta inerte. Solo
 il nuovo probe può rinnovare credenziali OAuth del core ed effettuare un GET dei
-metadati verso host fisso; non scarica il video e non scrive record VideoTrack/demo.
+metadati verso host fisso; non scarica il video e non scrive record Video Learning Tool/demo.
 
 L'esecuzione nativa PHP/Moodle e l'accesso a un tenant reale restano da verificare
 per questa candidata. I nuovi test simulati non richiedono credenziali né rete.
@@ -97,7 +97,7 @@ Il manutentore dà ora priorità alle sorgenti autenticate: OneDrive/SharePoint,
 
 La validazione nativa della candidata256 resta da eseguire. Inventari attesi:442 file repository/418 distribuiti,170 PHP distribuiti più1 helper repository,1141 callable PHP nominati (1134 distribuiti+7 solo repository),654 callable AMD e8 pacchetti da1001 chiavi. Schema, AMD, AJAX/player/tracking e CI restano invariati. I nuovi11 metodi PHPUnit richiedono esecuzione nativa; nessun PASS App o provider remoto è dichiarato. Le sezioni precedenti in attesa di prove sono checkpoint storici.
 
-Candidata corrente: VideoTrack **1.7.256** (`2026111301`). Audit registrato 2026-11-13.
+Candidata corrente: Video Learning Tool **1.7.256** (`2026111301`). Audit registrato 2026-11-13.
 
 ## Candidata 1.7.256: contesto viewer del benchmark
 
@@ -147,13 +147,13 @@ non sono stati eseguiti e non vengono dichiarati superati.
 
 L’uninstall completo Moodle invoca l’hook plugin prima di `core\plugininfo\mod::uninstall_cleanup()`.
 Nei due rami ispezionati quella pulizia elimina direttamente course module e contesti senza cancellarne
-la completion nativa, diversamente dalla cancellazione sincrona di un’attività. L’hook anticipato VideoTrack
+la completion nativa, diversamente dalla cancellazione sincrona di un’attività. L’hook anticipato Video Learning Tool
 aggiunge quindi la pulizia circoscritta della completion dopo il gradebook e anche nell’uscita senza voti.
 L’helper richiede un identificatore modulo registrato positivo e cancella solo righe collegate a course
-module ancora appartenenti a VideoTrack. Non indovina lo scope senza registro modulo, non ripara orfani
+module ancora appartenenti a Video Learning Tool. Non indovina lo scope senza registro modulo, non ripara orfani
 storici non attribuibili e non modifica la completion di altri moduli.
 
-Una nuova regressione dell’hook usa due VideoTrack in due corsi e un Forum vicino. Verifica percorsi con e
+Una nuova regressione dell’hook usa due Video Learning Tool in due corsi e un Forum vicino. Verifica percorsi con e
 senza voti, ripetizione, conservazione della completion estranea e guardia con identificatore zero. Restano
 intatti algoritmo di riparazione voti e fallback sui voti malformati. La correzione conserva release254 e
 versione interna; non cambia schema, lingue, AMD, tracking/player, ruoli o regole CI.
@@ -192,7 +192,7 @@ controllava i soli 167 file distribuiti e saltava questo helper nella directory 
 La253 reale resta la baseline accettata.
 
 Correggere nella stessa release: completare il boilerplate, conservare il controllo ambiente/percorso
-identico in `videotrack_ci_root()` chiamato dalla prima inclusione config.php, e usare un commento
+identico in `videolearningtool_ci_root()` chiamato dalla prima inclusione config.php, e usare un commento
 normale. Il rifiuto resta prima del bootstrap. Il job qualità esegue esplicitamente lint e PHPCS
 sull’helper col ruleset canonico `moodle-extra` del progetto; conserva `phplint-lifecycle.txt` e
 `phpcs-lifecycle.txt` nello stesso artifact. Nessuna soppressione di regole o modifica al PHP distribuito.
@@ -201,7 +201,7 @@ sull’helper col ruleset canonico `moodle-extra` del progetto; conserva `phplin
 
 Dopo PHPUnit e Behat riusciti, i job Moodle 5.0/MariaDB e 5.3/MariaDB riusano il proprio database standard
 temporaneo del validatore. L'helper controlla workspace Actions, dataroot, identità sito e prefisso DB.
-Rifiuta macchine ordinarie, database PHPUnit/Behat e un sito iniziale con attività VideoTrack già popolate.
+Rifiuta macchine ordinarie, database PHPUnit/Behat e un sito iniziale con attività Video Learning Tool già popolate.
 L'installer normale copia il checkout. Il runner gestisce anche un eventuale symlink della directory plugin
 prima di sostituire il codice; checkout e versioni installate non vengono riscritti per simulare un upgrade.
 
@@ -214,13 +214,13 @@ prima di sostituire il codice; checkout e versioni installate non vengono riscri
 Per ciascun percorso il runner:
 
 1. Installa il vecchio sorgente esatto tramite il vero `admin/cli/upgrade.php` Moodle e verifica la versione reale.
-2. Crea corso, studente, Forum vicino, VideoTrack configurato, tutte le sette famiglie plugin popolate,
+2. Crea corso, studente, Forum vicino, Video Learning Tool configurato, tutte le sette famiglie plugin popolate,
    eventi reazione/nota/bookmark, file condivisi, voto attivo e completion nativa. I dati sono sintetici.
 3. Registra una fotografia canonica, comprendendo hash dei contenuti file reali e impostazioni di sito esplicite.
 4. Distribuisce il sorgente corrente committato, esegue upgrade Moodle e strict reali e confronta i dati conservati.
    Solo i due campi legittimamente aggiunti con default zero possono estendere la vecchia riga attività.
 5. Ripete l'upgrade: le due fotografie complete devono avere lo stesso SHA-256. Un errore ferma prima dell'uninstall.
-6. Invoca il vero `admin/cli/uninstall_plugins.php --plugins=mod_videotrack --run` completo di Moodle.
+6. Invoca il vero `admin/cli/uninstall_plugins.php --plugins=mod_videolearningtool --run` completo di Moodle.
 7. Verifica assenza di tabelle plugin, righe modulo/course module/contesto, voti/completion attivi, metadata file,
    configurazione, capability/grant, metodi esterni/associazioni servizi e task registrati. Forum vicino/file,
    identità corso e studente devono sopravvivere esattamente entro lo scope delle asserzioni.

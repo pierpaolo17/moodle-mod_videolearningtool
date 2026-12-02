@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use advanced_testcase;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -22,12 +22,12 @@ use PHPUnit\Framework\Attributes\CoversClass;
 /**
  * Test the module generator used by PHPUnit and Behat.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-#[CoversClass(\mod_videotrack_generator::class)]
+#[CoversClass(\mod_videolearningtool_generator::class)]
 final class generator_test extends advanced_testcase {
     /**
      * The generator must create a browser-test-ready activity without UI form interaction.
@@ -39,10 +39,10 @@ final class generator_test extends advanced_testcase {
         $this->setAdminUser();
 
         $course = $this->getDataGenerator()->create_course();
-        $generator = $this->getDataGenerator()->get_plugin_generator('mod_videotrack');
+        $generator = $this->getDataGenerator()->get_plugin_generator('mod_videolearningtool');
         $activity = $generator->create_instance([
             'course' => $course->id,
-            'name' => 'Generated VideoTrack',
+            'name' => 'Generated Video Learning Tool',
             'reactionsenabled' => 1,
             'studentnotesenabled' => 1,
             'bookmarksenabled' => 1,
@@ -53,8 +53,8 @@ final class generator_test extends advanced_testcase {
         $this->assertSame(1, (int)$activity->reactionsenabled);
         $this->assertSame(1, (int)$activity->studentnotesenabled);
         $this->assertSame(1, (int)$activity->bookmarksenabled);
-        $reaction = $DB->get_record('videotrack_react', [
-            'videotrackid' => $activity->id,
+        $reaction = $DB->get_record('videolearningtool_react', [
+            'videolearningtoolid' => $activity->id,
             'reactionkey' => 'behat_test_reaction',
             'isdeleted' => 0,
         ], '*', MUST_EXIST);
@@ -69,10 +69,10 @@ final class generator_test extends advanced_testcase {
         $this->setAdminUser();
 
         $course = $this->getDataGenerator()->create_course();
-        $generator = $this->getDataGenerator()->get_plugin_generator('mod_videotrack');
+        $generator = $this->getDataGenerator()->get_plugin_generator('mod_videolearningtool');
         $activity = $generator->create_instance([
             'course' => $course->id,
-            'name' => 'Generated HTML5 VideoTrack',
+            'name' => 'Generated HTML5 Video Learning Tool',
             'behathtml5fixture' => 1,
         ]);
 
@@ -80,7 +80,7 @@ final class generator_test extends advanced_testcase {
         $context = \context_module::instance((int)$activity->cmid);
         $files = get_file_storage()->get_area_files(
             $context->id,
-            'mod_videotrack',
+            'mod_videolearningtool',
             'videocontent',
             0,
             'id',
@@ -100,10 +100,10 @@ final class generator_test extends advanced_testcase {
         $this->setAdminUser();
 
         $course = $this->getDataGenerator()->create_course();
-        $generator = $this->getDataGenerator()->get_plugin_generator('mod_videotrack');
+        $generator = $this->getDataGenerator()->get_plugin_generator('mod_videolearningtool');
         $activity = $generator->create_instance([
             'course' => $course->id,
-            'name' => 'Generated YouTube VideoTrack',
+            'name' => 'Generated YouTube Video Learning Tool',
             'behatproviderfixture' => 'youtube',
         ]);
 
@@ -120,10 +120,10 @@ final class generator_test extends advanced_testcase {
         $this->setAdminUser();
 
         $course = $this->getDataGenerator()->create_course();
-        $generator = $this->getDataGenerator()->get_plugin_generator('mod_videotrack');
+        $generator = $this->getDataGenerator()->get_plugin_generator('mod_videolearningtool');
         $activity = $generator->create_instance([
             'course' => $course->id,
-            'name' => 'Generated Vimeo VideoTrack',
+            'name' => 'Generated Vimeo Video Learning Tool',
             'behatproviderfixture' => 'vimeo',
         ]);
 
@@ -145,10 +145,10 @@ final class generator_test extends advanced_testcase {
             'name' => 'Linked Forum',
             'type' => 'general',
         ]);
-        $generator = $this->getDataGenerator()->get_plugin_generator('mod_videotrack');
+        $generator = $this->getDataGenerator()->get_plugin_generator('mod_videolearningtool');
         $activity = $generator->create_instance([
             'course' => $course->id,
-            'name' => 'Generated Forum VideoTrack',
+            'name' => 'Generated Forum Video Learning Tool',
             'behatlinkedforum' => 'Linked Forum',
         ]);
 

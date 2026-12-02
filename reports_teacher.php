@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Personal cross-course dashboard for VideoTrack report viewers.
+ * Personal cross-course dashboard for Video Learning Tool report viewers.
  *
- * @package   mod_videotrack
+ * @package   mod_videolearningtool
  * @copyright 2026 videotrack contributors
  * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -25,8 +25,8 @@
 require_once(__DIR__ . '/../../config.php');
 require_once(__DIR__ . '/locallib.php');
 
-use mod_videotrack\local\analytics;
-use mod_videotrack\local\teacher_analytics;
+use mod_videolearningtool\local\analytics;
+use mod_videolearningtool\local\teacher_analytics;
 
 // phpcs:disable moodle.Commenting.InlineComment.DocBlock -- Static types for globals created by config.php.
 /** @var core_renderer $OUTPUT Moodle renderer initialised by config.php. */
@@ -48,7 +48,7 @@ $courses = teacher_analytics::accessible_courses((int)$USER->id);
 if (!$courses) {
     throw new required_capability_exception(
         context_system::instance(),
-        'mod/videotrack:viewcoursereport',
+        'mod/videolearningtool:viewcoursereport',
         'nopermissions',
         ''
     );
@@ -73,10 +73,10 @@ $params = array_filter([
     'group' => $groupid,
     'period' => $perioddays,
 ]);
-$PAGE->set_url(new moodle_url('/mod/videotrack/reports_teacher.php', $params));
+$PAGE->set_url(new moodle_url('/mod/videolearningtool/reports_teacher.php', $params));
 $PAGE->set_context(context_system::instance());
-$PAGE->set_title(get_string('teacherdashboard:title', 'mod_videotrack'));
-$PAGE->set_heading(get_string('teacherdashboard:title', 'mod_videotrack'));
+$PAGE->set_title(get_string('teacherdashboard:title', 'mod_videolearningtool'));
+$PAGE->set_heading(get_string('teacherdashboard:title', 'mod_videolearningtool'));
 
 // The service resolves the effective floor separately for every activity and viewer.
 $exactminusers = analytics::EXACT_REPORT_MIN_USERS;
@@ -89,24 +89,24 @@ $dashboard = teacher_analytics::dashboard_rows(
     $perioddays
 );
 
-$courseoptions = [0 => get_string('teacherdashboard:allcourses', 'mod_videotrack')];
+$courseoptions = [0 => get_string('teacherdashboard:allcourses', 'mod_videolearningtool')];
 foreach ($courses as $course) {
     $coursecontext = context_course::instance((int)$course->id);
     $courseoptions[(int)$course->id] = format_string($course->fullname, true, ['context' => $coursecontext]);
 }
-$activityoptions = [0 => get_string('teacherdashboard:allactivities', 'mod_videotrack')] + $activityoptions;
-$groupoptions = [0 => get_string('teacherdashboard:allgroups', 'mod_videotrack')] + $groupoptions;
+$activityoptions = [0 => get_string('teacherdashboard:allactivities', 'mod_videolearningtool')] + $activityoptions;
+$groupoptions = [0 => get_string('teacherdashboard:allgroups', 'mod_videolearningtool')] + $groupoptions;
 $periodoptions = [
-    0 => get_string('teacherdashboard:alltime', 'mod_videotrack'),
-    7 => get_string('teacherdashboard:lastdays', 'mod_videotrack', 7),
-    30 => get_string('teacherdashboard:lastdays', 'mod_videotrack', 30),
-    90 => get_string('teacherdashboard:lastdays', 'mod_videotrack', 90),
+    0 => get_string('teacherdashboard:alltime', 'mod_videolearningtool'),
+    7 => get_string('teacherdashboard:lastdays', 'mod_videolearningtool', 7),
+    30 => get_string('teacherdashboard:lastdays', 'mod_videolearningtool', 30),
+    90 => get_string('teacherdashboard:lastdays', 'mod_videolearningtool', 90),
 ];
 
 echo $OUTPUT->header();
-echo $OUTPUT->heading(get_string('teacherdashboard:title', 'mod_videotrack'));
-echo html_writer::tag('p', get_string('teacherdashboard:intro', 'mod_videotrack'), ['class' => 'text-muted']);
-$filterurl = new moodle_url('/mod/videotrack/reports_teacher.php');
+echo $OUTPUT->heading(get_string('teacherdashboard:title', 'mod_videolearningtool'));
+echo html_writer::tag('p', get_string('teacherdashboard:intro', 'mod_videolearningtool'), ['class' => 'text-muted']);
+$filterurl = new moodle_url('/mod/videolearningtool/reports_teacher.php');
 echo html_writer::start_tag('form', ['method' => 'get', 'action' => $filterurl->out_omit_querystring(), 'class' => 'mb-4']);
 echo html_writer::start_div('row g-3 align-items-end');
 $filters = [
@@ -117,7 +117,7 @@ $filters = [
 ];
 foreach ($filters as [$name, $labelkey, $options, $selected]) {
     echo html_writer::start_div('col-md-3');
-    echo html_writer::label(get_string($labelkey, 'mod_videotrack'), $name, false, ['class' => 'form-label']);
+    echo html_writer::label(get_string($labelkey, 'mod_videolearningtool'), $name, false, ['class' => 'form-label']);
     echo html_writer::select($options, $name, $selected, false, ['id' => $name, 'class' => 'form-select']);
     echo html_writer::end_div();
 }
@@ -128,7 +128,7 @@ echo html_writer::empty_tag('input', [
     'value' => get_string('filter'),
 ]);
 echo ' ' . html_writer::link(
-    new moodle_url('/mod/videotrack/reports_teacher.php'),
+    new moodle_url('/mod/videolearningtool/reports_teacher.php'),
     get_string('reset'),
     ['class' => 'btn btn-secondary']
 );
@@ -137,7 +137,7 @@ echo html_writer::end_div();
 echo html_writer::end_tag('form');
 
 if (!$dashboard) {
-    echo $OUTPUT->notification(get_string('teacherdashboard:nodata', 'mod_videotrack'), 'notifymessage');
+    echo $OUTPUT->notification(get_string('teacherdashboard:nodata', 'mod_videolearningtool'), 'notifymessage');
     echo $OUTPUT->footer();
     exit;
 }
@@ -148,8 +148,8 @@ foreach ($dashboard as $courseblock) {
     $coursename = format_string($course->fullname, true, ['context' => $context]);
     echo $OUTPUT->heading($coursename, 3);
     echo html_writer::link(
-        new moodle_url('/mod/videotrack/reports_course.php', ['course' => $course->id]),
-        get_string('teacherdashboard:opencourse', 'mod_videotrack'),
+        new moodle_url('/mod/videolearningtool/reports_course.php', ['course' => $course->id]),
+        get_string('teacherdashboard:opencourse', 'mod_videolearningtool'),
         ['class' => 'btn btn-sm btn-outline-secondary mb-2']
     );
 
@@ -159,37 +159,37 @@ foreach ($dashboard as $courseblock) {
     )) > 0;
 
     $table = new html_table();
-    $table->caption = get_string('teacherdashboard:coursecaption', 'mod_videotrack', $coursename);
+    $table->caption = get_string('teacherdashboard:coursecaption', 'mod_videolearningtool', $coursename);
     $table->attributes['class'] = 'generaltable w-100';
     $table->head = [
-        get_string('coursereport:col_activity', 'mod_videotrack'),
-        get_string('coursereport:col_students_started', 'mod_videotrack'),
-        get_string('coursereport:col_avg_percent', 'mod_videotrack'),
-        get_string('coursereport:col_median_percent', 'mod_videotrack'),
-        get_string('coursereport:col_completions', 'mod_videotrack'),
-        get_string('coursereport:col_not_completed', 'mod_videotrack'),
-        get_string('coursereport:col_reactions', 'mod_videotrack'),
-        get_string('coursereport:col_notes', 'mod_videotrack'),
+        get_string('coursereport:col_activity', 'mod_videolearningtool'),
+        get_string('coursereport:col_students_started', 'mod_videolearningtool'),
+        get_string('coursereport:col_avg_percent', 'mod_videolearningtool'),
+        get_string('coursereport:col_median_percent', 'mod_videolearningtool'),
+        get_string('coursereport:col_completions', 'mod_videolearningtool'),
+        get_string('coursereport:col_not_completed', 'mod_videolearningtool'),
+        get_string('coursereport:col_reactions', 'mod_videolearningtool'),
+        get_string('coursereport:col_notes', 'mod_videolearningtool'),
     ];
     if ($showbookmarks) {
-        $table->head[] = get_string('coursereport:col_bookmarks', 'mod_videotrack');
+        $table->head[] = get_string('coursereport:col_bookmarks', 'mod_videolearningtool');
     }
-    $table->head[] = get_string('coursereport:col_actions', 'mod_videotrack');
+    $table->head[] = get_string('coursereport:col_actions', 'mod_videolearningtool');
     foreach ($courseblock['rows'] as $row) {
         $countcell = static function (array $summary) use ($row): string {
-            return \mod_videotrack\local\report_support::dashboard_count_cell($summary, (int)$row->summary['minusers']);
+            return \mod_videolearningtool\local\report_support::dashboard_count_cell($summary, (int)$row->summary['minusers']);
         };
         $percentagecell = static function (?float $value): string {
             return $value === null ? '-' : format_float($value, 1) . '%';
         };
         $activityname = format_string($row->name, true, ['context' => $context]);
         $activity = !empty($row->canviewactivity)
-            ? html_writer::link(new moodle_url('/mod/videotrack/view.php', ['id' => $row->cmid]), $activityname)
+            ? html_writer::link(new moodle_url('/mod/videolearningtool/view.php', ['id' => $row->cmid]), $activityname)
             : $activityname;
         $report = !empty($row->canviewreport)
             ? html_writer::link(
-                new moodle_url('/mod/videotrack/report.php', ['id' => $row->cmid]),
-                get_string('reportteacher', 'mod_videotrack')
+                new moodle_url('/mod/videolearningtool/report.php', ['id' => $row->cmid]),
+                get_string('reportteacher', 'mod_videolearningtool')
             )
             : '-';
         $rowdata = [
@@ -205,7 +205,7 @@ foreach ($dashboard as $courseblock) {
         if ($showbookmarks) {
             $rowdata[] = !empty($row->bookmarksenabled)
                 ? $countcell($row->bookmarks)
-                : html_writer::span(get_string('coursereport:disabled', 'mod_videotrack'), 'text-muted');
+                : html_writer::span(get_string('coursereport:disabled', 'mod_videolearningtool'), 'text-muted');
         }
         $rowdata[] = $report;
         $table->data[] = $rowdata;

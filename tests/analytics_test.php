@@ -14,16 +14,16 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use advanced_testcase;
-use mod_videotrack\local\analytics;
+use mod_videolearningtool\local\analytics;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * PHPUnit coverage for server-side analytics aggregation.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -366,14 +366,14 @@ final class analytics_test extends advanced_testcase {
 
         $legacy = analytics::cluster_reactions([
             (object)[
-                'videotrackid' => 1,
+                'videolearningtoolid' => 1,
                 'userid' => 1,
                 'reactionid' => 5,
                 'reactionlabel' => 'Legacy A',
                 'videotime' => 20,
             ],
             (object)[
-                'videotrackid' => 2,
+                'videolearningtoolid' => 2,
                 'userid' => 2,
                 'reactionid' => 5,
                 'reactionlabel' => 'Legacy B',

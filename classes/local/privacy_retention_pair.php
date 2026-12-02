@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 /**
  * Processes one user/activity retention pair under the canonical state lock.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -27,7 +27,7 @@ final class privacy_retention_pair {
     /**
      * Deletes expired rows and rebuilds one user's derived state atomically.
      *
-     * @param int $videotrackid Activity id.
+     * @param int $videolearningtoolid Activity id.
      * @param int $userid User id.
      * @param int $cmid Course module id.
      * @param int $cutoff Retention cutoff.
@@ -36,7 +36,7 @@ final class privacy_retention_pair {
      * @return bool Whether the pair was processed.
      */
     public static function delete_expired_pair(
-        int $videotrackid,
+        int $videolearningtoolid,
         int $userid,
         int $cmid,
         int $cutoff,
@@ -45,12 +45,12 @@ final class privacy_retention_pair {
     ): bool {
         global $DB;
 
-        if ($videotrackid <= 0 || $userid <= 0 || $cmid <= 0) {
+        if ($videolearningtoolid <= 0 || $userid <= 0 || $cmid <= 0) {
             return true;
         }
 
-        $lockfactory = \core\lock\lock_config::get_lock_factory('mod_videotrack');
-        $lock = $lockfactory->get_lock('state:' . $videotrackid . ':' . $userid, 10);
+        $lockfactory = \core\lock\lock_config::get_lock_factory('mod_videolearningtool');
+        $lock = $lockfactory->get_lock('state:' . $videolearningtoolid . ':' . $userid, 10);
         if (!$lock) {
             return false;
         }
@@ -58,21 +58,21 @@ final class privacy_retention_pair {
         $completionpayload = null;
         $transaction = $DB->start_delegated_transaction();
         try {
-            self::delete_expired_personal_rows($videotrackid, $userid, $cmid, $cutoff, $counts);
-            tracker::invalidate_reactioncountscache($videotrackid, $userid);
+            self::delete_expired_personal_rows($videolearningtoolid, $userid, $cmid, $cutoff, $counts);
+            tracker::invalidate_reactioncountscache($videolearningtoolid, $userid);
 
-            $activity = self::load_activity($videotrackid, $cmid);
+            $activity = self::load_activity($videolearningtoolid, $cmid);
             if ($activity === null) {
-                $counts['statesdeleted'] += self::delete_state($videotrackid, $userid, $cmid);
-            } else if (self::has_retained_state_inputs($videotrackid, $userid)) {
-                [$videotrack, $cm, $course] = $activity;
-                $state = self::rebuild_retained_state($videotrack, $cm, $videotrackid, $userid, $cmid, $now, $lock);
+                $counts['statesdeleted'] += self::delete_state($videolearningtoolid, $userid, $cmid);
+            } else if (self::has_retained_state_inputs($videolearningtoolid, $userid)) {
+                [$videolearningtool, $cm, $course] = $activity;
+                $state = self::rebuild_retained_state($videolearningtool, $cm, $videolearningtoolid, $userid, $cmid, $now, $lock);
                 $counts['statesrebuilt']++;
-                $completionpayload = [$videotrack, $cm, $course, !empty($state->iscompleted)];
+                $completionpayload = [$videolearningtool, $cm, $course, !empty($state->iscompleted)];
             } else {
-                $counts['statesdeleted'] += self::delete_state($videotrackid, $userid, $cmid);
-                [$videotrack, $cm, $course] = $activity;
-                $completionpayload = [$videotrack, $cm, $course, false];
+                $counts['statesdeleted'] += self::delete_state($videolearningtoolid, $userid, $cmid);
+                [$videolearningtool, $cm, $course] = $activity;
+                $completionpayload = [$videolearningtool, $cm, $course, false];
             }
 
             $transaction->allow_commit();
@@ -85,7 +85,7 @@ final class privacy_retention_pair {
             throw $e;
         }
 
-        self::synchronise_completion_safely($completionpayload, $videotrackid, $userid, $counts);
+        self::synchronise_completion_safely($completionpayload, $videolearningtoolid, $userid, $counts);
 
         $lock->release();
         return true;
@@ -97,13 +97,13 @@ final class privacy_retention_pair {
      * The caller still holds the state lock while this best-effort step runs.
      *
      * @param array|null $completionpayload Activity, module, course and completion flag.
-     * @param int $videotrackid Activity id for diagnostics.
+     * @param int $videolearningtoolid Activity id for diagnostics.
      * @param int $userid User id.
      * @param array $counts Running counters updated on synchronisation failure.
      */
     private static function synchronise_completion_safely(
         ?array $completionpayload,
-        int $videotrackid,
+        int $videolearningtoolid,
         int $userid,
         array &$counts
     ): void {
@@ -112,13 +112,13 @@ final class privacy_retention_pair {
         }
 
         try {
-            [$videotrack, $cm, $course, $iscompleted] = $completionpayload;
-            self::synchronise_completion($videotrack, $cm, $course, $iscompleted, $userid);
+            [$videolearningtool, $cm, $course, $iscompleted] = $completionpayload;
+            self::synchronise_completion($videolearningtool, $cm, $course, $iscompleted, $userid);
         } catch (\Throwable $e) {
             $counts['completionerrors']++;
             debugging(
-                'VideoTrack retention could not synchronise completion for activity ' .
-                $videotrackid . ', user ' . $userid . ' (' . get_class($e) . ')',
+                'Video Learning Tool retention could not synchronise completion for activity ' .
+                $videolearningtoolid . ', user ' . $userid . ' (' . get_class($e) . ')',
                 DEBUG_DEVELOPER
             );
         }
@@ -127,9 +127,9 @@ final class privacy_retention_pair {
     /**
      * Rebuilds retained aggregate state while the caller holds the state lock and transaction.
      *
-     * @param \stdClass $videotrack Activity instance.
+     * @param \stdClass $videolearningtool Activity instance.
      * @param \cm_info $cm Course module info.
-     * @param int $videotrackid Activity id.
+     * @param int $videolearningtoolid Activity id.
      * @param int $userid User id.
      * @param int $cmid Course module id.
      * @param int $now Current task timestamp.
@@ -137,9 +137,9 @@ final class privacy_retention_pair {
      * @return \stdClass Rebuilt and persisted state.
      */
     private static function rebuild_retained_state(
-        \stdClass $videotrack,
+        \stdClass $videolearningtool,
         \cm_info $cm,
-        int $videotrackid,
+        int $videolearningtoolid,
         int $userid,
         int $cmid,
         int $now,
@@ -147,7 +147,7 @@ final class privacy_retention_pair {
     ): \stdClass {
         global $DB;
 
-        $state = tracker::rebuild_state_from_segments($videotrack, $cm, $userid, $lock);
+        $state = tracker::rebuild_state_from_segments($videolearningtool, $cm, $userid, $lock);
         if ($state === null) {
             throw new \coding_exception('State rebuild unexpectedly failed while the retention lock was held.');
         }
@@ -159,51 +159,51 @@ final class privacy_retention_pair {
             $state->servercreditedseconds = 0.0;
         }
         $state->timecreated = self::earliest_retained_timestamp(
-            $videotrackid,
+            $videolearningtoolid,
             $userid,
             $cmid,
             $now
         );
         $state->timemodified = $now;
-        $DB->update_record('videotrack_state', $state);
+        $DB->update_record('videolearningtool_state', $state);
         return $state;
     }
 
     /**
      * Deletes expired personal rows while the caller holds the state lock and transaction.
      *
-     * @param int $videotrackid Activity id.
+     * @param int $videolearningtoolid Activity id.
      * @param int $userid User id.
      * @param int $cmid Course module id.
      * @param int $cutoff Retention cutoff.
      * @param array $counts Running counters updated in place.
      */
     private static function delete_expired_personal_rows(
-        int $videotrackid,
+        int $videolearningtoolid,
         int $userid,
         int $cmid,
         int $cutoff,
         array &$counts
     ): void {
         $counts['segments'] += self::count_and_delete(
-            'videotrack_seg',
-            'videotrackid = ? AND userid = ? AND cmid = ? AND timecreated < ?',
-            [$videotrackid, $userid, $cmid, $cutoff]
+            'videolearningtool_seg',
+            'videolearningtoolid = ? AND userid = ? AND cmid = ? AND timecreated < ?',
+            [$videolearningtoolid, $userid, $cmid, $cutoff]
         );
         $counts['events'] += self::count_and_delete(
-            'videotrack_reactev',
-            'videotrackid = ? AND userid = ? AND cmid = ? AND timecreated < ?',
-            [$videotrackid, $userid, $cmid, $cutoff]
+            'videolearningtool_reactev',
+            'videolearningtoolid = ? AND userid = ? AND cmid = ? AND timecreated < ?',
+            [$videolearningtoolid, $userid, $cmid, $cutoff]
         );
         $counts['integrity'] += self::count_and_delete(
-            'videotrack_integrity',
-            'videotrackid = ? AND userid = ? AND cmid = ? AND timecreated < ?',
-            [$videotrackid, $userid, $cmid, $cutoff]
+            'videolearningtool_integrity',
+            'videolearningtoolid = ? AND userid = ? AND cmid = ? AND timecreated < ?',
+            [$videolearningtoolid, $userid, $cmid, $cutoff]
         );
         $counts['acknowledgements'] += self::count_and_delete(
-            'videotrack_acknowledge',
-            'videotrackid = ? AND userid = ? AND cmid = ? AND timeconfirmed < ?',
-            [$videotrackid, $userid, $cmid, $cutoff]
+            'videolearningtool_acknowledge',
+            'videolearningtoolid = ? AND userid = ? AND cmid = ? AND timeconfirmed < ?',
+            [$videolearningtoolid, $userid, $cmid, $cutoff]
         );
     }
 
@@ -225,7 +225,7 @@ final class privacy_retention_pair {
             return false;
         }
 
-        $configured = get_config('mod_videotrack', 'heartbeatinterval');
+        $configured = get_config('mod_videolearningtool', 'heartbeatinterval');
         $heartbeat = ($configured === false || $configured === null || $configured === '')
             ? 30
             : (int)$configured;
@@ -255,42 +255,42 @@ final class privacy_retention_pair {
     /**
      * Loads the activity, cm_info and course required to rebuild state.
      *
-     * @param int $videotrackid Activity id.
+     * @param int $videolearningtoolid Activity id.
      * @param int $cmid Course module id.
      * @return array|null [activity, cm_info, course] or null when inconsistent.
      */
-    private static function load_activity(int $videotrackid, int $cmid): ?array {
+    private static function load_activity(int $videolearningtoolid, int $cmid): ?array {
         global $DB;
 
-        $cmrecord = get_coursemodule_from_id('videotrack', $cmid, 0, false, IGNORE_MISSING);
-        if (!$cmrecord || (int)$cmrecord->instance !== $videotrackid) {
+        $cmrecord = get_coursemodule_from_id('videolearningtool', $cmid, 0, false, IGNORE_MISSING);
+        if (!$cmrecord || (int)$cmrecord->instance !== $videolearningtoolid) {
             return null;
         }
-        $videotrack = $DB->get_record('videotrack', [
-            'id' => $videotrackid,
+        $videolearningtool = $DB->get_record('videolearningtool', [
+            'id' => $videolearningtoolid,
             'course' => (int)$cmrecord->course,
         ]);
-        if (!$videotrack) {
+        if (!$videolearningtool) {
             return null;
         }
         $course = get_course((int)$cmrecord->course);
         $cm = get_fast_modinfo($course)->get_cm($cmid);
-        return [$videotrack, $cm, $course];
+        return [$videolearningtool, $cm, $course];
     }
 
     /**
      * Returns whether retained rows can contribute to aggregate state/completion.
      *
-     * @param int $videotrackid Activity id.
+     * @param int $videolearningtoolid Activity id.
      * @param int $userid User id.
      * @return bool
      */
-    private static function has_retained_state_inputs(int $videotrackid, int $userid): bool {
+    private static function has_retained_state_inputs(int $videolearningtoolid, int $userid): bool {
         global $DB;
 
         if (
-            $DB->record_exists('videotrack_seg', [
-                'videotrackid' => $videotrackid,
+            $DB->record_exists('videolearningtool_seg', [
+                'videolearningtoolid' => $videolearningtoolid,
                 'userid' => $userid,
                 'servervalidated' => 1,
             ])
@@ -299,16 +299,16 @@ final class privacy_retention_pair {
         }
         if (
             $DB->record_exists_select(
-                'videotrack_reactev',
-                "videotrackid = :videotrackid AND userid = :userid AND isdeleted = 0
+                'videolearningtool_reactev',
+                "videolearningtoolid = :videolearningtoolid AND userid = :userid AND isdeleted = 0
                       AND reactionid > 0 AND (notetype = '' OR notetype IS NULL)",
-                ['videotrackid' => $videotrackid, 'userid' => $userid]
+                ['videolearningtoolid' => $videolearningtoolid, 'userid' => $userid]
             )
         ) {
             return true;
         }
-        return $DB->record_exists('videotrack_acknowledge', [
-            'videotrackid' => $videotrackid,
+        return $DB->record_exists('videolearningtool_acknowledge', [
+            'videolearningtoolid' => $videolearningtoolid,
             'userid' => $userid,
         ]);
     }
@@ -316,14 +316,14 @@ final class privacy_retention_pair {
     /**
      * Returns the earliest retained timestamp across all personal data families.
      *
-     * @param int $videotrackid Activity id.
+     * @param int $videolearningtoolid Activity id.
      * @param int $userid User id.
      * @param int $cmid Course module id.
      * @param int $fallback Fallback timestamp.
      * @return int
      */
     private static function earliest_retained_timestamp(
-        int $videotrackid,
+        int $videolearningtoolid,
         int $userid,
         int $cmid,
         int $fallback
@@ -333,18 +333,18 @@ final class privacy_retention_pair {
         $timestamps = [];
         foreach (
             [
-                ['videotrack_seg', 'timecreated'],
-                ['videotrack_reactev', 'timecreated'],
-                ['videotrack_integrity', 'timecreated'],
-                ['videotrack_acknowledge', 'timeconfirmed'],
+                ['videolearningtool_seg', 'timecreated'],
+                ['videolearningtool_reactev', 'timecreated'],
+                ['videolearningtool_integrity', 'timecreated'],
+                ['videolearningtool_acknowledge', 'timeconfirmed'],
             ] as [$table, $field]
         ) {
             $value = $DB->get_field_sql(
                 "SELECT MIN({$field})
                    FROM {{$table}}
-                  WHERE videotrackid = :videotrackid AND userid = :userid AND cmid = :cmid",
+                  WHERE videolearningtoolid = :videolearningtoolid AND userid = :userid AND cmid = :cmid",
                 [
-                    'videotrackid' => $videotrackid,
+                    'videolearningtoolid' => $videolearningtoolid,
                     'userid' => $userid,
                     'cmid' => $cmid,
                 ]
@@ -359,22 +359,22 @@ final class privacy_retention_pair {
     /**
      * Deletes one derived state row.
      *
-     * @param int $videotrackid Activity id.
+     * @param int $videolearningtoolid Activity id.
      * @param int $userid User id.
      * @param int $cmid Course module id.
      * @return int Number of deleted rows.
      */
-    private static function delete_state(int $videotrackid, int $userid, int $cmid): int {
+    private static function delete_state(int $videolearningtoolid, int $userid, int $cmid): int {
         global $DB;
 
         $params = [
-            'videotrackid' => $videotrackid,
+            'videolearningtoolid' => $videolearningtoolid,
             'userid' => $userid,
             'cmid' => $cmid,
         ];
-        $count = $DB->count_records('videotrack_state', $params);
+        $count = $DB->count_records('videolearningtool_state', $params);
         if ($count > 0) {
-            $DB->delete_records('videotrack_state', $params);
+            $DB->delete_records('videolearningtool_state', $params);
         }
         return $count;
     }
@@ -382,14 +382,14 @@ final class privacy_retention_pair {
     /**
      * Synchronises custom Moodle completion after retention changed its inputs.
      *
-     * @param \stdClass $videotrack Activity instance.
+     * @param \stdClass $videolearningtool Activity instance.
      * @param \cm_info $cm Course module info.
      * @param \stdClass $course Course record.
-     * @param bool $iscompleted Rebuilt VideoTrack completion state.
+     * @param bool $iscompleted Rebuilt Video Learning Tool completion state.
      * @param int $userid User id.
      */
     private static function synchronise_completion(
-        \stdClass $videotrack,
+        \stdClass $videolearningtool,
         \cm_info $cm,
         \stdClass $course,
         bool $iscompleted,
@@ -398,7 +398,7 @@ final class privacy_retention_pair {
         if ((int)$cm->completion !== COMPLETION_TRACKING_AUTOMATIC) {
             return;
         }
-        if (!completion_config::has_custom_rules($videotrack)) {
+        if (!completion_config::has_custom_rules($videolearningtool)) {
             return;
         }
 

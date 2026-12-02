@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * Static performance review checks for mod_videotrack.
+ * Static performance review checks for mod_videolearningtool.
  *
  * These checks are intentionally conservative and Moodle-independent. They
  * protect the 1.3 refactor goal of keeping request/retry/heartbeat logic in
@@ -69,7 +69,7 @@ function main() {
         'amd/src/html5_player.js',
         'amd/src/vimeo_player.js'
     ].forEach((relativePath) => {
-        assertContains(relativePath, /mod_videotrack\/core\//, 'shared core dependency');
+        assertContains(relativePath, /mod_videolearningtool\/core\//, 'shared core dependency');
         assertNotContains(relativePath, /XMLHttpRequest|fetch\s*\(/, 'direct network call outside core/api');
         assertAtMost(relativePath, /setInterval\s*\(/g, 1, 'direct interval usage');
     });

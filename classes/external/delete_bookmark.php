@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\external;
+namespace mod_videolearningtool\external;
 
 use core_external\external_api;
 use core_external\external_function_parameters;
 use core_external\external_single_structure;
 use core_external\external_value;
 use core_external\external_warnings;
-use mod_videotrack\local\personal_item;
+use mod_videolearningtool\local\personal_item;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -30,7 +30,7 @@ require_once(__DIR__ . '/../../lib.php');
 /**
  * Permanently deletes a private bookmark owned by the current user.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -62,9 +62,9 @@ class delete_bookmark extends external_api {
         $bookmarkeventid = helper::validate_positive_id((int)$params['bookmarkeventid'], 'bookmarkeventid');
         helper::require_ajax_sesskey();
         $loaded = helper::load_and_validate_participant_context((int)$params['cmid']);
-        $videotrack = $loaded['videotrack'];
+        $videolearningtool = $loaded['videolearningtool'];
         $context = $loaded['context'];
-        personal_item::erase($videotrack, $context, (int)$USER->id, $bookmarkeventid, 'bookmark');
+        personal_item::erase($videolearningtool, $context, (int)$USER->id, $bookmarkeventid, 'bookmark');
 
         return ['deleted' => true, 'warnings' => []];
     }

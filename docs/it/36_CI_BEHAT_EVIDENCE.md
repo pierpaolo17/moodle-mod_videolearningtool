@@ -1,10 +1,10 @@
 # Conservare e interpretare le prove Behat
 
-VideoTrack **1.7.270** (`2026112400`).
+Video Learning Tool **1.7.270** (`2026112400`).
 
 ## Motivo di questa release di manutenzione
 
-Il [run44702501925](https://github.com/pierpaolo17/videotrack/actions/runs/44702501925)
+Il [run44702501925](https://github.com/pierpaolo17/moodle-mod_videolearningtool/actions/runs/44702501925)
 del main264 accettato termina con sei job superati, ma conta anche lo storico dei
 tentativi. Su Moodle5.1 fallisce inizialmente la visibilità di una nota YouTube dopo
 il rollback; il rerun interno supera uno scenario/43step. Il workflow caricava i
@@ -20,8 +20,8 @@ Non si dichiara né una correzione prodotto per la nota né una diagnosi di memo
 
 | Artefatto | Contenuti e interpretazione |
 |---|---|
-| `videotrack-ci-<matrix-id>` | Log comandi esistenti, incluso `behat.txt` completo, più `behat-runtime.txt` se lo step Behat termina con successo o fallimento e il job non è annullato. |
-| `videotrack-behat-faildump-<matrix-id>` | File disponibili sotto `moodledata/behat_dump`, anche se un rerun interno successivo riesce. Caricamento tentato per ogni esito del job; directory assente ignorata. Nessun dump inventato o garantito. |
+| `videolearningtool-ci-<matrix-id>` | Log comandi esistenti, incluso `behat.txt` completo, più `behat-runtime.txt` se lo step Behat termina con successo o fallimento e il job non è annullato. |
+| `videolearningtool-behat-faildump-<matrix-id>` | File disponibili sotto `moodledata/behat_dump`, anche se un rerun interno successivo riesce. Caricamento tentato per ogni esito del job; directory assente ignorata. Nessun dump inventato o garantito. |
 
 La conservazione resta14giorni. Un run pulito normalmente non produce un artefatto
 faildump. Confrontare log completo, dump, commit, voce della matrice e tentativo del

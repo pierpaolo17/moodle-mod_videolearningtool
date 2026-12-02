@@ -13,7 +13,7 @@ Moodle, dopo modifiche a generatori, step o feature:
 
 ```bash
 php admin/tool/behat/cli/init.php
-php admin/tool/behat/cli/run.php --tags='@mod_videotrack'
+php admin/tool/behat/cli/run.php --tags='@mod_videolearningtool'
 ```
 
 Usare un database di test isolato. Il workflow usa il profilo `chrome` su sei job Moodle/PHP/database:

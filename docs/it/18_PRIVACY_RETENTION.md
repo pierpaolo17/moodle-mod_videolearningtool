@@ -6,11 +6,11 @@
 
 | Tabella/area | Dati personali | Scopo |
 |---|---|---|
-| `videotrack_seg` | Utente, sessione, intervalli media, velocità, timestamp, esito validazione | Evidenze viste e audit. |
-| `videotrack_state` | Utente, intervalli uniti, posizione, percentuale, completion | Stato derivato efficiente. |
-| `videotrack_reactev` | Utente, reazione/nota/bookmark, testo privato, tempo media | Studio e completion. |
-| `videotrack_integrity` | Utente, tipo diagnostico limitato, sessione/tempo | Diagnostica integrità opzionale. |
-| `videotrack_acknowledge` | Utente, hash/versione dichiarazione, snapshot visto, conferma | Presa visione versionata. |
+| `videolearningtool_seg` | Utente, sessione, intervalli media, velocità, timestamp, esito validazione | Evidenze viste e audit. |
+| `videolearningtool_state` | Utente, intervalli uniti, posizione, percentuale, completion | Stato derivato efficiente. |
+| `videolearningtool_reactev` | Utente, reazione/nota/bookmark, testo privato, tempo media | Studio e completion. |
+| `videolearningtool_integrity` | Utente, tipo diagnostico limitato, sessione/tempo | Diagnostica integrità opzionale. |
+| `videolearningtool_acknowledge` | Utente, hash/versione dichiarazione, snapshot visto, conferma | Presa visione versionata. |
 | File Moodle | Video, VTT, poster e icone reazioni nel contesto modulo | Contenuto attività. |
 
 Configurazione attività e definizioni reazioni non sono record di proprietà learner, anche se testo docente può
@@ -65,8 +65,8 @@ devono rimuovere o ricalcolare coerentemente le stesse famiglie di dati.
 
 I metadati privacy distinguono i tempi diagnostici dei segmenti playback (valori browser limitati), i record
 di avvio con tempo server e il registro autorevole del credito server. Esportare un timestamp di segmento
-non lo certifica come evidenza autorevole del tempo server. `videotrack_state.iscompleted` descrive la regola
-custom VideoTrack, non tutti i requisiti di completamento dell’attività Moodle. Queste descrizioni non
+non lo certifica come evidenza autorevole del tempo server. `videolearningtool_state.iscompleted` descrive la regola
+custom Video Learning Tool, non tutti i requisiti di completamento dell’attività Moodle. Queste descrizioni non
 cambiano payload export, retention/cancellazione o valori salvati.
 
 ## Regressione del task dopo il ripristino

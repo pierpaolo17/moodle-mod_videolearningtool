@@ -61,7 +61,7 @@ Il manutentore dà ora priorità alle sorgenti autenticate: OneDrive/SharePoint,
 
 La validazione nativa della candidata256 resta da eseguire. Inventari attesi:442 file repository/418 distribuiti,170 PHP distribuiti più1 helper repository,1141 callable PHP nominati (1134 distribuiti+7 solo repository),654 callable AMD e8 pacchetti da1001 chiavi. Schema, AMD, AJAX/player/tracking e CI restano invariati. I nuovi11 metodi PHPUnit richiedono esecuzione nativa; nessun PASS App o provider remoto è dichiarato. Le sezioni precedenti in attesa di prove sono checkpoint storici.
 
-Albero corrente: VideoTrack **1.7.256** (`2026111301`). Review assistita registrata 2026-11-11.
+Albero corrente: Video Learning Tool **1.7.256** (`2026111301`). Review assistita registrata 2026-11-11.
 
 ## Perimetro semantico completato e limiti
 
@@ -70,7 +70,7 @@ HI, IT, PL e PT. Questa tranche aggiunge le ultime **208 chiavi / 1664 valori**,
 accettate. Il precedente perimetro accettato comprende 789 chiavi / 6312 valori. Non restano chiavi correnti
 fuori dalla review dichiarata. Non equivale ad approvazione madrelingua, certificazione WCAG o prova di ogni deploy.
 
-Il manifesto completo è l’insieme ordinato delle chiavi del [pacchetto canonico](../../lang/en/videotrack.php),
+Il manifesto completo è l’insieme ordinato delle chiavi del [pacchetto canonico](../../lang/en/videolearningtool.php),
 identico negli otto pacchetti. SHA-256 dei 997 nomi UTF-8 separati da newline, con newline finale:
 `06d08c38e974996779f5ce9f6e05fce742c322b33c880c4f4091cc9f27983903`.
 Restano conservati chiavi, ordine, molteplicità dei placeholder Moodle, token dei template Forum e numeri.
@@ -89,7 +89,7 @@ Le stringhe conservate senza rendering attivo non sono presentate come nuove fun
 
 ## Rilievi correnti dal codice
 
-- `report.php` mostrava il reset solo con accesso completo e `mod/videotrack:managereactions`, ma il POST
+- `report.php` mostrava il reset solo con accesso completo e `mod/videolearningtool:managereactions`, ma il POST
   diretto verificava soltanto il gate storico del report completo. La candidata aggiunge il controllo gestione
   prima di visibilità e cancellazione, conservando POST, sesskey e scope learner. Chiave capability e grant
   dei ruoli non cambiano. Il testo del permesso dal nome tecnico storico ora spiega il suo uso effettivo nel
@@ -126,10 +126,10 @@ modifica intenzionale della logica di produzione: questa candidata non è defini
 - `presets:reactions_help`
 - `reactioniconcategory:activity`
 - `reactionpreset:none`
-- `videotrack:grade`
-- `videotrack:managereactions`
-- `videotrack:managereactions_desc`
-- `videotrack:overrideplayersettings_desc`
+- `videolearningtool:grade`
+- `videolearningtool:managereactions`
+- `videolearningtool:managereactions_desc`
+- `videolearningtool:overrideplayersettings_desc`
 - `warning:notetruncated`
 - `warning:suspicioussegment`
 

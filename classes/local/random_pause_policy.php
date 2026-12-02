@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 /**
  * Resolve bounded attention-pause intervals without changing playback credit.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -118,7 +118,7 @@ final class random_pause_policy {
         foreach (['randompauseminseconds', 'randompausemaxseconds'] as $field) {
             $values[$field] = self::parse_override($data[$field] ?? null);
             if ($values[$field] === null) {
-                $errors[$field] = get_string('integrity:randompauseinvalid', 'mod_videotrack');
+                $errors[$field] = get_string('integrity:randompauseinvalid', 'mod_videolearningtool');
             }
         }
         if ($errors) {
@@ -127,7 +127,7 @@ final class random_pause_policy {
         $minimum = $values['randompauseminseconds'];
         $maximum = $values['randompausemaxseconds'];
         if ($minimum > 0 && $maximum > 0 && $minimum > $maximum) {
-            $errors['randompausemaxseconds'] = get_string('integrity:randompauseorder', 'mod_videotrack');
+            $errors['randompausemaxseconds'] = get_string('integrity:randompauseorder', 'mod_videolearningtool');
         }
         return $errors;
     }

@@ -15,26 +15,17 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Post-installation steps for mod_videotrack.
+ * Initial-install hook for Video Learning Tool.
  *
- * @package   mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright 2026 videotrack contributors
  * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die();
-
-require_once(__DIR__ . '/repairlib.php');
-
 /**
- * Run post-installation cleanup.
- *
- * Fresh installs can follow failed pre-production attempts that left stale
- * grade_items rows behind even though no VideoTrack instances exist. Remove
- * those rows before Moodle can build the standard activity grading form.
+ * Use the fresh XMLDB schema without importing another component's records.
  *
  * @return void
  */
-function xmldb_videotrack_install(): void {
-    videotrack_repair_preproduction_gradebook_rows();
+function xmldb_videolearningtool_install(): void {
 }

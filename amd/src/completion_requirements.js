@@ -14,15 +14,15 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Present the composite VideoTrack requirement as a labelled group.
+ * Present the composite Video Learning Tool requirement as a labelled group.
  *
  * Moodle deliberately receives one composite custom-completion rule so that
- * VideoTrack can preserve its configured AND/OR semantics. Core consequently
+ * Video Learning Tool can preserve its configured AND/OR semantics. Core consequently
  * renders the rule's complete description as one list item. On the activity
  * page this module moves only the logical group label before the list and
  * leaves the component conditions in the existing item.
  *
- * @module     mod_videotrack/completion_requirements
+ * @module     mod_videolearningtool/completion_requirements
  * @copyright  2026 VideoTrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -78,14 +78,14 @@ define([], function() {
         var list = item ? item.closest('ul, ol, [role="list"]') : null;
         if (
             !item || !list || !list.parentNode || directListItems(list).length < 2
-            || list.dataset.videotrackCompletionGrouped === '1'
+            || list.dataset.videolearningtoolCompletionGrouped === '1'
         ) {
             return;
         }
 
         var heading = document.createElement('p');
-        heading.id = 'videotrack-completion-logic-' + config.cmid + '-' + index;
-        heading.className = 'videotrack-completion-logic mb-1';
+        heading.id = 'videolearningtool-completion-logic-' + config.cmid + '-' + index;
+        heading.className = 'videolearningtool-completion-logic mb-1';
         heading.textContent = config.logiclabel + ':';
 
         description.textContent = config.conditionsdescription;
@@ -95,7 +95,7 @@ define([], function() {
         list.parentNode.insertBefore(heading, list);
         var describedBy = normaliseText(list.getAttribute('aria-describedby'));
         list.setAttribute('aria-describedby', normaliseText(describedBy + ' ' + heading.id));
-        list.dataset.videotrackCompletionGrouped = '1';
+        list.dataset.videolearningtoolCompletionGrouped = '1';
     };
 
     return {

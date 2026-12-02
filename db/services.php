@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * VideoTrack plugin file.
+ * Video Learning Tool plugin file.
  *
- * @package   mod_videotrack
+ * @package   mod_videolearningtool
  * @copyright 2026 videotrack contributors
  * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -25,100 +25,100 @@
 defined('MOODLE_INTERNAL') || die();
 
 $functions = [
-    'mod_videotrack_save_integrity_event' => [
-        'classname' => 'mod_videotrack\\external\\save_integrity_event',
+    'mod_videolearningtool_save_integrity_event' => [
+        'classname' => 'mod_videolearningtool\\external\\save_integrity_event',
         'methodname' => 'execute',
         'classpath' => '',
         'description' => 'Save a privacy-safe diagnostic integrity signal.',
         'type' => 'write',
         'ajax' => true,
         'loginrequired' => true,
-        'capabilities' => 'mod/videotrack:participate',
+        'capabilities' => 'mod/videolearningtool:participate',
     ],
 
-    'mod_videotrack_start_playback' => [
-        'classname' => 'mod_videotrack\\external\\start_playback',
+    'mod_videolearningtool_start_playback' => [
+        'classname' => 'mod_videolearningtool\\external\\start_playback',
         'methodname' => 'execute',
         'classpath' => '',
         'description' => 'Start a server-authoritative playback credit window.',
         'type' => 'write',
         'ajax' => true,
         'loginrequired' => true,
-        'capabilities' => 'mod/videotrack:participate',
+        'capabilities' => 'mod/videolearningtool:participate',
     ],
 
-    'mod_videotrack_save_segment' => [
-        'classname' => 'mod_videotrack\\external\\save_segment',
+    'mod_videolearningtool_save_segment' => [
+        'classname' => 'mod_videolearningtool\\external\\save_segment',
         'methodname' => 'execute',
         'classpath' => '',
         'description' => 'Save a watched video segment.',
         'type' => 'write',
         'ajax' => true,
         'loginrequired' => true,
-        'capabilities' => 'mod/videotrack:participate',
+        'capabilities' => 'mod/videolearningtool:participate',
     ],
-    'mod_videotrack_save_reaction' => [
-        'classname' => 'mod_videotrack\\external\\save_reaction',
+    'mod_videolearningtool_save_reaction' => [
+        'classname' => 'mod_videolearningtool\\external\\save_reaction',
         'methodname' => 'execute',
         'classpath' => '',
         'description' => 'Save a reaction click.',
         'type' => 'write',
         'ajax' => true,
         'loginrequired' => true,
-        'capabilities' => 'mod/videotrack:participate',
+        'capabilities' => 'mod/videolearningtool:participate',
     ],
-    'mod_videotrack_delete_reaction' => [
-        'classname' => 'mod_videotrack\\external\\delete_reaction',
+    'mod_videolearningtool_delete_reaction' => [
+        'classname' => 'mod_videolearningtool\\external\\delete_reaction',
         'methodname' => 'execute',
         'classpath' => '',
         'description' => 'Delete a reaction click from current user.',
         'type' => 'write',
         'ajax' => true,
         'loginrequired' => true,
-        'capabilities' => 'mod/videotrack:participate',
+        'capabilities' => 'mod/videolearningtool:participate',
     ],
 
-    'mod_videotrack_delete_note' => [
-        'classname' => 'mod_videotrack\\external\\delete_note',
+    'mod_videolearningtool_delete_note' => [
+        'classname' => 'mod_videolearningtool\\external\\delete_note',
         'methodname' => 'execute',
         'classpath' => '',
         'description' => 'Delete a personal note from current user.',
         'type' => 'write',
         'ajax' => true,
         'loginrequired' => true,
-        'capabilities' => 'mod/videotrack:participate',
+        'capabilities' => 'mod/videolearningtool:participate',
     ],
 
-    'mod_videotrack_save_bookmark' => [
-        'classname' => 'mod_videotrack\\external\\save_bookmark',
+    'mod_videolearningtool_save_bookmark' => [
+        'classname' => 'mod_videolearningtool\\external\\save_bookmark',
         'methodname' => 'execute',
         'classpath' => '',
         'description' => 'Save a private named bookmark for the current student.',
         'type' => 'write',
         'ajax' => true,
         'loginrequired' => true,
-        'capabilities' => 'mod/videotrack:participate',
+        'capabilities' => 'mod/videolearningtool:participate',
     ],
 
-    'mod_videotrack_delete_bookmark' => [
-        'classname' => 'mod_videotrack\\external\\delete_bookmark',
+    'mod_videolearningtool_delete_bookmark' => [
+        'classname' => 'mod_videolearningtool\\external\\delete_bookmark',
         'methodname' => 'execute',
         'classpath' => '',
         'description' => 'Delete a private bookmark owned by the current student.',
         'type' => 'write',
         'ajax' => true,
         'loginrequired' => true,
-        'capabilities' => 'mod/videotrack:participate',
+        'capabilities' => 'mod/videolearningtool:participate',
     ],
 
-    'mod_videotrack_save_note' => [
-        'classname'     => 'mod_videotrack\\external\\save_note',
+    'mod_videolearningtool_save_note' => [
+        'classname'     => 'mod_videolearningtool\\external\\save_note',
         'methodname'    => 'execute',
         'classpath'     => '',
         'description'   => 'Save a personal timestamped note for the current student.',
         'type'          => 'write',
         'ajax'          => true,
         'loginrequired' => true,
-        'capabilities'  => 'mod/videotrack:participate',
+        'capabilities'  => 'mod/videolearningtool:participate',
     ],
 ];

@@ -10,7 +10,7 @@ Questa pagina è una mappa di navigazione. Per il contratto completo usare i doc
 | Impostazioni form reaction | `classes/local/form_reaction_settings.php`, `mod_form.php` | Controlli generali, campi delle singole righe e visibilità icone; conteggio/pulsante restano nel form prima dei blocchi completamento. |
 | Helper input multimediali | `locallib.php`, `docs/it/15_MEDIA_PROVIDERS_DURATION.md` | Normalizzazione URL HTTPS, estrazione identificatori provider, parsing timestamp e helper condivisi di presentazione. |
 | Servizi dominio | `classes/local/` | Tracking, analytics, privacy, export, scope report, Forum e configurazione. |
-| Completion | `classes/completion/custom_completion.php`, `classes/local/completion_config.php` | Regola composita VideoTrack, descrizioni ordinate delle condizioni, firme di configurazione e sincronizzazione Moodle. |
+| Completion | `classes/completion/custom_completion.php`, `classes/local/completion_config.php` | Regola composita Video Learning Tool, descrizioni ordinate delle condizioni, firme di configurazione e sincronizzazione Moodle. |
 | Confine AJAX | `db/services.php`, `classes/external/` | Nove metodi di scrittura autenticati con validazione di parametri, contesto e capability. |
 | Core browser | `amd/src/core/` | Stato, trasporto API, sessione, lifecycle tracking, status e controller interazioni. |
 | Adapter provider | `amd/src/html5_player.js`, `player.js`, `vimeo_player.js` | Contratti di riproduzione HTML5, YouTube e Vimeo. |
@@ -19,7 +19,7 @@ Questa pagina è una mappa di navigazione. Per il contratto completo usare i doc
 | Backup/restore | `backup/moodle2/` | Configurazione, file, evidenze utente conservabili e rimappatura identificatori. |
 | Diagnostica | `cli/`, `classes/local/environment_validator.php` | Validazione installazione e benchmark Analytics in sola lettura. |
 | Test | `tests/`, `tests/behat/`, `tests/generator/` | Contratti PHPUnit e scenari browser deterministici. |
-| Documentazione | `docs/en/`, `docs/it/`, `docs/VIDEOTRACK_DB_ER_SCHEMA.*` | Riferimento corrente per utenti e sviluppatori. |
+| Documentazione | `docs/en/`, `docs/it/`, `docs/VIDEOLEARNINGTOOL_DB_ER_SCHEMA.*` | Riferimento corrente per utenti e sviluppatori. |
 
 ## Flusso dati
 
@@ -33,11 +33,11 @@ Questa pagina è una mappa di navigazione. Per il contratto completo usare i doc
 ## Confini non negoziabili
 
 - Tempo browser e stato provider sono richieste, non evidenze viste autorevoli.
-- `mod/videotrack:participate` è indipendente dall'accesso ai report.
+- `mod/videolearningtool:participate` è indipendente dall'accesso ai report.
 - Report/export aggregati e individuali usano capability separate.
 - Testo note ed etichette bookmark sono contenuti privati esclusi dagli Analytics aggregati.
 - `amd/src` è canonico; `amd/build` è generato.
 - HTML5, YouTube e Vimeo vanno testati come adapter distinti.
 
 Vedere [`02_ARCHITECTURE.md`](02_ARCHITECTURE.md), [`06_RUNTIME_FLOWS.md`](06_RUNTIME_FLOWS.md) e il
-[riferimento database/ER](../VIDEOTRACK_DB_ER_SCHEMA.md).
+[riferimento database/ER](../VIDEOLEARNINGTOOL_DB_ER_SCHEMA.md).

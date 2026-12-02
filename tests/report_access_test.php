@@ -14,17 +14,17 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use advanced_testcase;
 use context_module;
-use mod_videotrack\local\report_access;
+use mod_videolearningtool\local\report_access;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Behavioural coverage for granular activity-report capabilities.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -41,10 +41,10 @@ final class report_access_test extends advanced_testcase {
         $forum = $generator->create_module('forum', ['course' => $course->id]);
         $context = context_module::instance($forum->cmid);
         $user = $generator->create_user();
-        $roleid = create_role('VideoTrack aggregate assistant', 'videotrackaggregateassistant', '');
+        $roleid = create_role('Video Learning Tool aggregate assistant', 'videolearningtoolaggregateassistant', '');
         role_assign($roleid, $user->id, $context->id);
-        assign_capability('mod/videotrack:viewaggregatereport', CAP_ALLOW, $roleid, $context->id);
-        assign_capability('mod/videotrack:exportaggregatereport', CAP_ALLOW, $roleid, $context->id);
+        assign_capability('mod/videolearningtool:viewaggregatereport', CAP_ALLOW, $roleid, $context->id);
+        assign_capability('mod/videolearningtool:exportaggregatereport', CAP_ALLOW, $roleid, $context->id);
 
         $this->assertTrue(report_access::can_view_aggregate($context, $user->id));
         $this->assertTrue(report_access::can_export_aggregate($context, $user->id));
@@ -63,9 +63,9 @@ final class report_access_test extends advanced_testcase {
         $forum = $generator->create_module('forum', ['course' => $course->id]);
         $context = context_module::instance($forum->cmid);
         $user = $generator->create_user();
-        $roleid = create_role('VideoTrack individual viewer', 'videotrackindividualviewer', '');
+        $roleid = create_role('Video Learning Tool individual viewer', 'videolearningtoolindividualviewer', '');
         role_assign($roleid, $user->id, $context->id);
-        assign_capability('mod/videotrack:viewindividualreport', CAP_ALLOW, $roleid, $context->id);
+        assign_capability('mod/videolearningtool:viewindividualreport', CAP_ALLOW, $roleid, $context->id);
 
         $this->assertTrue(report_access::can_view_individual($context, $user->id));
         $this->assertTrue(report_access::can_view_aggregate($context, $user->id));
@@ -83,9 +83,9 @@ final class report_access_test extends advanced_testcase {
         $forum = $generator->create_module('forum', ['course' => $course->id]);
         $context = context_module::instance($forum->cmid);
         $user = $generator->create_user();
-        $roleid = create_role('VideoTrack legacy report viewer', 'videotracklegacyviewer', '');
+        $roleid = create_role('Video Learning Tool legacy report viewer', 'videolearningtoollegacyviewer', '');
         role_assign($roleid, $user->id, $context->id);
-        assign_capability('mod/videotrack:viewreport', CAP_ALLOW, $roleid, $context->id);
+        assign_capability('mod/videolearningtool:viewreport', CAP_ALLOW, $roleid, $context->id);
 
         $this->assertTrue(report_access::has_legacy_full_access($context, $user->id));
         $this->assertTrue(report_access::can_view_aggregate($context, $user->id));

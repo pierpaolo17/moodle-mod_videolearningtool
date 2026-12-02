@@ -14,22 +14,22 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use core\oauth2\api;
 use core\oauth2\client;
 use core\oauth2\endpoint;
 use core\oauth2\issuer;
 use core\oauth2\system_account;
-use mod_videotrack\form\microsoft_probe_form;
-use mod_videotrack\local\microsoft_user_probe;
-use mod_videotrack\local\provider_connection;
+use mod_videolearningtool\form\microsoft_probe_form;
+use mod_videolearningtool\local\microsoft_user_probe;
+use mod_videolearningtool\local\provider_connection;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Current-user Microsoft diagnostics without live tokens or provider requests.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -117,9 +117,9 @@ final class microsoft_user_probe_test extends \advanced_testcase {
      * Missing or deleted issuer selections are local diagnostic results.
      */
     public function test_missing_and_deleted_issuers_are_inert(): void {
-        unset_config('microsoftissuerid', 'mod_videotrack');
+        unset_config('microsoftissuerid', 'mod_videolearningtool');
         $this->assertSame('not_configured', $this->inert_probe()->run('drive')['status']);
-        set_config('microsoftissuerid', 999999, 'mod_videotrack');
+        set_config('microsoftissuerid', 999999, 'mod_videolearningtool');
         $this->assertSame('issuer_missing', $this->inert_probe()->run('drive')['status']);
     }
 
@@ -195,8 +195,8 @@ final class microsoft_user_probe_test extends \advanced_testcase {
         global $DB;
 
         $this->create_issuer();
-        $tables = ['videotrack', 'videotrack_seg', 'videotrack_state', 'videotrack_react',
-            'videotrack_reactev', 'videotrack_integrity', 'videotrack_acknowledge'];
+        $tables = ['videolearningtool', 'videolearningtool_seg', 'videolearningtool_state', 'videolearningtool_react',
+            'videolearningtool_reactev', 'videolearningtool_integrity', 'videolearningtool_acknowledge'];
         $before = [];
         foreach ($tables as $table) {
             $before[$table] = $DB->count_records($table);
@@ -298,7 +298,7 @@ final class microsoft_user_probe_test extends \advanced_testcase {
     public function test_default_factory_does_not_reference_system_credentials(): void {
         $source = file_get_contents(__DIR__ . '/../classes/local/microsoft_user_probe.php');
         $this->assertStringContainsString('api::get_user_oauth_client(', $source);
-        $this->assertStringContainsString("new \\moodle_url('/mod/videotrack/provider_check.php')", $source);
+        $this->assertStringContainsString("new \\moodle_url('/mod/videolearningtool/provider_check.php')", $source);
         $forbidden = [
             'get_system_oauth_client', 'oauth2_refresh_token', 'oauth2_access_token', '->get_login_url(', 'redirect(',
         ];
@@ -346,7 +346,7 @@ final class microsoft_user_probe_test extends \advanced_testcase {
      */
     private function create_issuer(array $overrides = []): issuer {
         $issuer = new issuer(0, (object)array_replace([
-            'name' => 'VideoTrack user fixture', 'image' => '', 'servicetype' => 'microsoft',
+            'name' => 'Video Learning Tool user fixture', 'image' => '', 'servicetype' => 'microsoft',
             'clientid' => 'client-id-marker', 'clientsecret' => 'client-secret-marker',
             'enabled' => true, 'showonloginpage' => issuer::SERVICEONLY,
         ], $overrides));
@@ -357,7 +357,7 @@ final class microsoft_user_probe_test extends \advanced_testcase {
                 'url' => 'https://login.microsoftonline.com/common/oauth2/v2.0/' . $action,
             ]))->create();
         }
-        set_config('microsoftissuerid', $issuer->get('id'), 'mod_videotrack');
+        set_config('microsoftissuerid', $issuer->get('id'), 'mod_videolearningtool');
         return $issuer;
     }
 }

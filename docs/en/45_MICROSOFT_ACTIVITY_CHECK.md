@@ -1,12 +1,12 @@
 # Check a saved Microsoft activity reference
 
-VideoTrack **1.7.275** (`2026112700`) connects the saved optional activity reference
+Video Learning Tool **1.7.275** (`2026112700`) connects the saved optional activity reference
 to the existing administrator diagnostic. It does not enable Microsoft as a
 student source or implement playback tracking.
 
 ## Open the check
 
-As a site administrator, edit an existing VideoTrack activity and expand
+As a site administrator, edit an existing Video Learning Tool activity and expand
 **Microsoft video preparation**. Use **Check the saved Microsoft reference**.
 The diagnostic opens in another tab so unsaved settings are not discarded.
 The notice explains that it uses the last saved reference; edits still present

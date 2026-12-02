@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 /**
  * Explicit teacher repair of the pre-269 missed-heartbeat defect.
@@ -22,7 +22,7 @@ namespace mod_videotrack\local;
  * Original rejected evidence remains unchanged. This is an opt-in administrative
  * reconstruction, not a relaxation of live session/time/seek validation.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -41,15 +41,15 @@ final class playback_recovery {
     public static function recover(\stdClass $activity, \cm_info $cm, int $userid): int {
         global $DB;
 
-        $records = $DB->get_recordset('videotrack_seg', [
-            'videotrackid' => $activity->id,
+        $records = $DB->get_recordset('videolearningtool_seg', [
+            'videolearningtoolid' => $activity->id,
             'userid' => $userid,
             'courseid' => $activity->course,
             'cmid' => $cm->id,
             'videoid' => $activity->videoid,
         ], 'timecreated ASC, id ASC');
         try {
-            $heartbeat = \videotrack_get_config_int('heartbeatinterval', 30, 5, 300);
+            $heartbeat = \videolearningtool_get_config_int('heartbeatinterval', 30, 5, 300);
             $candidates = iterator_to_array(self::candidates($records, $activity, $heartbeat), false);
         } finally {
             $records->close();
@@ -59,8 +59,8 @@ final class playback_recovery {
             $requestid = 'recovery269_' . sha1((string)$source->id);
             if (
                 $DB->record_exists(
-                    'videotrack_seg',
-                    ['videotrackid' => $activity->id, 'userid' => $userid, 'requestid' => $requestid]
+                    'videolearningtool_seg',
+                    ['videolearningtoolid' => $activity->id, 'userid' => $userid, 'requestid' => $requestid]
                 )
             ) {
                 continue;
@@ -70,7 +70,7 @@ final class playback_recovery {
             $derived->requestid = $requestid;
             $derived->endreason = self::REASON;
             $derived->servervalidated = 1;
-            $DB->insert_record('videotrack_seg', $derived);
+            $DB->insert_record('videolearningtool_seg', $derived);
             $count++;
         }
         return $count;

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use advanced_testcase;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -22,7 +22,7 @@ use PHPUnit\Framework\Attributes\CoversNothing;
 /**
  * Accessibility contracts for interactive timed-text controls.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -36,11 +36,11 @@ final class accessibility_contract_test extends advanced_testcase {
         $styles = file_get_contents(__DIR__ . '/../styles.css');
         $this->assertIsString($styles);
 
-        $this->assertStringContainsString('.videotrack-chapter-btn:focus {', $styles);
-        $this->assertStringContainsString('.videotrack-chapter-btn:focus:not(:focus-visible)', $styles);
-        $this->assertStringContainsString('.videotrack-chapter-btn:focus-visible {', $styles);
-        $this->assertStringContainsString('outline: 3px solid var(--videotrack-focus-ring);', $styles);
-        $this->assertStringContainsString('.videotrack-chapter-btn.videotrack-chapter-active {', $styles);
+        $this->assertStringContainsString('.videolearningtool-chapter-btn:focus {', $styles);
+        $this->assertStringContainsString('.videolearningtool-chapter-btn:focus:not(:focus-visible)', $styles);
+        $this->assertStringContainsString('.videolearningtool-chapter-btn:focus-visible {', $styles);
+        $this->assertStringContainsString('outline: 3px solid var(--videolearningtool-focus-ring);', $styles);
+        $this->assertStringContainsString('.videolearningtool-chapter-btn.videolearningtool-chapter-active {', $styles);
         $this->assertStringContainsString('outline: 2px solid Highlight;', $styles);
     }
 
@@ -55,7 +55,7 @@ final class accessibility_contract_test extends advanced_testcase {
         $this->assertStringContainsString("bar.setAttribute('aria-label', config.chapterslabel || '');", $source);
         $this->assertStringContainsString("var button = document.createElement('button');", $source);
         $this->assertStringContainsString("button.type = 'button';", $source);
-        $this->assertStringContainsString("button.className = 'videotrack-chapter-btn';", $source);
+        $this->assertStringContainsString("button.className = 'videolearningtool-chapter-btn';", $source);
         $this->assertStringContainsString("button.setAttribute('aria-label'", $source);
     }
 }

@@ -14,16 +14,16 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use advanced_testcase;
-use mod_videotrack\local\learner_scope;
+use mod_videolearningtool\local\learner_scope;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * PHPUnit coverage for the canonical learner participation contract.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -52,9 +52,9 @@ final class learner_scope_test extends advanced_testcase {
         $generator->enrol_user($teacher->id, $course->id, $teacherroleid);
 
         $this->assertTrue(learner_scope::can_participate($context, $dualrole->id));
-        $this->assertTrue(has_capability('mod/videotrack:viewreport', $context, $dualrole->id));
+        $this->assertTrue(has_capability('mod/videolearningtool:viewreport', $context, $dualrole->id));
         $this->assertFalse(learner_scope::can_participate($context, $teacher->id));
-        $this->assertTrue(has_capability('mod/videotrack:viewreport', $context, $teacher->id));
+        $this->assertTrue(has_capability('mod/videolearningtool:viewreport', $context, $teacher->id));
     }
 
     /**

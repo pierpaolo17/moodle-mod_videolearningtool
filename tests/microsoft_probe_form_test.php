@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
-use mod_videotrack\form\microsoft_probe_form;
+use mod_videolearningtool\form\microsoft_probe_form;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
@@ -24,7 +24,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
  *
  * No test creates a connected OAuth account or contacts Microsoft.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -123,7 +123,7 @@ final class microsoft_probe_form_test extends \advanced_testcase {
         global $CFG;
 
         require_once($CFG->libdir . '/adminlib.php');
-        $node = admin_get_root(true, false)->locate('mod_videotrack_providercheck');
+        $node = admin_get_root(true, false)->locate('mod_videolearningtool_providercheck');
         $this->assertInstanceOf(\admin_externalpage::class, $node);
         $this->assertTrue($node->check_access());
         $course = $this->getDataGenerator()->create_course();

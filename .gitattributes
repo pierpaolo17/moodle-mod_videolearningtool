@@ -4,8 +4,8 @@
 .github/** export-ignore
 reports-* export-ignore
 reports-*/** export-ignore
-videotrack-ci-*.zip export-ignore
-report_completo_videotrack_*.zip export-ignore
+videolearningtool-ci-*.zip export-ignore
+report_completo_videolearningtool_*.zip export-ignore
 tests/*.js export-ignore
 tests/*_static_test.js export-ignore
 tests/smoke_amd.js export-ignore

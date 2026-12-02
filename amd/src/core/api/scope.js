@@ -1,7 +1,7 @@
 /**
- * Request-scope helpers for the mod_videotrack AJAX hardening layer.
+ * Request-scope helpers for the mod_videolearningtool AJAX hardening layer.
  *
- * @module mod_videotrack/core/api/scope
+ * @module mod_videolearningtool/core/api/scope
  */
 /* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-param-type */
 define([], function() {

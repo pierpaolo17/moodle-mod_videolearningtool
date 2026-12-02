@@ -1,6 +1,6 @@
 {
-    "name": "videotrack/static-analysis-tools",
-    "description": "Pinned static-analysis tools used by the VideoTrack CI workflow.",
+    "name": "videolearningtool/static-analysis-tools",
+    "description": "Pinned static-analysis tools used by the Video Learning Tool CI workflow.",
     "type": "project",
     "license": "GPL-3.0-or-later",
     "require": {

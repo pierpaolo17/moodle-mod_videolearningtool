@@ -18,12 +18,12 @@ Partire dall’ultimo ZIP reale fornito dal maintainer. Registrare checksum e co
 
 ## Diagnostica distribuita
 
-Usare `php mod/videotrack/cli/validate.php --json` come diagnostica ripetibile di release/installazione e archiviare l'output insieme agli esiti dei test server. Rieseguire `php mod/videotrack/cli/benchmark_course_analytics.php --courseid=<id> --userid=<id>` quando cambiano SQL Course Analytics, learner/group scope o indici correlati. Entrambi gli strumenti sono intenzionalmente in sola lettura; opzioni e interpretazione sono in `21_CLI_DIAGNOSTICS.md`.
+Usare `php mod/videolearningtool/cli/validate.php --json` come diagnostica ripetibile di release/installazione e archiviare l'output insieme agli esiti dei test server. Rieseguire `php mod/videolearningtool/cli/benchmark_course_analytics.php --courseid=<id> --userid=<id>` quando cambiano SQL Course Analytics, learner/group scope o indici correlati. Entrambi gli strumenti sono intenzionalmente in sola lettura; opzioni e interpretazione sono in `21_CLI_DIAGNOSTICS.md`.
 
 ## Confini di fiducia
 
 - Il browser non è affidabile per proprietà, posizione vista o decisioni di completamento.
-- Ogni servizio di scrittura learner valida parametri, login, contesto modulo, `mod/videotrack:participate`, proprietà e stato della funzione.
+- Ogni servizio di scrittura learner valida parametri, login, contesto modulo, `mod/videolearningtool:participate`, proprietà e stato della funzione.
 - I testi privati non vengono copiati nei report aggregati.
 - Focus e Picture-in-Picture sono best effort: non promettere controlli che browser/provider non consentono.
 - Gli indicatori sono diagnostici e non dimostrano autonomamente un comportamento scorretto.

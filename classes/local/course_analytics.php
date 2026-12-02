@@ -14,20 +14,20 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 use stdClass;
 
 /**
- * Privacy-safe aggregation for the course-level VideoTrack dashboard.
+ * Privacy-safe aggregation for the course-level Video Learning Tool dashboard.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class course_analytics {
     /**
-     * Builds one dashboard row for every visible VideoTrack activity in a course.
+     * Builds one dashboard row for every visible Video Learning Tool activity in a course.
      *
      * Learners are identified through the explicit participation capability rather
      * than role names or the absence of report access. This supports custom and
@@ -36,11 +36,11 @@ final class course_analytics {
      * @param stdClass $course Course record.
      * @param int $viewerid User viewing the dashboard.
      * @param int $minusers Privacy threshold for aggregate values.
-     * @param int $activityid Optional VideoTrack instance filter.
+     * @param int $activityid Optional Video Learning Tool instance filter.
      * @param int $groupid Optional accessible group filter.
      * @param int $timestart Optional inclusive state/event start timestamp.
      * @param int $timeend Optional inclusive state/event end timestamp.
-     * @return array Dashboard rows keyed by VideoTrack instance id.
+     * @return array Dashboard rows keyed by Video Learning Tool instance id.
      */
     public static function get_course_rows(
         stdClass $course,
@@ -74,12 +74,12 @@ final class course_analytics {
             : [];
 
         $rows = [];
-        foreach ($scopes as $videotrackid => $scope) {
+        foreach ($scopes as $videolearningtoolid => $scope) {
             $instance = $scope['instance'];
             $context = $scope['context'];
             $activityminusers = (int)$scope['minusers'];
             if ($period) {
-                $segments = $segmentsbyactivity[$videotrackid] ?? [];
+                $segments = $segmentsbyactivity[$videolearningtoolid] ?? [];
                 $completionflags = [];
                 foreach ($segments as $segment) {
                     $completionflags[(int)$segment->userid] = !empty($segment->iscompleted);
@@ -94,7 +94,7 @@ final class course_analytics {
                 );
             } else {
                 $summary = self::summarise_states(
-                    $statesbyactivity[$videotrackid] ?? [],
+                    $statesbyactivity[$videolearningtoolid] ?? [],
                     (float)$instance->durationseconds,
                     $activityminusers
                 );
@@ -102,14 +102,14 @@ final class course_analytics {
 
             $row = clone $instance;
             $row->summary = $summary;
-            $row->reactions = $eventsummaries[$videotrackid]['reactions'];
-            $row->notes = $eventsummaries[$videotrackid]['notes'];
+            $row->reactions = $eventsummaries[$videolearningtoolid]['reactions'];
+            $row->notes = $eventsummaries[$videolearningtoolid]['notes'];
             $row->bookmarks = !empty($instance->bookmarksenabled)
-                ? $eventsummaries[$videotrackid]['bookmarks']
+                ? $eventsummaries[$videolearningtoolid]['bookmarks']
                 : analytics::count_summary(0, 0, $activityminusers);
-            $row->canviewactivity = has_capability('mod/videotrack:view', $context, $viewerid);
+            $row->canviewactivity = has_capability('mod/videolearningtool:view', $context, $viewerid);
             $row->canviewreport = report_access::can_view_aggregate($context, $viewerid);
-            $rows[$videotrackid] = $row;
+            $rows[$videolearningtoolid] = $row;
         }
 
         uasort($rows, static function (stdClass $left, stdClass $right): int {
@@ -240,7 +240,7 @@ final class course_analytics {
      *
      * Viewing percentages and retention are rebuilt exclusively from segment rows
      * whose timecreated belongs to the requested period. Completion is intentionally
-     * a current snapshot for the learners active in that period because VideoTrack
+     * a current snapshot for the learners active in that period because Video Learning Tool
      * does not persist a historical completion timestamp.
      *
      * @param iterable $segments Candidate segment rows.

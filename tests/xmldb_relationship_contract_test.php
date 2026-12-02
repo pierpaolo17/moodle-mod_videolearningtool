@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use advanced_testcase;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -22,7 +22,7 @@ use PHPUnit\Framework\Attributes\CoversNothing;
 /**
  * Contracts for the declarative XMLDB relationship model.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -35,34 +35,34 @@ final class xmldb_relationship_contract_test extends advanced_testcase {
     public function test_stable_foreign_keys_are_declared(): void {
         global $CFG;
 
-        $file = new \xmldb_file($CFG->dirroot . '/mod/videotrack/db/install.xml');
+        $file = new \xmldb_file($CFG->dirroot . '/mod/videolearningtool/db/install.xml');
         $this->assertTrue($file->loadXMLStructure());
         $structure = $file->getStructure();
         $this->assertNotNull($structure);
 
         $expected = [
-            'videotrack.course_fk' => 'course=>course.id',
-            'videotrack_seg.videotrack_fk' => 'videotrackid=>videotrack.id',
-            'videotrack_seg.course_fk' => 'courseid=>course.id',
-            'videotrack_seg.cm_fk' => 'cmid=>course_modules.id',
-            'videotrack_seg.user_fk' => 'userid=>user.id',
-            'videotrack_state.videotrack_fk' => 'videotrackid=>videotrack.id',
-            'videotrack_state.course_fk' => 'courseid=>course.id',
-            'videotrack_state.cm_fk' => 'cmid=>course_modules.id',
-            'videotrack_state.user_fk' => 'userid=>user.id',
-            'videotrack_integrity.videotrack_fk' => 'videotrackid=>videotrack.id',
-            'videotrack_integrity.course_fk' => 'courseid=>course.id',
-            'videotrack_integrity.cm_fk' => 'cmid=>course_modules.id',
-            'videotrack_integrity.user_fk' => 'userid=>user.id',
-            'videotrack_react.videotrack_fk' => 'videotrackid=>videotrack.id',
-            'videotrack_reactev.videotrack_fk' => 'videotrackid=>videotrack.id',
-            'videotrack_reactev.course_fk' => 'courseid=>course.id',
-            'videotrack_reactev.cm_fk' => 'cmid=>course_modules.id',
-            'videotrack_reactev.user_fk' => 'userid=>user.id',
-            'videotrack_acknowledge.videotrack_fk' => 'videotrackid=>videotrack.id',
-            'videotrack_acknowledge.course_fk' => 'courseid=>course.id',
-            'videotrack_acknowledge.cm_fk' => 'cmid=>course_modules.id',
-            'videotrack_acknowledge.user_fk' => 'userid=>user.id',
+            'videolearningtool.course_fk' => 'course=>course.id',
+            'videolearningtool_seg.videolearningtool_fk' => 'videolearningtoolid=>videolearningtool.id',
+            'videolearningtool_seg.course_fk' => 'courseid=>course.id',
+            'videolearningtool_seg.cm_fk' => 'cmid=>course_modules.id',
+            'videolearningtool_seg.user_fk' => 'userid=>user.id',
+            'videolearningtool_state.videolearningtool_fk' => 'videolearningtoolid=>videolearningtool.id',
+            'videolearningtool_state.course_fk' => 'courseid=>course.id',
+            'videolearningtool_state.cm_fk' => 'cmid=>course_modules.id',
+            'videolearningtool_state.user_fk' => 'userid=>user.id',
+            'videolearningtool_integrity.videolearningtool_fk' => 'videolearningtoolid=>videolearningtool.id',
+            'videolearningtool_integrity.course_fk' => 'courseid=>course.id',
+            'videolearningtool_integrity.cm_fk' => 'cmid=>course_modules.id',
+            'videolearningtool_integrity.user_fk' => 'userid=>user.id',
+            'videolearningtool_react.videolearningtool_fk' => 'videolearningtoolid=>videolearningtool.id',
+            'videolearningtool_reactev.videolearningtool_fk' => 'videolearningtoolid=>videolearningtool.id',
+            'videolearningtool_reactev.course_fk' => 'courseid=>course.id',
+            'videolearningtool_reactev.cm_fk' => 'cmid=>course_modules.id',
+            'videolearningtool_reactev.user_fk' => 'userid=>user.id',
+            'videolearningtool_acknowledge.videolearningtool_fk' => 'videolearningtoolid=>videolearningtool.id',
+            'videolearningtool_acknowledge.course_fk' => 'courseid=>course.id',
+            'videolearningtool_acknowledge.cm_fk' => 'cmid=>course_modules.id',
+            'videolearningtool_acknowledge.user_fk' => 'userid=>user.id',
         ];
         $actual = [];
         foreach ($structure->getTables() as $table) {
@@ -78,7 +78,7 @@ final class xmldb_relationship_contract_test extends advanced_testcase {
 
         $this->assertSame($expected, $actual);
 
-        $upgradesource = (string)file_get_contents($CFG->dirroot . '/mod/videotrack/db/upgrade.php');
+        $upgradesource = (string)file_get_contents($CFG->dirroot . '/mod/videolearningtool/db/upgrade.php');
         foreach ($expected as $relation => $target) {
             [, $keyname] = explode('.', $relation, 2);
             [$fields, $reference] = explode('=>', $target, 2);
@@ -94,14 +94,14 @@ final class xmldb_relationship_contract_test extends advanced_testcase {
     public function test_conditional_references_are_not_declared_as_foreign_keys(): void {
         global $CFG;
 
-        $file = new \xmldb_file($CFG->dirroot . '/mod/videotrack/db/install.xml');
+        $file = new \xmldb_file($CFG->dirroot . '/mod/videolearningtool/db/install.xml');
         $this->assertTrue($file->loadXMLStructure());
         $structure = $file->getStructure();
         $this->assertNotNull($structure);
 
         $forbidden = [
-            'videotrack.linkedforumid',
-            'videotrack_reactev.reactionid',
+            'videolearningtool.linkedforumid',
+            'videolearningtool_reactev.reactionid',
         ];
         foreach ($structure->getTables() as $table) {
             foreach ($table->getKeys() as $key) {
@@ -121,7 +121,7 @@ final class xmldb_relationship_contract_test extends advanced_testcase {
     public function test_foreign_key_indexes_are_not_duplicated_explicitly(): void {
         global $CFG;
 
-        $file = new \xmldb_file($CFG->dirroot . '/mod/videotrack/db/install.xml');
+        $file = new \xmldb_file($CFG->dirroot . '/mod/videolearningtool/db/install.xml');
         $this->assertTrue($file->loadXMLStructure());
         $structure = $file->getStructure();
         $this->assertNotNull($structure);

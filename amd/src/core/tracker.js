@@ -1,21 +1,21 @@
 /**
- * Shared tracking helpers for mod_videotrack AMD player modules.
+ * Shared tracking helpers for mod_videolearningtool AMD player modules.
  *
  * The concrete YouTube, HTML5 and Vimeo modules still own their player API
  * calls. This module centralises provider-neutral segment lifecycle and
  * heartbeat decisions so the 1.3 branch can move toward a single tracker
  * engine without changing the public AMD entrypoints in one large step.
  *
- * @module mod_videotrack/core/tracker
+ * @module mod_videolearningtool/core/tracker
  */
 /* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-param-type, jsdoc/check-param-names, max-len, no-control-regex, promise/always-return, promise/no-nesting, promise/catch-or-return, no-throw-literal, promise/no-return-wrap, complexity */
 define([
-    'mod_videotrack/core/tracker/events',
-    'mod_videotrack/core/tracker/state',
-    'mod_videotrack/core/tracker/time',
-    'mod_videotrack/core/tracker/heartbeat',
-    'mod_videotrack/core/tracker/lifecycle',
-    'mod_videotrack/core/tracker/segment'
+    'mod_videolearningtool/core/tracker/events',
+    'mod_videolearningtool/core/tracker/state',
+    'mod_videolearningtool/core/tracker/time',
+    'mod_videolearningtool/core/tracker/heartbeat',
+    'mod_videolearningtool/core/tracker/lifecycle',
+    'mod_videolearningtool/core/tracker/segment'
 ], function(TrackerEvents, TrackerState, TrackerTime, TrackerHeartbeat, TrackerLifecycle, TrackerSegment) {
     'use strict';
 

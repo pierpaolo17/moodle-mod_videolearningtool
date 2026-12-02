@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * VideoTrack test data generator.
+ * Video Learning Tool test data generator.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -27,14 +27,14 @@
 /**
  * Generator used by PHPUnit and Behat fixtures.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class mod_videotrack_generator extends testing_module_generator {
+class mod_videolearningtool_generator extends testing_module_generator {
     /**
-     * Creates a VideoTrack activity for PHPUnit or Behat.
+     * Creates a Video Learning Tool activity for PHPUnit or Behat.
      *
      * @param mixed|null $record Activity properties accepted by the parent generator.
      * @param array|null $options Additional generator options.
@@ -56,10 +56,10 @@ class mod_videotrack_generator extends testing_module_generator {
         );
 
         if ($html5fixture && $providerfixture !== '') {
-            throw new coding_exception('VideoTrack Behat fixtures cannot combine HTML5 and provider doubles.');
+            throw new coding_exception('Video Learning Tool Behat fixtures cannot combine HTML5 and provider doubles.');
         }
         if (!in_array($providerfixture, ['', 'youtube', 'vimeo'], true)) {
-            throw new coding_exception('Unknown VideoTrack Behat provider fixture: ' . $providerfixture);
+            throw new coding_exception('Unknown Video Learning Tool Behat provider fixture: ' . $providerfixture);
         }
 
         if ($html5fixture) {
@@ -108,11 +108,11 @@ class mod_videotrack_generator extends testing_module_generator {
             $encodedfixture = file_get_contents(dirname(__DIR__) . '/fixtures/behat-video.mp4.b64');
             $fixturecontent = is_string($encodedfixture) ? base64_decode($encodedfixture, true) : false;
             if ($fixturecontent === false) {
-                throw new coding_exception('Invalid VideoTrack HTML5 Behat fixture.');
+                throw new coding_exception('Invalid Video Learning Tool HTML5 Behat fixture.');
             }
             get_file_storage()->create_file_from_string([
                 'contextid' => $context->id,
-                'component' => 'mod_videotrack',
+                'component' => 'mod_videolearningtool',
                 'filearea' => 'videocontent',
                 'itemid' => 0,
                 'filepath' => '/',
@@ -123,17 +123,17 @@ class mod_videotrack_generator extends testing_module_generator {
         if (
             !empty($record['reactionsenabled'])
             && !$emptyreactionfixture
-            && !$DB->record_exists('videotrack_react', [
-                'videotrackid' => $instance->id,
+            && !$DB->record_exists('videolearningtool_react', [
+                'videolearningtoolid' => $instance->id,
                 'isdeleted' => 0,
             ])
         ) {
             $now = time();
-            $DB->insert_record('videotrack_react', (object)[
-                'videotrackid' => $instance->id,
+            $DB->insert_record('videolearningtool_react', (object)[
+                'videolearningtoolid' => $instance->id,
                 'reactionkey' => 'behat_test_reaction',
                 'label' => 'Test reaction',
-                'description' => 'Deterministic reaction created by the VideoTrack test generator.',
+                'description' => 'Deterministic reaction created by the Video Learning Tool test generator.',
                 'icontype' => 'emoji',
                 'iconvalue' => '👍',
                 'requiredforcompletion' => 0,

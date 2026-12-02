@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use advanced_testcase;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -22,7 +22,7 @@ use PHPUnit\Framework\Attributes\CoversNothing;
 /**
  * Static contracts for release hygiene and documentation alignment.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -102,11 +102,11 @@ final class release_hygiene_contract_test extends advanced_testcase {
         );
         $this->assertStringContainsString('(CHANGELOG.md)', $readme);
         $this->assertStringContainsString('(CHANGELOG.md)', $readmeit);
-        $this->assertStringNotContainsString('VIDEOTRACK_CHANGELOG_LESSONS_ROADMAP_', $readme);
-        $this->assertStringNotContainsString('VIDEOTRACK_CHANGELOG_LESSONS_ROADMAP_', $readmeit);
+        $this->assertStringNotContainsString('VIDEOLEARNINGTOOL_CHANGELOG_LESSONS_ROADMAP_', $readme);
+        $this->assertStringNotContainsString('VIDEOLEARNINGTOOL_CHANGELOG_LESSONS_ROADMAP_', $readmeit);
         $moodleignore = file_get_contents(__DIR__ . '/../.moodleignore');
         $this->assertIsString($moodleignore);
-        $this->assertStringContainsString('VIDEOTRACK_CHANGELOG_LESSONS_ROADMAP_*.md', $moodleignore);
+        $this->assertStringContainsString('VIDEOLEARNINGTOOL_CHANGELOG_LESSONS_ROADMAP_*.md', $moodleignore);
         $this->assertStringNotContainsString('Current release documented by this tree: **1.6.36**', $readme);
         $this->assertStringNotContainsString('Release documentata da questo albero: **1.6.36**', $readmeit);
 
@@ -134,9 +134,9 @@ final class release_hygiene_contract_test extends advanced_testcase {
         $italianinventory = file_get_contents(__DIR__ . '/../docs/it/03_FILE_INVENTORY.md');
         $englishaudit = file_get_contents(__DIR__ . '/../docs/en/09_DOCUMENTATION_AUDIT.md');
         $italianaudit = file_get_contents(__DIR__ . '/../docs/it/09_DOCUMENTATION_AUDIT.md');
-        $erschema = file_get_contents(__DIR__ . '/../docs/VIDEOTRACK_DB_ER_SCHEMA.md');
-        $ermermaid = file_get_contents(__DIR__ . '/../docs/VIDEOTRACK_DB_ER_SCHEMA.mmd');
-        $ersvg = file_get_contents(__DIR__ . '/../docs/VIDEOTRACK_DB_ER_SCHEMA.svg');
+        $erschema = file_get_contents(__DIR__ . '/../docs/VIDEOLEARNINGTOOL_DB_ER_SCHEMA.md');
+        $ermermaid = file_get_contents(__DIR__ . '/../docs/VIDEOLEARNINGTOOL_DB_ER_SCHEMA.mmd');
+        $ersvg = file_get_contents(__DIR__ . '/../docs/VIDEOLEARNINGTOOL_DB_ER_SCHEMA.svg');
 
         $documents = [
             $englishindex,
@@ -152,26 +152,26 @@ final class release_hygiene_contract_test extends advanced_testcase {
         foreach ($documents as $document) {
             $this->assertIsString($document);
         }
-        $privatehistory = glob(__DIR__ . '/../VIDEOTRACK_CHANGELOG_LESSONS_ROADMAP_*.md');
+        $privatehistory = glob(__DIR__ . '/../VIDEOLEARNINGTOOL_CHANGELOG_LESSONS_ROADMAP_*.md');
         $this->assertIsArray($privatehistory);
         $this->assertCount(0, $privatehistory);
-        $this->assertStringNotContainsString('VIDEOTRACK_CHANGELOG_LESSONS_ROADMAP_', $englishindex);
-        $this->assertStringNotContainsString('VIDEOTRACK_CHANGELOG_LESSONS_ROADMAP_', $italianindex);
+        $this->assertStringNotContainsString('VIDEOLEARNINGTOOL_CHANGELOG_LESSONS_ROADMAP_', $englishindex);
+        $this->assertStringNotContainsString('VIDEOLEARNINGTOOL_CHANGELOG_LESSONS_ROADMAP_', $italianindex);
         $tick = chr(96);
         $versionmarker = '** (' . $tick . $version . $tick . ')';
         $this->assertStringContainsString('**' . $release . $versionmarker, $englishindex);
         $this->assertStringContainsString('**' . $release . $versionmarker, $italianindex);
-        $this->assertStringContainsString('VideoTrack ' . $release, $englishinventory);
-        $this->assertStringContainsString('VideoTrack ' . $release, $italianinventory);
-        $this->assertStringContainsString('VideoTrack **' . $release . $versionmarker, $englishaudit);
-        $this->assertStringContainsString('VideoTrack **' . $release . $versionmarker, $italianaudit);
-        $this->assertStringContainsString('VideoTrack ' . $release . ' / ' . $version, $erschema);
-        $this->assertStringContainsString('VideoTrack ' . $release . ' / ' . $version, $ermermaid);
-        $this->assertStringContainsString('VideoTrack ' . $release . ' / ' . $version, $ersvg);
-        $this->assertStringContainsString('../VIDEOTRACK_DB_ER_SCHEMA.md', $englishindex);
-        $this->assertStringContainsString('../VIDEOTRACK_DB_ER_SCHEMA.md', $italianindex);
-        $this->assertStringContainsString('(VIDEOTRACK_DB_ER_SCHEMA.mmd)', $erschema);
-        $this->assertStringContainsString('(VIDEOTRACK_DB_ER_SCHEMA.svg)', $erschema);
+        $this->assertStringContainsString('Video Learning Tool ' . $release, $englishinventory);
+        $this->assertStringContainsString('Video Learning Tool ' . $release, $italianinventory);
+        $this->assertStringContainsString('Video Learning Tool **' . $release . $versionmarker, $englishaudit);
+        $this->assertStringContainsString('Video Learning Tool **' . $release . $versionmarker, $italianaudit);
+        $this->assertStringContainsString('Video Learning Tool ' . $release . ' / ' . $version, $erschema);
+        $this->assertStringContainsString('Video Learning Tool ' . $release . ' / ' . $version, $ermermaid);
+        $this->assertStringContainsString('Video Learning Tool ' . $release . ' / ' . $version, $ersvg);
+        $this->assertStringContainsString('../VIDEOLEARNINGTOOL_DB_ER_SCHEMA.md', $englishindex);
+        $this->assertStringContainsString('../VIDEOLEARNINGTOOL_DB_ER_SCHEMA.md', $italianindex);
+        $this->assertStringContainsString('(VIDEOLEARNINGTOOL_DB_ER_SCHEMA.mmd)', $erschema);
+        $this->assertStringContainsString('(VIDEOLEARNINGTOOL_DB_ER_SCHEMA.svg)', $erschema);
     }
 
     /**
@@ -184,7 +184,7 @@ final class release_hygiene_contract_test extends advanced_testcase {
         $svg = file_get_contents(__DIR__ . '/../pix/icon.svg');
         $this->assertIsString($svg);
         $this->assertStringContainsString('viewBox="0 0 512 512"', $svg);
-        $this->assertStringContainsString('<title id="title">VideoTrack</title>', $svg);
+        $this->assertStringContainsString('<title id="title">Video Learning Tool</title>', $svg);
         $this->assertStringContainsString('id="blueGrad2"', $svg);
         $this->assertStringContainsString('id="greenGlossy"', $svg);
         $this->assertStringNotContainsString('<image', $svg);
@@ -223,7 +223,7 @@ final class release_hygiene_contract_test extends advanced_testcase {
         $contracts = [];
 
         foreach ($languages as $language) {
-            $source = file_get_contents($langdir . '/' . $language . '/videotrack.php');
+            $source = file_get_contents($langdir . '/' . $language . '/videolearningtool.php');
             $this->assertIsString($source);
             preg_match_all(
                 "/\\\$string\['([^']+)'\]\s*=/",
@@ -293,8 +293,8 @@ final class release_hygiene_contract_test extends advanced_testcase {
     public function test_generated_reports_are_absent_and_export_ignored(): void {
         $root = __DIR__ . '/..';
         $reportdirectories = glob($root . '/reports-*', GLOB_ONLYDIR);
-        $ciarchives = glob($root . '/videotrack-ci-*.zip');
-        $serverarchives = glob($root . '/report_completo_videotrack_*.zip');
+        $ciarchives = glob($root . '/videolearningtool-ci-*.zip');
+        $serverarchives = glob($root . '/report_completo_videolearningtool_*.zip');
         $this->assertIsArray($reportdirectories);
         $this->assertIsArray($ciarchives);
         $this->assertIsArray($serverarchives);
@@ -306,7 +306,7 @@ final class release_hygiene_contract_test extends advanced_testcase {
         $moodleignore = file_get_contents($root . '/.moodleignore');
         $this->assertIsString($gitattributes);
         $this->assertIsString($moodleignore);
-        foreach (['reports-*', 'videotrack-ci-*.zip', 'report_completo_videotrack_*.zip'] as $pattern) {
+        foreach (['reports-*', 'videolearningtool-ci-*.zip', 'report_completo_videolearningtool_*.zip'] as $pattern) {
             $this->assertStringContainsString($pattern, $gitattributes);
             $this->assertStringContainsString($pattern, $moodleignore);
         }

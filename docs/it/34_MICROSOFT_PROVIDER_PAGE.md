@@ -8,11 +8,11 @@ La 1.7.264 aggiunge [Collega il mio account Microsoft](35_MICROSOFT_USER_CONNECT
 alla pagina amministrativa esistente. Avvia OAuth core solo con POST protetto esplicito;
 il normale GET diagnostico resta locale. Prove native264 e tenant reale da svolgere.
 
-VideoTrack **1.7.270** (`2026112400`).
+Video Learning Tool **1.7.270** (`2026112400`).
 
 ## Procedura amministrativa
 
-Aprire **Amministrazione del sito → Plugin → Moduli attività → VideoTrack → Verifica
+Aprire **Amministrazione del sito → Plugin → Moduli attività → Video Learning Tool → Verifica
 connessione Microsoft**. Scegliere **Azione → Recupera il link alla pagina Microsoft**
 e **Account da verificare → Il mio account Microsoft collegato**. Inserire entrambi
 gli ID opachi di drive e file video, poi **Verifica accesso Microsoft**. Il default
@@ -23,7 +23,7 @@ Modulo e controller richiedono account personale; il backend verifica inoltre pe
 target, configurazione locale, endpoint OAuth supportati e login client prima di Graph.
 Nessun ripiego su sistema o selettore di un altro utente. Usare lo stesso issuer e la
 connessione core descritti nella [guida personale](33_MICROSOFT_USER_ACCESS.md). Core
-può rinnovare/invalidare le proprie credenziali; VideoTrack non conserva token.
+può rinnovare/invalidare le proprie credenziali; Video Learning Tool non conserva token.
 
 L’azione esegue un solo GET verso host fisso:
 `/v1.0/drives/{driveId}/items/{itemId}?$select=id,file,video,size,deleted,webUrl`.
@@ -43,7 +43,7 @@ Non usa endpoint contenuto, preview, download, condivisione o scrittura permessi
 
 Con esito pronto compare **Apri in Microsoft**, in una nuova scheda. L’URL resta
 separato dal JSON diagnostico; anche serializzare l’oggetto esito lo omette. È reso
-solo nella risposta autorizzata, non memorizzato in VideoTrack, in cache di sessione
+solo nella risposta autorizzata, non memorizzato in Video Learning Tool, in cache di sessione
 o in un evento privo di contenuti. Non viene inviato via email, copiato in un’attività
 o pubblicato. Pagina non memorizzabile in cache; link con `noopener noreferrer` e
 `referrerpolicy=no-referrer`. Non è un iframe né un redirect automatico.
@@ -67,10 +67,10 @@ Graph usa l’identità Microsoft delegata dell’utente Moodle corrente. La nuo
 usa l’accesso Microsoft del browser: può essere un altro account, richiedere login,
 essere negato o comportarsi diversamente secondo le politiche tenant. La release
 non prova riproduzione riuscita, stessa identità browser o diritti del singolo studente.
-Microsoft mostra la pagina della risorsa; VideoTrack non fornisce un controller player.
+Microsoft mostra la pagina della risorsa; Video Learning Tool non fornisce un controller player.
 
 Non vengono accreditati secondi visti, progresso, completamento nativo, voti o evento
-VideoTrack di visualizzazione attività. Moodle non importa, trasmette o fa da proxy
+Video Learning Tool di visualizzazione attività. Moodle non importa, trasmette o fa da proxy
 ai media. I tre interruttori sorgente e il comportamento YouTube/Vimeo/HTML5 restano
 invariati, come nove contratti AJAX, schema e AMD sorgenti/build/mappe.
 

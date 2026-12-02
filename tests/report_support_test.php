@@ -14,19 +14,19 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use context_system;
-use mod_videotrack\local\acknowledgement;
-use mod_videotrack\local\report_analytics_query;
-use mod_videotrack\local\report_event_query;
-use mod_videotrack\local\report_support;
+use mod_videolearningtool\local\acknowledgement;
+use mod_videolearningtool\local\report_analytics_query;
+use mod_videolearningtool\local\report_event_query;
+use mod_videolearningtool\local\report_support;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Behavioural coverage for teacher-report support and query helpers.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -166,13 +166,13 @@ final class report_support_test extends \advanced_testcase {
      */
     public function test_analytics_reaction_condition_preserves_scope_and_provider_filter(): void {
         [$conditions, $params] = report_analytics_query::analytics_reaction_condition(
-            'videotrackid = :analyticsreactionvt0 AND userid = :analyticsreactionlearner0',
+            'videolearningtoolid = :analyticsreactionvt0 AND userid = :analyticsreactionlearner0',
             ['analyticsreactionvt0' => 42, 'analyticsreactionlearner0' => 7],
             'provider-video-123'
         );
 
         $this->assertSame(
-            "(videotrackid = :analyticsreactionvt0 AND userid = :analyticsreactionlearner0)" .
+            "(videolearningtoolid = :analyticsreactionvt0 AND userid = :analyticsreactionlearner0)" .
                 " AND isdeleted = 0 AND (notetype = '' OR notetype IS NULL)" .
                 ' AND videoid = :analyticsreactionvideoid',
             $conditions
@@ -184,12 +184,12 @@ final class report_support_test extends \advanced_testcase {
         ], $params);
 
         [$minimalconditions, $minimalparams] = report_analytics_query::analytics_reaction_condition(
-            'videotrackid = :analyticsreactionvt0',
+            'videolearningtoolid = :analyticsreactionvt0',
             ['analyticsreactionvt0' => 42],
             ''
         );
         $this->assertSame(
-            "(videotrackid = :analyticsreactionvt0) AND isdeleted = 0 " .
+            "(videolearningtoolid = :analyticsreactionvt0) AND isdeleted = 0 " .
                 "AND (notetype = '' OR notetype IS NULL)",
             $minimalconditions
         );
@@ -201,13 +201,13 @@ final class report_support_test extends \advanced_testcase {
      */
     public function test_analytics_bookmark_condition_preserves_scope_and_provider_filter(): void {
         [$conditions, $params] = report_analytics_query::analytics_bookmark_condition(
-            'videotrackid = :analyticsbookmarkvt0 AND userid = :analyticsbookmarklearner0',
+            'videolearningtoolid = :analyticsbookmarkvt0 AND userid = :analyticsbookmarklearner0',
             ['analyticsbookmarkvt0' => 42, 'analyticsbookmarklearner0' => 7],
             'provider-video-123'
         );
 
         $this->assertSame(
-            "(videotrackid = :analyticsbookmarkvt0 AND userid = :analyticsbookmarklearner0)" .
+            "(videolearningtoolid = :analyticsbookmarkvt0 AND userid = :analyticsbookmarklearner0)" .
                 " AND isdeleted = 0 AND notetype = 'bookmark'" .
                 ' AND videoid = :analyticsbookmarkvideoid',
             $conditions
@@ -219,12 +219,12 @@ final class report_support_test extends \advanced_testcase {
         ], $params);
 
         [$minimalconditions, $minimalparams] = report_analytics_query::analytics_bookmark_condition(
-            'videotrackid = :analyticsbookmarkvt0',
+            'videolearningtoolid = :analyticsbookmarkvt0',
             ['analyticsbookmarkvt0' => 42],
             ''
         );
         $this->assertSame(
-            "(videotrackid = :analyticsbookmarkvt0) AND isdeleted = 0 AND notetype = 'bookmark'",
+            "(videolearningtoolid = :analyticsbookmarkvt0) AND isdeleted = 0 AND notetype = 'bookmark'",
             $minimalconditions
         );
         $this->assertSame(['analyticsbookmarkvt0' => 42], $minimalparams);
@@ -235,13 +235,13 @@ final class report_support_test extends \advanced_testcase {
      */
     public function test_analytics_integrity_condition_preserves_scope_and_provider_filter(): void {
         [$conditions, $params] = report_analytics_query::analytics_integrity_condition(
-            'videotrackid = :analyticsintegrityvt0 AND userid = :analyticsintegritylearner0',
+            'videolearningtoolid = :analyticsintegrityvt0 AND userid = :analyticsintegritylearner0',
             ['analyticsintegrityvt0' => 42, 'analyticsintegritylearner0' => 7],
             'provider-video-123'
         );
 
         $this->assertSame(
-            '(videotrackid = :analyticsintegrityvt0 AND userid = :analyticsintegritylearner0)' .
+            '(videolearningtoolid = :analyticsintegrityvt0 AND userid = :analyticsintegritylearner0)' .
                 ' AND videoid = :analyticsintegrityvideoid',
             $conditions
         );
@@ -252,11 +252,11 @@ final class report_support_test extends \advanced_testcase {
         ], $params);
 
         [$minimalconditions, $minimalparams] = report_analytics_query::analytics_integrity_condition(
-            'videotrackid = :analyticsintegrityvt0',
+            'videolearningtoolid = :analyticsintegrityvt0',
             ['analyticsintegrityvt0' => 42],
             ''
         );
-        $this->assertSame('videotrackid = :analyticsintegrityvt0', $minimalconditions);
+        $this->assertSame('videolearningtoolid = :analyticsintegrityvt0', $minimalconditions);
         $this->assertSame(['analyticsintegrityvt0' => 42], $minimalparams);
     }
 
@@ -265,13 +265,13 @@ final class report_support_test extends \advanced_testcase {
      */
     public function test_analytics_state_condition_preserves_scope_and_provider_filter(): void {
         [$conditions, $params] = report_analytics_query::analytics_state_condition(
-            '(videotrackid = :analyticsstatevt0) OR (videotrackid = :analyticsstatevt1)',
+            '(videolearningtoolid = :analyticsstatevt0) OR (videolearningtoolid = :analyticsstatevt1)',
             ['analyticsstatevt0' => 42, 'analyticsstatevt1' => 43],
             'provider-video-123'
         );
 
         $this->assertSame(
-            '((videotrackid = :analyticsstatevt0) OR (videotrackid = :analyticsstatevt1))' .
+            '((videolearningtoolid = :analyticsstatevt0) OR (videolearningtoolid = :analyticsstatevt1))' .
                 ' AND videoid = :analyticsstatevideoid',
             $conditions
         );
@@ -282,11 +282,11 @@ final class report_support_test extends \advanced_testcase {
         ], $params);
 
         [$minimalconditions, $minimalparams] = report_analytics_query::analytics_state_condition(
-            'videotrackid = :analyticsstatevt0',
+            'videolearningtoolid = :analyticsstatevt0',
             ['analyticsstatevt0' => 42],
             ''
         );
-        $this->assertSame('videotrackid = :analyticsstatevt0', $minimalconditions);
+        $this->assertSame('videolearningtoolid = :analyticsstatevt0', $minimalconditions);
         $this->assertSame(['analyticsstatevt0' => 42], $minimalparams);
     }
 
@@ -295,13 +295,13 @@ final class report_support_test extends \advanced_testcase {
      */
     public function test_analytics_segment_condition_preserves_scope_and_provider_filter(): void {
         [$conditions, $params] = report_analytics_query::analytics_segment_condition(
-            'videotrackid = :analyticssegmentvt0 AND userid = :analyticssegmentlearner0',
+            'videolearningtoolid = :analyticssegmentvt0 AND userid = :analyticssegmentlearner0',
             ['analyticssegmentvt0' => 42, 'analyticssegmentlearner0' => 7],
             'provider-video-123'
         );
 
         $this->assertSame(
-            '(videotrackid = :analyticssegmentvt0 AND userid = :analyticssegmentlearner0)' .
+            '(videolearningtoolid = :analyticssegmentvt0 AND userid = :analyticssegmentlearner0)' .
                 ' AND servervalidated = 1 AND videoid = :analyticssegmentvideoid',
             $conditions
         );
@@ -312,12 +312,12 @@ final class report_support_test extends \advanced_testcase {
         ], $params);
 
         [$minimalconditions, $minimalparams] = report_analytics_query::analytics_segment_condition(
-            'videotrackid = :analyticssegmentvt0',
+            'videolearningtoolid = :analyticssegmentvt0',
             ['analyticssegmentvt0' => 42],
             ''
         );
         $this->assertSame(
-            '(videotrackid = :analyticssegmentvt0) AND servervalidated = 1',
+            '(videolearningtoolid = :analyticssegmentvt0) AND servervalidated = 1',
             $minimalconditions
         );
         $this->assertSame(['analyticssegmentvt0' => 42], $minimalparams);
@@ -338,7 +338,7 @@ final class report_support_test extends \advanced_testcase {
         );
 
         $this->assertSame(
-            "videotrackid = :vtid AND isdeleted = 0 AND (notetype = '' OR notetype IS NULL)" .
+            "videolearningtoolid = :vtid AND isdeleted = 0 AND (notetype = '' OR notetype IS NULL)" .
                 ' AND userid IN (:learnerone, :learnertwo)' .
                 ' AND userid = :uid AND reactionid = :rid' .
                 ' AND videotime >= :timefrom AND videotime <= :timeto',
@@ -364,7 +364,7 @@ final class report_support_test extends \advanced_testcase {
             null
         );
         $this->assertSame(
-            "videotrackid = :vtid AND isdeleted = 0 AND (notetype = '' OR notetype IS NULL)" .
+            "videolearningtoolid = :vtid AND isdeleted = 0 AND (notetype = '' OR notetype IS NULL)" .
                 ' AND userid = :learner',
             $minimalconditions
         );
@@ -385,7 +385,7 @@ final class report_support_test extends \advanced_testcase {
         );
 
         $this->assertSame(
-            "videotrackid = :bookmarkvtid AND isdeleted = 0 AND notetype = 'bookmark'" .
+            "videolearningtoolid = :bookmarkvtid AND isdeleted = 0 AND notetype = 'bookmark'" .
                 ' AND userid IN (:learnerone, :learnertwo)' .
                 ' AND userid = :bookmarkuserid' .
                 ' AND videotime >= :bookmarktimefrom AND videotime <= :bookmarktimeto',
@@ -409,7 +409,7 @@ final class report_support_test extends \advanced_testcase {
             null
         );
         $this->assertSame(
-            "videotrackid = :bookmarkvtid AND isdeleted = 0 AND notetype = 'bookmark' AND userid = :learner",
+            "videolearningtoolid = :bookmarkvtid AND isdeleted = 0 AND notetype = 'bookmark' AND userid = :learner",
             $minimalconditions
         );
         $this->assertSame(['bookmarkvtid' => 42, 'learner' => 7], $minimalparams);
@@ -429,7 +429,7 @@ final class report_support_test extends \advanced_testcase {
         );
 
         $this->assertSame(
-            'videotrackid = :integrityvtid AND userid IN (:learnerone, :learnertwo)' .
+            'videolearningtoolid = :integrityvtid AND userid IN (:learnerone, :learnertwo)' .
                 ' AND userid = :integrityuserid' .
                 ' AND videotime >= :integritytimefrom AND videotime <= :integritytimeto',
             $conditions
@@ -452,7 +452,7 @@ final class report_support_test extends \advanced_testcase {
             null
         );
         $this->assertSame(
-            'videotrackid = :integrityvtid AND userid = :learner',
+            'videolearningtoolid = :integrityvtid AND userid = :learner',
             $minimalconditions
         );
         $this->assertSame(['integrityvtid' => 42, 'learner' => 7], $minimalparams);
@@ -470,7 +470,7 @@ final class report_support_test extends \advanced_testcase {
         );
 
         $this->assertSame(
-            "videotrackid = :vtid AND isdeleted = 0 AND notetype = 'note'" .
+            "videolearningtoolid = :vtid AND isdeleted = 0 AND notetype = 'note'" .
                 ' AND userid IN (:learnerone, :learnertwo) AND userid = :uid',
             $conditions
         );
@@ -488,7 +488,7 @@ final class report_support_test extends \advanced_testcase {
             0
         );
         $this->assertSame(
-            "videotrackid = :vtid AND isdeleted = 0 AND notetype = 'note' AND userid = :learner",
+            "videolearningtoolid = :vtid AND isdeleted = 0 AND notetype = 'note' AND userid = :learner",
             $minimalconditions
         );
         $this->assertSame(['vtid' => 42, 'learner' => 7], $minimalparams);
@@ -508,7 +508,7 @@ final class report_support_test extends \advanced_testcase {
         );
 
         $this->assertSame(
-            "videotrackid = :vtid AND isdeleted = 0 AND notetype = 'note'" .
+            "videolearningtoolid = :vtid AND isdeleted = 0 AND notetype = 'note'" .
                 ' AND userid IN (:learnerone, :learnertwo) AND userid = :uid' .
                 ' AND timecreated >= :notecreatedfrom AND timecreated <= :notecreatedto',
             $conditions
@@ -531,7 +531,7 @@ final class report_support_test extends \advanced_testcase {
             0
         );
         $this->assertSame(
-            "videotrackid = :vtid AND isdeleted = 0 AND notetype = 'note' AND userid = :learner",
+            "videolearningtoolid = :vtid AND isdeleted = 0 AND notetype = 'note' AND userid = :learner",
             $minimalconditions
         );
         $this->assertSame(['vtid' => 42, 'learner' => 7], $minimalparams);
@@ -549,7 +549,7 @@ final class report_support_test extends \advanced_testcase {
         );
 
         $this->assertSame(
-            'videotrackid = :svtid AND userid IN (:learnerone, :learnertwo) AND userid = :suid',
+            'videolearningtoolid = :svtid AND userid IN (:learnerone, :learnertwo) AND userid = :suid',
             $conditions
         );
         $this->assertSame([
@@ -565,7 +565,7 @@ final class report_support_test extends \advanced_testcase {
             ['learner' => 7],
             0
         );
-        $this->assertSame('videotrackid = :svtid AND userid = :learner', $minimalconditions);
+        $this->assertSame('videolearningtoolid = :svtid AND userid = :learner', $minimalconditions);
         $this->assertSame(['svtid' => 42, 'learner' => 7], $minimalparams);
     }
 
@@ -580,7 +580,7 @@ final class report_support_test extends \advanced_testcase {
         );
 
         $this->assertSame(
-            'videotrackid = :vtid AND userid IN (:learnerone, :learnertwo)',
+            'videolearningtoolid = :vtid AND userid IN (:learnerone, :learnertwo)',
             $conditions
         );
         $this->assertSame([
@@ -594,7 +594,7 @@ final class report_support_test extends \advanced_testcase {
             'userid = :learner',
             ['learner' => 7]
         );
-        $this->assertSame('videotrackid = :vtid AND userid = :learner', $minimalconditions);
+        $this->assertSame('videolearningtoolid = :vtid AND userid = :learner', $minimalconditions);
         $this->assertSame(['vtid' => 42, 'learner' => 7], $minimalparams);
     }
 

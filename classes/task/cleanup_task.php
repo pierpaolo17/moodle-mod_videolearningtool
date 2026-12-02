@@ -17,14 +17,14 @@
 /**
  * Scheduled GDPR retention cleanup task.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace mod_videotrack\task;
+namespace mod_videolearningtool\task;
 
-use mod_videotrack\local\privacy_manager;
+use mod_videolearningtool\local\privacy_manager;
 
 /**
  * Scheduled GDPR retention cleanup.
@@ -36,7 +36,7 @@ class cleanup_task extends \core\task\scheduled_task {
      * @return string
      */
     public function get_name(): string {
-        return get_string('task:cleanup', 'mod_videotrack');
+        return get_string('task:cleanup', 'mod_videolearningtool');
     }
 
     /**
@@ -46,19 +46,19 @@ class cleanup_task extends \core\task\scheduled_task {
         try {
             $counts = privacy_manager::delete_expired_records();
         } catch (\Throwable $e) {
-            mtrace(get_string('privacy_cleanup_failed', 'mod_videotrack', get_class($e)));
+            mtrace(get_string('privacy_cleanup_failed', 'mod_videolearningtool', get_class($e)));
             throw $e;
         }
 
         if (!empty($counts['legacy'])) {
-            mtrace(get_string('privacy_cleanup_legacy', 'mod_videotrack', $counts['legacy']));
+            mtrace(get_string('privacy_cleanup_legacy', 'mod_videolearningtool', $counts['legacy']));
         }
         if (!empty($counts['skipped'])) {
-            mtrace(get_string('privacy_cleanup_unlimited', 'mod_videotrack'));
+            mtrace(get_string('privacy_cleanup_unlimited', 'mod_videolearningtool'));
             return;
         }
 
-        $message = get_string('privacy_cleanup_deleted', 'mod_videotrack', (object) [
+        $message = get_string('privacy_cleanup_deleted', 'mod_videolearningtool', (object) [
             'segments' => $counts['segments'],
             'events' => $counts['events'],
             'integrity' => $counts['integrity'],
@@ -70,12 +70,12 @@ class cleanup_task extends \core\task\scheduled_task {
         if (!empty($counts['completionerrors'])) {
             $message .= ' ' . get_string(
                 'privacy_cleanup_completionerrors',
-                'mod_videotrack',
+                'mod_videolearningtool',
                 $counts['completionerrors']
             );
         }
         if (!empty($counts['remaining'])) {
-            $message .= ' ' . get_string('privacy_cleanup_remaining', 'mod_videotrack');
+            $message .= ' ' . get_string('privacy_cleanup_remaining', 'mod_videolearningtool');
         }
         mtrace($message);
     }

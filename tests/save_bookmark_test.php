@@ -14,18 +14,18 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use advanced_testcase;
 use core_external\external_function_parameters;
-use mod_videotrack\external\helper;
-use mod_videotrack\external\save_bookmark;
+use mod_videolearningtool\external\helper;
+use mod_videolearningtool\external\save_bookmark;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for the private-bookmark external function declaration.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -61,14 +61,14 @@ final class save_bookmark_test extends advanced_testcase {
      */
     public function test_video_time_normalisation_clamps_to_media_bounds(): void {
         $method = new \ReflectionMethod(save_bookmark::class, 'normalise_video_time');
-        $videotrack = (object)['durationseconds' => 120.0];
+        $videolearningtool = (object)['durationseconds' => 120.0];
 
-        $this->assertSame(0.0, $method->invoke(null, $videotrack, -1.0));
-        $this->assertSame(40.25, $method->invoke(null, $videotrack, 40.25));
-        $this->assertSame(120.0, $method->invoke(null, $videotrack, 180.0));
+        $this->assertSame(0.0, $method->invoke(null, $videolearningtool, -1.0));
+        $this->assertSame(40.25, $method->invoke(null, $videolearningtool, 40.25));
+        $this->assertSame(120.0, $method->invoke(null, $videolearningtool, 180.0));
 
-        unset($videotrack->durationseconds);
-        $this->assertSame(180.0, $method->invoke(null, $videotrack, 180.0));
+        unset($videolearningtool->durationseconds);
+        $this->assertSame(180.0, $method->invoke(null, $videolearningtool, 180.0));
     }
 
     /**

@@ -4,16 +4,16 @@ Release266 adds a [private diagnostic preview](37_MICROSOFT_PRIVATE_PREVIEW.md) 
 The metadata CLI and original-page action retain their own contracts; tracked learner playback
 and live Microsoft browser validation remain separate gates.
 
-VideoTrack **1.7.270** (`2026112400`).
+Video Learning Tool **1.7.270** (`2026112400`).
 
 ## Procedure
 
-Configure the existing core Microsoft OAuth service and select it in VideoTrack.
+Configure the existing core Microsoft OAuth service and select it in Video Learning Tool.
 The Moodle site must use HTTPS. The personal readiness object must be complete;
 it does not require a shared system account. Register/use Moodle's existing core
-OAuth callback, not a new VideoTrack callback or a new application secret.
+OAuth callback, not a new Video Learning Tool callback or a new application secret.
 
-Open **Site administration → Plugins → Activity modules → VideoTrack → Microsoft
+Open **Site administration → Plugins → Activity modules → Video Learning Tool → Microsoft
 connection check**, then **Connect my Microsoft account**. The button appears only
 when local personal readiness is complete. It submits a separate POST with sesskey;
 opening the page never constructs a client or starts authentication.
@@ -21,7 +21,7 @@ opening the page never constructs a client or starts authentication.
 Core checks the current user's existing connection. If it is usable, no external
 redirect is needed. Otherwise the browser goes to the configured Microsoft login/
 consent screen and returns through core's callback. The request uses the selected
-issuer's configured scopes and core user autorefresh; VideoTrack requests no extra
+issuer's configured scopes and core user autorefresh; Video Learning Tool requests no extra
 scopes and never falls back to the system account.
 
 After return, choose **Account to check → My connected Microsoft account**, enter
@@ -55,11 +55,11 @@ work; other failures become reduced local outcomes. Notifications show no codes,
 nonce, credentials, URLs or exception details. A clean local redirect removes OAuth
 response parameters before rendering diagnostics. The page remains non-cacheable
 and sets no-referrer policy. Standard core/browser callback traffic still carries
-OAuth protocol fields; VideoTrack does not claim to remove web-server access logs.
+OAuth protocol fields; Video Learning Tool does not claim to remove web-server access logs.
 
 Core retains its own session/refresh credentials and can refresh, rotate or invalidate
 them. The personal connection can also be reused by other Moodle tools using the
-same issuer/current user. VideoTrack stores no token copy and never logs in a different
+same issuer/current user. Video Learning Tool stores no token copy and never logs in a different
 Moodle user. No logout, disconnection or issuer-setting changes are added.
 
 ## Scope and validation

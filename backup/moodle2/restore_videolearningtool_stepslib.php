@@ -15,17 +15,17 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * VideoTrack plugin file.
+ * Video Learning Tool plugin file.
  *
- * @package   mod_videotrack
+ * @package   mod_videolearningtool
  * @copyright 2026 videotrack contributors
  * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 /**
- * Restores VideoTrack activity data and related user records.
+ * Restores Video Learning Tool activity data and related user records.
  */
-class restore_videotrack_activity_structure_step extends restore_activity_structure_step {
+class restore_videolearningtool_activity_structure_step extends restore_activity_structure_step {
     /** @var int Original optional Forum reference, resolved after every activity is restored. */
     private int $linkedforumid = 0;
 
@@ -36,19 +36,25 @@ class restore_videotrack_activity_structure_step extends restore_activity_struct
      */
     protected function define_structure() {
         $paths = [
-            new restore_path_element('videotrack', '/activity/videotrack'),
-            new restore_path_element('videotrack_microsoft_identity', '/activity/videotrack/microsoft_identity'),
-            new restore_path_element('videotrack_reaction', '/activity/videotrack/reactions/reaction'),
+            new restore_path_element('videolearningtool', '/activity/videolearningtool'),
+            new restore_path_element('videolearningtool_microsoft_identity', '/activity/videolearningtool/microsoft_identity'),
+            new restore_path_element('videolearningtool_reaction', '/activity/videolearningtool/reactions/reaction'),
         ];
 
         if ($this->get_setting_value('userinfo')) {
-            $paths[] = new restore_path_element('videotrack_segment', '/activity/videotrack/segments/segment');
-            $paths[] = new restore_path_element('videotrack_state', '/activity/videotrack/states/state');
-            $paths[] = new restore_path_element('videotrack_reactionevent', '/activity/videotrack/reactionevents/reactionevent');
-            $paths[] = new restore_path_element('videotrack_integrityevent', '/activity/videotrack/integrityevents/integrityevent');
+            $paths[] = new restore_path_element('videolearningtool_segment', '/activity/videolearningtool/segments/segment');
+            $paths[] = new restore_path_element('videolearningtool_state', '/activity/videolearningtool/states/state');
             $paths[] = new restore_path_element(
-                'videotrack_acknowledgement',
-                '/activity/videotrack/acknowledgements/acknowledgement'
+                'videolearningtool_reactionevent',
+                '/activity/videolearningtool/reactionevents/reactionevent'
+            );
+            $paths[] = new restore_path_element(
+                'videolearningtool_integrityevent',
+                '/activity/videolearningtool/integrityevents/integrityevent'
+            );
+            $paths[] = new restore_path_element(
+                'videolearningtool_acknowledgement',
+                '/activity/videolearningtool/acknowledgements/acknowledgement'
             );
         }
 
@@ -56,14 +62,14 @@ class restore_videotrack_activity_structure_step extends restore_activity_struct
     }
 
     /**
-     * Restore the main VideoTrack activity record.
+     * Restore the main Video Learning Tool activity record.
      *
      * @param array|stdClass $data Restored backup data.
      */
-    protected function process_videotrack($data) {
+    protected function process_videolearningtool($data) {
         global $CFG, $DB;
 
-        require_once($CFG->dirroot . '/mod/videotrack/lib.php');
+        require_once($CFG->dirroot . '/mod/videolearningtool/lib.php');
         $data = (object)$data;
         $oldid = $data->id;
         // A raw parent field can never import a source site's OAuth binding.
@@ -77,10 +83,10 @@ class restore_videotrack_activity_structure_step extends restore_activity_struct
         // A Forum later in the course has no mapping yet. Never store an old site's raw id.
         $data->forumpostingenabled = 0;
         $data->linkedforumid = 0;
-        \mod_videotrack\local\random_pause_policy::normalise_overrides($data);
-        $newitemid = $DB->insert_record('videotrack', videotrack_whitelist_record($data));
+        \mod_videolearningtool\local\random_pause_policy::normalise_overrides($data);
+        $newitemid = $DB->insert_record('videolearningtool', videolearningtool_whitelist_record($data));
         $this->apply_activity_instance($newitemid);
-        $this->set_mapping('videotrack', $oldid, $newitemid);
+        $this->set_mapping('videolearningtool', $oldid, $newitemid);
     }
 
     /**
@@ -97,17 +103,17 @@ class restore_videotrack_activity_structure_step extends restore_activity_struct
             $forumid <= 0 && $this->get_task()->is_samesite()
             && (int)$this->get_task()->get_old_courseid() === (int)$this->get_courseid()
         ) {
-            // Duplicating only VideoTrack keeps the existing destination in the same course.
+            // Duplicating only Video Learning Tool keeps the existing destination in the same course.
             $forumid = $this->linkedforumid;
         }
-        if ($forumid > 0 && videotrack_is_compatible_forum((int)$this->get_courseid(), $forumid)) {
-            $DB->update_record('videotrack', (object)[
-                'id' => $this->get_new_parentid('videotrack'),
+        if ($forumid > 0 && videolearningtool_is_compatible_forum((int)$this->get_courseid(), $forumid)) {
+            $DB->update_record('videolearningtool', (object)[
+                'id' => $this->get_new_parentid('videolearningtool'),
                 'linkedforumid' => $forumid,
                 'forumpostingenabled' => 1,
             ]);
         } else {
-            $this->log(get_string('forum:restorelinkmissing', 'mod_videotrack'), backup::LOG_WARNING);
+            $this->log(get_string('forum:restorelinkmissing', 'mod_videolearningtool'), backup::LOG_WARNING);
         }
     }
 
@@ -116,11 +122,11 @@ class restore_videotrack_activity_structure_step extends restore_activity_struct
      *
      * @param array|stdClass $data Portable scalar target fields.
      */
-    protected function process_videotrack_microsoft_identity($data) {
+    protected function process_videolearningtool_microsoft_identity($data) {
         global $DB;
 
-        $value = \mod_videotrack\local\microsoft_activity_reference::from_backup((array)$data);
-        $DB->set_field('videotrack', 'microsoftreference', $value, ['id' => $this->get_new_parentid('videotrack')]);
+        $value = \mod_videolearningtool\local\microsoft_activity_reference::from_backup((array)$data);
+        $DB->set_field('videolearningtool', 'microsoftreference', $value, ['id' => $this->get_new_parentid('videolearningtool')]);
     }
 
     /**
@@ -128,7 +134,7 @@ class restore_videotrack_activity_structure_step extends restore_activity_struct
      *
      * @param array|stdClass $data Restored backup data.
      */
-    protected function process_videotrack_reaction($data) {
+    protected function process_videolearningtool_reaction($data) {
         global $DB;
         $data = (object)$data;
         $oldid = (int)$data->id;
@@ -138,7 +144,7 @@ class restore_videotrack_activity_structure_step extends restore_activity_struct
             $icontype = 'emoji';
         }
         $record = (object)[
-            'videotrackid' => $this->get_new_parentid('videotrack'),
+            'videolearningtoolid' => $this->get_new_parentid('videolearningtool'),
             'reactionkey' => clean_param($data->reactionkey ?? '', PARAM_ALPHANUMEXT),
             'label' => clean_param($data->label ?? '', PARAM_TEXT),
             'description' => clean_param($data->description ?? '', PARAM_TEXT),
@@ -150,8 +156,8 @@ class restore_videotrack_activity_structure_step extends restore_activity_struct
             'timecreated' => $timecreated,
             'timemodified' => (int)($data->timemodified ?? time()),
         ];
-        $newitemid = $DB->insert_record('videotrack_react', $record);
-        $this->set_mapping('videotrack_react', $oldid, $newitemid, true);
+        $newitemid = $DB->insert_record('videolearningtool_react', $record);
+        $this->set_mapping('videolearningtool_react', $oldid, $newitemid, true);
     }
 
     /**
@@ -159,18 +165,18 @@ class restore_videotrack_activity_structure_step extends restore_activity_struct
      *
      * @param array|stdClass $data Restored backup data.
      */
-    protected function process_videotrack_segment($data) {
+    protected function process_videolearningtool_segment($data) {
         global $DB;
         $data = (object)$data;
         $oldid = (int)($data->id ?? 0);
         $timecreated = (int)($data->timecreated ?? time());
         if (
             (int)($data->userid ?? 0) <= 0
-            || !\mod_videotrack\local\privacy_manager::timestamp_is_retained($timecreated)
+            || !\mod_videolearningtool\local\privacy_manager::timestamp_is_retained($timecreated)
         ) {
             return;
         }
-        $data->videotrackid = $this->get_new_parentid('videotrack');
+        $data->videolearningtoolid = $this->get_new_parentid('videolearningtool');
         $data->courseid = $this->get_courseid();
         $data->cmid = $this->get_restored_cmid();
         $mappeduserid = $this->get_mappingid('user', $data->userid);
@@ -184,7 +190,7 @@ class restore_videotrack_activity_structure_step extends restore_activity_struct
         if ($requestid === '') {
             $requestid = 'restore' . substr(hash('sha256', implode(':', [
                 $oldid,
-                (int)$data->videotrackid,
+                (int)$data->videolearningtoolid,
                 (int)($data->userid ?? 0),
                 (string)($data->sessionid ?? ''),
                 (float)($data->videotimestart ?? 0.0),
@@ -194,7 +200,7 @@ class restore_videotrack_activity_structure_step extends restore_activity_struct
             ])), 0, 57);
         }
         $record = (object)[
-            'videotrackid' => (int)$data->videotrackid,
+            'videolearningtoolid' => (int)$data->videolearningtoolid,
             'courseid' => (int)$data->courseid,
             'cmid' => (int)$data->cmid,
             'userid' => (int)($data->userid ?? 0),
@@ -210,9 +216,9 @@ class restore_videotrack_activity_structure_step extends restore_activity_struct
             'servervalidated' => (int)($data->servervalidated ?? 0),
             'timecreated' => $timecreated,
         ];
-        $newitemid = $DB->insert_record('videotrack_seg', $record);
+        $newitemid = $DB->insert_record('videolearningtool_seg', $record);
         if ($oldid > 0) {
-            $this->set_mapping('videotrack_seg', $oldid, $newitemid, true);
+            $this->set_mapping('videolearningtool_seg', $oldid, $newitemid, true);
         }
     }
 
@@ -221,7 +227,7 @@ class restore_videotrack_activity_structure_step extends restore_activity_struct
      *
      * @param array|stdClass $data Restored backup data.
      */
-    protected function process_videotrack_state($data) {
+    protected function process_videolearningtool_state($data) {
         // Aggregate state is derived data. Backups created by 1.6.33 and later do
         // not contain it; older state rows are ignored and rebuilt after restore
         // from retained server-validated segments and completion inputs.
@@ -233,21 +239,21 @@ class restore_videotrack_activity_structure_step extends restore_activity_struct
      *
      * @param array|stdClass $data Restored backup data.
      */
-    protected function process_videotrack_reactionevent($data) {
+    protected function process_videolearningtool_reactionevent($data) {
         global $DB;
         $data = (object)$data;
-        if (\mod_videotrack\local\personal_item::is_deleted($data)) {
+        if (\mod_videolearningtool\local\personal_item::is_deleted($data)) {
             return;
         }
         $oldid = (int)($data->id ?? 0);
         $timecreated = (int)($data->timecreated ?? time());
         if (
             (int)($data->userid ?? 0) <= 0
-            || !\mod_videotrack\local\privacy_manager::timestamp_is_retained($timecreated)
+            || !\mod_videolearningtool\local\privacy_manager::timestamp_is_retained($timecreated)
         ) {
             return;
         }
-        $data->videotrackid = $this->get_new_parentid('videotrack');
+        $data->videolearningtoolid = $this->get_new_parentid('videolearningtool');
         $data->courseid = $this->get_courseid();
         $data->cmid = $this->get_restored_cmid();
         $mappeduserid = $this->get_mappingid('user', $data->userid);
@@ -258,7 +264,7 @@ class restore_videotrack_activity_structure_step extends restore_activity_struct
         $transaction = null;
         if (!empty($data->reactionid)) {
             $oldreactionid = (int)$data->reactionid;
-            $mappedreactionid = $this->get_mappingid('videotrack_react', $oldreactionid);
+            $mappedreactionid = $this->get_mappingid('videolearningtool_react', $oldreactionid);
             if (empty($mappedreactionid)) {
                 $transaction = $DB->start_delegated_transaction();
                 $mappedreactionid = $this->restore_missing_reaction($data, $oldreactionid, $timecreated);
@@ -266,7 +272,7 @@ class restore_videotrack_activity_structure_step extends restore_activity_struct
             $data->reactionid = $mappedreactionid;
         }
         $record = (object)[
-            'videotrackid' => (int)$data->videotrackid,
+            'videolearningtoolid' => (int)$data->videolearningtoolid,
             'courseid' => (int)$data->courseid,
             'cmid' => (int)$data->cmid,
             'userid' => (int)($data->userid ?? 0),
@@ -284,9 +290,9 @@ class restore_videotrack_activity_structure_step extends restore_activity_struct
             'timecreated' => $timecreated,
             'timemodified' => (int)($data->timemodified ?? time()),
         ];
-        $newitemid = $DB->insert_record('videotrack_reactev', $record);
+        $newitemid = $DB->insert_record('videolearningtool_reactev', $record);
         if ($oldid > 0) {
-            $this->set_mapping('videotrack_reactev', $oldid, $newitemid, true);
+            $this->set_mapping('videolearningtool_reactev', $oldid, $newitemid, true);
         }
         if ($transaction !== null) {
             $transaction->allow_commit();
@@ -308,16 +314,16 @@ class restore_videotrack_activity_structure_step extends restore_activity_struct
 
         // Normally all referenced reactions are backed up. Preserve the historical
         // relation for malformed or partial backups instead of storing reactionid = 0.
-        $this->log(get_string('restore_missing_reaction_mapping', 'mod_videotrack', $oldreactionid), backup::LOG_WARNING);
+        $this->log(get_string('restore_missing_reaction_mapping', 'mod_videolearningtool', $oldreactionid), backup::LOG_WARNING);
         $now = time();
         $placeholder = (object)[
-            'videotrackid' => $data->videotrackid,
+            'videolearningtoolid' => $data->videolearningtoolid,
             'reactionkey' => !empty($data->reactionkey)
                 ? clean_param($data->reactionkey, PARAM_ALPHANUMEXT)
                 : ('restored_' . $oldreactionid),
             'label' => !empty($data->reactionlabel)
                 ? clean_param($data->reactionlabel, PARAM_TEXT)
-                : get_string('restore_placeholder_reaction', 'mod_videotrack'),
+                : get_string('restore_placeholder_reaction', 'mod_videolearningtool'),
             'description' => !empty($data->reactiondesc)
                 ? clean_param($data->reactiondesc, PARAM_TEXT)
                 : '',
@@ -329,8 +335,8 @@ class restore_videotrack_activity_structure_step extends restore_activity_struct
             'timecreated' => $timecreated,
             'timemodified' => $now,
         ];
-        $mappedreactionid = $DB->insert_record('videotrack_react', $placeholder);
-        $this->set_mapping('videotrack_react', $oldreactionid, $mappedreactionid, true);
+        $mappedreactionid = $DB->insert_record('videolearningtool_react', $placeholder);
+        $this->set_mapping('videolearningtool_react', $oldreactionid, $mappedreactionid, true);
         return (int)$mappedreactionid;
     }
 
@@ -339,7 +345,7 @@ class restore_videotrack_activity_structure_step extends restore_activity_struct
      *
      * @param array|stdClass $data Restored backup data.
      */
-    protected function process_videotrack_integrityevent($data) {
+    protected function process_videolearningtool_integrityevent($data) {
         global $DB;
         $data = (object)$data;
         $oldid = (int)($data->id ?? 0);
@@ -347,7 +353,7 @@ class restore_videotrack_activity_structure_step extends restore_activity_struct
         $timecreated = (int)($data->timecreated ?? time());
         if (
             $userid <= 0
-            || !\mod_videotrack\local\privacy_manager::timestamp_is_retained($timecreated)
+            || !\mod_videolearningtool\local\privacy_manager::timestamp_is_retained($timecreated)
         ) {
             return;
         }
@@ -356,11 +362,11 @@ class restore_videotrack_activity_structure_step extends restore_activity_struct
             return;
         }
         $eventtype = clean_param($data->eventtype ?? '', PARAM_ALPHANUMEXT);
-        if (!in_array($eventtype, \mod_videotrack\local\integrity::EVENT_TYPES, true)) {
+        if (!in_array($eventtype, \mod_videolearningtool\local\integrity::EVENT_TYPES, true)) {
             return;
         }
         $record = (object)[
-            'videotrackid' => (int)$this->get_new_parentid('videotrack'),
+            'videolearningtoolid' => (int)$this->get_new_parentid('videolearningtool'),
             'courseid' => (int)$this->get_courseid(),
             'cmid' => (int)$this->get_restored_cmid(),
             'userid' => $userid,
@@ -370,9 +376,9 @@ class restore_videotrack_activity_structure_step extends restore_activity_struct
             'videotime' => max(0.0, (float)($data->videotime ?? 0.0)),
             'timecreated' => $timecreated,
         ];
-        $newitemid = $DB->insert_record('videotrack_integrity', $record);
+        $newitemid = $DB->insert_record('videolearningtool_integrity', $record);
         if ($oldid > 0) {
-            $this->set_mapping('videotrack_integrity', $oldid, $newitemid, true);
+            $this->set_mapping('videolearningtool_integrity', $oldid, $newitemid, true);
         }
     }
 
@@ -381,7 +387,7 @@ class restore_videotrack_activity_structure_step extends restore_activity_struct
      *
      * @param array|stdClass $data Restored backup data.
      */
-    protected function process_videotrack_acknowledgement($data) {
+    protected function process_videolearningtool_acknowledgement($data) {
         global $DB;
 
         $data = (object)$data;
@@ -390,7 +396,7 @@ class restore_videotrack_activity_structure_step extends restore_activity_struct
         $timeconfirmed = (int)($data->timeconfirmed ?? time());
         if (
             $userid <= 0
-            || !\mod_videotrack\local\privacy_manager::timestamp_is_retained($timeconfirmed)
+            || !\mod_videolearningtool\local\privacy_manager::timestamp_is_retained($timeconfirmed)
         ) {
             return;
         }
@@ -403,7 +409,7 @@ class restore_videotrack_activity_structure_step extends restore_activity_struct
             return;
         }
         $record = (object)[
-            'videotrackid' => (int)$this->get_new_parentid('videotrack'),
+            'videolearningtoolid' => (int)$this->get_new_parentid('videolearningtool'),
             'courseid' => (int)$this->get_courseid(),
             'cmid' => (int)$this->get_restored_cmid(),
             'userid' => $userid,
@@ -415,9 +421,9 @@ class restore_videotrack_activity_structure_step extends restore_activity_struct
                 : null,
             'timeconfirmed' => $timeconfirmed,
         ];
-        $newitemid = $DB->insert_record('videotrack_acknowledge', $record);
+        $newitemid = $DB->insert_record('videolearningtool_acknowledge', $record);
         if ($oldid > 0) {
-            $this->set_mapping('videotrack_acknowledge', $oldid, $newitemid, true);
+            $this->set_mapping('videolearningtool_acknowledge', $oldid, $newitemid, true);
         }
     }
 
@@ -431,7 +437,7 @@ class restore_videotrack_activity_structure_step extends restore_activity_struct
     }
 
     /**
-     * Restore related files after the VideoTrack records are restored.
+     * Restore related files after the Video Learning Tool records are restored.
      *
      * Grade items are deliberately not created here. Moodle's common
      * restore_activity_grades_structure_step runs after this module-specific
@@ -440,12 +446,12 @@ class restore_videotrack_activity_structure_step extends restore_activity_struct
      * duplication.
      */
     protected function after_execute() {
-        $this->add_related_files('mod_videotrack', 'intro', null);
-        $this->add_related_files('mod_videotrack', 'reactionicon', 'videotrack_react');
-        $this->add_related_files('mod_videotrack', 'videocontent', null);
-        $this->add_related_files('mod_videotrack', 'subtitles', null);
-        $this->add_related_files('mod_videotrack', 'transcripts', null);
-        $this->add_related_files('mod_videotrack', 'chapters', null);
-        $this->add_related_files('mod_videotrack', 'posterimage', null);
+        $this->add_related_files('mod_videolearningtool', 'intro', null);
+        $this->add_related_files('mod_videolearningtool', 'reactionicon', 'videolearningtool_react');
+        $this->add_related_files('mod_videolearningtool', 'videocontent', null);
+        $this->add_related_files('mod_videolearningtool', 'subtitles', null);
+        $this->add_related_files('mod_videolearningtool', 'transcripts', null);
+        $this->add_related_files('mod_videolearningtool', 'chapters', null);
+        $this->add_related_files('mod_videolearningtool', 'posterimage', null);
     }
 }

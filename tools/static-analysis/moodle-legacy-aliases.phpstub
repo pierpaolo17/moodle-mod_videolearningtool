@@ -17,7 +17,7 @@
 /**
  * Psalm-only declarations for Moodle runtime symbols used by supported branches.
  *
- * @package   mod_videotrack
+ * @package   mod_videolearningtool
  * @copyright 2026 videotrack contributors
  * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -36,7 +36,7 @@ interface renderable extends \core\output\renderable {
  * Moodle 5.3 exposes the legacy admin_root name through class_alias(). Psalm does not create class storage for
  * that runtime alias, so the configured global uses this stable, analysis-only contract instead.
  */
-abstract class mod_videotrack_psalm_admin_root {
+abstract class mod_videolearningtool_psalm_admin_root {
     /** @var bool Whether the complete settings tree is being built. */
     public bool $fulltree;
 }
@@ -44,7 +44,7 @@ abstract class mod_videotrack_psalm_admin_root {
 /**
  * Psalm-only contract for the settings page injected into plugin settings files.
  */
-abstract class mod_videotrack_psalm_admin_settingpage {
+abstract class mod_videolearningtool_psalm_admin_settingpage {
     /**
      * Add a setting to the page.
      *

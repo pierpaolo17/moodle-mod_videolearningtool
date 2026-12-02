@@ -1,70 +1,60 @@
-# Audit documentazione — 1.8.0 / 2026-11-30
+# Video Learning Tool documentation audit
 
-VideoTrack **1.8.0** (`2026113000`).
+Video Learning Tool **1.0.0** (`2026120100`) è un componente attività
+indipendente, derivato dall'albero verificato del progetto interno VideoTrack 1.8.0.
+Il progetto interno non è il plugin omonimo già presente nel catalogo Moodle.
 
-Release: **1.8.0**. Versione numerica Moodle: **2026113000**.
-Rami Moodle supportati invariati: **5.0–5.3**.
+Installare in `mod/videolearningtool`. Non si importano attività, file, impostazioni,
+voti o dati degli studenti da `mod_videotrack`; il vecchio componente rimane
+indipendente. Le nuove attività avranno nuovi ID Moodle. Questa candidata non
+esegue migrazioni o bonifiche della produzione.
 
-## Ambito
+HTML5, YouTube e Vimeo restano le sorgenti abilitate per impostazione predefinita.
+Player, tracciamento, reazioni, note, segnalibri, testi temporizzati, report, CSV,
+completamento e privacy mantengono il comportamento della base funzionale accettata.
+Microsoft resta preparazione e diagnostica amministrativa, non un player studente
+tracciato.
 
-Questa release porta nella serie 1.8 il codice funzionale della **1.7.275**, su
-richiesta del manutentore. Cambiano soltanto versione, note di rilascio e
-documentazione. Non vengono introdotti altri player né modifiche a tracciamento,
-completamento, voti, permessi, esportazioni, backup/ripristino, privacy o schema DB.
+La prima candidata è una release candidate, non una release stabile già accettata
+o pubblicata. I 48 moduli AMD hanno build native con il nuovo componente.
+Occorrono ancora gli esiti completi CI/server; quelli del predecessore documentano
+soltanto la base sorgente. Si conserva la matrice di sei job Moodle 5.0–5.3.
 
-Rimangono disponibili HTML5/file caricato, YouTube e Vimeo; avanzamento validato
-dal server; reazioni, note e segnalibri personali; testi temporizzati; completamento
-e presa visione; report docente, Analytics ed esportazioni configurabili. Restano
-incluse le correzioni della serie 1.7 su tracciamento, verifica della durata della
-sorgente, duplicazione dell'attività e campi CSV. La
-[guida completa](funzionalita.md) descrive configurazione e limiti.
+La vecchia catena di aggiornamenti storici non corrisponde a versioni precedenti
+di questo componente. L'installazione usa lo schema XMLDB attuale. Gli hook iniziali
+non importano o riparano il vecchio componente. Il lifecycle CI, limitato al sito
+usa e getta, verifica installazione popolata, ripetizione dell'upgrade core e
+disinstallazione popolata, preservando dati estranei e una configurazione sentinella
+del vecchio componente. Restano i test esistenti di backup/restore, privacy e reset.
 
-Microsoft resta un percorso di preparazione e diagnostica per amministratori,
-compreso il collegamento dall'attività salvata introdotto nella 1.7.275. Non è
-ancora una sorgente di riproduzione abilitata agli studenti. Accesso delegato reale,
-autenticazione iframe e telemetria affidabile del player richiedono ancora verifica.
-Google, Zoom e App restano in roadmap: il cambio di versione non ne dichiara
-completata l'integrazione.
+Su richiesta esplicita del manutentore si rinviano tre segnalazioni della base:
+fallimento del backup corso nella produzione Moodle 5.0, tracciamento con doppio
+ruolo studente/docente non editor e alcuni casi YouTube con soglia 100%. La rinomina
+non li dichiara risolti. La diagnostica attiva di backup è vietata in produzione
+con il requisito di zero modifiche: per riprodurre usare una copia isolata di test.
+Non vengono aggiunte nuove integrazioni provider o App.
 
-## Aggiornamento dalla 1.7.275
+Source baseline: commit `7f859ec80e4a93937b0b3da29bba204379899738`, tree `93b6c28c62e505eceb3579a74f5f518238c42fc1`. See [source provenance](../../PROVENANCE.md).
 
-Si usa il normale aggiornamento del plugin Moodle. La versione numerica passa da
-`2026112700` a `2026113000`. Non si aggiungono migrazioni dello schema, bonifiche
-dei dati o caricamenti demo. Impostazioni delle attività e dati utente rimangono
-preservati. Il solo passaggio di versione non richiede un nuovo ricalcolo del
-completamento. Restano la logica di calcolo corretta e il ricalcolo ordinario.
+## Preparazione nativa — 2026-12-02
 
-## Base verificata e nuovi controlli
+L'archivio restituito dal server di test ha SHA-256 `a2136588267595460ef72d841d14f62dae643b8be82803c26119ae63780d104f`.
+Il payload sorgente coincide con la candidata preparata. Grunt AMD è terminato
+con Node 22.23.4: i 48 sorgenti sono invariati, i 48 moduli compilati usano il nuovo
+componente e le 48 mappe contengono il rispettivo sorgente. Il lint PHP nativo è
+passato per tutti i 210 file PHP. PHPCBF ha corretto otto intestazioni delle lingue.
 
-La base è il commit main `5bdca2b40d6b38095203d3c3f9728c7529becad2`, albero
-`bdda75a4bd03718d3fbd80aad5310675a858a234`, corrispondente al tag `v1.7.275`.
-I 505 file dello ZIP effettivo della 1.7.275 coincidono byte per byte con
-l'esportazione Git. SHA256 dello ZIP:
-`ca9f21d79f0ce1b5ca2b6e1ac04afa2684b6a37c61185a1b8e71388f7b078cc8`.
+Il report canonico restituito contiene zero errori e 53 warning: 51 righe allungate
+dal nuovo nome e due controlli interni superflui nelle librerie degli hook iniziali.
+Il sorgente consegnato corregge questi rilievi; la riconvalida canonica delle
+modifiche resta un controllo CI. Nessuna esclusione PHPCS aggiunta. Il confronto
+dei token PHP preserva il comportamento del codice rivisto; le espressioni Behat
+accorciate mantengono le stesse catture posizionali.
 
-Per la **1.7.275**, i run candidato `45979564263` e main `46023712064` hanno
-superato tutti i sei job CI. Ogni matrice ha superato PHPUnit con **671 test /
-6988 asserzioni** e Behat con **86 scenari / 1600 passi** al primo tentativo.
-Superate anche entrambe le matrici lifecycle con dati presenti. I report effettivi
-del server Moodle 5.0 e 5.3 riportano esito positivo per controlli canonici, lint
-PHP, Grunt nativo e PHPUnit; le validazioni strict fornite riportano ciascuna
-**10 pass, 0 warn, 0 fail**. Rimangono registrati gli avvisi sull'età dei dati
-Browserslist, i rilievi consultivi PHPMD e quelli informativi Psalm già esistenti:
-lo strict non equivale ad assenza di rilievi in tutti gli strumenti di analisi.
+Questa preparazione non ha inizializzato Moodle né eseguito comandi sul database.
+Non equivale a installazione del nuovo componente, esecuzione PHPUnit/Behat o
+accettazione in produzione. Restano i sei job CI e l'installazione sul server di test.
 
-Non è stato comunicato l'esito delle prove manuali della nuova interfaccia
-diagnostica Microsoft della 1.7.275. La promozione di versione richiesta non ne
-implica il superamento. I report CI e del server di prova della **1.8.0** andranno
-prodotti dopo aver applicato la patch. I risultati della 1.7.275 documentano la
-base, non sono nuove esecuzioni sulla 1.8.0. La preparazione locale della release
-non disponeva di un runtime PHP/Moodle.
+## Measured candidate inventory
 
-## Inventario
-
-536 file nel repository / 507 distribuiti; 211 file PHP nel repository / 210
-distribuiti; 1639 funzioni o metodi PHP nominati (1632 distribuiti), 668 callable
-AMD nominati; 671 metodi di test unitari; 86 scenari Behat espansi / 1600 passi;
-otto lingue con 1083 chiavi; 48 gruppi AMD sorgente/build/map. XMLDB invariato:
-7 tabelle, 152 campi, 22 indici espliciti e 22 chiavi esterne; 9 metodi AJAX.
-
-Le posizioni dell'inventario funzioni sono invariate; l'inventario file aggiunge solo le due note di rilascio bilingui. Le guide storiche conservano la versione che ha introdotto la funzione descritta.
+539 files; 1628 named PHP callables; 668 named AMD callables; 668 PHPUnit methods; 86 expanded Behat scenarios/1600 steps. Eight language packs with1083 keys;48AMD sources;7tables/152fields/22explicitindexes/22foreignkeys;9AJAX services.

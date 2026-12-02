@@ -14,16 +14,16 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
-use mod_videotrack\local\csv_export;
-use mod_videotrack\local\form_definition;
+use mod_videolearningtool\local\csv_export;
+use mod_videolearningtool\local\form_definition;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Behavioural checks for delegated duration, player/timed-text, CSV, Forum, integrity and acknowledgement groups.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -31,7 +31,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(form_definition::class)]
 final class form_definition_test extends \advanced_testcase {
     /**
-     * Load the real QuickForm and the shared VideoTrack Forum queries.
+     * Load the real QuickForm and the shared Video Learning Tool Forum queries.
      */
     protected function setUp(): void {
         global $CFG;
@@ -52,7 +52,7 @@ final class form_definition_test extends \advanced_testcase {
         $this->setAdminUser();
         $PAGE = new \moodle_page();
         $PAGE->set_context(\context_system::instance());
-        $form = new \MoodleQuickForm('videotrack_duration_fields', 'post', '');
+        $form = new \MoodleQuickForm('videolearningtool_duration_fields', 'post', '');
 
         form_definition::add_duration_elements($form, $PAGE);
 
@@ -61,12 +61,12 @@ final class form_definition_test extends \advanced_testcase {
         $this->assertFalse($duration->isFrozen());
         $this->assertSame('id_durationprobe', $form->getElement('durationprobe')->getAttribute('id'));
         $this->assertSame(
-            'videotrack-durationseconds-auto-note videotrack-durationseconds-human',
+            'videolearningtool-durationseconds-auto-note videolearningtool-durationseconds-human',
             $duration->getAttribute('aria-describedby')
         );
         $statusfields = [
-            'durationseconds_auto_note' => 'videotrack-durationseconds-auto-note',
-            'durationseconds_human' => 'videotrack-durationseconds-human',
+            'durationseconds_auto_note' => 'videolearningtool-durationseconds-auto-note',
+            'durationseconds_human' => 'videolearningtool-durationseconds-human',
         ];
         foreach ($statusfields as $field => $id) {
             $html = $form->getElement($field)->toHtml();
@@ -76,7 +76,7 @@ final class form_definition_test extends \advanced_testcase {
         }
         $human = $form->getElement('durationseconds_human')->toHtml();
         $this->assertStringContainsString('aria-atomic="true"', $human);
-        $this->assertStringContainsString(get_string('durationseconds_human', 'mod_videotrack', '00:00:00'), $human);
+        $this->assertStringContainsString(get_string('durationseconds_human', 'mod_videolearningtool', '00:00:00'), $human);
         $form->setDefaults(['durationseconds' => '123.456']);
         $this->assertSame(123.456, (float)$duration->getValue());
     }
@@ -93,7 +93,7 @@ final class form_definition_test extends \advanced_testcase {
         $PAGE->set_context(\context_system::instance());
         $page = new \moodle_page();
         $page->set_context(\context_system::instance());
-        $form = new \MoodleQuickForm('videotrack_duration_config', 'post', '');
+        $form = new \MoodleQuickForm('videolearningtool_duration_config', 'post', '');
 
         form_definition::add_duration_elements($form, $page);
 
@@ -110,7 +110,7 @@ final class form_definition_test extends \advanced_testcase {
         $script = $document->documentElement;
         $this->assertSame('script', $script->nodeName);
         $this->assertSame('application/json', $script->getAttribute('type'));
-        $this->assertSame('videotrack-duration-config', $script->getAttribute('id'));
+        $this->assertSame('videolearningtool-duration-config', $script->getAttribute('id'));
         $config = json_decode($script->textContent, true, 512, JSON_THROW_ON_ERROR);
         $this->assertSame([
             'sourceid' => 'id_videosource',
@@ -119,33 +119,33 @@ final class form_definition_test extends \advanced_testcase {
             'fileid' => 'id_videofile',
             'durationid' => 'id_durationseconds',
             'probeid' => 'id_durationprobe',
-            'noteid' => 'videotrack-durationseconds-auto-note',
-            'humanid' => 'videotrack-durationseconds-human',
+            'noteid' => 'videolearningtool-durationseconds-auto-note',
+            'humanid' => 'videolearningtool-durationseconds-human',
             'maximum' => 86400,
             'messages' => [
-                'idle' => get_string('durationseconds_auto_note', 'mod_videotrack'),
-                'detecting' => get_string('durationseconds_auto_detecting', 'mod_videotrack'),
-                'success' => get_string('durationseconds_auto_success', 'mod_videotrack', '__VIDEOTRACK_DURATION__'),
-                'manual' => get_string('durationseconds_auto_manual', 'mod_videotrack', '__VIDEOTRACK_DURATION__'),
-                'unavailable' => get_string('durationseconds_auto_unavailable', 'mod_videotrack'),
-                'human' => get_string('durationseconds_human', 'mod_videotrack', '__VIDEOTRACK_DURATION_HUMAN__'),
-                'exceeds' => get_string('durationseconds_exceeds_source', 'mod_videotrack', (object)[
-                    'configured' => '__VIDEOTRACK_CONFIGURED_DURATION__',
-                    'detected' => '__VIDEOTRACK_DURATION__',
+                'idle' => get_string('durationseconds_auto_note', 'mod_videolearningtool'),
+                'detecting' => get_string('durationseconds_auto_detecting', 'mod_videolearningtool'),
+                'success' => get_string('durationseconds_auto_success', 'mod_videolearningtool', '__VIDEOLEARNINGTOOL_DURATION__'),
+                'manual' => get_string('durationseconds_auto_manual', 'mod_videolearningtool', '__VIDEOLEARNINGTOOL_DURATION__'),
+                'unavailable' => get_string('durationseconds_auto_unavailable', 'mod_videolearningtool'),
+                'human' => get_string('durationseconds_human', 'mod_videolearningtool', '__VIDEOLEARNINGTOOL_DURATION_HUMAN__'),
+                'exceeds' => get_string('durationseconds_exceeds_source', 'mod_videolearningtool', (object)[
+                    'configured' => '__VIDEOLEARNINGTOOL_CONFIGURED_DURATION__',
+                    'detected' => '__VIDEOLEARNINGTOOL_DURATION__',
                 ]),
-                'title' => get_string('durationseconds', 'mod_videotrack'),
+                'title' => get_string('durationseconds', 'mod_videolearningtool'),
                 'close' => get_string('closebuttontitle'),
                 'save' => get_string('savechanges'),
-                'cancelnotice' => get_string('durationseconds_cancel_notice', 'mod_videotrack'),
+                'cancelnotice' => get_string('durationseconds_cancel_notice', 'mod_videolearningtool'),
             ],
         ], $config);
         $endcode = $page->requires->get_end_code();
-        $this->assertStringContainsString("require(['mod_videotrack/form/duration']", $endcode);
+        $this->assertStringContainsString("require(['mod_videolearningtool/form/duration']", $endcode);
         $this->assertStringContainsString(
             'amd.init(' . json_encode(['configid' => $script->getAttribute('id')]) . ');',
             $endcode
         );
-        $this->assertStringNotContainsString('mod_videotrack/form/duration', $PAGE->requires->get_end_code());
+        $this->assertStringNotContainsString('mod_videolearningtool/form/duration', $PAGE->requires->get_end_code());
     }
 
     /**
@@ -169,13 +169,13 @@ final class form_definition_test extends \advanced_testcase {
         ];
         foreach ($cases as $index => [$enabled, $language, $expectedenabled, $expectedlanguage]) {
             if ($enabled === null) {
-                unset_config('default_captions', 'mod_videotrack');
-                unset_config('default_captionslang', 'mod_videotrack');
+                unset_config('default_captions', 'mod_videolearningtool');
+                unset_config('default_captionslang', 'mod_videolearningtool');
             } else {
-                set_config('default_captions', $enabled, 'mod_videotrack');
-                set_config('default_captionslang', $language, 'mod_videotrack');
+                set_config('default_captions', $enabled, 'mod_videolearningtool');
+                set_config('default_captionslang', $language, 'mod_videolearningtool');
             }
-            $form = new \MoodleQuickForm('videotrack_caption_defaults_' . $index, 'post', '');
+            $form = new \MoodleQuickForm('videolearningtool_caption_defaults_' . $index, 'post', '');
 
             form_definition::add_caption_elements($form, $context);
 
@@ -214,7 +214,7 @@ final class form_definition_test extends \advanced_testcase {
         $PAGE->set_course($course);
         $PAGE->set_context($context);
         $this->assertFalse(has_capability('moodle/course:ignorefilesizelimits', $context));
-        $form = new \MoodleQuickForm('videotrack_caption_file_options', 'post', '');
+        $form = new \MoodleQuickForm('videolearningtool_caption_file_options', 'post', '');
 
         form_definition::add_caption_elements($form, $context);
 
@@ -243,26 +243,26 @@ final class form_definition_test extends \advanced_testcase {
         global $PAGE;
 
         $this->resetAfterTest();
-        set_config('default_captions', 1, 'mod_videotrack');
-        set_config('default_captionslang', 'en', 'mod_videotrack');
+        set_config('default_captions', 1, 'mod_videolearningtool');
+        set_config('default_captionslang', 'en', 'mod_videolearningtool');
         $generator = $this->getDataGenerator();
         $course = $generator->create_course();
         $othercourse = $generator->create_course();
         $context = \context_course::instance($course->id);
         $othercontext = \context_course::instance($othercourse->id);
         $user = $generator->create_user();
-        $roleid = create_role('VideoTrack caption editor', 'videotrackcaptioneditor', '');
+        $roleid = create_role('Video Learning Tool caption editor', 'videolearningtoolcaptioneditor', '');
         role_assign($roleid, $user->id, $context->id);
-        assign_capability('mod/videotrack:overrideplayersettings', CAP_ALLOW, $roleid, $context->id);
+        assign_capability('mod/videolearningtool:overrideplayersettings', CAP_ALLOW, $roleid, $context->id);
         $this->setUser($user);
 
-        $this->assertTrue(has_capability('mod/videotrack:overrideplayersettings', $context));
-        $this->assertFalse(has_capability('mod/videotrack:overrideplayersettings', $othercontext));
+        $this->assertTrue(has_capability('mod/videolearningtool:overrideplayersettings', $context));
+        $this->assertFalse(has_capability('mod/videolearningtool:overrideplayersettings', $othercontext));
         foreach ([$context, $othercontext] as $scope) {
             $PAGE = new \moodle_page();
             $PAGE->set_course($scope->id === $context->id ? $course : $othercourse);
             $PAGE->set_context($scope);
-            $form = new \MoodleQuickForm('videotrack_caption_permissions_' . $scope->id, 'post', '');
+            $form = new \MoodleQuickForm('videolearningtool_caption_permissions_' . $scope->id, 'post', '');
 
             form_definition::add_caption_elements($form, $scope);
 
@@ -283,16 +283,16 @@ final class form_definition_test extends \advanced_testcase {
     public function test_player_behavior_keeps_defaults_inheritance_and_editable_values(): void {
         $this->resetAfterTest();
         $this->setAdminUser();
-        set_config('default_autoplay', 1, 'mod_videotrack');
-        set_config('default_loop', 0, 'mod_videotrack');
-        set_config('default_startmuted', 1, 'mod_videotrack');
-        set_config('default_allowdownload', 0, 'mod_videotrack');
-        set_config('playerwidth', 1280, 'mod_videotrack');
-        set_config('rewindstep', 10, 'mod_videotrack');
-        set_config('fastforwardstep', 30, 'mod_videotrack');
+        set_config('default_autoplay', 1, 'mod_videolearningtool');
+        set_config('default_loop', 0, 'mod_videolearningtool');
+        set_config('default_startmuted', 1, 'mod_videolearningtool');
+        set_config('default_allowdownload', 0, 'mod_videolearningtool');
+        set_config('playerwidth', 1280, 'mod_videolearningtool');
+        set_config('rewindstep', 10, 'mod_videolearningtool');
+        set_config('fastforwardstep', 30, 'mod_videolearningtool');
         $course = $this->getDataGenerator()->create_course();
         $context = \context_course::instance($course->id);
-        $form = new \MoodleQuickForm('videotrack_player_behavior_defaults', 'post', '');
+        $form = new \MoodleQuickForm('videolearningtool_player_behavior_defaults', 'post', '');
 
         form_definition::add_player_behavior_elements($form, $context);
 
@@ -306,7 +306,7 @@ final class form_definition_test extends \advanced_testcase {
         }
         $this->assertTrue($form->elementExists('playerbehaviorheader'));
         $this->assertStringContainsString(
-            get_string('playerwidth_zero_note', 'mod_videotrack'),
+            get_string('playerwidth_zero_note', 'mod_videolearningtool'),
             $form->getElement('playerwidthnote')->toHtml()
         );
         $this->assertSame('id_playerwidthnote', $form->getElement('playerwidth')->getAttribute('aria-describedby'));
@@ -332,12 +332,12 @@ final class form_definition_test extends \advanced_testcase {
         foreach ([null, '', '0'] as $index => $value) {
             foreach ($settings as $setting) {
                 if ($value === null) {
-                    unset_config($setting, 'mod_videotrack');
+                    unset_config($setting, 'mod_videolearningtool');
                 } else {
-                    set_config($setting, $value, 'mod_videotrack');
+                    set_config($setting, $value, 'mod_videolearningtool');
                 }
             }
-            $form = new \MoodleQuickForm('videotrack_player_behavior_fallback_' . $index, 'post', '');
+            $form = new \MoodleQuickForm('videolearningtool_player_behavior_fallback_' . $index, 'post', '');
 
             form_definition::add_player_behavior_elements($form, $context);
 
@@ -352,25 +352,25 @@ final class form_definition_test extends \advanced_testcase {
      */
     public function test_player_behavior_respects_course_override_permissions(): void {
         $this->resetAfterTest();
-        set_config('default_autoplay', 1, 'mod_videotrack');
-        set_config('default_loop', 0, 'mod_videotrack');
-        set_config('default_startmuted', 0, 'mod_videotrack');
-        set_config('default_allowdownload', 1, 'mod_videotrack');
+        set_config('default_autoplay', 1, 'mod_videolearningtool');
+        set_config('default_loop', 0, 'mod_videolearningtool');
+        set_config('default_startmuted', 0, 'mod_videolearningtool');
+        set_config('default_allowdownload', 1, 'mod_videolearningtool');
         $generator = $this->getDataGenerator();
         $course = $generator->create_course();
         $othercourse = $generator->create_course();
         $context = \context_course::instance($course->id);
         $othercontext = \context_course::instance($othercourse->id);
         $user = $generator->create_user();
-        $roleid = create_role('VideoTrack behaviour editor', 'videotrackbehavioreditor', '');
+        $roleid = create_role('Video Learning Tool behaviour editor', 'videolearningtoolbehavioreditor', '');
         role_assign($roleid, $user->id, $context->id);
-        assign_capability('mod/videotrack:overrideplayersettings', CAP_ALLOW, $roleid, $context->id);
+        assign_capability('mod/videolearningtool:overrideplayersettings', CAP_ALLOW, $roleid, $context->id);
         $this->setUser($user);
 
-        $this->assertTrue(has_capability('mod/videotrack:overrideplayersettings', $context));
-        $this->assertFalse(has_capability('mod/videotrack:overrideplayersettings', $othercontext));
+        $this->assertTrue(has_capability('mod/videolearningtool:overrideplayersettings', $context));
+        $this->assertFalse(has_capability('mod/videolearningtool:overrideplayersettings', $othercontext));
         foreach ([$context, $othercontext] as $scope) {
-            $form = new \MoodleQuickForm('videotrack_player_behavior_permissions_' . $scope->id, 'post', '');
+            $form = new \MoodleQuickForm('videolearningtool_player_behavior_permissions_' . $scope->id, 'post', '');
 
             form_definition::add_player_behavior_elements($form, $scope);
 
@@ -398,11 +398,11 @@ final class form_definition_test extends \advanced_testcase {
     public function test_playback_choices_keep_site_scope_order_and_flat_values(): void {
         $this->resetAfterTest();
         $this->setAdminUser();
-        set_config('html5controls', 'download,play,speed,unsupported,play', 'mod_videotrack');
-        set_config('playbackspeeds', '4,0.25,2,1.25,unsupported,1', 'mod_videotrack');
+        set_config('html5controls', 'download,play,speed,unsupported,play', 'mod_videolearningtool');
+        set_config('playbackspeeds', '4,0.25,2,1.25,unsupported,1', 'mod_videolearningtool');
         $course = $this->getDataGenerator()->create_course();
         $context = \context_course::instance($course->id);
-        $form = new \MoodleQuickForm('videotrack_playback_choices', 'post', '');
+        $form = new \MoodleQuickForm('videolearningtool_playback_choices', 'post', '');
 
         form_definition::add_html5_control_elements($form, $context);
         form_definition::add_playback_speed_elements($form, $context);
@@ -438,23 +438,23 @@ final class form_definition_test extends \advanced_testcase {
      */
     public function test_playback_choices_respect_course_override_permissions(): void {
         $this->resetAfterTest();
-        set_config('html5controls', 'play,speed', 'mod_videotrack');
-        set_config('playbackspeeds', '1,1.5', 'mod_videotrack');
+        set_config('html5controls', 'play,speed', 'mod_videolearningtool');
+        set_config('playbackspeeds', '1,1.5', 'mod_videolearningtool');
         $generator = $this->getDataGenerator();
         $course = $generator->create_course();
         $othercourse = $generator->create_course();
         $context = \context_course::instance($course->id);
         $othercontext = \context_course::instance($othercourse->id);
         $user = $generator->create_user();
-        $roleid = create_role('VideoTrack player settings editor', 'videotrackplayersettingseditor', '');
+        $roleid = create_role('Video Learning Tool player settings editor', 'videolearningtoolplayersettingseditor', '');
         role_assign($roleid, $user->id, $context->id);
-        assign_capability('mod/videotrack:overrideplayersettings', CAP_ALLOW, $roleid, $context->id);
+        assign_capability('mod/videolearningtool:overrideplayersettings', CAP_ALLOW, $roleid, $context->id);
         $this->setUser($user);
 
-        $this->assertTrue(has_capability('mod/videotrack:overrideplayersettings', $context));
-        $this->assertFalse(has_capability('mod/videotrack:overrideplayersettings', $othercontext));
+        $this->assertTrue(has_capability('mod/videolearningtool:overrideplayersettings', $context));
+        $this->assertFalse(has_capability('mod/videolearningtool:overrideplayersettings', $othercontext));
         foreach ([$context, $othercontext] as $scope) {
-            $form = new \MoodleQuickForm('videotrack_playback_permissions_' . $scope->id, 'post', '');
+            $form = new \MoodleQuickForm('videolearningtool_playback_permissions_' . $scope->id, 'post', '');
             form_definition::add_html5_control_elements($form, $scope);
             form_definition::add_playback_speed_elements($form, $scope);
             foreach (['html5controlsgroup', 'playbackspeedsgroup'] as $groupname) {
@@ -473,11 +473,11 @@ final class form_definition_test extends \advanced_testcase {
     public function test_playback_choices_keep_site_fallback_and_empty_groups(): void {
         $this->resetAfterTest();
         $this->setAdminUser();
-        unset_config('html5controls', 'mod_videotrack');
-        unset_config('playbackspeeds', 'mod_videotrack');
+        unset_config('html5controls', 'mod_videolearningtool');
+        unset_config('playbackspeeds', 'mod_videolearningtool');
         $course = $this->getDataGenerator()->create_course();
         $context = \context_course::instance($course->id);
-        $form = new \MoodleQuickForm('videotrack_playback_defaults', 'post', '');
+        $form = new \MoodleQuickForm('videolearningtool_playback_defaults', 'post', '');
 
         form_definition::add_html5_control_elements($form, $context);
         form_definition::add_playback_speed_elements($form, $context);
@@ -492,9 +492,9 @@ final class form_definition_test extends \advanced_testcase {
             'playbackspeed_0_75', 'playbackspeed_1', 'playbackspeed_1_25', 'playbackspeed_1_5', 'playbackspeed_2',
         ], array_map(static fn($element): string => $element->getName(), $speeds));
 
-        set_config('html5controls', 'unsupported', 'mod_videotrack');
-        set_config('playbackspeeds', '1.1', 'mod_videotrack');
-        $empty = new \MoodleQuickForm('videotrack_playback_empty', 'post', '');
+        set_config('html5controls', 'unsupported', 'mod_videolearningtool');
+        set_config('playbackspeeds', '1.1', 'mod_videolearningtool');
+        $empty = new \MoodleQuickForm('videolearningtool_playback_empty', 'post', '');
         form_definition::add_html5_control_elements($empty, $context);
         form_definition::add_playback_speed_elements($empty, $context);
         $omittedgroups = [
@@ -513,7 +513,7 @@ final class form_definition_test extends \advanced_testcase {
         $this->resetAfterTest();
         $this->setAdminUser();
         $course = $this->getDataGenerator()->create_course();
-        $form = new \MoodleQuickForm('videotrack_forum_empty', 'post', '');
+        $form = new \MoodleQuickForm('videolearningtool_forum_empty', 'post', '');
 
         form_definition::add_forum_elements($form, (int)$course->id, null);
 
@@ -543,7 +543,7 @@ final class form_definition_test extends \advanced_testcase {
         $other = $generator->create_module('forum', ['course' => $othercourse->id, 'type' => 'general']);
         $deleting = $generator->create_module('forum', ['course' => $course->id, 'type' => 'general']);
         $DB->set_field('course_modules', 'deletioninprogress', 1, ['id' => $deleting->cmid]);
-        $form = new \MoodleQuickForm('videotrack_forum_choices', 'post', '');
+        $form = new \MoodleQuickForm('videolearningtool_forum_choices', 'post', '');
 
         form_definition::add_forum_elements($form, (int)$course->id, (object)[]);
 
@@ -555,7 +555,7 @@ final class form_definition_test extends \advanced_testcase {
         $this->assertStringContainsString('value="0"', $html);
         $this->assertStringContainsString('value="' . $first->id . '"', $html);
         $this->assertStringContainsString('value="' . $hidden->id . '"', $html);
-        $this->assertStringContainsString('Beta (' . get_string('forum:statushidden', 'mod_videotrack') . ')', $html);
+        $this->assertStringContainsString('Beta (' . get_string('forum:statushidden', 'mod_videolearningtool') . ')', $html);
         foreach ([$incompatible, $other, $deleting] as $excluded) {
             $this->assertStringNotContainsString('value="' . $excluded->id . '"', $html);
         }
@@ -577,7 +577,7 @@ final class form_definition_test extends \advanced_testcase {
         $saved = $generator->create_module('forum', [
             'course' => $othercourse->id, 'type' => 'general', 'name' => 'Other course private label',
         ]);
-        $form = new \MoodleQuickForm('videotrack_forum_saved', 'post', '');
+        $form = new \MoodleQuickForm('videolearningtool_forum_saved', 'post', '');
 
         form_definition::add_forum_elements($form, (int)$course->id, (object)['linkedforumid' => $saved->id]);
 
@@ -587,7 +587,7 @@ final class form_definition_test extends \advanced_testcase {
         $this->assertEmpty($form->getElement('forumpostingenabled')->getAttribute('disabled'));
         $this->assertFalse($form->elementExists('forumnoneavailable'));
         $this->assertStringContainsString('value="' . $saved->id . '"', $html);
-        $this->assertStringContainsString(get_string('forum:configuredunavailable', 'mod_videotrack'), $html);
+        $this->assertStringContainsString(get_string('forum:configuredunavailable', 'mod_videolearningtool'), $html);
         $this->assertStringNotContainsString('Other course private label', $html);
     }
 
@@ -604,11 +604,11 @@ final class form_definition_test extends \advanced_testcase {
             \context_module::instance($forum->cmid),
         ];
         $timings = [
-            \mod_videotrack\local\acknowledgement::TIMING_ANYTIME,
-            \mod_videotrack\local\acknowledgement::TIMING_VIDEO_END,
+            \mod_videolearningtool\local\acknowledgement::TIMING_ANYTIME,
+            \mod_videolearningtool\local\acknowledgement::TIMING_VIDEO_END,
         ];
         foreach ($contexts as $context) {
-            $form = new \MoodleQuickForm('videotrack_acknowledgement_' . $context->id, 'post', '');
+            $form = new \MoodleQuickForm('videolearningtool_acknowledgement_' . $context->id, 'post', '');
 
             form_definition::add_acknowledgement_elements($form, $context);
 
@@ -638,7 +638,7 @@ final class form_definition_test extends \advanced_testcase {
         set_config('hiddenuserfields', '');
         $course = $this->getDataGenerator()->create_course();
         $context = \context_course::instance($course->id);
-        $form = new \MoodleQuickForm('videotrack_csv_fields', 'post', '');
+        $form = new \MoodleQuickForm('videolearningtool_csv_fields', 'post', '');
 
         form_definition::add_csv_elements($form, $context);
 
@@ -673,7 +673,7 @@ final class form_definition_test extends \advanced_testcase {
         $context = \context_course::instance($course->id);
         $othercontext = \context_course::instance($othercourse->id);
         $user = $generator->create_user();
-        $roleid = create_role('VideoTrack CSV identity viewer', 'videotrackcsvidentityviewer', '');
+        $roleid = create_role('Video Learning Tool CSV identity viewer', 'videolearningtoolcsvidentityviewer', '');
         role_assign($roleid, $user->id, $context->id);
         assign_capability('moodle/site:viewuseridentity', CAP_ALLOW, $roleid, $context->id);
         assign_capability('moodle/course:viewhiddenuserfields', CAP_PREVENT, $roleid, $context->id);
@@ -682,7 +682,7 @@ final class form_definition_test extends \advanced_testcase {
         $this->assertTrue(has_capability('moodle/site:viewuseridentity', $context));
         $this->assertFalse(has_capability('moodle/site:viewuseridentity', $othercontext));
         foreach ([$context, $othercontext] as $scope) {
-            $form = new \MoodleQuickForm('videotrack_csv_permissions_' . $scope->id, 'post', '');
+            $form = new \MoodleQuickForm('videolearningtool_csv_permissions_' . $scope->id, 'post', '');
             form_definition::add_csv_elements($form, $scope);
             $checkboxes = [];
             foreach ($form->getElement('csvexportfieldsgroup')->getElements() as $checkbox) {
@@ -711,9 +711,9 @@ final class form_definition_test extends \advanced_testcase {
         $this->resetAfterTest();
         $this->setAdminUser();
         foreach (['randompauseminseconds', 'randompausemaxseconds', 'focuslosspolicy', 'focuslossgraceseconds'] as $setting) {
-            unset_config($setting, 'mod_videotrack');
+            unset_config($setting, 'mod_videolearningtool');
         }
-        $form = new \MoodleQuickForm('videotrack_integrity_defaults', 'post', '');
+        $form = new \MoodleQuickForm('videolearningtool_integrity_defaults', 'post', '');
 
         form_definition::add_integrity_elements($form);
 
@@ -722,10 +722,10 @@ final class form_definition_test extends \advanced_testcase {
         foreach (['integrityindicatorsenabled', 'pauseonfocusloss', 'preventpictureinpicture', 'randomfocuspauses'] as $field) {
             $this->assertSame(0, (int)$form->getElement($field)->getValue());
         }
-        $expected = get_string('integrity:sitepolicy_desc', 'mod_videotrack', (object)[
+        $expected = get_string('integrity:sitepolicy_desc', 'mod_videolearningtool', (object)[
             'minimum' => 300,
             'maximum' => 1800,
-            'policy' => get_string('setting:focuslosspolicy_hiddenonly', 'mod_videotrack'),
+            'policy' => get_string('setting:focuslosspolicy_hiddenonly', 'mod_videolearningtool'),
             'grace' => 5,
         ]);
         $this->assertStringContainsString($expected, $form->getElement('integritysitepolicy')->toHtml());
@@ -742,18 +742,18 @@ final class form_definition_test extends \advanced_testcase {
             [1, 99999, 'invalid', 999, 60, 7200, 'setting:focuslosspolicy_hiddenonly', 30],
         ];
         foreach ($cases as $index => [$minimum, $maximum, $policy, $grace, $low, $high, $label, $effectivegrace]) {
-            set_config('randompauseminseconds', $minimum, 'mod_videotrack');
-            set_config('randompausemaxseconds', $maximum, 'mod_videotrack');
-            set_config('focuslosspolicy', $policy, 'mod_videotrack');
-            set_config('focuslossgraceseconds', $grace, 'mod_videotrack');
-            $form = new \MoodleQuickForm('videotrack_integrity_policy_' . $index, 'post', '');
+            set_config('randompauseminseconds', $minimum, 'mod_videolearningtool');
+            set_config('randompausemaxseconds', $maximum, 'mod_videolearningtool');
+            set_config('focuslosspolicy', $policy, 'mod_videolearningtool');
+            set_config('focuslossgraceseconds', $grace, 'mod_videolearningtool');
+            $form = new \MoodleQuickForm('videolearningtool_integrity_policy_' . $index, 'post', '');
 
             form_definition::add_integrity_elements($form);
 
-            $expected = get_string('integrity:sitepolicy_desc', 'mod_videotrack', (object)[
+            $expected = get_string('integrity:sitepolicy_desc', 'mod_videolearningtool', (object)[
                 'minimum' => $low,
                 'maximum' => $high,
-                'policy' => get_string($label, 'mod_videotrack'),
+                'policy' => get_string($label, 'mod_videolearningtool'),
                 'grace' => $effectivegrace,
             ]);
             $this->assertStringContainsString($expected, $form->getElement('integritysitepolicy')->toHtml());
@@ -765,17 +765,17 @@ final class form_definition_test extends \advanced_testcase {
     public function test_random_pause_overrides_keep_optional_defaults_and_reused_labels(): void {
         $this->resetAfterTest();
         $this->setAdminUser();
-        $form = new \MoodleQuickForm('videotrack_random_pause_overrides', 'post', '');
+        $form = new \MoodleQuickForm('videolearningtool_random_pause_overrides', 'post', '');
         form_definition::add_integrity_elements($form);
         foreach (['randompauseminseconds', 'randompausemaxseconds'] as $field) {
             $element = $form->getElement($field);
             $this->assertSame(0, (int)$element->getValue());
-            $this->assertSame(get_string('setting:' . $field, 'mod_videotrack'), $element->getLabel());
+            $this->assertSame(get_string('setting:' . $field, 'mod_videolearningtool'), $element->getLabel());
             $this->assertFalse($element->isFrozen());
-            $this->assertSame('videotrack-randompause-automatic-info', $element->getAttribute('aria-describedby'));
+            $this->assertSame('videolearningtool-randompause-automatic-info', $element->getAttribute('aria-describedby'));
         }
         $this->assertStringContainsString(
-            get_string('integrity:randompauseautomatic', 'mod_videotrack'),
+            get_string('integrity:randompauseautomatic', 'mod_videolearningtool'),
             $form->getElement('randompauseautomaticinfo')->toHtml()
         );
         $form->setDefaults(['randompauseminseconds' => '120', 'randompausemaxseconds' => '600']);

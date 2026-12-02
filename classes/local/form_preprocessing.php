@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 use context;
 
 /**
  * Prepare edit-form values before Moodle renders the activity settings.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -41,12 +41,12 @@ final class form_preprocessing {
         // (set_data() is the public base form method and must not be overridden for this logic).
         if (!empty($instanceid)) {
             $reactions = $DB->get_records(
-                'videotrack_react',
-                ['videotrackid' => $instanceid, 'isdeleted' => 0],
+                'videolearningtool_react',
+                ['videolearningtoolid' => $instanceid, 'isdeleted' => 0],
                 'sortorder ASC'
             );
             $cm = get_coursemodule_from_instance(
-                'videotrack',
+                'videolearningtool',
                 $instanceid,
                 0,
                 false,
@@ -67,7 +67,7 @@ final class form_preprocessing {
                     file_prepare_draft_area(
                         $draftitemid,
                         $context->id,
-                        'mod_videotrack',
+                        'mod_videolearningtool',
                         'reactionicon',
                         (int)$reaction->id,
                         [
@@ -106,7 +106,7 @@ final class form_preprocessing {
             ];
         }
         $defaultvalues['reactionpreset_json'] =
-            json_encode(\videotrack_get_all_presets_for_js());
+            json_encode(\videolearningtool_get_all_presets_for_js());
     }
 
     /**
@@ -149,7 +149,7 @@ final class form_preprocessing {
 
         // Pre-populate gradepass from the database when editing an existing activity.
         if (!isset($defaultvalues['gradepass']) && !empty($instanceid)) {
-            $gradepass = $DB->get_field('videotrack', 'gradepass', ['id' => $instanceid]);
+            $gradepass = $DB->get_field('videolearningtool', 'gradepass', ['id' => $instanceid]);
             $defaultvalues['gradepass'] = ($gradepass !== false) ? format_float((float)$gradepass, 5) : 0;
         }
         // Pre-populate vimeourl when the source is Vimeo.
@@ -176,16 +176,16 @@ final class form_preprocessing {
             ));
         } else {
             // Use site defaults.
-            $activespeeds = array_map('strval', videotrack_get_site_playback_speeds());
+            $activespeeds = array_map('strval', videolearningtool_get_site_playback_speeds());
         }
         foreach (['0.25', '0.5', '0.75', '1', '1.25', '1.5', '1.75', '2', '3', '4'] as $v) {
-            $defaultvalues[videotrack_playback_speed_field_name($v)] = in_array($v, $activespeeds) ? $v : 0;
+            $defaultvalues[videolearningtool_playback_speed_field_name($v)] = in_array($v, $activespeeds) ? $v : 0;
         }
 
         // Pre-populate the HTML5 control checkboxes.
         $activecontrols = !empty($defaultvalues['html5controls'])
             ? array_map('trim', explode(',', $defaultvalues['html5controls']))
-            : videotrack_get_html5controls((object)['html5controls' => '']);
+            : videolearningtool_get_html5controls((object)['html5controls' => '']);
         $html5controls = [
             'play',
             'rewind',
@@ -219,17 +219,17 @@ final class form_preprocessing {
         if ($csvraw === 'none') {
             $activecsvfields = [];
         } else if ($csvraw === '') {
-            $activecsvfields = \mod_videotrack\local\csv_export::site_default_fields();
+            $activecsvfields = \mod_videolearningtool\local\csv_export::site_default_fields();
         } else {
             $activecsvfields = array_values(array_filter(array_map('trim', explode(',', $csvraw))));
         }
         $csvcontext = $context ?: \context_course::instance($COURSE->id);
-        foreach (array_keys(\mod_videotrack\local\csv_export::form_field_options($csvcontext)) as $field) {
-            $elementname = \mod_videotrack\local\csv_export::form_element_name($field);
+        foreach (array_keys(\mod_videolearningtool\local\csv_export::form_field_options($csvcontext)) as $field) {
+            $elementname = \mod_videolearningtool\local\csv_export::form_element_name($field);
             $defaultvalues[$elementname] = in_array($field, $activecsvfields, true) ? 1 : 0;
         }
         if (empty($defaultvalues['csvdelimiter'])) {
-            $defaultvalues['csvdelimiter'] = \mod_videotrack\local\csv_export::DELIMITER_INHERIT;
+            $defaultvalues['csvdelimiter'] = \mod_videolearningtool\local\csv_export::DELIMITER_INHERIT;
         }
     }
 
@@ -248,7 +248,7 @@ final class form_preprocessing {
         ];
         foreach ($behaviourdefaults as $field => $configname) {
             if (!isset($defaultvalues[$field])) {
-                $cfgval = get_config('mod_videotrack', $configname);
+                $cfgval = get_config('mod_videolearningtool', $configname);
                 $defaultvalues[$field] = ($cfgval !== false) ? (int)(bool)$cfgval : 0;
             }
         }
@@ -262,10 +262,10 @@ final class form_preprocessing {
 
         // Pre-populate captions and language.
         if (!isset($defaultvalues['captions'])) {
-            $defaultvalues['captions'] = (int)(bool)get_config('mod_videotrack', 'default_captions');
+            $defaultvalues['captions'] = (int)(bool)get_config('mod_videolearningtool', 'default_captions');
         }
         if (!isset($defaultvalues['captionslang']) || $defaultvalues['captionslang'] === '') {
-            $defaultvalues['captionslang'] = (string)get_config('mod_videotrack', 'default_captionslang');
+            $defaultvalues['captionslang'] = (string)get_config('mod_videolearningtool', 'default_captionslang');
         }
     }
 }

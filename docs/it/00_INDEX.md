@@ -1,6 +1,10 @@
-# Indice della documentazione VideoTrack
+# Video Learning Tool 1.0.0 documentation
 
-Questa è la documentazione italiana autorevole di VideoTrack **1.8.0** (`2026113000`), compatibile
+Current component: **1.0.0** (`2026120100`). [Release](46_RELEASE_1_0_0.md).
+
+# Indice della documentazione Video Learning Tool
+
+Questa è la documentazione italiana autorevole di Video Learning Tool **1.0.0** (`2026120100`), compatibile
 con Moodle 5.0–5.3. Descrive esclusivamente l'albero corrente. La cronologia delle release appartiene
 al `CHANGELOG.md` principale e al tag sorgente della versione interessata.
 
@@ -46,9 +50,9 @@ al `CHANGELOG.md` principale e al tag sorgente della versione interessata.
 
 ## Artefatti database ed ER
 
-- [Riferimento database/ER](../VIDEOTRACK_DB_ER_SCHEMA.md)
-- [Sorgente Mermaid](../VIDEOTRACK_DB_ER_SCHEMA.mmd)
-- [SVG accessibile](../VIDEOTRACK_DB_ER_SCHEMA.svg)
+- [Riferimento database/ER](../VIDEOLEARNINGTOOL_DB_ER_SCHEMA.md)
+- [Sorgente Mermaid](../VIDEOLEARNINGTOOL_DB_ER_SCHEMA.mmd)
+- [SVG accessibile](../VIDEOLEARNINGTOOL_DB_ER_SCHEMA.svg)
 
 Il riferimento ER distingue dichiarazioni XMLDB, collegamenti Moodle standard, riferimenti condizionali
 e snapshot denormalizzati. Una linea del diagramma non implica da sola un vincolo fisico nel database.
@@ -93,4 +97,6 @@ finché entrambi gli alberi e le README principali non concordano con il codice 
 
 [Verifica amministrativa del riferimento Microsoft salvato](45_MICROSOFT_ACTIVITY_CHECK.md).
 
-Release **1.8.0**, 30 novembre 2026: [note di rilascio e aggiornamento](46_RELEASE_1_8_0.md).
+Release **1.8.0**, 30 novembre 2026: [note di rilascio e aggiornamento](46_RELEASE_1_0_0.md).
+
+- [Repository and initial release workflow](47_REPOSITORY_RELEASE_WORKFLOW.md).

@@ -1,11 +1,11 @@
 /**
- * Shared reaction UI state helpers for mod_videotrack player modules.
+ * Shared reaction UI state helpers for mod_videolearningtool player modules.
  *
  * This module owns the lightweight live-region announcements shared by all
  * concrete player modules. The concrete modules still own reaction click
  * handlers while the 1.3 branch progressively extracts reaction behaviour.
  *
- * @module mod_videotrack/core/reactions
+ * @module mod_videolearningtool/core/reactions
  */
 /* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-param-type, jsdoc/check-param-names, max-len, no-control-regex, promise/always-return, promise/no-nesting, promise/catch-or-return, no-throw-literal, promise/no-return-wrap, complexity */
 define([], function() {
@@ -48,16 +48,16 @@ define([], function() {
      * @param {string} message Announcement text.
      */
     function getStatusRegion() {
-        var status = document.getElementById('videotrack-reactions-live-status');
+        var status = document.getElementById('videolearningtool-reactions-live-status');
         if (status) {
             return status;
         }
-        var root = document.getElementById('videotrack-reactions');
+        var root = document.getElementById('videolearningtool-reactions');
         if (!root) {
             return null;
         }
         status = document.createElement('span');
-        status.id = 'videotrack-reactions-live-status';
+        status.id = 'videolearningtool-reactions-live-status';
         status.className = 'sr-only visually-hidden';
         status.setAttribute('role', 'status');
         status.setAttribute('aria-live', 'polite');
@@ -99,7 +99,7 @@ define([], function() {
      * @param {Object} reactionState Mutable reaction announcement state.
      */
     function announceAvailability(available, config, reactionState) {
-        var hint = document.getElementById('videotrack-reactions-hint');
+        var hint = document.getElementById('videolearningtool-reactions-hint');
         var status = getStatusRegion();
         if (!hint || !status || !reactionState) {
             return;
@@ -118,7 +118,7 @@ define([], function() {
             reactionState.lastAnnouncement = true;
             reactionState.readyAnnounced = true;
             announceStatus(status, config.reactionsreadylabel, reactionState);
-            hint.classList.toggle('videotrack-reactions-hint-active', false);
+            hint.classList.toggle('videolearningtool-reactions-hint-active', false);
             return;
         }
 
@@ -135,7 +135,7 @@ define([], function() {
             reactionState.lastAnnouncement = false;
             reactionState.lastUnavailableAt = Date.now();
             announceStatus(status, config.reactionunavailablelabel, reactionState);
-            hint.classList.toggle('videotrack-reactions-hint-active', true);
+            hint.classList.toggle('videolearningtool-reactions-hint-active', true);
         }, 400);
     }
 
@@ -146,7 +146,7 @@ define([], function() {
      * @param {Object} reactionState Mutable reaction announcement state.
      */
     function announceUnavailable(config, reactionState) {
-        var hint = document.getElementById('videotrack-reactions-hint');
+        var hint = document.getElementById('videolearningtool-reactions-hint');
         var status = getStatusRegion();
         if (!hint || !status || !reactionState) {
             return;
@@ -163,12 +163,12 @@ define([], function() {
         reactionState.lastAnnouncement = false;
         reactionState.lastUnavailableAt = now;
         announceStatus(status, config.reactionunavailablelabel, reactionState);
-        hint.classList.add('videotrack-reactions-hint-active');
+        hint.classList.add('videolearningtool-reactions-hint-active');
         if (reactionState.cssTimer) {
             window.clearTimeout(reactionState.cssTimer);
         }
         reactionState.cssTimer = window.setTimeout(function() {
-            hint.classList.remove('videotrack-reactions-hint-active');
+            hint.classList.remove('videolearningtool-reactions-hint-active');
             reactionState.cssTimer = null;
         }, 1500);
     }

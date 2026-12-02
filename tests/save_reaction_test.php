@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use advanced_testcase;
-use mod_videotrack\external\save_reaction;
+use mod_videolearningtool\external\save_reaction;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
@@ -27,7 +27,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
  * protect the ordering and scope of the server-side guards around a Moodle
  * lock, including the exact atomic duplicate predicate.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -120,7 +120,7 @@ final class save_reaction_test extends advanced_testcase {
         $source = $this->source();
 
         $this->assertStringContainsString(
-            "\$reactionlockkey = 'reaction:' . \$videotrack->id . ':' . \$userid;",
+            "\$reactionlockkey = 'reaction:' . \$videolearningtool->id . ':' . \$userid;",
             $source
         );
         $this->assertStringContainsString('$reactionlockfactory->get_lock($reactionlockkey, 10);', $source);
@@ -153,14 +153,14 @@ final class save_reaction_test extends advanced_testcase {
             'self::validate_request(',
             'helper::require_ajax_sesskey();',
             'helper::load_and_validate_context(',
-            "if (empty(\$videotrack->reactionsenabled)) {",
+            "if (empty(\$videolearningtool->reactionsenabled)) {",
             'self::load_active_reaction(',
             'self::normalise_video_time(',
             'self::require_watched_position(',
             'self::require_burst_limit(',
-            "\core\lock\lock_config::get_lock_factory('mod_videotrack')",
+            "\core\lock\lock_config::get_lock_factory('mod_videolearningtool')",
             'self::has_duplicate_reaction(',
-            "\$DB->insert_record('videotrack_reactev', \$record)",
+            "\$DB->insert_record('videolearningtool_reactev', \$record)",
             'reaction_write_service::complete(',
         ];
         $cursor = 0;
@@ -197,7 +197,7 @@ final class save_reaction_test extends advanced_testcase {
     public function test_external_response_wraps_post_insert_service_result(): void {
         $source = $this->source();
 
-        $this->assertStringContainsString('use mod_videotrack\\local\\reaction_write_service;', $source);
+        $this->assertStringContainsString('use mod_videolearningtool\\local\\reaction_write_service;', $source);
         $this->assertStringContainsString('$postwrite = reaction_write_service::complete(', $source);
         $this->assertStringContainsString("'reactioneventid' => \$eventid,", $source);
         $this->assertStringContainsString("'uniquereactions' => \$postwrite['uniquereactions'],", $source);

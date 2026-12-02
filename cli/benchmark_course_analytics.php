@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Read-only benchmark for course-level VideoTrack analytics.
+ * Read-only benchmark for course-level Video Learning Tool analytics.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -33,17 +33,17 @@ require_once($CFG->libdir . '/clilib.php');
 
 
 $usage = <<<'USAGE'
-Benchmarks VideoTrack course analytics without modifying Moodle data.
+Benchmarks Video Learning Tool course analytics without modifying Moodle data.
 
 Usage:
-    php mod/videotrack/cli/benchmark_course_analytics.php --courseid=<id> --userid=<id> [options]
+    php mod/videolearningtool/cli/benchmark_course_analytics.php --courseid=<id> --userid=<id> [options]
 
 Required:
-    --courseid=<id>      Course containing VideoTrack activities.
+    --courseid=<id>      Course containing Video Learning Tool activities.
     --userid=<id>        Active viewer used as the current CLI user and for capability/group checks.
 
 Options:
-    --activityid=<id>    Single VideoTrack instance used by *_single scenarios. If omitted,
+    --activityid=<id>    Single Video Learning Tool instance used by *_single scenarios. If omitted,
                          prefer the activity with the most state rows, then the lowest id.
     --minusers=<n>       Analytics privacy threshold. Default: 2.
     --groupid=<id>       Optional group filter. Default: 0 (all accessible groups).
@@ -109,25 +109,25 @@ $user = $DB->get_record(
 );
 // Match the viewer's in-process context before loading scopes or measuring queries.
 \core\session\manager::set_user($user);
-$configuredactivitycount = $DB->count_records('videotrack', ['course' => $courseid]);
+$configuredactivitycount = $DB->count_records('videolearningtool', ['course' => $courseid]);
 if ($configuredactivitycount <= 0) {
-    cli_error('The selected course has no VideoTrack activities.', 3);
+    cli_error('The selected course has no Video Learning Tool activities.', 3);
 }
 
 if ($activityid > 0) {
-    if (!$DB->record_exists('videotrack', ['id' => $activityid, 'course' => $courseid])) {
+    if (!$DB->record_exists('videolearningtool', ['id' => $activityid, 'course' => $courseid])) {
         cli_error('--activityid does not belong to the selected course.', 2);
     }
 } else {
     $sql = "SELECT vt.id, COUNT(st.id) AS statecount
-              FROM {videotrack} vt
-         LEFT JOIN {videotrack_state} st ON st.videotrackid = vt.id
+              FROM {videolearningtool} vt
+         LEFT JOIN {videolearningtool_state} st ON st.videolearningtoolid = vt.id
              WHERE vt.course = :courseid
           GROUP BY vt.id
           ORDER BY statecount DESC, vt.id ASC";
     $candidate = $DB->get_record_sql($sql, ['courseid' => $courseid], IGNORE_MULTIPLE);
     if (!$candidate) {
-        cli_error('Unable to select a VideoTrack activity for the single-activity scenarios.', 3);
+        cli_error('Unable to select a Video Learning Tool activity for the single-activity scenarios.', 3);
     }
     $activityid = (int)$candidate->id;
 }
@@ -183,7 +183,7 @@ $runscenario = static function (
         $dbtimestart = $DB->perf_get_queries_time();
         $wallstart = microtime(true);
 
-        $rows = \mod_videotrack\local\course_analytics::get_course_rows(
+        $rows = \mod_videolearningtool\local\course_analytics::get_course_rows(
             $course,
             $userid,
             $minusers,
@@ -244,7 +244,7 @@ foreach (['all_time' => ['all_time_single', 'all_time_all'], 'period' => ['perio
 }
 
 $report = [
-    'benchmark' => 'mod_videotrack course_analytics',
+    'benchmark' => 'mod_videolearningtool course_analytics',
     'moodle_release' => $CFG->release,
     'php_version' => PHP_VERSION,
     'db_family' => $DB->get_dbfamily(),

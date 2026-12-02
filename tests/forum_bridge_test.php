@@ -14,17 +14,17 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use advanced_testcase;
-use mod_videotrack\local\forum_bridge;
+use mod_videolearningtool\local\forum_bridge;
 use moodle_exception;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * PHPUnit coverage for the optional Forum bridge.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -32,7 +32,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(forum_bridge::class)]
 final class forum_bridge_test extends advanced_testcase {
     /**
-     * Loads global VideoTrack helpers required by the bridge.
+     * Loads global Video Learning Tool helpers required by the bridge.
      */
     protected function setUp(): void {
         parent::setUp();
@@ -44,13 +44,13 @@ final class forum_bridge_test extends advanced_testcase {
      */
     public function test_disabled_integration_is_rejected(): void {
         $course = (object)['id' => 12];
-        $videotrack = (object)[
+        $videolearningtool = (object)[
             'forumpostingenabled' => 0,
             'linkedforumid' => 0,
         ];
 
         $this->expectException(moodle_exception::class);
-        forum_bridge::resolve_destination($videotrack, $course);
+        forum_bridge::resolve_destination($videolearningtool, $course);
     }
 
     /**
@@ -106,7 +106,7 @@ final class forum_bridge_test extends advanced_testcase {
         global $DB;
 
         $this->resetAfterTest();
-        set_config('strictsessionvalidation', 1, 'mod_videotrack');
+        set_config('strictsessionvalidation', 1, 'mod_videolearningtool');
         $generator = $this->getDataGenerator();
         $course = $generator->create_course();
         $user = $generator->create_user();
@@ -133,8 +133,8 @@ final class forum_bridge_test extends advanced_testcase {
         global $DB;
 
         $this->resetAfterTest();
-        set_config('heartbeatinterval', 30, 'mod_videotrack');
-        set_config('strictsessionvalidation', 1, 'mod_videotrack');
+        set_config('heartbeatinterval', 30, 'mod_videolearningtool');
+        set_config('strictsessionvalidation', 1, 'mod_videolearningtool');
         $generator = $this->getDataGenerator();
         $course = $generator->create_course();
         $user = $generator->create_user();
@@ -143,8 +143,8 @@ final class forum_bridge_test extends advanced_testcase {
         $forum = $generator->create_module('forum', ['course' => $course->id]);
         $context = \context_module::instance($forum->cmid);
         $sessionid = 'forum-forward-session';
-        $DB->insert_record('videotrack_seg', (object)[
-            'videotrackid' => 2005,
+        $DB->insert_record('videolearningtool_seg', (object)[
+            'videolearningtoolid' => 2005,
             'courseid' => $course->id,
             'cmid' => $forum->cmid,
             'userid' => $user->id,
@@ -207,8 +207,8 @@ final class forum_bridge_test extends advanced_testcase {
         $forum = $generator->create_module('forum', ['course' => $course->id]);
         $context = \context_module::instance($forum->cmid);
 
-        $this->assertTrue(has_capability('mod/videotrack:participate', $context, $user->id, false));
-        $this->assertTrue(has_capability('mod/videotrack:viewreport', $context, $user->id));
+        $this->assertTrue(has_capability('mod/videolearningtool:participate', $context, $user->id, false));
+        $this->assertTrue(has_capability('mod/videolearningtool:viewreport', $context, $user->id));
         $this->expectException(moodle_exception::class);
         forum_bridge::validate_timestamp_access((object)['id' => 2004], $context, $user->id, 15.0);
     }
@@ -226,7 +226,7 @@ final class forum_bridge_test extends advanced_testcase {
     /**
      * Inserts one server-validated watched segment fixture.
      *
-     * @param int $videotrackid VideoTrack activity id.
+     * @param int $videolearningtoolid Video Learning Tool activity id.
      * @param int $courseid Course id.
      * @param int $cmid Course-module id.
      * @param int $userid User id.
@@ -234,7 +234,7 @@ final class forum_bridge_test extends advanced_testcase {
      * @param float $end Segment end.
      */
     private function insert_validated_segment(
-        int $videotrackid,
+        int $videolearningtoolid,
         int $courseid,
         int $cmid,
         int $userid,
@@ -243,8 +243,8 @@ final class forum_bridge_test extends advanced_testcase {
     ): void {
         global $DB;
 
-        $DB->insert_record('videotrack_seg', (object)[
-            'videotrackid' => $videotrackid,
+        $DB->insert_record('videolearningtool_seg', (object)[
+            'videolearningtoolid' => $videolearningtoolid,
             'courseid' => $courseid,
             'cmid' => $cmid,
             'userid' => $userid,

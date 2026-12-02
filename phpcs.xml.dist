@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<ruleset name="VideoTrack Moodle Extra">
-    <description>Canonical PHPCS release gate for mod_videotrack.</description>
+<ruleset name="Video Learning Tool Moodle Extra">
+    <description>Canonical PHPCS release gate for mod_videolearningtool.</description>
 
     <arg name="extensions" value="php"/>
 

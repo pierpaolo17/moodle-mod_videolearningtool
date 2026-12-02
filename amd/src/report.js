@@ -14,16 +14,16 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * AMD module for the mod_videotrack report page.
+ * AMD module for the mod_videolearningtool report page.
  *
  * Handles accessible confirmation dialogs for POST actions on the report.
  *
- * @module     mod_videotrack/report
+ * @module     mod_videolearningtool/report
  * @copyright  2024 mod_videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 /* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-param-type, jsdoc/check-param-names, max-len, no-control-regex, promise/always-return, promise/no-nesting, promise/catch-or-return, no-throw-literal, promise/no-return-wrap, complexity */
-define(['core/log', 'mod_videotrack/core/confirm', 'mod_videotrack/core/debug'], function(Log, Confirm, Debug) {
+define(['core/log', 'mod_videolearningtool/core/confirm', 'mod_videolearningtool/core/debug'], function(Log, Confirm, Debug) {
     'use strict';
 
 
@@ -45,7 +45,7 @@ define(['core/log', 'mod_videotrack/core/confirm', 'mod_videotrack/core/debug'],
                 cancel: labels.cancel
             },
             logger: Log,
-            logPrefix: 'mod_videotrack/report'
+            logPrefix: 'mod_videolearningtool/report'
         });
     };
 
@@ -79,9 +79,9 @@ define(['core/log', 'mod_videotrack/core/confirm', 'mod_videotrack/core/debug'],
          */
         init: function(config) {
             config = config || {};
-            attachConfirm('.videotrack-reset-student-form',
+            attachConfirm('.videolearningtool-reset-student-form',
                 config.confirmreset, config.labels);
-            attachConfirm('.videotrack-recalculate-form',
+            attachConfirm('.videolearningtool-recalculate-form',
                 config.confirmrecalculate, config.labels);
             initialiseExportFormat();
             Debug.log('reportinitialised');

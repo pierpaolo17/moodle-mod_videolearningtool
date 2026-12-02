@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 use core\oauth2\api;
 use core\oauth2\issuer;
@@ -25,7 +25,7 @@ use core\oauth2\issuer;
  * Credentials remain in Moodle OAuth 2 services. Local configuration checks do
  * not refresh tokens, contact providers, or claim that remote playback works.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -68,7 +68,7 @@ final class provider_connection {
         global $CFG;
 
         $definition = self::definition($provider);
-        $issuerid = max(0, (int)get_config('mod_videotrack', $definition['setting']));
+        $issuerid = max(0, (int)get_config('mod_videolearningtool', $definition['setting']));
         $result = [
             'provider' => $provider,
             'issuerid' => $issuerid,

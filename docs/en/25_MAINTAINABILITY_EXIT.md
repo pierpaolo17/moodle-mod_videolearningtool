@@ -60,7 +60,7 @@ The maintainer now prioritises authenticated sources: OneDrive/SharePoint, Zoom 
 
 Candidate256 native validation remains pending. Expected inventories:442 repository/418 distributed files,170 distributed PHP plus1 repository helper,1141 named PHP callables (1134 distributed+7 repository-only),654 AMD callables and8 packs of1001 keys. Schema, AMD, AJAX/player/tracking and CI are unchanged. New11 PHPUnit methods need native execution; no App or remote-provider pass is claimed. Older candidate-pending sections below are historical checkpoints.
 
-Current tree: VideoTrack **1.7.256** (`2026111301`).
+Current tree: Video Learning Tool **1.7.256** (`2026111301`).
 
 ## Decision and accepted evidence
 

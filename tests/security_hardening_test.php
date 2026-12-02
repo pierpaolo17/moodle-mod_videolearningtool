@@ -14,20 +14,20 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
-use mod_videotrack\local\analytics;
-use mod_videotrack\local\course_analytics;
-use mod_videotrack\local\focus_policy;
-use mod_videotrack\local\instance_settings_policy;
-use mod_videotrack\local\report_access;
-use mod_videotrack\local\report_support;
+use mod_videolearningtool\local\analytics;
+use mod_videolearningtool\local\course_analytics;
+use mod_videolearningtool\local\focus_policy;
+use mod_videolearningtool\local\instance_settings_policy;
+use mod_videolearningtool\local\report_access;
+use mod_videolearningtool\local\report_support;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Regression coverage for the externally reviewed authorisation and privacy gaps.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -53,9 +53,9 @@ final class security_hardening_test extends \advanced_testcase {
     public function test_creation_policy_uses_defaults_and_clears_aliases(): void {
         $course = $this->getDataGenerator()->create_course();
         $this->restricted_teacher($course);
-        set_config('default_allowseekforward', 0, 'mod_videotrack');
-        set_config('default_loop', 1, 'mod_videotrack');
-        set_config('default_completionpercent', 75, 'mod_videotrack');
+        set_config('default_allowseekforward', 0, 'mod_videolearningtool');
+        set_config('default_loop', 1, 'mod_videolearningtool');
+        set_config('default_completionpercent', 75, 'mod_videolearningtool');
         $data = (object)[
             'course' => $course->id, 'durationseconds' => 120,
             'allowseekforward' => 1, 'loopenabled' => 0, 'completionpercent' => 1,
@@ -63,8 +63,8 @@ final class security_hardening_test extends \advanced_testcase {
             'reactionid' => [0], 'reactionlabel' => ['New'], 'reactionrequired' => [1],
         ];
         instance_settings_policy::enforce($data);
-        \videotrack_process_playbackspeeds_field($data);
-        \videotrack_process_html5controls_field($data);
+        \videolearningtool_process_playbackspeeds_field($data);
+        \videolearningtool_process_html5controls_field($data);
         $this->assertEquals(0, $data->allowseekforward);
         $this->assertEquals(1, $data->loopenabled);
         $this->assertEquals(75, $data->completionpercent);
@@ -79,13 +79,13 @@ final class security_hardening_test extends \advanced_testcase {
     public function test_update_rejects_forged_values_before_file_side_effects(): void {
         global $DB;
         $course = $this->getDataGenerator()->create_course();
-        $activity = $this->getDataGenerator()->create_module('videotrack', [
+        $activity = $this->getDataGenerator()->create_module('videolearningtool', [
             'course' => $course->id, 'videosource' => 'upload', 'captions' => 1,
             'durationseconds' => 120, 'completionpercent' => 75, 'allowseekforward' => 0,
         ]);
         $context = \context_module::instance($activity->cmid);
         $file = get_file_storage()->create_file_from_string([
-            'contextid' => $context->id, 'component' => 'mod_videotrack',
+            'contextid' => $context->id, 'component' => 'mod_videolearningtool',
             'filearea' => 'subtitles', 'itemid' => 0, 'filepath' => '/', 'filename' => 'test.vtt',
         ], "WEBVTT\n\n00:00.000 --> 00:01.000\nTest\n");
         $teacher = $this->restricted_teacher($course);
@@ -97,10 +97,12 @@ final class security_hardening_test extends \advanced_testcase {
         $othercourse = $this->getDataGenerator()->create_course();
         $roleid = $DB->get_field('role', 'id', ['shortname' => 'editingteacher'], MUST_EXIST);
         $this->getDataGenerator()->enrol_user($teacher->id, $othercourse->id, $roleid);
-        $this->assertTrue(has_capability('mod/videotrack:overrideplayersettings', \context_course::instance($othercourse->id)));
+        $this->assertTrue(
+            has_capability('mod/videolearningtool:overrideplayersettings', \context_course::instance($othercourse->id))
+        );
         $data->course = $othercourse->id;
-        $this->assertTrue(\videotrack_update_instance($data));
-        $stored = $DB->get_record('videotrack', ['id' => $activity->id], '*', MUST_EXIST);
+        $this->assertTrue(\videolearningtool_update_instance($data));
+        $stored = $DB->get_record('videolearningtool', ['id' => $activity->id], '*', MUST_EXIST);
         $this->assertSame((int)$course->id, (int)$stored->course);
         $this->assertSame(0, (int)$stored->allowseekforward);
         $this->assertSame(75, (int)$stored->completionpercent);
@@ -117,14 +119,14 @@ final class security_hardening_test extends \advanced_testcase {
         global $DB;
         $this->setAdminUser();
         $course = $this->getDataGenerator()->create_course();
-        $activity = $this->getDataGenerator()->create_module('videotrack', [
+        $activity = $this->getDataGenerator()->create_module('videolearningtool', [
             'course' => $course->id, 'durationseconds' => 120, 'completionpercent' => 75,
         ]);
         $data = $this->edit_data($activity);
         $data->completionpercent = 25;
         $data->allowseekforward = 0;
-        $this->assertTrue(\videotrack_update_instance($data));
-        $stored = $DB->get_record('videotrack', ['id' => $activity->id], '*', MUST_EXIST);
+        $this->assertTrue(\videolearningtool_update_instance($data));
+        $stored = $DB->get_record('videolearningtool', ['id' => $activity->id], '*', MUST_EXIST);
         $this->assertSame(25, (int)$stored->completionpercent);
         $this->assertSame(0, (int)$stored->allowseekforward);
     }
@@ -135,20 +137,20 @@ final class security_hardening_test extends \advanced_testcase {
     public function test_zero_duration_cannot_disable_a_locked_percentage(): void {
         global $DB;
         $course = $this->getDataGenerator()->create_course();
-        $activity = $this->getDataGenerator()->create_module('videotrack', [
+        $activity = $this->getDataGenerator()->create_module('videolearningtool', [
             'course' => $course->id, 'durationseconds' => 120, 'completionpercent' => 75,
         ]);
-        $before = $DB->get_record('videotrack', ['id' => $activity->id]);
+        $before = $DB->get_record('videolearningtool', ['id' => $activity->id]);
         $this->restricted_teacher($course);
         $data = $this->edit_data($activity);
         $data->durationseconds = 0;
         try {
-            \videotrack_update_instance($data);
+            \videolearningtool_update_instance($data);
             $this->fail('A locked completion rule must reject zero duration.');
         } catch (\moodle_exception $error) {
             $this->assertSame('error:lockedcompletionduration', $error->errorcode);
         }
-        $this->assertEquals($before, $DB->get_record('videotrack', ['id' => $activity->id]));
+        $this->assertEquals($before, $DB->get_record('videolearningtool', ['id' => $activity->id]));
     }
 
     /**
@@ -157,25 +159,25 @@ final class security_hardening_test extends \advanced_testcase {
     public function test_reordered_reactions_preserve_requirements_and_enablement(): void {
         global $DB;
         $course = $this->getDataGenerator()->create_course();
-        $activity = $this->getDataGenerator()->create_module('videotrack', [
+        $activity = $this->getDataGenerator()->create_module('videolearningtool', [
             'course' => $course->id, 'reactionsenabled' => 1,
         ]);
-        $reaction = $DB->get_record('videotrack_react', ['videotrackid' => $activity->id], '*', MUST_EXIST);
-        $DB->set_field('videotrack_react', 'requiredforcompletion', 1, ['id' => $reaction->id]);
+        $reaction = $DB->get_record('videolearningtool_react', ['videolearningtoolid' => $activity->id], '*', MUST_EXIST);
+        $DB->set_field('videolearningtool_react', 'requiredforcompletion', 1, ['id' => $reaction->id]);
         $this->restricted_teacher($course);
         $data = $this->edit_data($activity);
         $data->reactionid = [0, $reaction->id];
         $data->reactionlabel = ['Optional', $reaction->label];
         $data->reactionrequired = [1, 0];
         $data->reactionsenabled = 0;
-        $this->assertTrue(\videotrack_update_instance($data));
-        $this->assertSame(1, (int)$DB->get_field('videotrack', 'reactionsenabled', ['id' => $activity->id]));
-        $this->assertSame(1, (int)$DB->get_field('videotrack_react', 'requiredforcompletion', ['id' => $reaction->id]));
-        $this->assertSame(0, (int)$DB->get_field('videotrack_react', 'requiredforcompletion', [
-            'videotrackid' => $activity->id, 'label' => 'Optional',
+        $this->assertTrue(\videolearningtool_update_instance($data));
+        $this->assertSame(1, (int)$DB->get_field('videolearningtool', 'reactionsenabled', ['id' => $activity->id]));
+        $this->assertSame(1, (int)$DB->get_field('videolearningtool_react', 'requiredforcompletion', ['id' => $reaction->id]));
+        $this->assertSame(0, (int)$DB->get_field('videolearningtool_react', 'requiredforcompletion', [
+            'videolearningtoolid' => $activity->id, 'label' => 'Optional',
         ]));
-        $this->assertSame('emoji', $DB->get_field('videotrack_react', 'icontype', [
-            'videotrackid' => $activity->id, 'label' => 'Optional',
+        $this->assertSame('emoji', $DB->get_field('videolearningtool_react', 'icontype', [
+            'videolearningtoolid' => $activity->id, 'label' => 'Optional',
         ]));
     }
 
@@ -184,15 +186,15 @@ final class security_hardening_test extends \advanced_testcase {
      */
     public function test_removing_a_required_reaction_is_rejected(): void {
         $course = $this->getDataGenerator()->create_course();
-        $activity = $this->getDataGenerator()->create_module('videotrack', [
+        $activity = $this->getDataGenerator()->create_module('videolearningtool', [
             'course' => $course->id, 'reactionsenabled' => 1, 'requireallreactiontypes' => 1,
         ]);
         $this->restricted_teacher($course);
         $data = $this->edit_data($activity);
         $data->reactionlabel = [];
         $this->expectException(\moodle_exception::class);
-        $this->expectExceptionMessage(get_string('error:lockedcompletionreactions', 'mod_videotrack'));
-        \videotrack_update_instance($data);
+        $this->expectExceptionMessage(get_string('error:lockedcompletionreactions', 'mod_videolearningtool'));
+        \videolearningtool_update_instance($data);
     }
 
     /**
@@ -201,7 +203,7 @@ final class security_hardening_test extends \advanced_testcase {
     public function test_locked_acknowledgement_keeps_its_required_dependencies(): void {
         global $DB;
         $course = $this->getDataGenerator()->create_course();
-        $activity = $this->getDataGenerator()->create_module('videotrack', [
+        $activity = $this->getDataGenerator()->create_module('videolearningtool', [
             'course' => $course->id, 'acknowledgementenabled' => 1,
             'acknowledgementtext' => 'Required statement', 'acknowledgementtiming' => 1,
             'completionacknowledgement' => 1,
@@ -211,8 +213,8 @@ final class security_hardening_test extends \advanced_testcase {
         $data->acknowledgementenabled = 0;
         $data->acknowledgementtiming = 0;
         $data->completionacknowledgement = 0;
-        $this->assertTrue(\videotrack_update_instance($data));
-        $stored = $DB->get_record('videotrack', ['id' => $activity->id]);
+        $this->assertTrue(\videolearningtool_update_instance($data));
+        $stored = $DB->get_record('videolearningtool', ['id' => $activity->id]);
         $this->assertSame(1, (int)$stored->acknowledgementenabled);
         $this->assertSame(1, (int)$stored->completionacknowledgement);
         $this->assertSame(1, (int)$stored->acknowledgementtiming);
@@ -223,7 +225,7 @@ final class security_hardening_test extends \advanced_testcase {
      */
     public function test_locked_acknowledgement_rejects_an_empty_statement(): void {
         $course = $this->getDataGenerator()->create_course();
-        $activity = $this->getDataGenerator()->create_module('videotrack', [
+        $activity = $this->getDataGenerator()->create_module('videolearningtool', [
             'course' => $course->id, 'acknowledgementenabled' => 1,
             'acknowledgementtext' => 'Required statement', 'completionacknowledgement' => 1,
         ]);
@@ -232,7 +234,7 @@ final class security_hardening_test extends \advanced_testcase {
         foreach (['', '<p>&nbsp;</p>', '<span>　</span>'] as $text) {
             $data->acknowledgement_editor = ['text' => $text, 'format' => FORMAT_HTML];
             try {
-                \videotrack_update_instance($data);
+                \videolearningtool_update_instance($data);
                 $this->fail('A locked acknowledgement must contain visible text.');
             } catch (\moodle_exception $error) {
                 $this->assertSame('error:lockedcompletionack', $error->errorcode);
@@ -245,7 +247,7 @@ final class security_hardening_test extends \advanced_testcase {
      */
     public function test_aggregate_dashboard_cannot_request_exact_small_cohorts(): void {
         [$course, $activity, $viewer, $students] = $this->analytics_fixture();
-        set_config('analyticsminusers', 5, 'mod_videotrack');
+        set_config('analyticsminusers', 5, 'mod_videolearningtool');
         global $CFG;
         require_once($CFG->dirroot . '/group/lib.php');
         foreach ([1, 4, 5] as $size) {
@@ -272,7 +274,7 @@ final class security_hardening_test extends \advanced_testcase {
         [$course, $activity, $viewer] = $this->analytics_fixture();
         $context = \context_module::instance($activity->cmid);
         $roleid = $DB->get_field('role', 'id', ['shortname' => 'vtsecurityaggregate'], MUST_EXIST);
-        assign_capability('mod/videotrack:viewaggregatereport', CAP_PROHIBIT, $roleid, $context->id);
+        assign_capability('mod/videolearningtool:viewaggregatereport', CAP_PROHIBIT, $roleid, $context->id);
         $this->assertFalse(report_access::can_view_aggregate($context, $viewer->id));
         $this->assertSame([], course_analytics::get_course_rows($course, $viewer->id, 1));
     }
@@ -283,9 +285,14 @@ final class security_hardening_test extends \advanced_testcase {
     public function test_mixed_module_permissions_resolve_thresholds_independently(): void {
         global $DB;
         [$course, $first, $viewer] = $this->analytics_fixture();
-        $second = $this->getDataGenerator()->create_module('videotrack', ['course' => $course->id]);
+        $second = $this->getDataGenerator()->create_module('videolearningtool', ['course' => $course->id]);
         $roleid = $DB->get_field('role', 'id', ['shortname' => 'vtsecurityaggregate'], MUST_EXIST);
-        assign_capability('mod/videotrack:viewindividualreport', CAP_ALLOW, $roleid, \context_module::instance($first->cmid)->id);
+        assign_capability(
+            'mod/videolearningtool:viewindividualreport',
+            CAP_ALLOW,
+            $roleid,
+            \context_module::instance($first->cmid)->id
+        );
         $rows = course_analytics::get_course_rows($course, $viewer->id, 1);
         $this->assertSame(1, $rows[$first->id]->summary['minusers']);
         $this->assertSame(5, $rows[$second->id]->summary['minusers']);
@@ -299,13 +306,13 @@ final class security_hardening_test extends \advanced_testcase {
         global $DB;
         $course = $this->getDataGenerator()->create_course();
         $student = $this->getDataGenerator()->create_user();
-        $activity = $this->getDataGenerator()->create_module('videotrack', ['course' => $course->id, 'grade' => 100]);
-        $this->assertSame(GRADE_UPDATE_OK, \videotrack_set_user_grade($activity, $student->id, 80));
-        $this->assertSame(GRADE_UPDATE_OK, \videotrack_set_user_grade($activity, $student->id, null));
-        $item = $DB->get_record('grade_items', ['itemmodule' => 'videotrack', 'iteminstance' => $activity->id]);
+        $activity = $this->getDataGenerator()->create_module('videolearningtool', ['course' => $course->id, 'grade' => 100]);
+        $this->assertSame(GRADE_UPDATE_OK, \videolearningtool_set_user_grade($activity, $student->id, 80));
+        $this->assertSame(GRADE_UPDATE_OK, \videolearningtool_set_user_grade($activity, $student->id, null));
+        $item = $DB->get_record('grade_items', ['itemmodule' => 'videolearningtool', 'iteminstance' => $activity->id]);
         $this->assertNull($DB->get_field('grade_grades', 'rawgrade', ['itemid' => $item->id, 'userid' => $student->id]));
-        $this->assertNull(\videotrack_get_user_grade($activity, $student->id));
-        $this->assertSame(GRADE_UPDATE_OK, \videotrack_set_user_grade($activity, $student->id, 0));
+        $this->assertNull(\videolearningtool_get_user_grade($activity, $student->id));
+        $this->assertSame(GRADE_UPDATE_OK, \videolearningtool_set_user_grade($activity, $student->id, 0));
         $this->assertEquals(0, $DB->get_field('grade_grades', 'rawgrade', ['itemid' => $item->id, 'userid' => $student->id]));
     }
 
@@ -317,12 +324,15 @@ final class security_hardening_test extends \advanced_testcase {
         $course = $this->getDataGenerator()->create_course();
         $student = $this->getDataGenerator()->create_user();
         $scale = $this->getDataGenerator()->create_scale(['scale' => 'First,Second,Third']);
-        $activity = $this->getDataGenerator()->create_module('videotrack', ['course' => $course->id, 'grade' => -$scale->id]);
-        \videotrack_set_user_grade($activity, $student->id, 2);
-        \videotrack_set_user_grade($activity, $student->id, null);
-        $item = $DB->get_record('grade_items', ['itemmodule' => 'videotrack', 'iteminstance' => $activity->id]);
+        $activity = $this->getDataGenerator()->create_module(
+            'videolearningtool',
+            ['course' => $course->id, 'grade' => -$scale->id]
+        );
+        \videolearningtool_set_user_grade($activity, $student->id, 2);
+        \videolearningtool_set_user_grade($activity, $student->id, null);
+        $item = $DB->get_record('grade_items', ['itemmodule' => 'videolearningtool', 'iteminstance' => $activity->id]);
         $this->assertNull($DB->get_field('grade_grades', 'rawgrade', ['itemid' => $item->id, 'userid' => $student->id]));
-        $this->assertNull(\videotrack_get_user_grade($activity, $student->id));
+        $this->assertNull(\videolearningtool_get_user_grade($activity, $student->id));
     }
 
     /**
@@ -351,17 +361,17 @@ final class security_hardening_test extends \advanced_testcase {
     public function test_uninstall_removes_only_owned_groups_without_grades(): void {
         global $CFG, $DB;
         $course = $this->getDataGenerator()->create_course();
-        $this->getDataGenerator()->create_module('videotrack', ['course' => $course->id, 'grade' => 0]);
+        $this->getDataGenerator()->create_module('videolearningtool', ['course' => $course->id, 'grade' => 0]);
         $owned = focus_policy::exception_group($course->id);
         $other = $this->getDataGenerator()->create_group(['courseid' => $course->id, 'name' => $owned->name]);
         $DB->set_field('groups', 'name', 'Renamed accessibility group', ['id' => $owned->id]);
-        require_once($CFG->dirroot . '/mod/videotrack/db/uninstall.php');
-        \xmldb_videotrack_uninstall();
+        require_once($CFG->dirroot . '/mod/videolearningtool/db/uninstall.php');
+        \xmldb_videolearningtool_uninstall();
         $this->assertFalse($DB->record_exists('groups', ['id' => $owned->id]));
         $this->assertTrue($DB->record_exists('groups', ['id' => $other->id]));
-        \xmldb_videotrack_uninstall();
+        \xmldb_videolearningtool_uninstall();
         $this->assertTrue($DB->record_exists('groups', ['id' => $other->id]));
-        $view = file_get_contents($CFG->dirroot . '/mod/videotrack/view.php');
+        $view = file_get_contents($CFG->dirroot . '/mod/videolearningtool/view.php');
         $this->assertStringNotContainsString('focus_policy::ensure_exception_group', $view);
     }
 
@@ -372,10 +382,10 @@ final class security_hardening_test extends \advanced_testcase {
         global $CFG, $DB;
         $course = $this->getDataGenerator()->create_course();
         $this->restricted_teacher($course);
-        set_config('default_allowseekforward', 0, 'mod_videotrack');
-        set_config('default_completionpercent', 75, 'mod_videotrack');
+        set_config('default_allowseekforward', 0, 'mod_videolearningtool');
+        set_config('default_completionpercent', 75, 'mod_videolearningtool');
         require_once($CFG->dirroot . '/course/modlib.php');
-        $generator = $this->getDataGenerator()->get_plugin_generator('mod_videotrack');
+        $generator = $this->getDataGenerator()->get_plugin_generator('mod_videolearningtool');
         $prepare = new \ReflectionMethod(\testing_module_generator::class, 'prepare_moduleinfo_record');
         $record = $prepare->invoke($generator, (object)[
             'course' => $course->id, 'name' => 'Restricted creation', 'intro' => '', 'introformat' => FORMAT_HTML,
@@ -383,7 +393,7 @@ final class security_hardening_test extends \advanced_testcase {
             'durationseconds' => 120, 'allowseekforward' => 1, 'completionpercent' => 1,
         ], []);
         $created = add_moduleinfo($record, $course);
-        $stored = $DB->get_record('videotrack', ['id' => $created->instance], '*', MUST_EXIST);
+        $stored = $DB->get_record('videolearningtool', ['id' => $created->instance], '*', MUST_EXIST);
         $this->assertSame(0, (int)$stored->allowseekforward);
         $this->assertSame(75, (int)$stored->completionpercent);
     }
@@ -398,8 +408,8 @@ final class security_hardening_test extends \advanced_testcase {
         $group = $this->getDataGenerator()->create_group(['courseid' => $course->id]);
         groups_add_member($group->id, $students[0]->id);
         $now = time();
-        $DB->insert_record('videotrack_seg', (object)[
-            'videotrackid' => $activity->id, 'courseid' => $course->id, 'cmid' => $activity->cmid,
+        $DB->insert_record('videolearningtool_seg', (object)[
+            'videolearningtoolid' => $activity->id, 'courseid' => $course->id, 'cmid' => $activity->cmid,
             'userid' => $students[0]->id, 'videoid' => 'security-fixture', 'sessionid' => 'security',
             'requestid' => 'security-period', 'wallclockstart' => $now * 1000 - 10000,
             'wallclockend' => $now * 1000, 'videotimestart' => 0, 'videotimeend' => 10,
@@ -420,11 +430,11 @@ final class security_hardening_test extends \advanced_testcase {
     public function test_grade_repair_rolls_back_a_mid_batch_failure(): void {
         global $CFG, $DB;
         $this->preventResetByRollback();
-        require_once($CFG->dirroot . '/mod/videotrack/db/repairlib.php');
+        require_once($CFG->dirroot . '/mod/videolearningtool/db/repairlib.php');
         $course = $this->getDataGenerator()->create_course();
         $student = $this->getDataGenerator()->create_user();
-        $activity = $this->getDataGenerator()->create_module('videotrack', ['course' => $course->id, 'grade' => 100]);
-        $original = $DB->get_record('grade_items', ['itemmodule' => 'videotrack', 'iteminstance' => $activity->id]);
+        $activity = $this->getDataGenerator()->create_module('videolearningtool', ['course' => $course->id, 'grade' => 100]);
+        $original = $DB->get_record('grade_items', ['itemmodule' => 'videolearningtool', 'iteminstance' => $activity->id]);
         $gradeid = $DB->insert_record('grade_grades', (object)[
             'itemid' => $original->id, 'userid' => $student->id, 'rawgrade' => 80,
             'rawgrademax' => 100, 'rawgrademin' => 0, 'finalgrade' => 80,
@@ -462,7 +472,7 @@ final class security_hardening_test extends \advanced_testcase {
             }
         };
         try {
-            \videotrack_repair_preproduction_gradebook_rows();
+            \videolearningtool_repair_preproduction_gradebook_rows();
             $this->fail('The injected database failure must be propagated.');
         } catch (\coding_exception $error) {
             $this->assertStringContainsString('Injected grade-item write failure.', $error->getMessage());
@@ -487,8 +497,8 @@ final class security_hardening_test extends \advanced_testcase {
         $this->getDataGenerator()->enrol_user($teacher->id, $course->id, $roleid);
         $context = \context_course::instance($course->id);
         foreach (['overrideplayersettings', 'overridecompletionsettings'] as $name) {
-            assign_capability('mod/videotrack:' . $name, CAP_PROHIBIT, $roleid, $context->id);
-            $this->assertFalse(has_capability('mod/videotrack:' . $name, $context, $teacher->id));
+            assign_capability('mod/videolearningtool:' . $name, CAP_PROHIBIT, $roleid, $context->id);
+            $this->assertFalse(has_capability('mod/videolearningtool:' . $name, $context, $teacher->id));
         }
         $this->setUser($teacher);
         return $teacher;
@@ -502,11 +512,13 @@ final class security_hardening_test extends \advanced_testcase {
      */
     private function edit_data(\stdClass $activity): \stdClass {
         global $DB;
-        $data = $DB->get_record('videotrack', ['id' => $activity->id], '*', MUST_EXIST);
+        $data = $DB->get_record('videolearningtool', ['id' => $activity->id], '*', MUST_EXIST);
         $data->instance = $activity->id;
         $data->coursemodule = $activity->cmid;
         $data->reactionid = $data->reactionlabel = $data->reactionrequired = [];
-        foreach ($DB->get_records('videotrack_react', ['videotrackid' => $activity->id, 'isdeleted' => 0]) as $reaction) {
+        foreach (
+            $DB->get_records('videolearningtool_react', ['videolearningtoolid' => $activity->id, 'isdeleted' => 0]) as $reaction
+        ) {
             $data->reactionid[] = $reaction->id;
             $data->reactionlabel[] = $reaction->label;
             $data->reactionrequired[] = $reaction->requiredforcompletion;
@@ -522,16 +534,16 @@ final class security_hardening_test extends \advanced_testcase {
     private function analytics_fixture(): array {
         global $DB;
         $generator = $this->getDataGenerator();
-        set_config('analyticsminusers', 5, 'mod_videotrack');
+        set_config('analyticsminusers', 5, 'mod_videolearningtool');
         $course = $generator->create_course();
-        $activity = $generator->create_module('videotrack', ['course' => $course->id, 'bookmarksenabled' => 1]);
+        $activity = $generator->create_module('videolearningtool', ['course' => $course->id, 'bookmarksenabled' => 1]);
         $viewer = $generator->create_user();
         $roleid = create_role('Security aggregate viewer', 'vtsecurityaggregate', '');
         $caps = [
             'moodle/course:view',
-            'mod/videotrack:view',
-            'mod/videotrack:viewcoursereport',
-            'mod/videotrack:viewaggregatereport',
+            'mod/videolearningtool:view',
+            'mod/videolearningtool:viewcoursereport',
+            'mod/videolearningtool:viewaggregatereport',
         ];
         foreach ($caps as $cap) {
             assign_capability($cap, CAP_ALLOW, $roleid, \context_system::instance()->id);
@@ -544,15 +556,15 @@ final class security_hardening_test extends \advanced_testcase {
             $student = $generator->create_user();
             $generator->enrol_user($student->id, $course->id, $studentrole);
             $students[] = $student;
-            $DB->insert_record('videotrack_state', (object)[
-                'videotrackid' => $activity->id, 'courseid' => $course->id, 'cmid' => $activity->cmid,
+            $DB->insert_record('videolearningtool_state', (object)[
+                'videolearningtoolid' => $activity->id, 'courseid' => $course->id, 'cmid' => $activity->cmid,
                 'userid' => $student->id, 'videoid' => 'security-fixture', 'serverplaybacksessionid' => '', 'lastposition' => 48,
                 'durationseconds' => 120, 'uniquecoveredseconds' => 48, 'completionpercent' => 40,
                 'intervaljson' => '[[0,48]]', 'iscompleted' => 0, 'timecreated' => $now, 'timemodified' => $now,
             ]);
             foreach (['', 'note', 'bookmark'] as $type) {
-                $DB->insert_record('videotrack_reactev', (object)[
-                    'videotrackid' => $activity->id, 'courseid' => $course->id, 'cmid' => $activity->cmid,
+                $DB->insert_record('videolearningtool_reactev', (object)[
+                    'videolearningtoolid' => $activity->id, 'courseid' => $course->id, 'cmid' => $activity->cmid,
                     'userid' => $student->id, 'videoid' => 'security-fixture', 'sessionid' => 'security',
                     'reactionid' => 0, 'reactionkey' => '', 'reactionlabel' => '', 'reactiondesc' => '',
                     'notetype' => $type, 'notetext' => 'Test', 'videotime' => 10, 'playbackrate' => 1,

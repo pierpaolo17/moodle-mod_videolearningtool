@@ -4,16 +4,16 @@ La266 aggiunge un’[anteprima diagnostica privata](37_MICROSOFT_PRIVATE_PREVIEW
 CLI metadati e azione pagina originale conservano i propri contratti; player studente tracciato
 e validazione Microsoft reale con browser restano gate distinti.
 
-VideoTrack **1.7.270** (`2026112400`).
+Video Learning Tool **1.7.270** (`2026112400`).
 
 ## Procedura
 
-Configurare il servizio Microsoft OAuth esistente nel core e selezionarlo in VideoTrack.
+Configurare il servizio Microsoft OAuth esistente nel core e selezionarlo in Video Learning Tool.
 Il sito Moodle deve usare HTTPS. Lo stato locale personale deve risultare completo;
 non richiede un account di sistema condiviso. Usare il callback OAuth standard già
-registrato per Moodle, senza nuovo callback VideoTrack o nuova chiave applicativa.
+registrato per Moodle, senza nuovo callback Video Learning Tool o nuova chiave applicativa.
 
-Aprire **Amministrazione del sito → Plugin → Moduli attività → VideoTrack → Verifica
+Aprire **Amministrazione del sito → Plugin → Moduli attività → Video Learning Tool → Verifica
 connessione Microsoft**, poi **Collega il mio account Microsoft**. Il pulsante compare
 solo con configurazione personale locale completa. Invia un POST separato con sesskey:
 aprire la pagina non crea client e non avvia autenticazione.
@@ -58,7 +58,7 @@ i campi del protocollo: non viene dichiarata la rimozione dei log del server web
 
 Core conserva i propri token di sessione/refresh e può rinnovarli, ruotarli o invalidarli.
 Altri strumenti Moodle con lo stesso issuer/utente possono riutilizzare la connessione.
-VideoTrack non copia token e non autentica un diverso utente Moodle. Non aggiunge logout,
+Video Learning Tool non copia token e non autentica un diverso utente Moodle. Non aggiunge logout,
 disconnessione o modifiche alle impostazioni dell’issuer.
 
 ## Perimetro e verifiche

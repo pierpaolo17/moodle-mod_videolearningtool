@@ -1,7 +1,7 @@
 /**
- * Poster overlay helpers for shared Videotrack player UI.
+ * Poster overlay helpers for shared Video Learning Tool player UI.
  *
- * @module mod_videotrack/core/player/poster
+ * @module mod_videolearningtool/core/player/poster
  */
 define([], function() {
     'use strict';
@@ -17,7 +17,7 @@ define([], function() {
         if (e.detail && e.detail.playing && !state._posterRemoved) {
             state._posterRemoved = true;
             removePosterFn();
-            document.removeEventListener('videotrack:playstate', state._posterPlayListener);
+            document.removeEventListener('videolearningtool:playstate', state._posterPlayListener);
             state._posterPlayListener = null;
         }
     }

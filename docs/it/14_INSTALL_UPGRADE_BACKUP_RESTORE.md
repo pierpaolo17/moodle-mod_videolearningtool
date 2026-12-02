@@ -2,12 +2,12 @@
 
 ## Installazione pulita
 
-Installare l'unica directory `videotrack/` sotto `mod/` oppure usare l'installer plugin Moodle. Moodle legge
+Installare l'unica directory `videolearningtool/` sotto `mod/` oppure usare l'installer plugin Moodle. Moodle legge
 `db/install.xml`, capability, servizi, eventi e task pianificati, quindi registra la versione del plugin.
 
 Dopo l'installazione:
 
-1. dalla root Moodle eseguire `php mod/videotrack/cli/validate.php --json`;
+1. dalla root Moodle eseguire `php mod/videolearningtool/cli/validate.php --json`;
 2. confermare 7 tabelle, 151 campi, 22 indici espliciti, 22 foreign key/indici generati, 9 servizi AJAX,
    8 lingue e 48 sorgenti AMD;
 3. verificare impostazioni retention, privacy, prestazioni, player, focus ed export;
@@ -29,7 +29,7 @@ corso/course module è un failure di qualità dati da indagare, mai una riparazi
 `linkedforumid` e `reactionid` vengono controllati separatamente solo quando contengono un riferimento.
 
 La revisione correttiva `2026082901` mantiene il numero di release 1.7.119 e riesegue la riparazione gradebook sicura
-per la fase di upgrade. Un grade item VideoTrack canonico deve ora risolvere un'attività nello stesso corso e un solo
+per la fase di upgrade. Un grade item Video Learning Tool canonico deve ora risolvere un'attività nello stesso corso e un solo
 course module corrispondente. L'incremento della versione interna è necessario per i siti che hanno già installato
 la build originaria `2026082803`.
 
@@ -37,13 +37,13 @@ la build originaria `2026082803`.
 
 Senza dati utente il backup include configurazione attività, reazioni definite e file gestiti da Moodle. Con dati
 utente include inoltre segmenti conservabili, eventi reazione/nota/bookmark, integrità e prese visione. La tabella
-derivata `videotrack_state` non viene intenzionalmente salvata.
+derivata `videolearningtool_state` non viene intenzionalmente salvata.
 
 Tutte le definizioni di reazione, comprese quelle soft-deleted richiamate da eventi storici, entrano nel backup per
 rimappare coerentemente gli identificatori. I record utente precedenti al cutoff di retention sono esclusi.
 
-I consumatori runtime ottengono le definizioni attive tramite `videotrack_get_reactions()`. Il codice che richiede
-la collezione lifecycle completa può chiamare esplicitamente `videotrack_get_all_reactions()`; nessuno dei due
+I consumatori runtime ottengono le definizioni attive tramite `videolearningtool_get_reactions()`. Il codice che richiede
+la collezione lifecycle completa può chiamare esplicitamente `videolearningtool_get_all_reactions()`; nessuno dei due
 contratti espone un flag di comportamento include-deleted.
 
 L'hook della struttura di backup svolge intenzionalmente soltanto orchestrazione. Fasi mirate creano i nodi
@@ -61,8 +61,8 @@ di trasformare tacitamente l'evento in sentinella nota/bookmark.
 La riparazione gradebook avviene dopo il restore core dei voti per normalizzare item duplicati o obsoleti senza
 perdere valutazioni.
 
-Prima di inserire o aggiornare la configurazione dell'attività, `videotrack_whitelist_record()` conserva soltanto
-le colonne presenti nella tabella `videotrack` installata. I valori riservati al form non possono quindi entrare nei
+Prima di inserire o aggiornare la configurazione dell'attività, `videolearningtool_whitelist_record()` conserva soltanto
+le colonne presenti nella tabella `videolearningtool` installata. I valori riservati al form non possono quindi entrare nei
 record DML. I metadata delle colonne sono memorizzati per la richiesta corrente e l'helper non espone modalità di
 reset della cache.
 
@@ -75,15 +75,15 @@ La cancellazione Privacy usa operazioni proprie per contesto/utente.
 ## Disinstallazione del plugin
 
 La disinstallazione è distruttiva e richiede un backup verificato di database e file. Moodle esegue
-`db/uninstall.php` prima di eliminare course module VideoTrack, contesti modulo e registro `modules`. VideoTrack usa
+`db/uninstall.php` prima di eliminare course module Video Learning Tool, contesti modulo e registro `modules`. Video Learning Tool usa
 questo hook anticipato per eliminare tramite Grade API i grade item con contesto valido. I record già orfani o
 ambigui passano da un fallback DML strettamente circoscritto, che cancella prima le righe attive `grade_grades`, poi
 i `grade_items`, e marca per il ricalcolo i corsi ancora esistenti.
 
-Prima della disinstallazione eseguire `php mod/videotrack/cli/validate.php --strict`: `gradebook_integrity` deve
-risultare PASS. Su un sito sacrificabile per i test di ciclo di vita, creare almeno un'attività VideoTrack valutata e
+Prima della disinstallazione eseguire `php mod/videolearningtool/cli/validate.php --strict`: `gradebook_integrity` deve
+risultare PASS. Su un sito sacrificabile per i test di ciclo di vita, creare almeno un'attività Video Learning Tool valutata e
 un voto learner, disinstallare il plugin e verificare l'assenza residua di registro modulo, course module, tabelle
-VideoTrack, grade item, voti attivi e configurazione plugin. Una disinstallazione interrotta va riparata con una
+Video Learning Tool, grade item, voti attivi e configurazione plugin. Una disinstallazione interrotta va riparata con una
 procedura basata su backup; non reinstallare sopra un modulo rimosso parzialmente senza prima misurare i residui.
 
 ## Test richiesti per modifiche al ciclo di vita
@@ -98,13 +98,13 @@ procedura basata su backup; non reinstallare sopra un modulo rimosso parzialment
 
 ## Impostazioni di attenzione 1.7.238
 
-XMLDB `2026110601` aggiunge due campi interi NOT NULL con default `0` a `videotrack`. L’upgrade protetto aggiunge soltanto i campi mancanti e conserva i record. Zero seleziona la nuova policy proporzionale alla durata, senza congelare il precedente intervallo di sito. Il backup include entrambi i valori grezzi; il restore li normalizza e assegna default automatici ai vecchi backup. Una nuova prova candidata copre la duplicazione Moodle reale. Non vengono introdotti dati utente, indici o relazioni.
+XMLDB `2026110601` aggiunge due campi interi NOT NULL con default `0` a `videolearningtool`. L’upgrade protetto aggiunge soltanto i campi mancanti e conserva i record. Zero seleziona la nuova policy proporzionale alla durata, senza congelare il precedente intervallo di sito. Il backup include entrambi i valori grezzi; il restore li normalizza e assegna default automatici ai vecchi backup. Una nuova prova candidata copre la duplicazione Moodle reale. Non vengono introdotti dati utente, indici o relazioni.
 
 La regressione di duplicazione usa `core_courseformat\formatactions::cm()->duplicate()` quando esiste `cmactions::duplicate()`; Moodle 5.0/5.1 mantengono l’helper supportato `duplicate_module()`. Entrambi eseguono backup/restore reale con le stesse asserzioni sulle impostazioni; nessuna deprecazione viene soppressa.
 
 ## Autorizzazione reset del singolo studente nel report
 
-Il POST reset richiede accesso completo al report, `mod/videotrack:managereactions`, sesskey valido e studente
+Il POST reset richiede accesso completo al report, `mod/videolearningtool:managereactions`, sesskey valido e studente
 nello scope del lettore prima di cancellare. Corrisponde al gate già usato dal pulsante. Il solo permesso di
 lettura non autorizza il reset. Chiave capability e grant restano invariati; le definizioni delle reazioni
 seguono il distinto permesso Moodle di modifica attività. Report in lettura, voti, ownership, gruppi e altre
@@ -119,9 +119,9 @@ Vedere [il registro evidenze](28_USCITA_PRODUZIONE.md) per asserzioni esatte e g
 
 ## Reset corso standard Moodle
 
-La selezione del reset dati studente VideoTrack entra ora nel callback canonico `videotrack_reset_userdata()`,
-che delega all'implementazione `videotrack_reset_course_userdata()` conservata. L'opzione
-`reset_videotrack_userdata` resta disattivata per default. Cancella dati studente/valori voto nel corso scelto,
+La selezione del reset dati studente Video Learning Tool entra ora nel callback canonico `videolearningtool_reset_userdata()`,
+che delega all'implementazione `videolearningtool_reset_course_userdata()` conservata. L'opzione
+`reset_videolearningtool_userdata` resta disattivata per default. Cancella dati studente/valori voto nel corso scelto,
 conservando configurazione attività, reazioni e file condivisi. Moodle controlla separatamente il reset della
 completion nativa. La pagina core richiede `moodle/course:reset`; il permesso di gestione per il reset dal
 report appartiene a un altro percorso e non cambia. Vedere [le evidenze integrate](28_USCITA_PRODUZIONE.md).
@@ -141,7 +141,7 @@ corretta conferma questi percorsi. Vedere [storie esatte e limiti](28_USCITA_PRO
 ## Proprietà della completion nativa nell’uninstall completo
 
 L’hook uninstall pulisce la completion nativa dopo il gradebook e anche senza grade item, quando i course
-module VideoTrack esistono ancora. La cancellazione usa l’identificatore positivo del modulo registrato;
+module Video Learning Tool esistono ancora. La cancellazione usa l’identificatore positivo del modulo registrato;
 senza identità non agisce e non tocca altri moduli. La CI254 iniziale ha dimostrato il residuo di completion
 nell’uninstall core completo sui due rami. Il controllo fallito resta attivo; CI candidata/main corretta supera le tre storie su entrambi i job.
 L’accettazione server254 è bloccata da PHPCS sull’helper; la seconda correzione helper/CI richiede nuove prove.

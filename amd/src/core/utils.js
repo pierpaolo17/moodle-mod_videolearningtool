@@ -1,10 +1,10 @@
 /**
- * Shared utility helpers for mod_videotrack AMD player modules.
+ * Shared utility helpers for mod_videolearningtool AMD player modules.
  *
- * @module mod_videotrack/core/utils
+ * @module mod_videolearningtool/core/utils
  */
 /* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-param-type, jsdoc/check-param-names, max-len, no-control-regex, promise/always-return, promise/no-nesting, promise/catch-or-return, no-throw-literal, promise/no-return-wrap, complexity */
-define(['mod_videotrack/core/debug'], function(Debug) {
+define(['mod_videolearningtool/core/debug'], function(Debug) {
     'use strict';
 
     var MAX_TEXT_RESPONSE_BYTES = 1024 * 1024;
@@ -64,7 +64,7 @@ define(['mod_videotrack/core/debug'], function(Debug) {
     /**
      * Performs conservative WebVTT validation before the content is parsed into
      * DOM text nodes. WebVTT allows cue text markup, but active content is never
-     * needed by VideoTrack transcripts/chapters; reject obvious scriptable
+     * needed by Video Learning Tool transcripts/chapters; reject obvious scriptable
      * payloads early and keep the raw text for the existing parser.
      *
      * @param {string} text Raw WebVTT text.

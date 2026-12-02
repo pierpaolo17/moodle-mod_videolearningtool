@@ -16,7 +16,7 @@
 /**
  * Shared confirmation helpers for POST forms.
  *
- * @module     mod_videotrack/core/confirm
+ * @module     mod_videolearningtool/core/confirm
  * @copyright  2024 mod_videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -149,11 +149,11 @@ define([
      * @param {string} message Confirmation message.
      */
     var showInlineFallback = function(form, message, fallbackMessage) {
-        if (!form || form.querySelector('.videotrack-confirm-fallback')) {
+        if (!form || form.querySelector('.videolearningtool-confirm-fallback')) {
             return;
         }
         var notice = document.createElement('div');
-        notice.className = 'videotrack-confirm-fallback alert alert-warning mt-2';
+        notice.className = 'videolearningtool-confirm-fallback alert alert-warning mt-2';
         notice.setAttribute('role', 'alert');
         notice.setAttribute('aria-live', 'assertive');
         notice.setAttribute('tabindex', '-1');
@@ -180,12 +180,12 @@ define([
         var message = normaliseText(options.message || labels.message);
         var inlineFallbackMessage = normaliseText(labels.fallback);
         var submitted = false;
-        var describedById = 'videotrack-confirm-body-' + Math.floor(Date.now() + Math.random() * 1000000);
+        var describedById = 'videolearningtool-confirm-body-' + Math.floor(Date.now() + Math.random() * 1000000);
 
         return Promise.all([
             resolveString(options.titleString || {key: 'confirm', component: 'moodle'}, normaliseText(labels.confirm)),
             resolveString(options.okString || {key: 'ok', component: 'moodle'}, normaliseText(labels.ok)),
-            resolveString(options.fallbackString || {key: 'confirmfallback', component: 'mod_videotrack'}, normaliseText(labels.fallback))
+            resolveString(options.fallbackString || {key: 'confirmfallback', component: 'mod_videolearningtool'}, normaliseText(labels.fallback))
         ]).then(function(strings) {
             inlineFallbackMessage = strings[2] || inlineFallbackMessage;
             return ModalSaveCancel.create({
@@ -200,10 +200,10 @@ define([
                 }
                 root.on(ModalEvents.save, function(event) {
                     event.preventDefault();
-                    if (form.dataset.videotrackConfirmSubmitting === '1') {
+                    if (form.dataset.videolearningtoolConfirmSubmitting === '1') {
                         return;
                     }
-                    form.dataset.videotrackConfirmSubmitting = '1';
+                    form.dataset.videolearningtoolConfirmSubmitting = '1';
                     submitted = true;
                     modal.hide();
                     submitForm(form);
@@ -221,7 +221,7 @@ define([
         }).catch(function(error) {
             var logger = options.logger || Log;
             if (logger && typeof logger.debug === 'function') {
-                logger.debug((options.logPrefix || 'mod_videotrack/core/confirm') + ': modal fallback: ' + error);
+                logger.debug((options.logPrefix || 'mod_videolearningtool/core/confirm') + ': modal fallback: ' + error);
             }
             showInlineFallback(form, message, inlineFallbackMessage);
             restoreFocus(focusReturnElement);
@@ -238,13 +238,13 @@ define([
         attachToForms: function(selector, options) {
             options = options || {};
             Array.prototype.forEach.call(document.querySelectorAll(selector), function(form) {
-                if (!form || form.dataset.videotrackConfirmAttached === '1') {
+                if (!form || form.dataset.videolearningtoolConfirmAttached === '1') {
                     return;
                 }
 
-                form.dataset.videotrackConfirmAttached = '1';
+                form.dataset.videolearningtoolConfirmAttached = '1';
                 form.addEventListener('submit', function(event) {
-                    if (form.dataset.videotrackConfirmSubmitting === '1') {
+                    if (form.dataset.videolearningtoolConfirmSubmitting === '1') {
                         return;
                     }
                     var focusReturnElement = event.submitter || getFocusableElement();

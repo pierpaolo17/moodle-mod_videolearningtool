@@ -1,11 +1,11 @@
 /**
- * Accessible transient status messages for mod_videotrack players.
+ * Accessible transient status messages for mod_videolearningtool players.
  *
  * The player core keeps a small facade for compatibility; this module owns the
  * DOM creation, ARIA attributes and auto-dismiss timer so YouTube, HTML5 and
  * Vimeo use the same feedback behaviour.
  *
- * @module mod_videotrack/core/status
+ * @module mod_videolearningtool/core/status
  */
 /* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-param-type, jsdoc/check-param-names, max-len, no-control-regex, promise/always-return, promise/no-nesting, promise/catch-or-return, no-throw-literal, promise/no-return-wrap, complexity */
 define([], function() {
@@ -33,7 +33,7 @@ define([], function() {
 
     /**
      * Return timer state for a container without sharing timers across multiple
-     * VideoTrack instances rendered on the same page.
+     * Video Learning Tool instances rendered on the same page.
      *
      * @param {HTMLElement} container Status container.
      * @returns {Object} Mutable timer state.
@@ -105,18 +105,18 @@ define([], function() {
         if (!container) {
             return null;
         }
-        var selector = isError ? '.videotrack-status-live-assertive' : '.videotrack-status-live-polite';
+        var selector = isError ? '.videolearningtool-status-live-assertive' : '.videolearningtool-status-live-polite';
         var region = container.querySelector(selector);
         if (region) {
             return region;
         }
-        var oppositeSelector = isError ? '.videotrack-status-live-polite' : '.videotrack-status-live-assertive';
+        var oppositeSelector = isError ? '.videolearningtool-status-live-polite' : '.videolearningtool-status-live-assertive';
         Array.prototype.forEach.call(container.querySelectorAll(oppositeSelector), function(existing) {
             existing.parentNode.removeChild(existing);
         });
         region = document.createElement('div');
         region.className = 'sr-only visually-hidden ' +
-            (isError ? 'videotrack-status-live-assertive' : 'videotrack-status-live-polite');
+            (isError ? 'videolearningtool-status-live-assertive' : 'videolearningtool-status-live-polite');
         // The selected ARIA role already implies the expected politeness and atomicity.
         // Avoid duplicate aria-live/aria-atomic declarations, which can cause repeated
         // announcements in some screen reader/browser combinations.
@@ -139,14 +139,14 @@ define([], function() {
     /**
      * Find the safest container for a status message.
      *
-     * This fallback returns the first VideoTrack shell on the page. Callers that
+     * This fallback returns the first Video Learning Tool shell on the page. Callers that
      * need reliable targeting in multi-player pages must pass the container
      * explicitly to show(), announce() or clear().
      *
      * @returns {HTMLElement|null} Container element.
      */
     function getContainer() {
-        return document.querySelector('.videotrack-player-shell') || document.body || null;
+        return document.querySelector('.videolearningtool-player-shell') || document.body || null;
     }
 
     /**
@@ -227,7 +227,7 @@ define([], function() {
      */
     function clear(container) {
         var targets = container ? [container] : Array.prototype.slice.call(
-            document.querySelectorAll('.videotrack-player-shell')
+            document.querySelectorAll('.videolearningtool-player-shell')
         );
         targets.forEach(function(target) {
             var state = getState(target);
@@ -239,9 +239,9 @@ define([], function() {
                 window.clearTimeout(state.announceTimerId);
                 state.announceTimerId = null;
             }
-            remove(target.querySelector('.videotrack-status-message'));
-            var polite = target.querySelector('.videotrack-status-live-polite');
-            var assertive = target.querySelector('.videotrack-status-live-assertive');
+            remove(target.querySelector('.videolearningtool-status-message'));
+            var polite = target.querySelector('.videolearningtool-status-live-polite');
+            var assertive = target.querySelector('.videolearningtool-status-live-assertive');
             if (polite) {
                 polite.textContent = '';
             }
@@ -266,24 +266,24 @@ define([], function() {
             return;
         }
 
-        remove(container.querySelector('.videotrack-seek-policy-notice'));
+        remove(container.querySelector('.videolearningtool-seek-policy-notice'));
         announce(text, false, container);
 
         var notice = document.createElement('div');
-        notice.className = 'videotrack-seek-policy-notice videotrack-inline-notice alert alert-info mt-1';
+        notice.className = 'videolearningtool-seek-policy-notice videolearningtool-inline-notice alert alert-info mt-1';
         notice.setAttribute('role', 'status');
 
         var span = document.createElement('span');
-        span.id = 'videotrack-seek-policy-notice-text-' + Date.now().toString(36) + '-' +
+        span.id = 'videolearningtool-seek-policy-notice-text-' + Date.now().toString(36) + '-' +
             Math.floor(Math.random() * 1000000);
-        span.className = 'videotrack-inline-notice-content';
+        span.className = 'videolearningtool-inline-notice-content';
         span.textContent = text;
         notice.setAttribute('aria-describedby', span.id);
         notice.appendChild(span);
 
         var button = document.createElement('button');
         button.type = 'button';
-        button.className = 'btn-close videotrack-inline-notice-close ms-2';
+        button.className = 'btn-close videolearningtool-inline-notice-close ms-2';
         button.setAttribute('aria-label', normaliseDismissLabel(dismissLabel));
         button.addEventListener('click', function() {
             remove(notice);
@@ -301,7 +301,7 @@ define([], function() {
      * @param {string=} dismissLabel Accessible label for dismiss button.
      * @param {number=} timeoutMs Auto-dismiss timeout in milliseconds.
      * @param {HTMLElement=} container Preferred status container. Required for
-     * reliable targeting when more than one VideoTrack player is rendered.
+     * reliable targeting when more than one Video Learning Tool player is rendered.
      */
     function show(message, isError, dismissLabel, timeoutMs, container) {
         var text = normaliseMessage(message, !!isError);
@@ -317,21 +317,21 @@ define([], function() {
         announce(text, !!isError, container);
 
         var notice = document.createElement('div');
-        notice.className = 'videotrack-status-message videotrack-inline-notice alert ' +
+        notice.className = 'videolearningtool-status-message videolearningtool-inline-notice alert ' +
             (isError ? 'alert-danger' : 'alert-info') + ' mt-2';
         notice.setAttribute('role', isError ? 'alert' : 'status');
 
         var span = document.createElement('span');
-        span.id = 'videotrack-status-message-text-' + Date.now().toString(36) + '-' +
+        span.id = 'videolearningtool-status-message-text-' + Date.now().toString(36) + '-' +
             Math.floor(Math.random() * 1000000);
-        span.className = 'videotrack-inline-notice-content';
+        span.className = 'videolearningtool-inline-notice-content';
         span.textContent = text;
         notice.setAttribute('aria-describedby', span.id);
         notice.appendChild(span);
 
         var button = document.createElement('button');
         button.type = 'button';
-        button.className = 'btn-close videotrack-inline-notice-close ms-2';
+        button.className = 'btn-close videolearningtool-inline-notice-close ms-2';
         button.setAttribute('aria-label', normaliseDismissLabel(dismissLabel));
 
         // Moodle 5 uses Bootstrap 5. The btn-close class already renders its own

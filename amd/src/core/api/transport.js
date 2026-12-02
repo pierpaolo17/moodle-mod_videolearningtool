@@ -1,13 +1,13 @@
 /**
- * Transport helpers for the mod_videotrack AJAX hardening layer.
+ * Transport helpers for the mod_videolearningtool AJAX hardening layer.
  *
- * @module mod_videotrack/core/api/transport
+ * @module mod_videolearningtool/core/api/transport
  */
 /* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-param-type */
 /* eslint-disable promise/always-return, promise/catch-or-return */
 define([
     'core/ajax',
-    'mod_videotrack/core/api/error'
+    'mod_videolearningtool/core/api/error'
 ], function(Ajax, AjaxError) {
     'use strict';
 

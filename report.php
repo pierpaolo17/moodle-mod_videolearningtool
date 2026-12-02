@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * VideoTrack plugin file.
+ * Video Learning Tool plugin file.
  *
- * @package   mod_videotrack
+ * @package   mod_videolearningtool
  * @copyright 2026 videotrack contributors
  * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -59,40 +59,40 @@ $resetaction = optional_param('resetaction', '', PARAM_ALPHA);
 $useridfilter = optional_param('userid', 0, PARAM_INT);
 $reactionidfilter = optional_param('reactionid', 0, PARAM_INT);
 $notepage = max(0, optional_param('notepage', 0, PARAM_INT));
-$notecreatedfrom = videotrack_optional_iso_date_param('notecreatedfrom');
-$notecreatedto = videotrack_optional_iso_date_param('notecreatedto');
-$timefrom = \mod_videotrack\local\report_time_filter::optional_time_param('timefrom');
-$timeto = \mod_videotrack\local\report_time_filter::optional_time_param('timeto');
+$notecreatedfrom = videolearningtool_optional_iso_date_param('notecreatedfrom');
+$notecreatedto = videolearningtool_optional_iso_date_param('notecreatedto');
+$timefrom = \mod_videolearningtool\local\report_time_filter::optional_time_param('timefrom');
+$timeto = \mod_videolearningtool\local\report_time_filter::optional_time_param('timeto');
 if ($timefrom !== null && $timeto !== null && $timeto < $timefrom) {
     [$timefrom, $timeto] = [$timeto, $timefrom];
 }
-$notecreatedfromts = \mod_videotrack\local\report_time_filter::date_to_timestamp($notecreatedfrom);
-$notecreatedtots = \mod_videotrack\local\report_time_filter::end_date_to_timestamp($notecreatedto);
+$notecreatedfromts = \mod_videolearningtool\local\report_time_filter::date_to_timestamp($notecreatedfrom);
+$notecreatedtots = \mod_videolearningtool\local\report_time_filter::end_date_to_timestamp($notecreatedto);
 if ($notecreatedfromts && $notecreatedtots && $notecreatedtots < $notecreatedfromts) {
     [$notecreatedfromts, $notecreatedtots] = [$notecreatedtots, $notecreatedfromts];
 }
 
-$cm = get_coursemodule_from_id('videotrack', $id, 0, false, MUST_EXIST);
+$cm = get_coursemodule_from_id('videolearningtool', $id, 0, false, MUST_EXIST);
 $course = $DB->get_record('course', ['id' => $cm->course], '*', MUST_EXIST);
-$videotrack = $DB->get_record('videotrack', ['id' => $cm->instance], '*', MUST_EXIST);
-$csvincludenotes = !empty($videotrack->studentnotesenabled) && $csvincludenotes;
-$csvincludebookmarks = !empty($videotrack->bookmarksenabled) && $csvincludebookmarks;
+$videolearningtool = $DB->get_record('videolearningtool', ['id' => $cm->instance], '*', MUST_EXIST);
+$csvincludenotes = !empty($videolearningtool->studentnotesenabled) && $csvincludenotes;
+$csvincludebookmarks = !empty($videolearningtool->bookmarksenabled) && $csvincludebookmarks;
 require_login($course, true, $cm);
 $context = context_module::instance($cm->id);
-$canviewfullreport = \mod_videotrack\local\report_access::has_legacy_full_access($context);
-$canviewaggregatereport = \mod_videotrack\local\report_access::can_view_aggregate($context);
-$canviewindividualreport = \mod_videotrack\local\report_access::can_view_individual($context);
-$canexportaggregatereport = \mod_videotrack\local\report_access::can_export_aggregate($context);
-$canexportindividualreport = \mod_videotrack\local\report_access::can_export_individual($context);
-$canviewownreport = has_capability('mod/videotrack:viewownreport', $context);
-[$learnerwhere, $learnerparams] = \mod_videotrack\local\learner_scope::sql(
+$canviewfullreport = \mod_videolearningtool\local\report_access::has_legacy_full_access($context);
+$canviewaggregatereport = \mod_videolearningtool\local\report_access::can_view_aggregate($context);
+$canviewindividualreport = \mod_videolearningtool\local\report_access::can_view_individual($context);
+$canexportaggregatereport = \mod_videolearningtool\local\report_access::can_export_aggregate($context);
+$canexportindividualreport = \mod_videolearningtool\local\report_access::can_export_individual($context);
+$canviewownreport = has_capability('mod/videolearningtool:viewownreport', $context);
+[$learnerwhere, $learnerparams] = \mod_videolearningtool\local\learner_scope::sql(
     $context,
     $cm,
     $course,
     (int)$USER->id
 );
 
-$window = $window ?: (int)$videotrack->clusterwindow;
+$window = $window ?: (int)$videolearningtool->clusterwindow;
 $validwindows = [10, 15, 20, 30, 60];
 if (!in_array($window, $validwindows, true)) {
     $window = 30;
@@ -104,21 +104,21 @@ if ($mode === 'student' && !$canviewindividualreport && !$canviewownreport && $c
 }
 if ($action !== '' || $resetaction !== '' || $mode === 'recalculate') {
     // Mutating/report-maintenance actions retain the historical full-report gate.
-    require_capability('mod/videotrack:viewreport', $context);
+    require_capability('mod/videolearningtool:viewreport', $context);
 }
 if ($mode === 'analytics' || $mode === 'cumulative') {
     if (!$canviewaggregatereport) {
-        require_capability('mod/videotrack:viewaggregatereport', $context);
+        require_capability('mod/videolearningtool:viewaggregatereport', $context);
     }
 } else if ($mode === 'export') {
     if (!$canviewindividualreport) {
-        require_capability('mod/videotrack:viewindividualreport', $context);
+        require_capability('mod/videolearningtool:viewindividualreport', $context);
     }
     if (!$canexportindividualreport) {
-        require_capability('mod/videotrack:exportindividualreport', $context);
+        require_capability('mod/videolearningtool:exportindividualreport', $context);
     }
 } else if (!$canviewindividualreport) {
-    require_capability('mod/videotrack:viewownreport', $context);
+    require_capability('mod/videolearningtool:viewownreport', $context);
     // Users with only the own-report capability may see only their own student report.
     $mode = 'student';
     $useridfilter = (int)$USER->id;
@@ -128,18 +128,18 @@ if (
     && !$canviewindividualreport
     && !($mode === 'student' && $useridfilter === (int)$USER->id && $canviewownreport)
 ) {
-    require_capability('mod/videotrack:viewindividualreport', $context);
+    require_capability('mod/videolearningtool:viewindividualreport', $context);
 }
 $reportminusers = $canviewindividualreport
-    ? \mod_videotrack\local\analytics::EXACT_REPORT_MIN_USERS
-    : videotrack_get_config_int('analyticsminusers', 5, 2, 50);
+    ? \mod_videolearningtool\local\analytics::EXACT_REPORT_MIN_USERS
+    : videolearningtool_get_config_int('analyticsminusers', 5, 2, 50);
 $aggregation = in_array($aggregation, ['type', 'peak'], true) ? $aggregation : 'type';
 $sort = in_array($sort, ['time', 'reaction', 'clicks'], true) ? $sort : 'time';
 $csvformat = in_array($csvformat, ['detailed', 'summary', 'overall'], true) ? $csvformat : 'detailed';
 
 if (
     $useridfilter > 0
-    && !\mod_videotrack\local\learner_scope::user_is_visible(
+    && !\mod_videolearningtool\local\learner_scope::user_is_visible(
         $context,
         $cm,
         $course,
@@ -154,7 +154,7 @@ if ($mode === 'analytics') {
     require_once($CFG->libdir . '/grouplib.php');
 
     $coursecontext = context_course::instance($course->id);
-    $currentanalyticsinstance = clone $videotrack;
+    $currentanalyticsinstance = clone $videolearningtool;
     $currentanalyticsinstance->cmid = (int)$cm->id;
     $currentanalyticsinstance->groupmode = (int)$cm->groupmode;
     $currentanalyticsinstance->groupingid = (int)$cm->groupingid;
@@ -164,28 +164,28 @@ if ($mode === 'analytics') {
     $currentanalyticsinstance->contextid = (int)$context->id;
 
     if ($analyticsallcourses) {
-        $analyticsinstances = \mod_videotrack\local\analytics_scope::matching_accessible_instances(
-            $videotrack,
+        $analyticsinstances = \mod_videolearningtool\local\analytics_scope::matching_accessible_instances(
+            $videolearningtool,
             $cm,
             (int)$USER->id
         );
         if (!$analyticsinstances) {
-            $analyticsinstances = [(int)$videotrack->id => $currentanalyticsinstance];
+            $analyticsinstances = [(int)$videolearningtool->id => $currentanalyticsinstance];
         }
         $analyticsgroupid = 0;
     } else {
-        $analyticsinstances = [(int)$videotrack->id => $currentanalyticsinstance];
+        $analyticsinstances = [(int)$videolearningtool->id => $currentanalyticsinstance];
     }
 
-    $providerdataid = in_array((string)$videotrack->videosource, ['youtube', 'vimeo'], true)
-        ? trim((string)$videotrack->videoid)
+    $providerdataid = in_array((string)$videolearningtool->videosource, ['youtube', 'vimeo'], true)
+        ? trim((string)$videolearningtool->videoid)
         : '';
 
-    $groupoptions = [0 => get_string('report:analytics_allusers', 'mod_videotrack')];
+    $groupoptions = [0 => get_string('report:analytics_allusers', 'mod_videolearningtool')];
     if (!$analyticsallcourses) {
         $canaccessallgroups = has_capability('moodle/site:accessallgroups', $context);
         $activitygroupmode = groups_get_activity_groupmode($cm, $course);
-        $restricttoowngroups = \mod_videotrack\local\analytics::restrict_to_own_groups(
+        $restricttoowngroups = \mod_videolearningtool\local\analytics::restrict_to_own_groups(
             $activitygroupmode,
             $canaccessallgroups
         );
@@ -195,16 +195,16 @@ if ($mode === 'analytics') {
             $groupoptions[(int)$group->id] = format_string($group->name, true, ['context' => $coursecontext]);
         }
         if ($analyticsgroupid > 0 && !isset($groupoptions[$analyticsgroupid])) {
-            throw new invalid_parameter_exception(get_string('report:analytics_invalidgroup', 'mod_videotrack'));
+            throw new invalid_parameter_exception(get_string('report:analytics_invalidgroup', 'mod_videolearningtool'));
         }
     }
 
     foreach ($analyticsinstances as $scopeinstance) {
-        if (!$analyticsallcourses && (int)$scopeinstance->id === (int)$videotrack->id && $analyticsgroupid > 0) {
+        if (!$analyticsallcourses && (int)$scopeinstance->id === (int)$videolearningtool->id && $analyticsgroupid > 0) {
             $scopeinstance->analyticsgroupids = [$analyticsgroupid];
             continue;
         }
-        $scopeinstance->analyticsgroupids = \mod_videotrack\local\analytics_scope::accessible_group_ids(
+        $scopeinstance->analyticsgroupids = \mod_videolearningtool\local\analytics_scope::accessible_group_ids(
             $scopeinstance,
             (int)$USER->id
         );
@@ -218,7 +218,7 @@ if ($mode === 'analytics') {
         $scopecontext = context_module::instance((int)$scopeinstance->cmid, IGNORE_MISSING);
         if (
             !$scopecontext
-            || !\mod_videotrack\local\report_access::can_view_individual(
+            || !\mod_videolearningtool\local\report_access::can_view_individual(
                 $scopecontext,
                 (int)$USER->id
             )
@@ -226,36 +226,36 @@ if ($mode === 'analytics') {
             $canviewexactanalytics = false;
         }
     }
-    $analyticsbinsize = \mod_videotrack\local\analytics::normalise_bin_size($analyticsbinsize, $duration);
+    $analyticsbinsize = \mod_videolearningtool\local\analytics::normalise_bin_size($analyticsbinsize, $duration);
     // Exact aggregates are safe only when every included activity permits individual report access.
     $minusers = $canviewexactanalytics
-        ? \mod_videotrack\local\analytics::EXACT_REPORT_MIN_USERS
-        : videotrack_get_config_int('analyticsminusers', 5, 2, 50);
+        ? \mod_videolearningtool\local\analytics::EXACT_REPORT_MIN_USERS
+        : videolearningtool_get_config_int('analyticsminusers', 5, 2, 50);
 
-    [$analyticsscopewhere, $segmentparams] = \mod_videotrack\local\report_analytics_query::analytics_scope_condition(
+    [$analyticsscopewhere, $segmentparams] = \mod_videolearningtool\local\report_analytics_query::analytics_scope_condition(
         $analyticsinstances,
         'analyticssegment',
         (int)$USER->id
     );
-    [$statewhere, $stateparams] = \mod_videotrack\local\report_analytics_query::analytics_state_condition(
+    [$statewhere, $stateparams] = \mod_videolearningtool\local\report_analytics_query::analytics_state_condition(
         $analyticsscopewhere,
         $segmentparams,
         $providerdataid
     );
-    [$segmentwhere, $segmentparams] = \mod_videotrack\local\report_analytics_query::analytics_segment_condition(
+    [$segmentwhere, $segmentparams] = \mod_videolearningtool\local\report_analytics_query::analytics_segment_condition(
         $analyticsscopewhere,
         $segmentparams,
         $providerdataid
     );
     $segmentrs = $DB->get_recordset_select(
-        'videotrack_seg',
+        'videolearningtool_seg',
         $segmentwhere,
         $segmentparams,
         'userid ASC, id ASC',
         'id, userid, videotimestart, videotimeend'
     );
     try {
-        $rawanalytics = \mod_videotrack\local\analytics::build($segmentrs, $duration, $analyticsbinsize);
+        $rawanalytics = \mod_videolearningtool\local\analytics::build($segmentrs, $duration, $analyticsbinsize);
     } finally {
         $segmentrs->close();
     }
@@ -263,14 +263,14 @@ if ($mode === 'analytics') {
     // Aggregate states recover unique watched coverage when raw segments are incomplete.
     // Multiple states for the same Moodle user are merged across accessible courses.
     $staters = $DB->get_recordset_select(
-        'videotrack_state',
+        'videolearningtool_state',
         $statewhere,
         $stateparams,
         'userid ASC, id ASC',
         'id, userid, intervaljson'
     );
     try {
-        $stateanalytics = \mod_videotrack\local\analytics::build_from_states(
+        $stateanalytics = \mod_videolearningtool\local\analytics::build_from_states(
             $staters,
             $duration,
             $analyticsbinsize
@@ -278,12 +278,12 @@ if ($mode === 'analytics') {
     } finally {
         $staters->close();
     }
-    $analyticsstatefallback = \mod_videotrack\local\report_support::analytics_prefers_state_fallback(
+    $analyticsstatefallback = \mod_videolearningtool\local\report_support::analytics_prefers_state_fallback(
         $rawanalytics,
         $stateanalytics
     );
     $analytics = $analyticsstatefallback ? $stateanalytics : $rawanalytics;
-    $analytics = \mod_videotrack\local\analytics::apply_privacy_threshold($analytics, $minusers);
+    $analytics = \mod_videolearningtool\local\analytics::apply_privacy_threshold($analytics, $minusers);
 
     $reactionclusters = [];
     $reactionclusterstruncated = false;
@@ -299,23 +299,23 @@ if ($mode === 'analytics') {
     )) > 0;
     $showreactionanalytics = $reactionanalyticsenabled && $analyticsshowreactions;
     if ($reactionanalyticsenabled) {
-        [$reactionwhere, $reactionparams] = \mod_videotrack\local\report_analytics_query::analytics_scope_condition(
+        [$reactionwhere, $reactionparams] = \mod_videolearningtool\local\report_analytics_query::analytics_scope_condition(
             $analyticsinstances,
             'analyticsreaction',
             (int)$USER->id
         );
-        [$reactionwhere, $reactionparams] = \mod_videotrack\local\report_analytics_query::analytics_reaction_condition(
+        [$reactionwhere, $reactionparams] = \mod_videolearningtool\local\report_analytics_query::analytics_reaction_condition(
             $reactionwhere,
             $reactionparams,
             $providerdataid
         );
         $reactionsummaryrecord = $DB->get_record_sql(
             "SELECT COUNT(id) AS eventcount, COUNT(DISTINCT userid) AS studentcount
-               FROM {videotrack_reactev}
+               FROM {videolearningtool_reactev}
               WHERE {$reactionwhere}",
             $reactionparams
         );
-        $reactionsummary = \mod_videotrack\local\analytics::reaction_summary(
+        $reactionsummary = \mod_videolearningtool\local\analytics::reaction_summary(
             (int)($reactionsummaryrecord->eventcount ?? 0),
             (int)($reactionsummaryrecord->studentcount ?? 0),
             $minusers
@@ -323,16 +323,16 @@ if ($mode === 'analytics') {
 
         if ($analyticsshowreactions) {
             $reactionrs = $DB->get_recordset_select(
-                'videotrack_reactev',
+                'videolearningtool_reactev',
                 $reactionwhere,
                 $reactionparams,
                 'videotime ASC, id ASC',
-                'id, videotrackid, userid, reactionid, reactionkey, reactionlabel, videotime'
+                'id, videolearningtoolid, userid, reactionid, reactionkey, reactionlabel, videotime'
             );
             try {
-                $reactionresult = \mod_videotrack\local\analytics::cluster_reactions(
+                $reactionresult = \mod_videolearningtool\local\analytics::cluster_reactions(
                     $reactionrs,
-                    max(1, (int)$videotrack->clusterwindow),
+                    max(1, (int)$videolearningtool->clusterwindow),
                     $minusers
                 );
                 $reactionclusters = $reactionresult['clusters'];
@@ -355,54 +355,54 @@ if ($mode === 'analytics') {
     );
     $bookmarkanalyticsenabled = !empty($bookmarkinstances);
     if ($bookmarkanalyticsenabled) {
-        [$bookmarkwhere, $bookmarkparams] = \mod_videotrack\local\report_analytics_query::analytics_scope_condition(
+        [$bookmarkwhere, $bookmarkparams] = \mod_videolearningtool\local\report_analytics_query::analytics_scope_condition(
             $bookmarkinstances,
             'analyticsbookmark',
             (int)$USER->id
         );
-        [$bookmarkwhere, $bookmarkparams] = \mod_videotrack\local\report_analytics_query::analytics_bookmark_condition(
+        [$bookmarkwhere, $bookmarkparams] = \mod_videolearningtool\local\report_analytics_query::analytics_bookmark_condition(
             $bookmarkwhere,
             $bookmarkparams,
             $providerdataid
         );
         $bookmarksummaryrecord = $DB->get_record_sql(
             "SELECT COUNT(id) AS eventcount, COUNT(DISTINCT userid) AS studentcount
-               FROM {videotrack_reactev}
+               FROM {videolearningtool_reactev}
               WHERE {$bookmarkwhere}",
             $bookmarkparams
         );
-        $bookmarksummary = \mod_videotrack\local\analytics::count_summary(
+        $bookmarksummary = \mod_videolearningtool\local\analytics::count_summary(
             (int)($bookmarksummaryrecord->eventcount ?? 0),
             (int)($bookmarksummaryrecord->studentcount ?? 0),
             $minusers
         );
     }
 
-    $acknowledgementsummary = \mod_videotrack\local\acknowledgement::analytics_summary([], $minusers);
+    $acknowledgementsummary = \mod_videolearningtool\local\acknowledgement::analytics_summary([], $minusers);
     $acknowledgementinstances = array_filter(
         $analyticsinstances,
         static fn(stdClass $scopeinstance): bool =>
-            \mod_videotrack\local\acknowledgement::is_enabled($scopeinstance)
+            \mod_videolearningtool\local\acknowledgement::is_enabled($scopeinstance)
     );
     $acknowledgementanalyticsenabled = !empty($acknowledgementinstances);
     [$acknowledgementanytimecount, $acknowledgementvideoendcount] =
-        \mod_videotrack\local\report_support::analytics_acknowledgement_timing_counts($acknowledgementinstances);
+        \mod_videolearningtool\local\report_support::analytics_acknowledgement_timing_counts($acknowledgementinstances);
     if ($acknowledgementanalyticsenabled) {
         [$acknowledgementwhere, $acknowledgementparams] =
-            \mod_videotrack\local\report_analytics_query::acknowledgement_scope_condition(
+            \mod_videolearningtool\local\report_analytics_query::acknowledgement_scope_condition(
                 $acknowledgementinstances,
                 'analyticsacknowledgement',
                 (int)$USER->id
             );
         $acknowledgementrs = $DB->get_recordset_select(
-            'videotrack_acknowledge',
+            'videolearningtool_acknowledge',
             $acknowledgementwhere,
             $acknowledgementparams,
             'id ASC',
-            'id, videotrackid, userid, viewedseconds, viewedpercent, timeconfirmed'
+            'id, videolearningtoolid, userid, viewedseconds, viewedpercent, timeconfirmed'
         );
         try {
-            $acknowledgementsummary = \mod_videotrack\local\acknowledgement::analytics_summary(
+            $acknowledgementsummary = \mod_videolearningtool\local\acknowledgement::analytics_summary(
                 $acknowledgementrs,
                 $minusers
             );
@@ -415,7 +415,7 @@ if ($mode === 'analytics') {
     $acknowledgementsummary['anytimeactivitycount'] = $acknowledgementanytimecount;
     $acknowledgementsummary['videoendactivitycount'] = $acknowledgementvideoendcount;
 
-    $integritysummary = \mod_videotrack\local\integrity::summarise([], $minusers);
+    $integritysummary = \mod_videolearningtool\local\integrity::summarise([], $minusers);
     $integrityinstances = array_filter(
         $analyticsinstances,
         static fn(stdClass $scopeinstance): bool => !empty($scopeinstance->integrityindicatorsenabled)
@@ -429,24 +429,24 @@ if ($mode === 'analytics') {
     );
     $integrityfocuscontrolsenabled = !empty($integrityfocusinstances);
     if ($integrityanalyticsenabled) {
-        [$integritywhere, $integrityparams] = \mod_videotrack\local\report_analytics_query::analytics_scope_condition(
+        [$integritywhere, $integrityparams] = \mod_videolearningtool\local\report_analytics_query::analytics_scope_condition(
             $integrityinstances,
             'analyticsintegrity',
             (int)$USER->id
         );
-        [$integritywhere, $integrityparams] = \mod_videotrack\local\report_analytics_query::analytics_integrity_condition(
+        [$integritywhere, $integrityparams] = \mod_videolearningtool\local\report_analytics_query::analytics_integrity_condition(
             $integritywhere,
             $integrityparams,
             $providerdataid
         );
         $integrityrows = $DB->get_records_sql(
             "SELECT eventtype, COUNT(id) AS eventcount, COUNT(DISTINCT userid) AS studentcount
-               FROM {videotrack_integrity}
+               FROM {videolearningtool_integrity}
               WHERE {$integritywhere}
            GROUP BY eventtype",
             $integrityparams
         );
-        $integritysummary = \mod_videotrack\local\integrity::summarise($integrityrows, $minusers);
+        $integritysummary = \mod_videolearningtool\local\integrity::summarise($integrityrows, $minusers);
     }
 
     $reactionbybin = [];
@@ -485,14 +485,14 @@ if ($mode === 'analytics') {
         || !empty($reactionsummary['hasdata'])
         || $bookmarkanalyticsenabled
         || $integrityanalyticsenabled;
-    $analyticsformats = \mod_videotrack\local\analytics_table_export::enabled_formats();
+    $analyticsformats = \mod_videolearningtool\local\analytics_table_export::enabled_formats();
 
     if ($analyticsformat !== '') {
         if (!data_submitted()) {
             throw new moodle_exception('invalidrequest', 'error');
         }
         if (!$canexportaggregatereport) {
-            require_capability('mod/videotrack:exportaggregatereport', $context);
+            require_capability('mod/videolearningtool:exportaggregatereport', $context);
         }
         require_sesskey();
         $viewingexportavailable = $duration > 0
@@ -502,18 +502,18 @@ if ($mode === 'analytics') {
             !in_array($analyticsformat, $analyticsformats, true)
             || (!$viewingexportavailable && !$summaryexportavailable)
         ) {
-            throw new moodle_exception('report:analytics_export_unavailable', 'mod_videotrack');
+            throw new moodle_exception('report:analytics_export_unavailable', 'mod_videolearningtool');
         }
         $exportcolumns = $eventsummaryexportenabled
-            ? \mod_videotrack\local\analytics_table_export::export_columns_with_event_summaries(
+            ? \mod_videolearningtool\local\analytics_table_export::export_columns_with_event_summaries(
                 $showreactionanalytics,
                 $acknowledgementanalyticsenabled
             )
-            : \mod_videotrack\local\analytics_table_export::export_columns(
+            : \mod_videolearningtool\local\analytics_table_export::export_columns(
                 $showreactionanalytics,
                 $acknowledgementanalyticsenabled
             );
-        $exportrows = \mod_videotrack\local\analytics_table_export::export_rows(
+        $exportrows = \mod_videolearningtool\local\analytics_table_export::export_rows(
             $viewingexportavailable ? $analytics['bins'] : [],
             $duration,
             $repeatmetricsavailable,
@@ -524,16 +524,16 @@ if ($mode === 'analytics') {
             $bookmarkanalyticsenabled ? $bookmarksummary : null,
             $integrityanalyticsenabled ? $integritysummary : null
         );
-        \mod_videotrack\event\report_exported::create([
+        \mod_videolearningtool\event\report_exported::create([
             'context' => $context,
-            'objectid' => (int)$videotrack->id,
+            'objectid' => (int)$videolearningtool->id,
             'other' => [
                 'exporttype' => 'analytics_' . $analyticsformat,
                 'fieldcount' => count($exportcolumns),
             ],
         ])->trigger();
-        $filename = clean_filename('videotrack-analytics-' . format_string(
-            $videotrack->name,
+        $filename = clean_filename('videolearningtool-analytics-' . format_string(
+            $videolearningtool->name,
             true,
             ['context' => $context]
         ));
@@ -546,7 +546,7 @@ if ($mode === 'analytics') {
         static fn(stdClass $scopeinstance): int => (int)$scopeinstance->course,
         $analyticsinstances
     )));
-    $PAGE->set_url('/mod/videotrack/report.php', [
+    $PAGE->set_url('/mod/videolearningtool/report.php', [
         'id' => $cm->id,
         'mode' => 'analytics',
         'analyticsbinsize' => $analyticsbinsize,
@@ -555,42 +555,42 @@ if ($mode === 'analytics') {
         'analyticsallcourses' => $analyticsallcourses,
     ]);
     $PAGE->set_context($context);
-    $PAGE->set_title(format_string($videotrack->name, true, ['context' => $context]));
+    $PAGE->set_title(format_string($videolearningtool->name, true, ['context' => $context]));
     $PAGE->set_heading(format_string($course->fullname, true, ['context' => $coursecontext]));
 
     echo $OUTPUT->header();
-    echo $OUTPUT->heading(get_string('reportteacher', 'mod_videotrack'));
-    echo $OUTPUT->tabtree(\mod_videotrack\local\report_support::tabs(
+    echo $OUTPUT->heading(get_string('reportteacher', 'mod_videolearningtool'));
+    echo $OUTPUT->tabtree(\mod_videolearningtool\local\report_support::tabs(
         $cm->id,
         $canviewindividualreport || $canviewownreport,
         $canviewaggregatereport,
         $canviewindividualreport && $canexportindividualreport,
         $canviewfullreport
     ), $mode);
-    echo $OUTPUT->heading(get_string('report:analytics_heading', 'mod_videotrack'), 3);
+    echo $OUTPUT->heading(get_string('report:analytics_heading', 'mod_videolearningtool'), 3);
 
     $filterform = html_writer::start_tag('form', [
         'method' => 'get',
-        'action' => (new moodle_url('/mod/videotrack/report.php'))->out(false),
-        'class' => 'videotrack-analytics-filters mb-3',
+        'action' => (new moodle_url('/mod/videolearningtool/report.php'))->out(false),
+        'class' => 'videolearningtool-analytics-filters mb-3',
     ]);
     $filterform .= html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'id', 'value' => $cm->id]);
     $filterform .= html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'mode', 'value' => 'analytics']);
     $filterform .= html_writer::start_div('form-group mr-3 mb-2');
     $filterform .= html_writer::label(
-        get_string('report:analytics_binsize', 'mod_videotrack'),
+        get_string('report:analytics_binsize', 'mod_videolearningtool'),
         'id_analyticsbinsize',
         false,
         ['class' => 'd-block']
     );
     $binsizeoptions = [];
-    foreach (\mod_videotrack\local\analytics::BIN_SIZES as $option) {
-        $binsizeoptions[$option] = get_string('report:analytics_binsize_option', 'mod_videotrack', $option);
+    foreach (\mod_videolearningtool\local\analytics::BIN_SIZES as $option) {
+        $binsizeoptions[$option] = get_string('report:analytics_binsize_option', 'mod_videolearningtool', $option);
     }
     if (!isset($binsizeoptions[$analyticsbinsize])) {
         $binsizeoptions[$analyticsbinsize] = get_string(
             'report:analytics_binsize_auto',
-            'mod_videotrack',
+            'mod_videolearningtool',
             $analyticsbinsize
         );
         ksort($binsizeoptions);
@@ -624,14 +624,14 @@ if ($mode === 'analytics') {
     $filterform .= html_writer::start_div('form-check');
     $filterform .= html_writer::empty_tag('input', $allcoursesattributes);
     $filterform .= html_writer::label(
-        get_string('report:analytics_allcourses', 'mod_videotrack'),
+        get_string('report:analytics_allcourses', 'mod_videolearningtool'),
         'id_analyticsallcourses',
         false,
         ['class' => 'form-check-label']
     );
     $filterform .= html_writer::end_div();
     $filterform .= html_writer::div(
-        get_string('report:analytics_allcourses_help', 'mod_videotrack'),
+        get_string('report:analytics_allcourses_help', 'mod_videolearningtool'),
         'form-text text-muted small',
         ['id' => 'id_analyticsallcourses_help']
     );
@@ -640,7 +640,7 @@ if ($mode === 'analytics') {
     if (!$analyticsallcourses && count($groupoptions) > 1) {
         $filterform .= html_writer::start_div('form-group mr-3 mb-2');
         $filterform .= html_writer::label(
-            get_string('report:analytics_group', 'mod_videotrack'),
+            get_string('report:analytics_group', 'mod_videolearningtool'),
             'id_analyticsgroupid',
             false,
             ['class' => 'd-block']
@@ -674,14 +674,14 @@ if ($mode === 'analytics') {
         }
         $filterform .= html_writer::empty_tag('input', $reactioncheckboxattributes);
         $filterform .= html_writer::label(
-            get_string('report:analytics_showreactions', 'mod_videotrack'),
+            get_string('report:analytics_showreactions', 'mod_videolearningtool'),
             'id_analyticsshowreactions',
             false,
             ['class' => 'form-check-label']
         );
         $filterform .= html_writer::end_div();
     }
-    $filterform .= html_writer::tag('button', get_string('report:analytics_apply', 'mod_videotrack'), [
+    $filterform .= html_writer::tag('button', get_string('report:analytics_apply', 'mod_videolearningtool'), [
         'type' => 'submit',
         'class' => 'btn btn-primary mb-2 align-self-end',
     ]);
@@ -690,19 +690,19 @@ if ($mode === 'analytics') {
 
     if ($analyticsallcourses) {
         $scopemessage = $analyticsactivitycount > 1
-            ? get_string('report:analytics_allcourses_scope', 'mod_videotrack', [
+            ? get_string('report:analytics_allcourses_scope', 'mod_videolearningtool', [
                 'activities' => $analyticsactivitycount,
                 'courses' => $analyticscoursecount,
             ])
-            : get_string('report:analytics_allcourses_single', 'mod_videotrack');
+            : get_string('report:analytics_allcourses_single', 'mod_videolearningtool');
         echo html_writer::div($scopemessage, 'alert alert-info small');
         echo html_writer::div(
-            get_string('report:analytics_allcourses_groups', 'mod_videotrack'),
+            get_string('report:analytics_allcourses_groups', 'mod_videolearningtool'),
             'alert alert-light small'
         );
     }
 
-    echo \mod_videotrack\local\report_view::analytics_methodology(
+    echo \mod_videolearningtool\local\report_view::analytics_methodology(
         $minusers,
         $hasmaskedbins || $hasmaskedrepeats,
         $bookmarkanalyticsenabled,
@@ -711,7 +711,7 @@ if ($mode === 'analytics') {
     );
     if ($analyticsstatefallback) {
         echo $OUTPUT->notification(
-            get_string('report:analytics_statefallback', 'mod_videotrack'),
+            get_string('report:analytics_statefallback', 'mod_videolearningtool'),
             'info'
         );
     }
@@ -719,19 +719,19 @@ if ($mode === 'analytics') {
         echo $OUTPUT->notification(
             get_string(
                 'report:analytics_reactionlimit',
-                'mod_videotrack',
-                \mod_videotrack\local\analytics::MAX_REACTION_CLUSTERS
+                'mod_videolearningtool',
+                \mod_videolearningtool\local\analytics::MAX_REACTION_CLUSTERS
             ),
             'warning'
         );
     }
 
-    echo \mod_videotrack\local\report_summary_view::reaction_summary($reactionsummary);
+    echo \mod_videolearningtool\local\report_summary_view::reaction_summary($reactionsummary);
     if ($bookmarkanalyticsenabled) {
-        echo \mod_videotrack\local\report_summary_view::bookmark_summary($bookmarksummary, $minusers);
+        echo \mod_videolearningtool\local\report_summary_view::bookmark_summary($bookmarksummary, $minusers);
     }
     if ($acknowledgementanalyticsenabled) {
-        echo \mod_videotrack\local\report_summary_view::acknowledgement_summary(
+        echo \mod_videolearningtool\local\report_summary_view::acknowledgement_summary(
             $acknowledgementsummary,
             $minusers,
             count($acknowledgementinstances),
@@ -740,15 +740,15 @@ if ($mode === 'analytics') {
         );
     }
     if ($integrityanalyticsenabled) {
-        echo \mod_videotrack\local\report_integrity_view::integrity_summary(
+        echo \mod_videolearningtool\local\report_integrity_view::integrity_summary(
             $integritysummary,
             $minusers,
             count($integrityinstances)
         );
     } else if ($integrityfocuscontrolsenabled) {
-        echo \mod_videotrack\local\report_integrity_view::integrity_controls_without_recording_summary();
+        echo \mod_videolearningtool\local\report_integrity_view::integrity_controls_without_recording_summary();
     } else {
-        echo \mod_videotrack\local\report_integrity_view::integrity_disabled_summary();
+        echo \mod_videolearningtool\local\report_integrity_view::integrity_disabled_summary();
     }
     if (
         $analyticsshowreactions
@@ -757,7 +757,7 @@ if ($mode === 'analytics') {
         && !$reactionclusters
     ) {
         echo $OUTPUT->notification(
-            get_string('report:analytics_reactionclusters_none', 'mod_videotrack'),
+            get_string('report:analytics_reactionclusters_none', 'mod_videolearningtool'),
             'info'
         );
     }
@@ -777,11 +777,11 @@ if ($mode === 'analytics') {
             || ($duration > 0 && (int)$analytics['viewers'] > 0 && !$viewingprivacysuppressed)
         )
     ) {
-        echo \mod_videotrack\local\report_view::analytics_download($analyticsformats, $downloadparams);
+        echo \mod_videolearningtool\local\report_view::analytics_download($analyticsformats, $downloadparams);
     }
 
     if ($duration <= 0) {
-        echo $OUTPUT->notification(get_string('report:analytics_noduration', 'mod_videotrack'), 'warning');
+        echo $OUTPUT->notification(get_string('report:analytics_noduration', 'mod_videolearningtool'), 'warning');
         echo $OUTPUT->footer();
         exit;
     }
@@ -790,91 +790,95 @@ if ($mode === 'analytics') {
             || $acknowledgementanalyticsenabled
             || count(array_filter($integritysummary, static fn(array $item): bool => !empty($item['hasdata']))) > 0;
         if (!$reactionclusters && !$haseventsummary) {
-            echo $OUTPUT->notification(get_string('report:analytics_nodata', 'mod_videotrack'), 'notifymessage');
+            echo $OUTPUT->notification(get_string('report:analytics_nodata', 'mod_videolearningtool'), 'notifymessage');
             echo $OUTPUT->footer();
             exit;
         }
         echo $OUTPUT->notification(
-            get_string('report:analytics_noviewingdata_events', 'mod_videotrack'),
+            get_string('report:analytics_noviewingdata_events', 'mod_videolearningtool'),
             'info'
         );
-        echo \mod_videotrack\local\report_timeline_view::reaction_clusters($reactionclusters, $duration);
+        echo \mod_videolearningtool\local\report_timeline_view::reaction_clusters($reactionclusters, $duration);
         echo $OUTPUT->footer();
         exit;
     }
     if ($viewingprivacysuppressed) {
         if ($reactionclusters) {
-            echo \mod_videotrack\local\report_timeline_view::reaction_clusters($reactionclusters, $duration);
+            echo \mod_videolearningtool\local\report_timeline_view::reaction_clusters($reactionclusters, $duration);
         }
         echo $OUTPUT->footer();
         exit;
     }
 
-    [$topwatched, $topreplayed, $drops] = \mod_videotrack\local\report_support::analytics_highlights(
+    [$topwatched, $topreplayed, $drops] = \mod_videolearningtool\local\report_support::analytics_highlights(
         $analytics['bins'],
         $repeatmetricsavailable
     );
 
     $peakinterval = $topwatched
-        ? \mod_videotrack\local\report_timeline_view::analytics_interval($topwatched[0]['start'], $topwatched[0]['end'], $duration)
-        : get_string('report:analytics_none', 'mod_videotrack');
-    $privacyhidden = get_string('report:analytics_notavailable_privacy', 'mod_videotrack');
+        ? \mod_videolearningtool\local\report_timeline_view::analytics_interval(
+            $topwatched[0]['start'],
+            $topwatched[0]['end'],
+            $duration
+        )
+        : get_string('report:analytics_none', 'mod_videolearningtool');
+    $privacyhidden = get_string('report:analytics_notavailable_privacy', 'mod_videolearningtool');
     $summarycards = [
         [
-            get_string('report:analytics_totalviewers', 'mod_videotrack'),
+            get_string('report:analytics_totalviewers', 'mod_videolearningtool'),
             $viewertotalsuppressed ? $privacyhidden : (string)(int)$analytics['viewers'],
         ],
         [
-            get_string('report:analytics_uniquetime', 'mod_videotrack'),
-            $hasmaskedbins ? $privacyhidden : videotrack_format_seconds($analytics['uniqueseconds']),
+            get_string('report:analytics_uniquetime', 'mod_videolearningtool'),
+            $hasmaskedbins ? $privacyhidden : videolearningtool_format_seconds($analytics['uniqueseconds']),
         ],
         [
-            get_string('report:analytics_repeattime', 'mod_videotrack'),
+            get_string('report:analytics_repeattime', 'mod_videolearningtool'),
             !$repeatmetricsavailable
-                ? get_string('report:analytics_repeat_unavailable', 'mod_videotrack')
+                ? get_string('report:analytics_repeat_unavailable', 'mod_videolearningtool')
                 : (($hasmaskedbins || $hasmaskedrepeats)
                     ? $privacyhidden
-                    : videotrack_format_seconds($analytics['repeatseconds'])),
+                    : videolearningtool_format_seconds($analytics['repeatseconds'])),
         ],
-        [get_string('report:analytics_peakinterval', 'mod_videotrack'), $peakinterval],
+        [get_string('report:analytics_peakinterval', 'mod_videolearningtool'), $peakinterval],
     ];
-    echo html_writer::start_div('videotrack-analytics-summary');
+    echo html_writer::start_div('videolearningtool-analytics-summary');
     foreach ($summarycards as [$label, $value]) {
         echo html_writer::div(
-            html_writer::div(s($value), 'videotrack-analytics-summary-value') .
-                html_writer::div(s($label), 'videotrack-analytics-summary-label'),
-            'videotrack-analytics-summary-card'
+            html_writer::div(s($value), 'videolearningtool-analytics-summary-value') .
+                html_writer::div(s($label), 'videolearningtool-analytics-summary-label'),
+            'videolearningtool-analytics-summary-card'
         );
     }
     echo html_writer::end_div();
 
-    echo $OUTPUT->heading(get_string('report:analytics_heatmap_title', 'mod_videotrack'), 4);
-    echo \mod_videotrack\local\report_timeline_view::analytics_heatmap(
+    echo $OUTPUT->heading(get_string('report:analytics_heatmap_title', 'mod_videolearningtool'), 4);
+    echo \mod_videolearningtool\local\report_timeline_view::analytics_heatmap(
         $analytics['bins'],
         $duration,
         $reactionclusters,
         $minusers
     );
-    echo \mod_videotrack\local\report_timeline_view::heatmap_legend(
+    echo \mod_videolearningtool\local\report_timeline_view::heatmap_legend(
         $showreactionanalytics && !empty($reactionclusters),
         $hasmaskedbins
     );
-    echo \mod_videotrack\local\report_timeline_view::reaction_clusters($reactionclusters, $duration);
-    echo $OUTPUT->heading(get_string('report:analytics_retention_title', 'mod_videotrack'), 4);
-    echo \mod_videotrack\local\report_timeline_view::analytics_retention($analytics['bins'], $duration);
+    echo \mod_videolearningtool\local\report_timeline_view::reaction_clusters($reactionclusters, $duration);
+    echo $OUTPUT->heading(get_string('report:analytics_retention_title', 'mod_videolearningtool'), 4);
+    echo \mod_videolearningtool\local\report_timeline_view::analytics_retention($analytics['bins'], $duration);
 
     $lists = [
-        [get_string('report:analytics_topwatched', 'mod_videotrack'), $topwatched, 'watched'],
-        [get_string('report:analytics_topreplayed', 'mod_videotrack'), $topreplayed, 'replayed'],
-        [get_string('report:analytics_largestdrops', 'mod_videotrack'), $drops, 'drops'],
+        [get_string('report:analytics_topwatched', 'mod_videolearningtool'), $topwatched, 'watched'],
+        [get_string('report:analytics_topreplayed', 'mod_videolearningtool'), $topreplayed, 'replayed'],
+        [get_string('report:analytics_largestdrops', 'mod_videolearningtool'), $drops, 'drops'],
     ];
-    echo html_writer::start_div('videotrack-analytics-highlights');
+    echo html_writer::start_div('videolearningtool-analytics-highlights');
     foreach ($lists as [$heading, $items, $listtype]) {
         $listitems = [];
         foreach ($items as $item) {
             if ($listtype === 'watched') {
-                $listitems[] = get_string('report:analytics_topwatched_item', 'mod_videotrack', [
-                    'interval' => \mod_videotrack\local\report_timeline_view::analytics_interval(
+                $listitems[] = get_string('report:analytics_topwatched_item', 'mod_videolearningtool', [
+                    'interval' => \mod_videolearningtool\local\report_timeline_view::analytics_interval(
                         $item['start'],
                         $item['end'],
                         $duration
@@ -882,22 +886,22 @@ if ($mode === 'analytics') {
                     'viewers' => (int)$item['viewers'],
                 ]);
             } else if ($listtype === 'replayed') {
-                $listitems[] = get_string('report:analytics_topreplayed_item', 'mod_videotrack', [
-                    'interval' => \mod_videotrack\local\report_timeline_view::analytics_interval(
+                $listitems[] = get_string('report:analytics_topreplayed_item', 'mod_videolearningtool', [
+                    'interval' => \mod_videolearningtool\local\report_timeline_view::analytics_interval(
                         $item['start'],
                         $item['end'],
                         $duration
                     ),
-                    'time' => videotrack_format_seconds((float)$item['repeatseconds']),
+                    'time' => videolearningtool_format_seconds((float)$item['repeatseconds']),
                 ]);
             } else {
-                $listitems[] = get_string('report:analytics_drop_item', 'mod_videotrack', [
-                    'from' => \mod_videotrack\local\report_timeline_view::analytics_interval(
+                $listitems[] = get_string('report:analytics_drop_item', 'mod_videolearningtool', [
+                    'from' => \mod_videolearningtool\local\report_timeline_view::analytics_interval(
                         $item['from']['start'],
                         $item['from']['end'],
                         $duration
                     ),
-                    'to' => \mod_videotrack\local\report_timeline_view::analytics_interval(
+                    'to' => \mod_videolearningtool\local\report_timeline_view::analytics_interval(
                         $item['to']['start'],
                         $item['to']['end'],
                         $duration
@@ -908,19 +912,19 @@ if ($mode === 'analytics') {
         }
         $content = $listitems
             ? html_writer::alist($listitems, ['class' => 'mb-0'])
-            : html_writer::div(get_string('report:analytics_none', 'mod_videotrack'), 'text-muted');
+            : html_writer::div(get_string('report:analytics_none', 'mod_videolearningtool'), 'text-muted');
         echo html_writer::div(
             html_writer::tag('h5', s($heading)) . $content,
-            'videotrack-analytics-highlight-card'
+            'videolearningtool-analytics-highlight-card'
         );
     }
     echo html_writer::end_div();
 
     $table = new html_table();
-    $table->attributes['id'] = 'videotrack-analytics-table';
-    $table->caption = get_string('report:analytics_tablecaption', 'mod_videotrack');
-    $table->head = \mod_videotrack\local\analytics_table_export::columns($showreactionanalytics);
-    $table->data = \mod_videotrack\local\analytics_table_export::rows(
+    $table->attributes['id'] = 'videolearningtool-analytics-table';
+    $table->caption = get_string('report:analytics_tablecaption', 'mod_videolearningtool');
+    $table->head = \mod_videolearningtool\local\analytics_table_export::columns($showreactionanalytics);
+    $table->data = \mod_videolearningtool\local\analytics_table_export::rows(
         $analytics['bins'],
         $duration,
         $repeatmetricsavailable,
@@ -937,15 +941,15 @@ if ($sort === 'reaction') {
     $sortsql = 'reactionlabel ASC, videotime ASC';
 }
 
-$reactions = videotrack_get_reactions($videotrack->id);
+$reactions = videolearningtool_get_reactions($videolearningtool->id);
 $reactionmap = [];
 foreach ($reactions as $reaction) {
     $reactionmap[(int)$reaction->id] = $reaction;
 }
 
 // Standard reaction events only. Personal notes and bookmarks are handled separately.
-[$eventconditions, $eventparamsnamed] = \mod_videotrack\local\report_event_query::reaction_event_condition(
-    (int)$videotrack->id,
+[$eventconditions, $eventparamsnamed] = \mod_videolearningtool\local\report_event_query::reaction_event_condition(
+    (int)$videolearningtool->id,
     $learnerwhere,
     $learnerparams,
     $useridfilter,
@@ -955,9 +959,9 @@ foreach ($reactions as $reaction) {
 );
 // Avoid loading all reaction events into memory. Use count/distinct queries for filters
 // and recordsets only where the full event stream is required for CSV or the clustered report.
-$eventcount = $DB->count_records_select('videotrack_reactev', $eventconditions, $eventparamsnamed);
+$eventcount = $DB->count_records_select('videolearningtool_reactev', $eventconditions, $eventparamsnamed);
 $eventuserids = array_map('intval', $DB->get_fieldset_select(
-    'videotrack_reactev',
+    'videolearningtool_reactev',
     'DISTINCT userid',
     $eventconditions,
     $eventparamsnamed
@@ -966,7 +970,7 @@ $reportreactionssuppressed = $eventcount > 0
     && count($eventuserids) < $reportminusers;
 $geteventrecordset = static function () use ($DB, $eventconditions, $eventparamsnamed) {
     return $DB->get_recordset_select(
-        'videotrack_reactev',
+        'videolearningtool_reactev',
         $eventconditions,
         $eventparamsnamed,
         'videotime ASC',
@@ -975,7 +979,7 @@ $geteventrecordset = static function () use ($DB, $eventconditions, $eventparams
 };
 $getstudenteventrecordset = static function () use ($DB, $eventconditions, $eventparamsnamed) {
     return $DB->get_recordset_select(
-        'videotrack_reactev',
+        'videolearningtool_reactev',
         $eventconditions,
         $eventparamsnamed,
         'userid ASC, videotime ASC, id ASC',
@@ -991,9 +995,9 @@ $reportbookmarksummary = [
     'studentcount' => 0,
     'suppressed' => false,
 ];
-if (!empty($videotrack->bookmarksenabled)) {
-    [$bookmarkconditions, $bookmarkparams] = \mod_videotrack\local\report_event_query::bookmark_event_condition(
-        (int)$videotrack->id,
+if (!empty($videolearningtool->bookmarksenabled)) {
+    [$bookmarkconditions, $bookmarkparams] = \mod_videolearningtool\local\report_event_query::bookmark_event_condition(
+        (int)$videolearningtool->id,
         $learnerwhere,
         $learnerparams,
         $useridfilter,
@@ -1002,7 +1006,7 @@ if (!empty($videotrack->bookmarksenabled)) {
     );
     $bookmarkrecords = $DB->get_records_sql(
         "SELECT userid, COUNT(id) AS eventcount
-           FROM {videotrack_reactev}
+           FROM {videolearningtool_reactev}
           WHERE {$bookmarkconditions}
        GROUP BY userid",
         $bookmarkparams
@@ -1014,7 +1018,7 @@ if (!empty($videotrack->bookmarksenabled)) {
         $bookmarkuserids[] = $bookmarkuserid;
         $bookmarkeventcount += (int)$bookmarkrecord->eventcount;
     }
-    $reportbookmarksummary = \mod_videotrack\local\analytics::count_summary(
+    $reportbookmarksummary = \mod_videolearningtool\local\analytics::count_summary(
         $bookmarkeventcount,
         count($bookmarkuserids),
         $reportminusers
@@ -1023,13 +1027,13 @@ if (!empty($videotrack->bookmarksenabled)) {
 
 $integritycounts = [];
 $integrityuserids = [];
-$reportintegritysummary = \mod_videotrack\local\integrity::summarise(
+$reportintegritysummary = \mod_videolearningtool\local\integrity::summarise(
     [],
     $reportminusers
 );
-if (!empty($videotrack->integrityindicatorsenabled)) {
-    [$integrityconditions, $integrityparams] = \mod_videotrack\local\report_event_query::integrity_event_condition(
-        $videotrack->id,
+if (!empty($videolearningtool->integrityindicatorsenabled)) {
+    [$integrityconditions, $integrityparams] = \mod_videolearningtool\local\report_event_query::integrity_event_condition(
+        $videolearningtool->id,
         $learnerwhere,
         $learnerparams,
         $useridfilter,
@@ -1038,7 +1042,7 @@ if (!empty($videotrack->integrityindicatorsenabled)) {
     );
     $integritycountrows = $DB->get_records_sql(
         "SELECT userid, COUNT(id) AS eventcount
-           FROM {videotrack_integrity}
+           FROM {videolearningtool_integrity}
           WHERE {$integrityconditions}
        GROUP BY userid",
         $integrityparams
@@ -1050,12 +1054,12 @@ if (!empty($videotrack->integrityindicatorsenabled)) {
     }
     $integritytyperows = $DB->get_records_sql(
         "SELECT eventtype, COUNT(id) AS eventcount, COUNT(DISTINCT userid) AS studentcount
-           FROM {videotrack_integrity}
+           FROM {videolearningtool_integrity}
           WHERE {$integrityconditions}
        GROUP BY eventtype",
         $integrityparams
     );
-    $reportintegritysummary = \mod_videotrack\local\integrity::summarise(
+    $reportintegritysummary = \mod_videolearningtool\local\integrity::summarise(
         $integritytyperows,
         $reportminusers
     );
@@ -1063,11 +1067,11 @@ if (!empty($videotrack->integrityindicatorsenabled)) {
 
 $acknowledgementrecords = [];
 $acknowledgementuserids = [];
-if (\mod_videotrack\local\acknowledgement::is_enabled($videotrack)) {
-    foreach (\mod_videotrack\local\acknowledgement::current_records($videotrack) as $record) {
+if (\mod_videolearningtool\local\acknowledgement::is_enabled($videolearningtool)) {
+    foreach (\mod_videolearningtool\local\acknowledgement::current_records($videolearningtool) as $record) {
         $ackuserid = (int)$record->userid;
         if (
-            !\mod_videotrack\local\learner_scope::user_is_visible(
+            !\mod_videolearningtool\local\learner_scope::user_is_visible(
                 $context,
                 $cm,
                 $course,
@@ -1082,33 +1086,33 @@ if (\mod_videotrack\local\acknowledgement::is_enabled($videotrack)) {
     }
 }
 
-[$stateconditions, $stateparamsnamed] = \mod_videotrack\local\report_event_query::state_condition(
-    (int)$videotrack->id,
+[$stateconditions, $stateparamsnamed] = \mod_videolearningtool\local\report_event_query::state_condition(
+    (int)$videolearningtool->id,
     $learnerwhere,
     $learnerparams,
     $useridfilter
 );
-$statecount = $DB->count_records_select('videotrack_state', $stateconditions, $stateparamsnamed);
+$statecount = $DB->count_records_select('videolearningtool_state', $stateconditions, $stateparamsnamed);
 $stateuserids = array_map('intval', $DB->get_fieldset_select(
-    'videotrack_state',
+    'videolearningtool_state',
     'DISTINCT userid',
     $stateconditions,
     $stateparamsnamed
 ));
-[$segmentuserwhere, $segmentuserparams] = \mod_videotrack\local\report_event_query::segment_user_condition(
-    (int)$videotrack->id,
+[$segmentuserwhere, $segmentuserparams] = \mod_videolearningtool\local\report_event_query::segment_user_condition(
+    (int)$videolearningtool->id,
     $learnerwhere,
     $learnerparams
 );
 $segmentuserids = array_map('intval', $DB->get_fieldset_select(
-    'videotrack_seg',
+    'videolearningtool_seg',
     'DISTINCT userid',
     $segmentuserwhere,
     $segmentuserparams
 ));
 $getstaterecordset = static function () use ($DB, $stateconditions, $stateparamsnamed) {
     return $DB->get_recordset_select(
-        'videotrack_state',
+        'videolearningtool_state',
         $stateconditions,
         $stateparamsnamed,
         'completionpercent DESC, uniquecoveredseconds DESC'
@@ -1117,14 +1121,14 @@ $getstaterecordset = static function () use ($DB, $stateconditions, $stateparams
 
 // Collect note user ids (they may have neither state nor events).
 $noteuserids = [];
-if (!empty($videotrack->studentnotesenabled)) {
-    [$noteuidwhere, $noteuidparams] = \mod_videotrack\local\report_event_query::note_user_condition(
-        (int)$videotrack->id,
+if (!empty($videolearningtool->studentnotesenabled)) {
+    [$noteuidwhere, $noteuidparams] = \mod_videolearningtool\local\report_event_query::note_user_condition(
+        (int)$videolearningtool->id,
         $learnerwhere,
         $learnerparams,
         $useridfilter
     );
-    foreach ($DB->get_fieldset_select('videotrack_reactev', 'DISTINCT userid', $noteuidwhere, $noteuidparams) as $nuid) {
+    foreach ($DB->get_fieldset_select('videolearningtool_reactev', 'DISTINCT userid', $noteuidwhere, $noteuidparams) as $nuid) {
         $noteuserids[] = (int)$nuid;
     }
 }
@@ -1160,7 +1164,7 @@ if ($alluserids) {
     }
 }
 
-$useroptions = \mod_videotrack\local\report_support::user_options(
+$useroptions = \mod_videolearningtool\local\report_support::user_options(
     [
         $stateuserids,
         $segmentuserids,
@@ -1187,41 +1191,41 @@ $baseparams = [
     'window' => $window,
     'userid' => $useridfilter,
     'reactionid' => $reactionidfilter,
-    'timefrom' => $timefrom === null ? '' : videotrack_format_video_timestamp(
+    'timefrom' => $timefrom === null ? '' : videolearningtool_format_video_timestamp(
         $timefrom,
-        (float)$videotrack->durationseconds
+        (float)$videolearningtool->durationseconds
     ),
-    'timeto' => $timeto === null ? '' : videotrack_format_video_timestamp(
+    'timeto' => $timeto === null ? '' : videolearningtool_format_video_timestamp(
         $timeto,
-        (float)$videotrack->durationseconds
+        (float)$videolearningtool->durationseconds
     ),
     'notecreatedfrom' => $notecreatedfrom,
     'notecreatedto' => $notecreatedto,
 ];
-$baseurl = new moodle_url('/mod/videotrack/report.php', $baseparams);
+$baseurl = new moodle_url('/mod/videolearningtool/report.php', $baseparams);
 $hasvideotimefilter = ($timefrom !== null || $timeto !== null);
 
 // Load grade_get_grades once for all report sections.
-$hasgrade  = !empty($videotrack->grade);
-$cangrade = has_capability('mod/videotrack:grade', $context);
+$hasgrade  = !empty($videolearningtool->grade);
+$cangrade = has_capability('mod/videolearningtool:grade', $context);
 $gradeinfo = null;
 if ($hasgrade && $cangrade && $alluserids) {
     require_once($CFG->libdir . '/gradelib.php');
     $gradeinfo = grade_get_grades(
         $course->id,
         'mod',
-        'videotrack',
-        $videotrack->id,
+        'videolearningtool',
+        $videolearningtool->id,
         array_keys($usermap)
     );
 }
 
 $clusterlimitreached = false;
 
-$csvdelimiter = \mod_videotrack\local\csv_export::delimiter($videotrack);
-$csvfields = \mod_videotrack\local\csv_export::activity_fields($videotrack, $context);
-$csvusermap = \mod_videotrack\local\csv_export::load_users($alluserids, $csvfields);
-$videoduration = (float)$videotrack->durationseconds;
+$csvdelimiter = \mod_videolearningtool\local\csv_export::delimiter($videolearningtool);
+$csvfields = \mod_videolearningtool\local\csv_export::activity_fields($videolearningtool, $context);
+$csvusermap = \mod_videolearningtool\local\csv_export::load_users($alluserids, $csvfields);
+$videoduration = (float)$videolearningtool->durationseconds;
 
 if ($export === 'custom_csv') {
     if (!data_submitted()) {
@@ -1229,20 +1233,20 @@ if ($export === 'custom_csv') {
     }
     require_sesskey();
     if (!$canviewindividualreport) {
-        require_capability('mod/videotrack:viewindividualreport', $context);
+        require_capability('mod/videolearningtool:viewindividualreport', $context);
     }
     if (!$canexportindividualreport) {
-        require_capability('mod/videotrack:exportindividualreport', $context);
+        require_capability('mod/videolearningtool:exportindividualreport', $context);
     }
     if (!$csvincludereactions && !$csvincludenotes && !$csvincludebookmarks) {
-        throw new moodle_exception('report:csvexport_selectcontent', 'mod_videotrack');
+        throw new moodle_exception('report:csvexport_selectcontent', 'mod_videolearningtool');
     }
     if ($csvformat === 'overall') {
         $csvuserid = 0;
     }
     if ($csvuserid > 0) {
         if (
-            !\mod_videotrack\local\learner_scope::user_is_visible(
+            !\mod_videolearningtool\local\learner_scope::user_is_visible(
                 $context,
                 $cm,
                 $course,
@@ -1255,10 +1259,10 @@ if ($export === 'custom_csv') {
         $exportuserids = [$csvuserid];
     } else {
         $exportuserids = array_map('intval', $DB->get_fieldset_select(
-            'videotrack_reactev',
+            'videolearningtool_reactev',
             'DISTINCT userid',
-            "videotrackid = :vtid AND isdeleted = 0 AND {$learnerwhere}",
-            ['vtid' => $videotrack->id] + $learnerparams
+            "videolearningtoolid = :vtid AND isdeleted = 0 AND {$learnerwhere}",
+            ['vtid' => $videolearningtool->id] + $learnerparams
         ));
     }
     $exportuserids = array_values(array_intersect(
@@ -1267,10 +1271,10 @@ if ($export === 'custom_csv') {
         }),
         $alluserids
     ));
-    $exportusermap = \mod_videotrack\local\csv_export::load_users($exportuserids, $csvfields);
+    $exportusermap = \mod_videolearningtool\local\csv_export::load_users($exportuserids, $csvfields);
 
-    \mod_videotrack\event\report_exported::create([
-        'objectid' => (int)$videotrack->id,
+    \mod_videolearningtool\event\report_exported::create([
+        'objectid' => (int)$videolearningtool->id,
         'context' => $context,
         'userid' => (int)$USER->id,
         'other' => [
@@ -1279,28 +1283,28 @@ if ($export === 'custom_csv') {
         ],
     ])->trigger();
 
-    $filename = 'videotrack_export_' . $cm->id . '_' . $csvformat . '_' . gmdate('Ymd_His') . '.csv';
+    $filename = 'videolearningtool_export_' . $cm->id . '_' . $csvformat . '_' . gmdate('Ymd_His') . '.csv';
     header('Content-Type: text/csv; charset=UTF-8');
     header('X-Content-Type-Options: nosniff');
     header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
     header('Pragma: no-cache');
     header('Content-Disposition: attachment; filename="' . $filename . '"');
     $fh = fopen('php://output', 'w');
-    \mod_videotrack\local\csv_export::write_utf8_bom($fh);
+    \mod_videolearningtool\local\csv_export::write_utf8_bom($fh);
 
     $headers = array_merge(
-        \mod_videotrack\local\csv_export::identity_headers($csvfields),
-        \mod_videotrack\local\csv_export::event_headers($csvformat === 'overall')
+        \mod_videolearningtool\local\csv_export::identity_headers($csvfields),
+        \mod_videolearningtool\local\csv_export::event_headers($csvformat === 'overall')
     );
-    \mod_videotrack\local\csv_export::write_row($fh, $headers, $csvdelimiter);
+    \mod_videolearningtool\local\csv_export::write_row($fh, $headers, $csvdelimiter);
 
-    $eventwriter = new \mod_videotrack\local\csv_event_writer(
+    $eventwriter = new \mod_videolearningtool\local\csv_event_writer(
         $fh,
         $csvdelimiter,
         $csvfields,
-        new \mod_videotrack\local\csv_event_context(
+        new \mod_videolearningtool\local\csv_event_context(
             $course,
-            $videotrack,
+            $videolearningtool,
             $exportusermap,
             (int)$cm->id,
             $context,
@@ -1309,8 +1313,8 @@ if ($export === 'custom_csv') {
         )
     );
 
-    $scopewhere = "videotrackid = :vtid AND isdeleted = 0 AND {$learnerwhere}";
-    $scopeparams = ['vtid' => $videotrack->id] + $learnerparams;
+    $scopewhere = "videolearningtoolid = :vtid AND isdeleted = 0 AND {$learnerwhere}";
+    $scopeparams = ['vtid' => $videolearningtool->id] + $learnerparams;
     if ($csvuserid > 0 && $csvformat !== 'overall') {
         $scopewhere .= ' AND userid = :exportuserid';
         $scopeparams['exportuserid'] = $csvuserid;
@@ -1321,12 +1325,12 @@ if ($export === 'custom_csv') {
         if ($csvincludereactions) {
             $typeconditions[] = "(notetype = '' OR notetype IS NULL)";
         }
-        if ($csvincludenotes && !empty($videotrack->studentnotesenabled)) {
+        if ($csvincludenotes && !empty($videolearningtool->studentnotesenabled)) {
             $typeconditions[] = "notetype = 'note'";
         }
         if ($typeconditions) {
             $rs = $DB->get_recordset_select(
-                'videotrack_reactev',
+                'videolearningtool_reactev',
                 $scopewhere . ' AND (' . implode(' OR ', $typeconditions) . ')',
                 $scopeparams,
                 'userid ASC, videotime ASC, timecreated ASC',
@@ -1336,10 +1340,10 @@ if ($export === 'custom_csv') {
                 $isnote = $record->notetype === 'note';
                 $eventwriter->write(
                     (int)$record->userid,
-                    get_string($isnote ? 'report:eventtype_note' : 'report:eventtype_reaction', 'mod_videotrack'),
+                    get_string($isnote ? 'report:eventtype_note' : 'report:eventtype_reaction', 'mod_videolearningtool'),
                     $isnote ? '' : format_string($record->reactionlabel, true, ['context' => $context]),
                     $isnote ? (string)$record->notetext : '',
-                    new \mod_videotrack\local\csv_event_timestamps(
+                    new \mod_videolearningtool\local\csv_event_timestamps(
                         (float)$record->videotime,
                         (float)$record->videotime,
                         (float)$record->videotime
@@ -1353,7 +1357,7 @@ if ($export === 'custom_csv') {
     } else {
         if ($csvincludereactions) {
             $reactionrs = $DB->get_recordset_select(
-                'videotrack_reactev',
+                'videolearningtool_reactev',
                 $scopewhere . " AND (notetype = '' OR notetype IS NULL)",
                 $scopeparams,
                 $csvformat === 'overall' ? 'videotime ASC' : 'userid ASC, videotime ASC',
@@ -1361,7 +1365,7 @@ if ($export === 'custom_csv') {
             );
             if ($csvformat === 'overall') {
                 foreach (
-                    \mod_videotrack\local\report_support::cluster_reaction_events(
+                    \mod_videolearningtool\local\report_support::cluster_reaction_events(
                         $reactionrs,
                         $window,
                         'type',
@@ -1373,10 +1377,10 @@ if ($export === 'custom_csv') {
                 ) {
                     $eventwriter->write(
                         0,
-                        get_string('report:eventtype_reaction', 'mod_videotrack'),
+                        get_string('report:eventtype_reaction', 'mod_videolearningtool'),
                         (string)$cluster['reactionlabel'],
                         '',
-                        new \mod_videotrack\local\csv_event_timestamps(
+                        new \mod_videolearningtool\local\csv_event_timestamps(
                             (float)$cluster['timestamp'],
                             (float)$cluster['first'],
                             (float)$cluster['last']
@@ -1404,7 +1408,7 @@ if ($export === 'custom_csv') {
                         return;
                     }
                     foreach (
-                        \mod_videotrack\local\report_support::cluster_reaction_events(
+                        \mod_videolearningtool\local\report_support::cluster_reaction_events(
                             $events,
                             $window,
                             'type',
@@ -1416,10 +1420,10 @@ if ($export === 'custom_csv') {
                     ) {
                         $eventwriter->write(
                             $userid,
-                            get_string('report:eventtype_reaction', 'mod_videotrack'),
+                            get_string('report:eventtype_reaction', 'mod_videolearningtool'),
                             (string)$cluster['reactionlabel'],
                             '',
-                            new \mod_videotrack\local\csv_event_timestamps(
+                            new \mod_videolearningtool\local\csv_event_timestamps(
                                 (float)$cluster['timestamp'],
                                 (float)$cluster['first'],
                                 (float)$cluster['last']
@@ -1442,9 +1446,9 @@ if ($export === 'custom_csv') {
             }
             $reactionrs->close();
         }
-        if ($csvincludenotes && !empty($videotrack->studentnotesenabled)) {
+        if ($csvincludenotes && !empty($videolearningtool->studentnotesenabled)) {
             $noters = $DB->get_recordset_select(
-                'videotrack_reactev',
+                'videolearningtool_reactev',
                 $scopewhere . " AND notetype = 'note'",
                 $scopeparams,
                 $csvformat === 'overall'
@@ -1453,13 +1457,13 @@ if ($export === 'custom_csv') {
                 'userid, notetext, videotime, timecreated'
             );
             if ($csvformat === 'overall') {
-                foreach (\mod_videotrack\local\csv_export::cluster_notes($noters, $window) as $cluster) {
+                foreach (\mod_videolearningtool\local\csv_export::cluster_notes($noters, $window) as $cluster) {
                     $eventwriter->write(
                         0,
-                        get_string('report:eventtype_note', 'mod_videotrack'),
+                        get_string('report:eventtype_note', 'mod_videolearningtool'),
                         '',
                         (string)$cluster['comment'],
-                        new \mod_videotrack\local\csv_event_timestamps(
+                        new \mod_videolearningtool\local\csv_event_timestamps(
                             (float)$cluster['timestamp'],
                             (float)$cluster['first'],
                             (float)$cluster['last']
@@ -1473,10 +1477,10 @@ if ($export === 'custom_csv') {
                 foreach ($noters as $note) {
                     $eventwriter->write(
                         (int)$note->userid,
-                        get_string('report:eventtype_note', 'mod_videotrack'),
+                        get_string('report:eventtype_note', 'mod_videolearningtool'),
                         '',
                         (string)$note->notetext,
-                        new \mod_videotrack\local\csv_event_timestamps(
+                        new \mod_videolearningtool\local\csv_event_timestamps(
                             (float)$note->videotime,
                             (float)$note->videotime,
                             (float)$note->videotime
@@ -1495,7 +1499,7 @@ if ($export === 'custom_csv') {
         if ($csvformat === 'overall') {
             $bookmarksummary = $DB->get_record_sql(
                 "SELECT COUNT(id) AS eventcount, COUNT(DISTINCT userid) AS studentcount
-                   FROM {videotrack_reactev}
+                   FROM {videolearningtool_reactev}
                   WHERE {$bookmarkwhere}",
                 $scopeparams
             );
@@ -1503,10 +1507,10 @@ if ($export === 'custom_csv') {
             if ($bookmarkcount > 0) {
                 $eventwriter->write(
                     0,
-                    get_string('report:bookmarks_count', 'mod_videotrack'),
+                    get_string('report:bookmarks_count', 'mod_videolearningtool'),
                     '',
                     '',
-                    new \mod_videotrack\local\csv_event_timestamps(
+                    new \mod_videolearningtool\local\csv_event_timestamps(
                         null,
                         null,
                         null
@@ -1519,7 +1523,7 @@ if ($export === 'custom_csv') {
         } else {
             $bookmarkrows = $DB->get_records_sql(
                 "SELECT userid, COUNT(id) AS eventcount
-                   FROM {videotrack_reactev}
+                   FROM {videolearningtool_reactev}
                   WHERE {$bookmarkwhere}
                GROUP BY userid
                ORDER BY userid ASC",
@@ -1528,10 +1532,10 @@ if ($export === 'custom_csv') {
             foreach ($bookmarkrows as $bookmarkrow) {
                 $eventwriter->write(
                     (int)$bookmarkrow->userid,
-                    get_string('report:bookmarks_count', 'mod_videotrack'),
+                    get_string('report:bookmarks_count', 'mod_videolearningtool'),
                     '',
                     '',
-                    new \mod_videotrack\local\csv_event_timestamps(
+                    new \mod_videolearningtool\local\csv_event_timestamps(
                         null,
                         null,
                         null
@@ -1553,24 +1557,24 @@ if ($export === 'events_csv') {
     }
     require_sesskey();
     if (!$canviewindividualreport) {
-        require_capability('mod/videotrack:viewindividualreport', $context);
+        require_capability('mod/videolearningtool:viewindividualreport', $context);
     }
     if (!$canexportindividualreport) {
-        require_capability('mod/videotrack:exportindividualreport', $context);
+        require_capability('mod/videolearningtool:exportindividualreport', $context);
     }
     if (!optional_param('confirmeventsexport', 0, PARAM_BOOL)) {
-        throw new moodle_exception('report:exportallevents_confirmrequired', 'mod_videotrack');
+        throw new moodle_exception('report:exportallevents_confirmrequired', 'mod_videolearningtool');
     }
 
     $alleventuserids = array_map('intval', $DB->get_fieldset_select(
-        'videotrack_reactev',
+        'videolearningtool_reactev',
         'DISTINCT userid',
-        "videotrackid = :vtid AND isdeleted = 0 AND {$learnerwhere}",
-        ['vtid' => $videotrack->id] + $learnerparams
+        "videolearningtoolid = :vtid AND isdeleted = 0 AND {$learnerwhere}",
+        ['vtid' => $videolearningtool->id] + $learnerparams
     ));
-    $alleventusermap = \mod_videotrack\local\csv_export::load_users($alleventuserids, $csvfields);
-    $event = \mod_videotrack\event\report_exported::create([
-        'objectid' => (int)$videotrack->id,
+    $alleventusermap = \mod_videolearningtool\local\csv_export::load_users($alleventuserids, $csvfields);
+    $event = \mod_videolearningtool\event\report_exported::create([
+        'objectid' => (int)$videolearningtool->id,
         'context' => $context,
         'userid' => (int)$USER->id,
         'other' => [
@@ -1580,79 +1584,79 @@ if ($export === 'events_csv') {
     ]);
     $event->trigger();
 
-    $filename = 'videotrack_events_' . $cm->id . '_' . gmdate('Ymd_His') . '.csv';
+    $filename = 'videolearningtool_events_' . $cm->id . '_' . gmdate('Ymd_His') . '.csv';
     header('Content-Type: text/csv; charset=utf-8');
     header('X-Content-Type-Options: nosniff');
     header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
     header('Pragma: no-cache');
     header('Content-Disposition: attachment; filename="' . $filename . '"');
     $fh = fopen('php://output', 'w');
-    \mod_videotrack\local\csv_export::write_utf8_bom($fh);
+    \mod_videolearningtool\local\csv_export::write_utf8_bom($fh);
     $headers = array_merge(
-        \mod_videotrack\local\csv_export::identity_headers($csvfields),
+        \mod_videolearningtool\local\csv_export::identity_headers($csvfields),
         [
-            get_string('report:csvcol_eventtype', 'mod_videotrack'),
-            get_string('report:reaction', 'mod_videotrack'),
-            get_string('report:csvcol_comment', 'mod_videotrack'),
-            get_string('report:timestamp', 'mod_videotrack'),
-            get_string('report:csvcol_created', 'mod_videotrack'),
+            get_string('report:csvcol_eventtype', 'mod_videolearningtool'),
+            get_string('report:reaction', 'mod_videolearningtool'),
+            get_string('report:csvcol_comment', 'mod_videolearningtool'),
+            get_string('report:timestamp', 'mod_videolearningtool'),
+            get_string('report:csvcol_created', 'mod_videolearningtool'),
         ]
     );
-    \mod_videotrack\local\csv_export::write_row($fh, $headers, $csvdelimiter);
+    \mod_videolearningtool\local\csv_export::write_row($fh, $headers, $csvdelimiter);
 
     $rs = $DB->get_recordset_select(
-        'videotrack_reactev',
-        "videotrackid = :vtid AND isdeleted = 0 AND {$learnerwhere} " .
+        'videolearningtool_reactev',
+        "videolearningtoolid = :vtid AND isdeleted = 0 AND {$learnerwhere} " .
             "AND (notetype = '' OR notetype IS NULL OR notetype = 'note')",
-        ['vtid' => $videotrack->id] + $learnerparams,
+        ['vtid' => $videolearningtool->id] + $learnerparams,
         'userid ASC, videotime ASC, timecreated ASC',
         'userid, reactionlabel, notetext, notetype, videotime, timecreated'
     );
     foreach ($rs as $record) {
         $userid = (int)$record->userid;
         $user = $alleventusermap[$userid] ?? null;
-        $row = \mod_videotrack\local\csv_export::identity_values(
+        $row = \mod_videolearningtool\local\csv_export::identity_values(
             $csvfields,
             $course,
-            $videotrack,
+            $videolearningtool,
             $user,
-            \mod_videotrack\local\report_support::user_label($userid, $alleventusermap, false),
+            \mod_videolearningtool\local\report_support::user_label($userid, $alleventusermap, false),
             (int)$cm->id,
             $context
         );
         $isnote = $record->notetype === 'note';
         $row = array_merge($row, [
-            get_string($isnote ? 'report:eventtype_note' : 'report:eventtype_reaction', 'mod_videotrack'),
+            get_string($isnote ? 'report:eventtype_note' : 'report:eventtype_reaction', 'mod_videolearningtool'),
             $isnote ? '' : format_string($record->reactionlabel, true, ['context' => $context]),
             $isnote ? (string)$record->notetext : '',
-            videotrack_format_video_timestamp((float)$record->videotime, $videoduration),
+            videolearningtool_format_video_timestamp((float)$record->videotime, $videoduration),
             userdate((int)$record->timecreated),
         ]);
-        \mod_videotrack\local\csv_export::write_row($fh, $row, $csvdelimiter);
+        \mod_videolearningtool\local\csv_export::write_row($fh, $row, $csvdelimiter);
     }
     $rs->close();
     fclose($fh);
     exit;
 }
 
-if ($export === 'notes_csv' && !empty($videotrack->studentnotesenabled)) {
+if ($export === 'notes_csv' && !empty($videolearningtool->studentnotesenabled)) {
     if (!data_submitted()) {
         throw new moodle_exception('invalidrequest', 'error');
     }
     require_sesskey();
     if (!$canviewindividualreport) {
-        require_capability('mod/videotrack:viewindividualreport', $context);
+        require_capability('mod/videolearningtool:viewindividualreport', $context);
     }
     if (!$canexportindividualreport) {
-        require_capability('mod/videotrack:exportindividualreport', $context);
+        require_capability('mod/videolearningtool:exportindividualreport', $context);
     }
     $confirmnotesexport = optional_param('confirmnotesexport', 0, PARAM_BOOL);
     if (!$confirmnotesexport) {
-        throw new moodle_exception('report:exportnotes_confirmrequired', 'mod_videotrack');
+        throw new moodle_exception('report:exportnotes_confirmrequired', 'mod_videolearningtool');
     }
     if (
         $useridfilter > 0
-        && !\mod_videotrack\local\learner_scope::user_is_visible(
+        && !\mod_videolearningtool\local\learner_scope::user_is_visible(
             $context,
             $cm,
             $course,
@@ -1662,8 +1666,8 @@ if ($export === 'notes_csv' && !empty($videotrack->studentnotesenabled)) {
     ) {
         throw new moodle_exception('invaliduser', 'error');
     }
-    $event = \mod_videotrack\event\notes_exported::create([
-        'objectid' => (int)$videotrack->id,
+    $event = \mod_videolearningtool\event\notes_exported::create([
+        'objectid' => (int)$videolearningtool->id,
         'context'  => $context,
         'userid'   => (int)$USER->id,
         'other'    => [
@@ -1674,25 +1678,25 @@ if ($export === 'notes_csv' && !empty($videotrack->studentnotesenabled)) {
         ],
     ]);
     $event->trigger();
-    $filename = 'videotrack_notes_' . $cm->id . '_' . gmdate('Ymd_His') . '.csv';
+    $filename = 'videolearningtool_notes_' . $cm->id . '_' . gmdate('Ymd_His') . '.csv';
     header('Content-Type: text/csv; charset=utf-8');
     header('X-Content-Type-Options: nosniff');
     header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
     header('Pragma: no-cache');
     header('Content-Disposition: attachment; filename="' . $filename . '"');
     $fh = fopen('php://output', 'w');
-    \mod_videotrack\local\csv_export::write_utf8_bom($fh);
+    \mod_videolearningtool\local\csv_export::write_utf8_bom($fh);
     $headers = array_merge(
-        \mod_videotrack\local\csv_export::identity_headers($csvfields),
+        \mod_videolearningtool\local\csv_export::identity_headers($csvfields),
         [
-            get_string('report:timestamp', 'mod_videotrack'),
-            get_string('report:csvcol_comment', 'mod_videotrack'),
-            get_string('report:csvcol_created', 'mod_videotrack'),
+            get_string('report:timestamp', 'mod_videolearningtool'),
+            get_string('report:csvcol_comment', 'mod_videolearningtool'),
+            get_string('report:csvcol_created', 'mod_videolearningtool'),
         ]
     );
-    \mod_videotrack\local\csv_export::write_row($fh, $headers, $csvdelimiter);
-    $notecsvwhere = "videotrackid = :vtid AND isdeleted = 0 AND notetype = 'note' AND {$learnerwhere}";
-    $notecsvparams = ['vtid' => $videotrack->id] + $learnerparams;
+    \mod_videolearningtool\local\csv_export::write_row($fh, $headers, $csvdelimiter);
+    $notecsvwhere = "videolearningtoolid = :vtid AND isdeleted = 0 AND notetype = 'note' AND {$learnerwhere}";
+    $notecsvparams = ['vtid' => $videolearningtool->id] + $learnerparams;
     if ($useridfilter > 0) {
         $notecsvwhere .= ' AND userid = :uid';
         $notecsvparams['uid'] = $useridfilter;
@@ -1706,7 +1710,7 @@ if ($export === 'notes_csv' && !empty($videotrack->studentnotesenabled)) {
         $notecsvparams['notecreatedto'] = $notecreatedtots;
     }
     $rs = $DB->get_recordset_select(
-        'videotrack_reactev',
+        'videolearningtool_reactev',
         $notecsvwhere,
         $notecsvparams,
         'userid ASC, videotime ASC',
@@ -1715,21 +1719,21 @@ if ($export === 'notes_csv' && !empty($videotrack->studentnotesenabled)) {
     foreach ($rs as $note) {
         $userid = (int)$note->userid;
         $user = $csvusermap[$userid] ?? null;
-        $row = \mod_videotrack\local\csv_export::identity_values(
+        $row = \mod_videolearningtool\local\csv_export::identity_values(
             $csvfields,
             $course,
-            $videotrack,
+            $videolearningtool,
             $user,
-            \mod_videotrack\local\report_support::user_label($userid, $csvusermap, false),
+            \mod_videolearningtool\local\report_support::user_label($userid, $csvusermap, false),
             (int)$cm->id,
             $context
         );
         $row = array_merge($row, [
-            videotrack_format_video_timestamp((float)$note->videotime, $videoduration),
+            videolearningtool_format_video_timestamp((float)$note->videotime, $videoduration),
             $note->notetext,
             userdate((int)$note->timecreated),
         ]);
-        \mod_videotrack\local\csv_export::write_row($fh, $row, $csvdelimiter);
+        \mod_videolearningtool\local\csv_export::write_row($fh, $row, $csvdelimiter);
     }
     $rs->close();
     fclose($fh);
@@ -1743,30 +1747,30 @@ if ($export === 'csv') {
     require_sesskey();
     if ($mode === 'cumulative') {
         if (!$canexportaggregatereport) {
-            require_capability('mod/videotrack:exportaggregatereport', $context);
+            require_capability('mod/videolearningtool:exportaggregatereport', $context);
         }
     } else if ($mode === 'student' && $canviewindividualreport) {
         if (!$canexportindividualreport) {
-            require_capability('mod/videotrack:exportindividualreport', $context);
+            require_capability('mod/videolearningtool:exportindividualreport', $context);
         }
     } else if ($mode !== 'student') {
         throw new moodle_exception('invalidrequest', 'error');
     }
-    $filename = 'videotrack_report_' . $cm->id . '_' . $mode . '.csv';
+    $filename = 'videolearningtool_report_' . $cm->id . '_' . $mode . '.csv';
     header('Content-Type: text/csv; charset=utf-8');
     header('X-Content-Type-Options: nosniff');
     header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
     header('Pragma: no-cache');
     header('Content-Disposition: attachment; filename="' . $filename . '"');
     $fh = fopen('php://output', 'w');
-    \mod_videotrack\local\csv_export::write_utf8_bom($fh);
+    \mod_videolearningtool\local\csv_export::write_utf8_bom($fh);
     if ($mode === 'cumulative') {
         if ($reportreactionssuppressed) {
-            \mod_videotrack\local\csv_export::write_row(
+            \mod_videolearningtool\local\csv_export::write_row(
                 $fh,
                 [
-                    get_string('report:csvcol_warning', 'mod_videotrack'),
-                    get_string('report:cumulative_privacy_suppressed', 'mod_videotrack', $reportminusers),
+                    get_string('report:csvcol_warning', 'mod_videolearningtool'),
+                    get_string('report:cumulative_privacy_suppressed', 'mod_videolearningtool', $reportminusers),
                 ],
                 $csvdelimiter
             );
@@ -1774,7 +1778,7 @@ if ($export === 'csv') {
             exit;
         }
         $eventrs = $geteventrecordset();
-        $clusters = \mod_videotrack\local\report_support::cluster_reaction_events(
+        $clusters = \mod_videolearningtool\local\report_support::cluster_reaction_events(
             $eventrs,
             $window,
             $aggregation,
@@ -1785,74 +1789,74 @@ if ($export === 'csv') {
         );
         $eventrs->close();
         if ($clusterlimitreached) {
-            $warninglabel = get_string('report:csvcol_warning', 'mod_videotrack');
-            \mod_videotrack\local\csv_export::write_row(
+            $warninglabel = get_string('report:csvcol_warning', 'mod_videolearningtool');
+            \mod_videolearningtool\local\csv_export::write_row(
                 $fh,
-                [$warninglabel, get_string('report:clusterlimitreached_csv', 'mod_videotrack')],
+                [$warninglabel, get_string('report:clusterlimitreached_csv', 'mod_videolearningtool')],
                 $csvdelimiter
             );
             if (!$hasvideotimefilter) {
-                \mod_videotrack\local\csv_export::write_row(
+                \mod_videolearningtool\local\csv_export::write_row(
                     $fh,
-                    [$warninglabel, get_string('report:clusterlimitrequiresfilters_csv', 'mod_videotrack')],
+                    [$warninglabel, get_string('report:clusterlimitrequiresfilters_csv', 'mod_videolearningtool')],
                     $csvdelimiter
                 );
-                \mod_videotrack\local\csv_export::write_row(
+                \mod_videolearningtool\local\csv_export::write_row(
                     $fh,
-                    [$warninglabel, get_string('report:clusterexportblocked_csv', 'mod_videotrack')],
+                    [$warninglabel, get_string('report:clusterexportblocked_csv', 'mod_videolearningtool')],
                     $csvdelimiter
                 );
                 fclose($fh);
                 exit;
             }
-            \mod_videotrack\local\csv_export::write_row($fh, [], $csvdelimiter);
+            \mod_videolearningtool\local\csv_export::write_row($fh, [], $csvdelimiter);
         }
-        \mod_videotrack\local\csv_export::write_row($fh, [
-            get_string('report:timestamp', 'mod_videotrack'),
-            get_string('report:reaction', 'mod_videotrack'),
-            get_string('report:clicks', 'mod_videotrack'),
-            get_string('report:students', 'mod_videotrack'),
-            get_string('report:csvcol_firsttimestamp', 'mod_videotrack'),
-            get_string('report:csvcol_lasttimestamp', 'mod_videotrack'),
+        \mod_videolearningtool\local\csv_export::write_row($fh, [
+            get_string('report:timestamp', 'mod_videolearningtool'),
+            get_string('report:reaction', 'mod_videolearningtool'),
+            get_string('report:clicks', 'mod_videolearningtool'),
+            get_string('report:students', 'mod_videolearningtool'),
+            get_string('report:csvcol_firsttimestamp', 'mod_videolearningtool'),
+            get_string('report:csvcol_lasttimestamp', 'mod_videolearningtool'),
         ], $csvdelimiter);
         foreach ($clusters as $cluster) {
-            \mod_videotrack\local\csv_export::write_row($fh, [
-                videotrack_format_video_timestamp((float)$cluster['timestamp'], $videoduration),
+            \mod_videolearningtool\local\csv_export::write_row($fh, [
+                videolearningtool_format_video_timestamp((float)$cluster['timestamp'], $videoduration),
                 $cluster['reactionlabel'],
                 $cluster['count'],
                 $cluster['students'],
-                videotrack_format_video_timestamp((float)$cluster['first'], $videoduration),
-                videotrack_format_video_timestamp((float)$cluster['last'], $videoduration),
+                videolearningtool_format_video_timestamp((float)$cluster['first'], $videoduration),
+                videolearningtool_format_video_timestamp((float)$cluster['last'], $videoduration),
             ], $csvdelimiter);
         }
     } else {
         $csvheads = array_merge(
-            \mod_videotrack\local\csv_export::identity_headers($csvfields),
+            \mod_videolearningtool\local\csv_export::identity_headers($csvfields),
             [
-                get_string('report:csvcol_uniquecoveredtime', 'mod_videotrack'),
-                get_string('report:completionpercent', 'mod_videotrack'),
-                get_string('report:lastposition', 'mod_videotrack'),
-                get_string('report:iscompleted', 'mod_videotrack'),
+                get_string('report:csvcol_uniquecoveredtime', 'mod_videolearningtool'),
+                get_string('report:completionpercent', 'mod_videolearningtool'),
+                get_string('report:lastposition', 'mod_videolearningtool'),
+                get_string('report:iscompleted', 'mod_videolearningtool'),
             ]
         );
-        if (!empty($videotrack->bookmarksenabled)) {
-            $csvheads[] = get_string('report:bookmarks_count', 'mod_videotrack');
+        if (!empty($videolearningtool->bookmarksenabled)) {
+            $csvheads[] = get_string('report:bookmarks_count', 'mod_videolearningtool');
         }
-        if (!empty($videotrack->integrityindicatorsenabled)) {
-            $csvheads[] = get_string('report:integrity_count', 'mod_videotrack');
+        if (!empty($videolearningtool->integrityindicatorsenabled)) {
+            $csvheads[] = get_string('report:integrity_count', 'mod_videolearningtool');
         }
-        if (\mod_videotrack\local\acknowledgement::is_enabled($videotrack)) {
-            $csvheads[] = get_string('report:acknowledgement_status', 'mod_videotrack');
-            $csvheads[] = get_string('report:acknowledgement_date', 'mod_videotrack');
-            $csvheads[] = get_string('report:acknowledgement_viewedseconds', 'mod_videotrack');
-            $csvheads[] = get_string('report:acknowledgement_viewedpercent', 'mod_videotrack');
+        if (\mod_videolearningtool\local\acknowledgement::is_enabled($videolearningtool)) {
+            $csvheads[] = get_string('report:acknowledgement_status', 'mod_videolearningtool');
+            $csvheads[] = get_string('report:acknowledgement_date', 'mod_videolearningtool');
+            $csvheads[] = get_string('report:acknowledgement_viewedseconds', 'mod_videolearningtool');
+            $csvheads[] = get_string('report:acknowledgement_viewedpercent', 'mod_videolearningtool');
         }
         if ($hasgrade && $cangrade) {
-            $csvheads[] = get_string('report:grade', 'mod_videotrack');
+            $csvheads[] = get_string('report:grade', 'mod_videolearningtool');
         }
-        \mod_videotrack\local\csv_export::write_row($fh, $csvheads, $csvdelimiter);
+        \mod_videolearningtool\local\csv_export::write_row($fh, $csvheads, $csvdelimiter);
         $rs = $DB->get_recordset_select(
-            'videotrack_state',
+            'videolearningtool_state',
             $stateconditions,
             $stateparamsnamed,
             'completionpercent DESC'
@@ -1863,30 +1867,30 @@ if ($export === 'csv') {
             if (!$user) {
                 continue;
             }
-            $row = \mod_videotrack\local\csv_export::identity_values(
+            $row = \mod_videolearningtool\local\csv_export::identity_values(
                 $csvfields,
                 $course,
-                $videotrack,
+                $videolearningtool,
                 $user,
-                \mod_videotrack\local\report_support::user_label($userid, $csvusermap, false),
+                \mod_videolearningtool\local\report_support::user_label($userid, $csvusermap, false),
                 (int)$cm->id,
                 $context
             );
             $row = array_merge($row, [
-                videotrack_format_video_timestamp((float)$state->uniquecoveredseconds, $videoduration),
+                videolearningtool_format_video_timestamp((float)$state->uniquecoveredseconds, $videoduration),
                 format_float((float)$state->completionpercent, 2),
-                videotrack_format_video_timestamp((float)$state->lastposition, $videoduration),
-                get_string($state->iscompleted ? 'yes' : 'no', 'mod_videotrack'),
+                videolearningtool_format_video_timestamp((float)$state->lastposition, $videoduration),
+                get_string($state->iscompleted ? 'yes' : 'no', 'mod_videolearningtool'),
             ]);
-            if (!empty($videotrack->bookmarksenabled)) {
+            if (!empty($videolearningtool->bookmarksenabled)) {
                 $row[] = (int)($bookmarkcounts[$userid] ?? 0);
             }
-            if (!empty($videotrack->integrityindicatorsenabled)) {
+            if (!empty($videolearningtool->integrityindicatorsenabled)) {
                 $row[] = (int)($integritycounts[$userid] ?? 0);
             }
-            if (\mod_videotrack\local\acknowledgement::is_enabled($videotrack)) {
+            if (\mod_videolearningtool\local\acknowledgement::is_enabled($videolearningtool)) {
                 $ackrecord = $acknowledgementrecords[$userid] ?? null;
-                $row[] = get_string($ackrecord ? 'yes' : 'no', 'mod_videotrack');
+                $row[] = get_string($ackrecord ? 'yes' : 'no', 'mod_videolearningtool');
                 $row[] = $ackrecord
                     ? userdate((int)$ackrecord->timeconfirmed, get_string('strftimedatetimeshort', 'langconfig'))
                     : '';
@@ -1895,13 +1899,13 @@ if ($export === 'csv') {
                     && $ackrecord->viewedpercent !== null;
                 $row[] = $hasackprogress
                     ? format_float((float)$ackrecord->viewedseconds, 3)
-                    : ($ackrecord ? get_string('report:acknowledgement_progressunavailable', 'mod_videotrack') : '');
+                    : ($ackrecord ? get_string('report:acknowledgement_progressunavailable', 'mod_videolearningtool') : '');
                 $row[] = $hasackprogress ? format_float((float)$ackrecord->viewedpercent, 2) : '';
             }
             if ($hasgrade && $cangrade) {
                 $row[] = $gradeinfo->items[0]->grades[$userid]->grade ?? '';
             }
-            \mod_videotrack\local\csv_export::write_row($fh, $row, $csvdelimiter);
+            \mod_videolearningtool\local\csv_export::write_row($fh, $row, $csvdelimiter);
         }
         $rs->close();
     }
@@ -1922,15 +1926,15 @@ if ($action === 'recalculate') {
     $updated = 0;
     $cminfo = cm_info::create($cm);
     if ($recalculateuserid > 0) {
-        $updated = videotrack_recalculate_all_states($videotrack->id, $cminfo, $recalculateuserid);
+        $updated = videolearningtool_recalculate_all_states($videolearningtool->id, $cminfo, $recalculateuserid);
     } else {
         foreach ($alluserids as $learnerid) {
-            $updated += videotrack_recalculate_all_states($videotrack->id, $cminfo, (int)$learnerid);
+            $updated += videolearningtool_recalculate_all_states($videolearningtool->id, $cminfo, (int)$learnerid);
         }
     }
     redirect(
-        new moodle_url('/mod/videotrack/report.php', $baseparams),
-        get_string('report:recalculated', 'mod_videotrack', $updated),
+        new moodle_url('/mod/videolearningtool/report.php', $baseparams),
+        get_string('report:recalculated', 'mod_videolearningtool', $updated),
         null,
         \core\output\notification::NOTIFY_SUCCESS
     );
@@ -1940,11 +1944,11 @@ if ($action === 'recalculate') {
 if ($resetaction === 'resetstudent' && data_submitted()) {
     require_sesskey();
     $resetuserid = required_param('resetuserid', PARAM_INT);
-    require_capability('mod/videotrack:viewreport', $context);
-    require_capability('mod/videotrack:managereactions', $context);
+    require_capability('mod/videolearningtool:viewreport', $context);
+    require_capability('mod/videolearningtool:managereactions', $context);
     if (
         $resetuserid <= 0
-        || !\mod_videotrack\local\learner_scope::user_is_visible(
+        || !\mod_videolearningtool\local\learner_scope::user_is_visible(
             $context,
             $cm,
             $course,
@@ -1955,34 +1959,46 @@ if ($resetaction === 'resetstudent' && data_submitted()) {
         throw new moodle_exception('invaliduserid', 'error');
     }
     $resetcounts = [
-        'segments' => $DB->count_records('videotrack_seg', ['videotrackid' => $videotrack->id, 'userid' => $resetuserid]),
-        'states' => $DB->count_records('videotrack_state', ['videotrackid' => $videotrack->id, 'userid' => $resetuserid]),
-        'events' => $DB->count_records('videotrack_reactev', ['videotrackid' => $videotrack->id, 'userid' => $resetuserid]),
-        'integrity' => $DB->count_records('videotrack_integrity', ['videotrackid' => $videotrack->id, 'userid' => $resetuserid]),
-        'acknowledgements' => $DB->count_records('videotrack_acknowledge', [
-            'videotrackid' => $videotrack->id,
+        'segments' => $DB->count_records(
+            'videolearningtool_seg',
+            ['videolearningtoolid' => $videolearningtool->id, 'userid' => $resetuserid]
+        ),
+        'states' => $DB->count_records(
+            'videolearningtool_state',
+            ['videolearningtoolid' => $videolearningtool->id, 'userid' => $resetuserid]
+        ),
+        'events' => $DB->count_records(
+            'videolearningtool_reactev',
+            ['videolearningtoolid' => $videolearningtool->id, 'userid' => $resetuserid]
+        ),
+        'integrity' => $DB->count_records(
+            'videolearningtool_integrity',
+            ['videolearningtoolid' => $videolearningtool->id, 'userid' => $resetuserid]
+        ),
+        'acknowledgements' => $DB->count_records('videolearningtool_acknowledge', [
+            'videolearningtoolid' => $videolearningtool->id,
             'userid' => $resetuserid,
         ]),
     ];
     require_once(__DIR__ . '/lib.php');
     $transaction = $DB->start_delegated_transaction();
-    videotrack_delete_user_progress($videotrack, $resetuserid);
+    videolearningtool_delete_user_progress($videolearningtool, $resetuserid);
     $transaction->allow_commit();
-    \mod_videotrack\event\student_progress_reset::create([
-        'objectid' => $videotrack->id,
+    \mod_videolearningtool\event\student_progress_reset::create([
+        'objectid' => $videolearningtool->id,
         'context' => $context,
         'relateduserid' => $resetuserid,
         'other' => $resetcounts,
     ])->trigger();
     // Also reset the gradebook grade when the activity uses grading.
-    if (!empty($videotrack->grade)) {
+    if (!empty($videolearningtool->grade)) {
         require_once($CFG->libdir . '/gradelib.php');
         grade_update(
-            'mod/videotrack',
+            'mod/videolearningtool',
             $course->id,
             'mod',
-            'videotrack',
-            $videotrack->id,
+            'videolearningtool',
+            $videolearningtool->id,
             0,
             (object)[
                 'userid' => $resetuserid,
@@ -1995,16 +2011,16 @@ if ($resetaction === 'resetstudent' && data_submitted()) {
     $completion = new completion_info($course);
     $completion->update_state($cminfo, COMPLETION_INCOMPLETE, $resetuserid);
     redirect(
-        new moodle_url('/mod/videotrack/report.php', $baseparams),
-        get_string('report:studentreset', 'mod_videotrack'),
+        new moodle_url('/mod/videolearningtool/report.php', $baseparams),
+        get_string('report:studentreset', 'mod_videolearningtool'),
         null,
         \core\output\notification::NOTIFY_SUCCESS
     );
 }
 
-$PAGE->set_url('/mod/videotrack/report.php', ['id' => $cm->id]);
+$PAGE->set_url('/mod/videolearningtool/report.php', ['id' => $cm->id]);
 $PAGE->set_context($context);
-$PAGE->set_title(format_string($videotrack->name, true, ['context' => $context]));
+$PAGE->set_title(format_string($videolearningtool->name, true, ['context' => $context]));
 $PAGE->set_heading(format_string($course->fullname, true, ['context' => context_course::instance($course->id)]));
 // Plugin styles are in styles.css and are loaded automatically by Moodle.
 
@@ -2015,14 +2031,14 @@ if ($hasgrade && optional_param('savegrade', 0, PARAM_INT)) {
     }
     require_sesskey();
     if (!$canviewindividualreport) {
-        require_capability('mod/videotrack:viewindividualreport', $context);
+        require_capability('mod/videolearningtool:viewindividualreport', $context);
     }
-    require_capability('mod/videotrack:grade', $context);
+    require_capability('mod/videolearningtool:grade', $context);
     require_once(__DIR__ . '/lib.php');
     require_once($CFG->libdir . '/gradelib.php');
     $gradeuserid = required_param('grade_userid', PARAM_INT);
     if (
-        !\mod_videotrack\local\learner_scope::user_is_visible(
+        !\mod_videolearningtool\local\learner_scope::user_is_visible(
             $context,
             $cm,
             $course,
@@ -2037,13 +2053,13 @@ if ($hasgrade && optional_param('savegrade', 0, PARAM_INT)) {
         if (!is_numeric($gradevalue)) {
             throw new moodle_exception('invaliddata', 'error');
         }
-        if ($videotrack->grade > 0) {
+        if ($videolearningtool->grade > 0) {
             $val = (float)$gradevalue;
-            if ($val < 0 || $val > (float)$videotrack->grade) {
+            if ($val < 0 || $val > (float)$videolearningtool->grade) {
                 throw new moodle_exception('invaliddata', 'error');
             }
         } else {
-            $scaleid = -(int)$videotrack->grade;
+            $scaleid = -(int)$videolearningtool->grade;
             $scale   = grade_scale::fetch(['id' => $scaleid]);
             $items   = $scale ? $scale->load_items() : [];
             $val     = (int)$gradevalue;
@@ -2051,22 +2067,22 @@ if ($hasgrade && optional_param('savegrade', 0, PARAM_INT)) {
                 throw new moodle_exception('invaliddata', 'error');
             }
         }
-        videotrack_set_user_grade($videotrack, $gradeuserid, (float)$val);
+        videolearningtool_set_user_grade($videolearningtool, $gradeuserid, (float)$val);
     } else {
-        videotrack_set_user_grade($videotrack, $gradeuserid, null);
+        videolearningtool_set_user_grade($videolearningtool, $gradeuserid, null);
     }
     redirect(
         $PAGE->url,
-        get_string('report:gradesaved', 'mod_videotrack'),
+        get_string('report:gradesaved', 'mod_videolearningtool'),
         null,
         \core\output\notification::NOTIFY_SUCCESS
     );
 }
 
 // Initialise the AMD module that handles the student reset confirmation.
-$PAGE->requires->js_call_amd('mod_videotrack/report', 'init', [[
-    'confirmreset' => get_string('report:resetstudent_confirm', 'mod_videotrack'),
-    'confirmrecalculate' => get_string('report:recalculate_confirm', 'mod_videotrack'),
+$PAGE->requires->js_call_amd('mod_videolearningtool/report', 'init', [[
+    'confirmreset' => get_string('report:resetstudent_confirm', 'mod_videolearningtool'),
+    'confirmrecalculate' => get_string('report:recalculate_confirm', 'mod_videolearningtool'),
     'labels' => [
         'confirm' => get_string('confirm', 'moodle'),
         'yes' => get_string('yes', 'moodle'),
@@ -2075,9 +2091,9 @@ $PAGE->requires->js_call_amd('mod_videotrack/report', 'init', [[
 ]]);
 
 echo $OUTPUT->header();
-echo $OUTPUT->heading(get_string('reportteacher', 'mod_videotrack'));
+echo $OUTPUT->heading(get_string('reportteacher', 'mod_videolearningtool'));
 
-$tabs = \mod_videotrack\local\report_support::tabs(
+$tabs = \mod_videolearningtool\local\report_support::tabs(
     $cm->id,
     $canviewindividualreport || $canviewownreport,
     $canviewaggregatereport,
@@ -2088,17 +2104,17 @@ $tabs = \mod_videotrack\local\report_support::tabs(
 echo $OUTPUT->tabtree($tabs, $mode);
 
 if ($mode === 'recalculate') {
-    echo $OUTPUT->heading(get_string('report:recalculate_heading', 'mod_videotrack'), 3);
+    echo $OUTPUT->heading(get_string('report:recalculate_heading', 'mod_videolearningtool'), 3);
     echo html_writer::div(
-        get_string('report:recalculate_description', 'mod_videotrack'),
+        get_string('report:recalculate_description', 'mod_videolearningtool'),
         'alert alert-info'
     );
     $recalculateoptions = $useroptions;
-    $recalculateoptions[0] = get_string('report:recalculate_all', 'mod_videotrack');
+    $recalculateoptions[0] = get_string('report:recalculate_all', 'mod_videolearningtool');
     $recalculateform = html_writer::start_tag('form', [
         'method' => 'post',
-        'action' => (new moodle_url('/mod/videotrack/report.php'))->out(false),
-        'class' => 'videotrack-recalculate-form',
+        'action' => (new moodle_url('/mod/videolearningtool/report.php'))->out(false),
+        'class' => 'videolearningtool-recalculate-form',
     ]);
     $recalculateform .= html_writer::empty_tag('input', [
         'type' => 'hidden', 'name' => 'id', 'value' => $cm->id,
@@ -2114,7 +2130,7 @@ if ($mode === 'recalculate') {
     ]);
     $recalculateform .= html_writer::start_div('form-group');
     $recalculateform .= html_writer::label(
-        get_string('report:recalculate_users', 'mod_videotrack'),
+        get_string('report:recalculate_users', 'mod_videolearningtool'),
         'id_recalculateuserid',
         false,
         ['class' => 'd-block']
@@ -2129,7 +2145,7 @@ if ($mode === 'recalculate') {
     $recalculateform .= html_writer::end_div();
     $recalculateform .= html_writer::tag(
         'button',
-        get_string('report:recalculate_submit', 'mod_videotrack'),
+        get_string('report:recalculate_submit', 'mod_videolearningtool'),
         ['type' => 'submit', 'class' => 'btn btn-primary']
     );
     $recalculateform .= html_writer::end_tag('form');
@@ -2139,16 +2155,16 @@ if ($mode === 'recalculate') {
 }
 
 if ($mode === 'export') {
-    echo $OUTPUT->heading(get_string('report:csvexport_heading', 'mod_videotrack'), 3);
+    echo $OUTPUT->heading(get_string('report:csvexport_heading', 'mod_videolearningtool'), 3);
     echo html_writer::div(
-        get_string('report:csvexport_description', 'mod_videotrack'),
+        get_string('report:csvexport_description', 'mod_videolearningtool'),
         'alert alert-info'
     );
 
     $exportform = html_writer::start_tag('form', [
         'method' => 'post',
-        'action' => (new moodle_url('/mod/videotrack/report.php'))->out(false),
-        'class' => 'videotrack-custom-csv-export',
+        'action' => (new moodle_url('/mod/videolearningtool/report.php'))->out(false),
+        'class' => 'videolearningtool-custom-csv-export',
     ]);
     $exportform .= html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'id', 'value' => $cm->id]);
     $exportform .= html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'mode', 'value' => 'export']);
@@ -2156,10 +2172,10 @@ if ($mode === 'export') {
     $exportform .= html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'sesskey', 'value' => sesskey()]);
 
     $exportuseroptions = $useroptions;
-    $exportuseroptions[0] = get_string('report:csvexport_scope_all', 'mod_videotrack');
+    $exportuseroptions[0] = get_string('report:csvexport_scope_all', 'mod_videolearningtool');
     $exportform .= html_writer::start_div('form-group');
     $exportform .= html_writer::label(
-        get_string('report:csvexport_users', 'mod_videotrack'),
+        get_string('report:csvexport_users', 'mod_videolearningtool'),
         'id_csvuserid',
         false,
         ['class' => 'd-block']
@@ -2174,7 +2190,7 @@ if ($mode === 'export') {
     $exportform .= html_writer::end_div();
 
     $exportform .= html_writer::start_tag('fieldset', ['class' => 'form-group']);
-    $exportform .= html_writer::tag('legend', get_string('report:csvexport_content', 'mod_videotrack'), [
+    $exportform .= html_writer::tag('legend', get_string('report:csvexport_content', 'mod_videolearningtool'), [
         'class' => 'col-form-label pt-0',
     ]);
     $exportform .= html_writer::start_div('form-check');
@@ -2184,13 +2200,13 @@ if ($mode === 'export') {
         'checked' => 'checked',
     ]);
     $exportform .= html_writer::label(
-        get_string('report:csvexport_reactions', 'mod_videotrack'),
+        get_string('report:csvexport_reactions', 'mod_videolearningtool'),
         'id_csvincludereactions',
         false,
         ['class' => 'form-check-label']
     );
     $exportform .= html_writer::end_div();
-    if (!empty($videotrack->studentnotesenabled)) {
+    if (!empty($videolearningtool->studentnotesenabled)) {
         $exportform .= html_writer::start_div('form-check');
         $exportform .= html_writer::empty_tag('input', [
             'type' => 'hidden', 'name' => 'csvincludenotes', 'value' => 0,
@@ -2201,14 +2217,14 @@ if ($mode === 'export') {
             'checked' => 'checked',
         ]);
         $exportform .= html_writer::label(
-            get_string('report:csvexport_notes', 'mod_videotrack'),
+            get_string('report:csvexport_notes', 'mod_videolearningtool'),
             'id_csvincludenotes',
             false,
             ['class' => 'form-check-label']
         );
         $exportform .= html_writer::end_div();
     }
-    if (!empty($videotrack->bookmarksenabled)) {
+    if (!empty($videolearningtool->bookmarksenabled)) {
         $exportform .= html_writer::start_div('form-check');
         $exportform .= html_writer::empty_tag('input', [
             'type' => 'hidden', 'name' => 'csvincludebookmarks', 'value' => 0,
@@ -2219,13 +2235,13 @@ if ($mode === 'export') {
             'checked' => 'checked',
         ]);
         $exportform .= html_writer::label(
-            get_string('report:bookmarks_count', 'mod_videotrack'),
+            get_string('report:bookmarks_count', 'mod_videolearningtool'),
             'id_csvincludebookmarks',
             false,
             ['class' => 'form-check-label']
         );
         $exportform .= html_writer::div(
-            get_string('report:csvexport_bookmarks_help', 'mod_videotrack'),
+            get_string('report:csvexport_bookmarks_help', 'mod_videolearningtool'),
             'form-text text-muted'
         );
         $exportform .= html_writer::end_div();
@@ -2234,28 +2250,28 @@ if ($mode === 'export') {
 
     $exportform .= html_writer::start_div('form-group');
     $exportform .= html_writer::label(
-        get_string('report:csvexport_format', 'mod_videotrack'),
+        get_string('report:csvexport_format', 'mod_videolearningtool'),
         'id_csvformat',
         false,
         ['class' => 'd-block']
     );
     $exportform .= html_writer::select([
-        'detailed' => get_string('report:csvexport_detailed', 'mod_videotrack'),
-        'summary' => get_string('report:csvexport_summary', 'mod_videotrack'),
-        'overall' => get_string('report:csvexport_overall', 'mod_videotrack'),
+        'detailed' => get_string('report:csvexport_detailed', 'mod_videolearningtool'),
+        'summary' => get_string('report:csvexport_summary', 'mod_videolearningtool'),
+        'overall' => get_string('report:csvexport_overall', 'mod_videolearningtool'),
     ], 'csvformat', $csvformat, false, ['id' => 'id_csvformat', 'class' => 'custom-select']);
     $exportform .= html_writer::div(
-        get_string('report:csvexport_format_help', 'mod_videotrack', $window),
+        get_string('report:csvexport_format_help', 'mod_videolearningtool', $window),
         'form-text text-muted'
     );
     $exportform .= html_writer::end_div();
 
     $exportform .= html_writer::div(
-        get_string('report:csvexport_privacywarning', 'mod_videotrack'),
+        get_string('report:csvexport_privacywarning', 'mod_videolearningtool'),
         'alert alert-warning',
-        ['id' => 'videotrack-csv-export-warning']
+        ['id' => 'videolearningtool-csv-export-warning']
     );
-    $exportform .= html_writer::tag('button', get_string('report:csvexport_download', 'mod_videotrack'), [
+    $exportform .= html_writer::tag('button', get_string('report:csvexport_download', 'mod_videolearningtool'), [
         'type' => 'submit',
         'class' => 'btn btn-primary',
     ]);
@@ -2265,8 +2281,8 @@ if ($mode === 'export') {
     exit;
 }
 
-$filterurl = new moodle_url('/mod/videotrack/report.php');
-echo html_writer::start_div('videotrack-report-filters mb-3');
+$filterurl = new moodle_url('/mod/videolearningtool/report.php');
+echo html_writer::start_div('videolearningtool-report-filters mb-3');
 echo html_writer::start_tag('form', ['method' => 'get', 'action' => $filterurl->out(false), 'class' => 'form-inline']);
 echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'id', 'value' => $cm->id]);
 echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'mode', 'value' => $mode]);
@@ -2276,7 +2292,7 @@ echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'window', 'v
 $userfilter = '';
 if ($canviewindividualreport) {
     $userfilter = html_writer::label(
-        get_string('report:userid', 'mod_videotrack'),
+        get_string('report:userid', 'mod_videolearningtool'),
         'id_userid',
         false,
         ['class' => 'mr-1']
@@ -2289,7 +2305,7 @@ if ($canviewindividualreport) {
     );
 }
 $reactionfilter = html_writer::label(
-    get_string('report:reaction', 'mod_videotrack'),
+    get_string('report:reaction', 'mod_videolearningtool'),
     'id_reactionid',
     false,
     ['class' => 'mr-1']
@@ -2304,27 +2320,27 @@ if ($userfilter !== '') {
     echo html_writer::div($userfilter, 'd-inline-flex align-items-center mr-3 mb-2');
 }
 echo html_writer::div($reactionfilter, 'd-inline-flex align-items-center mr-3 mb-2');
-$reportduration = (float)$videotrack->durationseconds;
+$reportduration = (float)$videolearningtool->durationseconds;
 $showtimehours = $reportduration <= 0 || max(
     $reportduration,
     $timefrom ?? 0,
     $timeto ?? 0
 ) >= HOURSECS;
-echo \mod_videotrack\local\report_time_filter::duration_filter(
+echo \mod_videolearningtool\local\report_time_filter::duration_filter(
     'timefrom',
-    get_string('report:timefrom', 'mod_videotrack'),
+    get_string('report:timefrom', 'mod_videolearningtool'),
     $timefrom,
     $showtimehours
 );
-echo \mod_videotrack\local\report_time_filter::duration_filter(
+echo \mod_videolearningtool\local\report_time_filter::duration_filter(
     'timeto',
-    get_string('report:timeto', 'mod_videotrack'),
+    get_string('report:timeto', 'mod_videolearningtool'),
     $timeto,
     $showtimehours
 );
 echo html_writer::div(
     html_writer::label(
-        get_string('report:notecreatedfrom', 'mod_videotrack'),
+        get_string('report:notecreatedfrom', 'mod_videolearningtool'),
         'id_notecreatedfrom',
         false,
         ['class' => 'mr-1']
@@ -2337,7 +2353,7 @@ echo html_writer::div(
 );
 echo html_writer::div(
     html_writer::label(
-        get_string('report:notecreatedto', 'mod_videotrack'),
+        get_string('report:notecreatedto', 'mod_videolearningtool'),
         'id_notecreatedto',
         false,
         ['class' => 'mr-1']
@@ -2351,7 +2367,7 @@ echo html_writer::div(
 echo html_writer::empty_tag('input', [
     'type' => 'submit', 'class' => 'btn btn-secondary mr-2 mb-2', 'value' => get_string('filter'),
 ]);
-$resetfilterurl = new moodle_url('/mod/videotrack/report.php', [
+$resetfilterurl = new moodle_url('/mod/videolearningtool/report.php', [
     'id' => $cm->id,
     'mode' => $mode,
     'sort' => $sort,
@@ -2360,7 +2376,7 @@ $resetfilterurl = new moodle_url('/mod/videotrack/report.php', [
 ]);
 echo html_writer::link(
     $resetfilterurl,
-    get_string('report:resetfilters', 'mod_videotrack'),
+    get_string('report:resetfilters', 'mod_videolearningtool'),
     ['class' => 'btn btn-outline-secondary mb-2']
 );
 echo html_writer::end_tag('form');
@@ -2368,39 +2384,39 @@ echo html_writer::end_div();
 
 if ($mode === 'student') {
     if (!$statecount) {
-        echo $OUTPUT->notification(get_string('report:noattempts', 'mod_videotrack'), 'notifymessage');
+        echo $OUTPUT->notification(get_string('report:noattempts', 'mod_videolearningtool'), 'notifymessage');
     } else {
         // The $hasgrade and $gradeinfo variables were already loaded at the start of the file.
         $usergrades = [];
 
         $heads = [
-            get_string('report:userid', 'mod_videotrack'),
-            get_string('report:uniquecoveredseconds', 'mod_videotrack'),
-            get_string('report:completionpercent', 'mod_videotrack'),
-            get_string('report:lastposition', 'mod_videotrack'),
-            get_string('report:iscompleted', 'mod_videotrack'),
+            get_string('report:userid', 'mod_videolearningtool'),
+            get_string('report:uniquecoveredseconds', 'mod_videolearningtool'),
+            get_string('report:completionpercent', 'mod_videolearningtool'),
+            get_string('report:lastposition', 'mod_videolearningtool'),
+            get_string('report:iscompleted', 'mod_videolearningtool'),
         ];
-        if (!empty($videotrack->bookmarksenabled)) {
-            $heads[] = get_string('report:bookmarks_count', 'mod_videotrack');
+        if (!empty($videolearningtool->bookmarksenabled)) {
+            $heads[] = get_string('report:bookmarks_count', 'mod_videolearningtool');
         }
-        if (!empty($videotrack->integrityindicatorsenabled)) {
-            $heads[] = get_string('report:integrity_count', 'mod_videotrack');
+        if (!empty($videolearningtool->integrityindicatorsenabled)) {
+            $heads[] = get_string('report:integrity_count', 'mod_videolearningtool');
         }
-        if (\mod_videotrack\local\acknowledgement::is_enabled($videotrack)) {
-            $heads[] = get_string('report:acknowledgement_status', 'mod_videotrack');
-            $heads[] = get_string('report:acknowledgement_date', 'mod_videotrack');
-            $heads[] = get_string('report:acknowledgement_viewedseconds', 'mod_videotrack');
-            $heads[] = get_string('report:acknowledgement_viewedpercent', 'mod_videotrack');
+        if (\mod_videolearningtool\local\acknowledgement::is_enabled($videolearningtool)) {
+            $heads[] = get_string('report:acknowledgement_status', 'mod_videolearningtool');
+            $heads[] = get_string('report:acknowledgement_date', 'mod_videolearningtool');
+            $heads[] = get_string('report:acknowledgement_viewedseconds', 'mod_videolearningtool');
+            $heads[] = get_string('report:acknowledgement_viewedpercent', 'mod_videolearningtool');
         }
         if ($hasgrade && $cangrade) {
-            $heads[] = get_string('report:grade', 'mod_videotrack');
+            $heads[] = get_string('report:grade', 'mod_videolearningtool');
         }
-        if ($canviewfullreport && has_capability('mod/videotrack:managereactions', $context)) {
-            $heads[] = get_string('report:actions', 'mod_videotrack');
+        if ($canviewfullreport && has_capability('mod/videolearningtool:managereactions', $context)) {
+            $heads[] = get_string('report:actions', 'mod_videolearningtool');
         }
 
         $table = new html_table();
-        $table->caption = get_string('report:perstudent', 'mod_videotrack');
+        $table->caption = get_string('report:perstudent', 'mod_videolearningtool');
         $table->head = $heads;
 
         $staters = $getstaterecordset();
@@ -2410,24 +2426,24 @@ if ($mode === 'student') {
                 continue;
             }
             $row = [
-                \mod_videotrack\local\report_support::user_label_html((int)$state->userid, $usermap, $canviewemail),
-                videotrack_format_seconds((float)$state->uniquecoveredseconds),
+                \mod_videolearningtool\local\report_support::user_label_html((int)$state->userid, $usermap, $canviewemail),
+                videolearningtool_format_seconds((float)$state->uniquecoveredseconds),
                 format_float((float)$state->completionpercent, 2),
-                videotrack_format_seconds((float)$state->lastposition),
-                $state->iscompleted ? get_string('yes', 'mod_videotrack') : get_string('no', 'mod_videotrack'),
+                videolearningtool_format_seconds((float)$state->lastposition),
+                $state->iscompleted ? get_string('yes', 'mod_videolearningtool') : get_string('no', 'mod_videolearningtool'),
             ];
 
-            if (!empty($videotrack->bookmarksenabled)) {
+            if (!empty($videolearningtool->bookmarksenabled)) {
                 $row[] = (string)($bookmarkcounts[(int)$state->userid] ?? 0);
             }
-            if (!empty($videotrack->integrityindicatorsenabled)) {
+            if (!empty($videolearningtool->integrityindicatorsenabled)) {
                 $row[] = (string)($integritycounts[(int)$state->userid] ?? 0);
             }
-            if (\mod_videotrack\local\acknowledgement::is_enabled($videotrack)) {
+            if (\mod_videolearningtool\local\acknowledgement::is_enabled($videolearningtool)) {
                 $ackrecord = $acknowledgementrecords[(int)$state->userid] ?? null;
                 $row[] = $ackrecord
-                    ? get_string('yes', 'mod_videotrack')
-                    : get_string('acknowledgement:reportpending', 'mod_videotrack');
+                    ? get_string('yes', 'mod_videolearningtool')
+                    : get_string('acknowledgement:reportpending', 'mod_videolearningtool');
                 $row[] = $ackrecord
                     ? userdate(
                         (int)$ackrecord->timeconfirmed,
@@ -2438,8 +2454,8 @@ if ($mode === 'student') {
                     && $ackrecord->viewedseconds !== null
                     && $ackrecord->viewedpercent !== null;
                 $row[] = $hasackprogress
-                    ? videotrack_format_seconds((float)$ackrecord->viewedseconds)
-                    : ($ackrecord ? get_string('report:acknowledgement_progressunavailable', 'mod_videotrack') : '');
+                    ? videolearningtool_format_seconds((float)$ackrecord->viewedseconds)
+                    : ($ackrecord ? get_string('report:acknowledgement_progressunavailable', 'mod_videolearningtool') : '');
                 $row[] = $hasackprogress
                     ? format_float((float)$ackrecord->viewedpercent, 2) . '%'
                     : '';
@@ -2447,12 +2463,12 @@ if ($mode === 'student') {
 
             if ($hasgrade && $cangrade) {
                 // Read the current grade for this user.
-                $studentname = \mod_videotrack\local\report_support::user_label((int)$state->userid, $usermap, false);
+                $studentname = \mod_videolearningtool\local\report_support::user_label((int)$state->userid, $usermap, false);
                 $currentgrade = $gradeinfo->items[0]->grades[(int)$state->userid]->grade ?? '';
                 $gradecell = html_writer::start_tag('form', [
                     'method' => 'post',
                     'action' => $PAGE->url->out(false),
-                    'class'  => 'videotrack-grade-form d-inline-flex align-items-center gap-1',
+                    'class'  => 'videolearningtool-grade-form d-inline-flex align-items-center gap-1',
                 ]);
                 $gradecell .= html_writer::empty_tag('input', [
                     'type' => 'hidden',
@@ -2470,7 +2486,7 @@ if ($mode === 'student') {
                     'value' => (int)$state->userid,
                 ]);
 
-                if ($videotrack->grade > 0) {
+                if ($videolearningtool->grade > 0) {
                     // Numeric grading: number input constrained by the activity maximum.
                     $gradecell .= html_writer::empty_tag('input', [
                         'type'        => 'number',
@@ -2478,20 +2494,20 @@ if ($mode === 'student') {
                         'class'       => 'form-control form-control-sm',
                         'style'       => 'width:80px',
                         'min'         => 0,
-                        'max'         => (int)$videotrack->grade,
+                        'max'         => (int)$videolearningtool->grade,
                         'step'        => 'any',
                         'value'       => ($currentgrade !== '' ? format_float((float)$currentgrade, 2) : ''),
                         'placeholder' => '-',
-                        'aria-label' => get_string('report:gradeinputfor', 'mod_videotrack', $studentname),
+                        'aria-label' => get_string('report:gradeinputfor', 'mod_videolearningtool', $studentname),
                     ]);
                     $gradecell .= html_writer::tag(
                         'small',
-                        '/ ' . (int)$videotrack->grade,
+                        '/ ' . (int)$videolearningtool->grade,
                         ['class' => 'text-muted ms-1']
                     );
                 } else {
                     // Scale grading: select menu with Moodle one-based scale values.
-                    $scaleid = -(int)$videotrack->grade;
+                    $scaleid = -(int)$videolearningtool->grade;
                     $scale   = grade_scale::fetch(['id' => $scaleid]);
                     $items   = $scale ? $scale->load_items() : [];
                     $options = ['' => '-'];
@@ -2505,7 +2521,7 @@ if ($mode === 'student') {
                         false,
                         [
                             'class' => 'form-control form-control-sm custom-select',
-                            'aria-label' => get_string('report:gradeinputfor', 'mod_videotrack', $studentname),
+                            'aria-label' => get_string('report:gradeinputfor', 'mod_videolearningtool', $studentname),
                         ]
                     );
                 }
@@ -2516,15 +2532,15 @@ if ($mode === 'student') {
                     [
                         'type' => 'submit',
                         'class' => 'btn btn-sm btn-primary ms-1',
-                        'aria-label' => get_string('report:savegradefor', 'mod_videotrack', $studentname),
+                        'aria-label' => get_string('report:savegradefor', 'mod_videolearningtool', $studentname),
                     ]
                 );
                 $gradecell .= html_writer::end_tag('form');
 
                 // Visual pass-grade indicator when configured.
-                if (!empty($videotrack->gradepass) && $currentgrade !== '') {
-                    $passed = (float)$currentgrade >= (float)$videotrack->gradepass;
-                    $passlabel = get_string($passed ? 'report:gradepassed' : 'report:gradefailed', 'mod_videotrack');
+                if (!empty($videolearningtool->gradepass) && $currentgrade !== '') {
+                    $passed = (float)$currentgrade >= (float)$videolearningtool->gradepass;
+                    $passlabel = get_string($passed ? 'report:gradepassed' : 'report:gradefailed', 'mod_videolearningtool');
                     $gradecell .= html_writer::tag(
                         'span',
                         html_writer::span($passed ? '✓' : '✗', '', ['aria-hidden' => 'true']) .
@@ -2533,8 +2549,8 @@ if ($mode === 'student') {
                             'class' => 'ms-1 ' . ($passed ? 'text-success' : 'text-danger'),
                             'title' => get_string(
                                 'report:gradepass_hint',
-                                'mod_videotrack',
-                                format_float((float)$videotrack->gradepass, 2)
+                                'mod_videolearningtool',
+                                format_float((float)$videolearningtool->gradepass, 2)
                             ),
                         ]
                     );
@@ -2544,11 +2560,11 @@ if ($mode === 'student') {
             }
 
             // Reset one student's progress (only for users with the manage capability).
-            if ($canviewfullreport && has_capability('mod/videotrack:managereactions', $context)) {
+            if ($canviewfullreport && has_capability('mod/videolearningtool:managereactions', $context)) {
                 $resetform = html_writer::start_tag('form', [
                     'method' => 'post',
-                    'action' => (new moodle_url('/mod/videotrack/report.php', $baseparams))->out(false),
-                    'class' => 'd-inline videotrack-reset-student-form',
+                    'action' => (new moodle_url('/mod/videolearningtool/report.php', $baseparams))->out(false),
+                    'class' => 'd-inline videolearningtool-reset-student-form',
                 ]);
                 $resetform .= html_writer::empty_tag('input', [
                     'type' => 'hidden',
@@ -2565,10 +2581,10 @@ if ($mode === 'student') {
                     'name' => 'resetuserid',
                     'value' => (int)$state->userid,
                 ]);
-                $resetform .= html_writer::tag('button', get_string('report:resetstudent', 'mod_videotrack'), [
+                $resetform .= html_writer::tag('button', get_string('report:resetstudent', 'mod_videolearningtool'), [
                     'type' => 'submit',
-                    'class' => 'btn btn-sm btn-outline-danger videotrack-reset-student',
-                    'data-confirm' => get_string('report:resetstudent_confirm', 'mod_videotrack'),
+                    'class' => 'btn btn-sm btn-outline-danger videolearningtool-reset-student',
+                    'data-confirm' => get_string('report:resetstudent_confirm', 'mod_videolearningtool'),
                 ]);
                 $resetform .= html_writer::end_tag('form');
                 $row[] = $resetform;
@@ -2580,21 +2596,21 @@ if ($mode === 'student') {
         echo html_writer::table($table);
     }
 
-    echo html_writer::start_div('videotrack-student-reactions mt-4');
-    echo $OUTPUT->heading(get_string('report:studentreactions_title', 'mod_videotrack'), 3);
+    echo html_writer::start_div('videolearningtool-student-reactions mt-4');
+    echo $OUTPUT->heading(get_string('report:studentreactions_title', 'mod_videolearningtool'), 3);
     if (!$eventcount) {
-        echo $OUTPUT->notification(get_string('report:noreactions', 'mod_videotrack'), 'notifymessage');
+        echo $OUTPUT->notification(get_string('report:noreactions', 'mod_videolearningtool'), 'notifymessage');
     } else {
         $reactiontable = new html_table();
-        $reactiontable->caption = get_string('report:studentreactions_title', 'mod_videotrack');
+        $reactiontable->caption = get_string('report:studentreactions_title', 'mod_videolearningtool');
         $reactiontable->head = [
-            get_string('report:userid', 'mod_videotrack'),
-            get_string('report:timestamp', 'mod_videotrack'),
-            get_string('report:reaction', 'mod_videotrack'),
-            get_string('report:replay', 'mod_videotrack'),
+            get_string('report:userid', 'mod_videolearningtool'),
+            get_string('report:timestamp', 'mod_videolearningtool'),
+            get_string('report:reaction', 'mod_videolearningtool'),
+            get_string('report:replay', 'mod_videolearningtool'),
         ];
         echo $OUTPUT->notification(
-            get_string('report:replayoffsetnotice', 'mod_videotrack', $window),
+            get_string('report:replayoffsetnotice', 'mod_videolearningtool', $window),
             'info',
             false
         );
@@ -2607,21 +2623,21 @@ if ($mode === 'student') {
             }
             $reaction = $reactionmap[(int)$event->reactionid] ?? null;
             $reactionhtml = $reaction
-                ? videotrack_render_reaction_icon($reaction, $context)
+                ? videolearningtool_render_reaction_icon($reaction, $context)
                 : s((string)$event->reactionlabel);
             $replaytimestamp = max(0, (int)round((float)$event->videotime));
-            $replayurl = new moodle_url('/mod/videotrack/view.php', [
+            $replayurl = new moodle_url('/mod/videolearningtool/view.php', [
                 'id' => $cm->id,
                 'replaystart' => max(0, $replaytimestamp - $window),
                 'replayend' => $replaytimestamp + $window,
             ]);
             $reactiontable->data[] = [
-                \mod_videotrack\local\report_support::user_label_html($eventuserid, $usermap, $canviewemail),
-                videotrack_format_seconds($replaytimestamp),
-                html_writer::span($reactionhtml, 'videotrack-report-icon'),
+                \mod_videolearningtool\local\report_support::user_label_html($eventuserid, $usermap, $canviewemail),
+                videolearningtool_format_seconds($replaytimestamp),
+                html_writer::span($reactionhtml, 'videolearningtool-report-icon'),
                 html_writer::span(
-                    html_writer::link($replayurl, get_string('report:replay', 'mod_videotrack')),
-                    'videotrack-replay-inline'
+                    html_writer::link($replayurl, get_string('report:replay', 'mod_videolearningtool')),
+                    'videolearningtool-replay-inline'
                 ),
             ];
         }
@@ -2630,43 +2646,43 @@ if ($mode === 'student') {
     }
     echo html_writer::end_div();
 } else {
-    if (!empty($videotrack->bookmarksenabled)) {
-        echo \mod_videotrack\local\report_summary_view::bookmark_summary(
+    if (!empty($videolearningtool->bookmarksenabled)) {
+        echo \mod_videolearningtool\local\report_summary_view::bookmark_summary(
             $reportbookmarksummary,
             $reportminusers
         );
     }
-    if (!empty($videotrack->integrityindicatorsenabled)) {
-        echo \mod_videotrack\local\report_integrity_view::integrity_summary(
+    if (!empty($videolearningtool->integrityindicatorsenabled)) {
+        echo \mod_videolearningtool\local\report_integrity_view::integrity_summary(
             $reportintegritysummary,
             $reportminusers
         );
     }
-    if (\mod_videotrack\local\acknowledgement::is_enabled($videotrack)) {
+    if (\mod_videolearningtool\local\acknowledgement::is_enabled($videolearningtool)) {
         $acknowledgementsuppressed = count($acknowledgementuserids) > 0
             && count($acknowledgementuserids) < $reportminusers;
         if ($acknowledgementsuppressed) {
             echo $OUTPUT->notification(
-                get_string('report:cumulative_privacy_suppressed', 'mod_videotrack', $reportminusers),
+                get_string('report:cumulative_privacy_suppressed', 'mod_videolearningtool', $reportminusers),
                 'warning'
             );
         } else {
             echo html_writer::div(
-                get_string('report:acknowledgement_summary', 'mod_videotrack', count($acknowledgementrecords)),
+                get_string('report:acknowledgement_summary', 'mod_videolearningtool', count($acknowledgementrecords)),
                 'alert alert-light'
             );
         }
     }
     if (!$eventcount) {
-        echo $OUTPUT->notification(get_string('report:noreactions', 'mod_videotrack'), 'notifymessage');
+        echo $OUTPUT->notification(get_string('report:noreactions', 'mod_videolearningtool'), 'notifymessage');
     } else if ($reportreactionssuppressed) {
         echo $OUTPUT->notification(
-            get_string('report:cumulative_privacy_suppressed', 'mod_videotrack', $reportminusers),
+            get_string('report:cumulative_privacy_suppressed', 'mod_videolearningtool', $reportminusers),
             'warning'
         );
     } else {
         $eventrs = $geteventrecordset();
-        $clusters = \mod_videotrack\local\report_support::cluster_reaction_events(
+        $clusters = \mod_videolearningtool\local\report_support::cluster_reaction_events(
             $eventrs,
             $window,
             $aggregation,
@@ -2677,11 +2693,11 @@ if ($mode === 'student') {
         );
         $eventrs->close();
         if ($clusterlimitreached) {
-            echo $OUTPUT->notification(get_string('report:clusterlimitreached', 'mod_videotrack'), 'notifymessage');
-            echo $OUTPUT->notification(get_string('report:clusterlimitreached_help', 'mod_videotrack'), 'notifymessage');
+            echo $OUTPUT->notification(get_string('report:clusterlimitreached', 'mod_videolearningtool'), 'notifymessage');
+            echo $OUTPUT->notification(get_string('report:clusterlimitreached_help', 'mod_videolearningtool'), 'notifymessage');
             if (!$hasvideotimefilter) {
-                echo $OUTPUT->notification(get_string('report:clusterlimitrequiresfilters', 'mod_videotrack'), 'warning');
-                echo $OUTPUT->notification(get_string('report:clusterdisplayblocked', 'mod_videotrack'), 'warning');
+                echo $OUTPUT->notification(get_string('report:clusterlimitrequiresfilters', 'mod_videolearningtool'), 'warning');
+                echo $OUTPUT->notification(get_string('report:clusterdisplayblocked', 'mod_videolearningtool'), 'warning');
                 $clusters = [];
             }
         }
@@ -2692,14 +2708,14 @@ if ($mode === 'student') {
             $topclusters = array_slice($topclusters, 0, 5);
             $items = [];
             foreach ($topclusters as $topcluster) {
-                $items[] = get_string('report:topclusteritem', 'mod_videotrack', [
-                    'time' => videotrack_format_seconds($topcluster['timestamp']),
+                $items[] = get_string('report:topclusteritem', 'mod_videolearningtool', [
+                    'time' => videolearningtool_format_seconds($topcluster['timestamp']),
                     'reaction' => s($topcluster['reactionlabel']),
                     'clicks' => (int)$topcluster['count'],
                 ]);
             }
             if ($items) {
-                echo html_writer::tag('p', get_string('report:topclusterssummary', 'mod_videotrack'), [
+                echo html_writer::tag('p', get_string('report:topclusterssummary', 'mod_videolearningtool'), [
                     'class' => 'font-weight-bold mb-1',
                 ]);
                 echo html_writer::alist($items, ['class' => 'small']);
@@ -2707,7 +2723,7 @@ if ($mode === 'student') {
         }
 
         // Heatmap SVG: show reaction distribution on the video timeline.
-        $duration = (float)($DB->get_field('videotrack', 'durationseconds', ['id' => $videotrack->id]) ?: 0);
+        $duration = (float)($DB->get_field('videolearningtool', 'durationseconds', ['id' => $videolearningtool->id]) ?: 0);
         if ($duration > 0 && $clusters) {
             $svgw = 800;
             $svgh = 48;
@@ -2731,14 +2747,14 @@ if ($mode === 'student') {
                 $reactioncolors[(int)$r->id] = $palette[$ci % count($palette)];
                 $ci++;
             }
-            $svgtitle = s(get_string('report:heatmap_desc', 'mod_videotrack'));
+            $svgtitle = s(get_string('report:heatmap_desc', 'mod_videolearningtool'));
             $svgattributes = [
                 'viewBox' => "0 0 {$svgw} {$svgh}",
                 'xmlns' => 'http://www.w3.org/2000/svg',
                 'role' => 'img',
                 'aria-label' => $svgtitle,
-                'aria-describedby' => 'videotrack-heatmap-table',
-                'class' => 'videotrack-heatmap-svg',
+                'aria-describedby' => 'videolearningtool-heatmap-table',
+                'class' => 'videolearningtool-heatmap-svg',
             ];
             $svg = html_writer::start_tag('svg', $svgattributes);
             $svg .= html_writer::tag('title', $svgtitle);
@@ -2780,7 +2796,7 @@ if ($mode === 'student') {
             $pi = 0;
             foreach ($reactions as $r) {
                 $reactionid = (int)$r->id;
-                $patternid = 'videotrack-hatch-' . $reactionid;
+                $patternid = 'videolearningtool-hatch-' . $reactionid;
                 $patternmap[$reactionid] = $patternid;
                 $svg .= html_writer::tag('pattern', $patternpaths[$pi % count($patternpaths)], [
                     'id' => $patternid,
@@ -2808,7 +2824,7 @@ if ($mode === 'student') {
                 $y = $pady + $barh - $h;
                 $col = $reactioncolors[(int)$cluster['reactionid']] ?? '#4e79a7';
                 $tip = s($cluster['reactionlabel']) . ': ' . $cluster['count'] . ' @ ' .
-                    videotrack_format_seconds($cluster['timestamp']);
+                    videolearningtool_format_seconds($cluster['timestamp']);
                 $rectx = max(0, min($svgw - 6, $x - 3));
                 $svg .= html_writer::tag('rect', html_writer::tag('title', $tip), [
                     'x' => $rectx,
@@ -2843,14 +2859,18 @@ if ($mode === 'student') {
                 }
             }
             $svg .= html_writer::end_tag('svg');
-            echo html_writer::tag('p', get_string('report:heatmap_supplementary', 'mod_videotrack'), [
+            echo html_writer::tag('p', get_string('report:heatmap_supplementary', 'mod_videolearningtool'), [
                 'class' => 'small mb-1',
             ]);
-            echo html_writer::link('#videotrack-heatmap-table', get_string('report:skiptoheatmaptable', 'mod_videotrack'), [
-                'class' => 'visually-hidden visually-hidden-focusable d-block mb-2',
-            ]);
-            echo html_writer::tag('p', get_string('report:heatmap_desc', 'mod_videotrack') . ' ' .
-                get_string('report:heatmap_textsummary', 'mod_videotrack', [
+            echo html_writer::link(
+                '#videolearningtool-heatmap-table',
+                get_string('report:skiptoheatmaptable', 'mod_videolearningtool'),
+                [
+                    'class' => 'visually-hidden visually-hidden-focusable d-block mb-2',
+                ]
+            );
+            echo html_writer::tag('p', get_string('report:heatmap_desc', 'mod_videolearningtool') . ' ' .
+                get_string('report:heatmap_textsummary', 'mod_videolearningtool', [
                     'clusters' => count($clusters),
                     'max' => $maxcount,
                 ]), ['class' => 'text-muted small mb-1']);
@@ -2863,7 +2883,7 @@ if ($mode === 'student') {
                     'background-color:' . $color,
                     'background-image:' . $patternstyle,
                 ]);
-                $swatch = html_writer::span('', 'videotrack-heatmap-swatch', [
+                $swatch = html_writer::span('', 'videolearningtool-heatmap-swatch', [
                     'aria-hidden' => 'true',
                     'style' => $swatchstyle,
                 ]);
@@ -2873,48 +2893,48 @@ if ($mode === 'student') {
             if ($legenditems) {
                 echo html_writer::tag('ul', implode('', $legenditems), [
                     'class' => 'list-inline small mb-2',
-                    'aria-label' => get_string('report:heatmap_legend', 'mod_videotrack'),
+                    'aria-label' => get_string('report:heatmap_legend', 'mod_videolearningtool'),
                 ]);
             }
             echo $svg;
         }
 
         $table = new html_table();
-        $table->attributes['id'] = 'videotrack-heatmap-table';
-        $table->caption = get_string('report:heatmap_textsummary', 'mod_videotrack', [
+        $table->attributes['id'] = 'videolearningtool-heatmap-table';
+        $table->caption = get_string('report:heatmap_textsummary', 'mod_videolearningtool', [
             'clusters' => count($clusters),
             'max' => $clusters ? max(array_column($clusters, 'count')) : 0,
         ]);
         $table->head = [
-            get_string('report:timestamp', 'mod_videotrack'),
-            get_string('report:reaction', 'mod_videotrack'),
-            get_string('report:clicks', 'mod_videotrack'),
-            get_string('report:students', 'mod_videotrack'),
-            get_string('report:replay', 'mod_videotrack'),
+            get_string('report:timestamp', 'mod_videolearningtool'),
+            get_string('report:reaction', 'mod_videolearningtool'),
+            get_string('report:clicks', 'mod_videolearningtool'),
+            get_string('report:students', 'mod_videolearningtool'),
+            get_string('report:replay', 'mod_videolearningtool'),
         ];
         $replayoffset = $window;
-        $replaynotice = get_string('report:replayoffsetnotice', 'mod_videotrack', $replayoffset);
+        $replaynotice = get_string('report:replayoffsetnotice', 'mod_videolearningtool', $replayoffset);
         echo $OUTPUT->notification($replaynotice, 'info', false);
         foreach ($clusters as $cluster) {
             $reactionhtml = $cluster['reaction']
-                ? videotrack_render_reaction_icon($cluster['reaction'], $context)
+                ? videolearningtool_render_reaction_icon($cluster['reaction'], $context)
                 : s($cluster['reactionlabel']);
             $replaytimestamp = max(0, (int)round($cluster['timestamp']));
             $start = max(0, $replaytimestamp - $replayoffset);
             $end = $replaytimestamp + $replayoffset;
-            $replayurl = new moodle_url('/mod/videotrack/view.php', [
+            $replayurl = new moodle_url('/mod/videolearningtool/view.php', [
                 'id' => $cm->id,
                 'replaystart' => $start,
                 'replayend' => $end,
             ]);
             $table->data[] = [
-                videotrack_format_seconds($replaytimestamp),
-                html_writer::span($reactionhtml, 'videotrack-report-icon'),
+                videolearningtool_format_seconds($replaytimestamp),
+                html_writer::span($reactionhtml, 'videolearningtool-report-icon'),
                 (int)$cluster['count'],
                 (int)$cluster['students'],
                 html_writer::span(
-                    html_writer::link($replayurl, get_string('report:replay', 'mod_videotrack')),
-                    'videotrack-replay-inline'
+                    html_writer::link($replayurl, get_string('report:replay', 'mod_videolearningtool')),
+                    'videolearningtool-replay-inline'
                 ),
             ];
         }
@@ -2923,22 +2943,22 @@ if ($mode === 'student') {
 }
 
 // Student notes section: per-student mode only, and only when notes are enabled.
-if ($mode === 'student' && !empty($videotrack->studentnotesenabled)) {
-    [$notewhere, $noteparams] = \mod_videotrack\local\report_event_query::note_event_condition(
-        (int)$videotrack->id,
+if ($mode === 'student' && !empty($videolearningtool->studentnotesenabled)) {
+    [$notewhere, $noteparams] = \mod_videolearningtool\local\report_event_query::note_event_condition(
+        (int)$videolearningtool->id,
         $learnerwhere,
         $learnerparams,
         $useridfilter,
         $notecreatedfromts,
         $notecreatedtots
     );
-    $notelimit = videotrack_get_config_int('reportnotespagesize', 100, 20, 500);
-    $notecount = $DB->count_records_select('videotrack_reactev', $notewhere, $noteparams);
+    $notelimit = videolearningtool_get_config_int('reportnotespagesize', 100, 20, 500);
+    $notecount = $DB->count_records_select('videolearningtool_reactev', $notewhere, $noteparams);
     if ($notecount > 0) {
         $notepage = min($notepage, (int)floor(($notecount - 1) / $notelimit));
     }
     $notes = $DB->get_records_select(
-        'videotrack_reactev',
+        'videolearningtool_reactev',
         $notewhere,
         $noteparams,
         'userid ASC, videotime ASC, id ASC',
@@ -2947,39 +2967,39 @@ if ($mode === 'student' && !empty($videotrack->studentnotesenabled)) {
         $notelimit
     );
 
-    echo html_writer::start_div('videotrack-notes-report mt-4');
-    echo $OUTPUT->heading(get_string('report:notes_title', 'mod_videotrack'), 3);
+    echo html_writer::start_div('videolearningtool-notes-report mt-4');
+    echo $OUTPUT->heading(get_string('report:notes_title', 'mod_videolearningtool'), 3);
 
     $ntable = new html_table();
     $ntable->head = [
-        get_string('report:userid', 'mod_videotrack'),
-        get_string('report:timestamp', 'mod_videotrack'),
-        get_string('studentnote_label', 'mod_videotrack'),
-        get_string('report:notedate', 'mod_videotrack'),
+        get_string('report:userid', 'mod_videolearningtool'),
+        get_string('report:timestamp', 'mod_videolearningtool'),
+        get_string('studentnote_label', 'mod_videolearningtool'),
+        get_string('report:notedate', 'mod_videolearningtool'),
     ];
     $ntable->attributes['class'] = 'generaltable';
-    $ntable->caption = get_string('report:notes_title', 'mod_videotrack');
+    $ntable->caption = get_string('report:notes_title', 'mod_videolearningtool');
     foreach ($notes as $note) {
-        $username = \mod_videotrack\local\report_support::user_label_html((int)$note->userid, $usermap, $canviewemail);
+        $username = \mod_videolearningtool\local\report_support::user_label_html((int)$note->userid, $usermap, $canviewemail);
         $ntable->data[] = [
             $username,
-            videotrack_format_seconds((float)$note->videotime),
+            videolearningtool_format_seconds((float)$note->videotime),
             s($note->notetext),
             userdate((int)$note->timecreated, get_string('strftimedatetimeshort', 'langconfig')),
         ];
     }
 
     if ($notecount === 0) {
-        echo $OUTPUT->notification(get_string('report:nonotes', 'mod_videotrack'), 'notifymessage');
+        echo $OUTPUT->notification(get_string('report:nonotes', 'mod_videolearningtool'), 'notifymessage');
     } else {
-        $pagingurl = new moodle_url('/mod/videotrack/report.php', $baseparams + ['mode' => 'student']);
+        $pagingurl = new moodle_url('/mod/videolearningtool/report.php', $baseparams + ['mode' => 'student']);
         echo $OUTPUT->paging_bar($notecount, $notepage, $notelimit, $pagingurl, 'notepage');
         echo html_writer::table($ntable);
         echo $OUTPUT->paging_bar($notecount, $notepage, $notelimit, $pagingurl, 'notepage');
 
         echo html_writer::link(
-            new moodle_url('/mod/videotrack/report.php', ['id' => $cm->id, 'mode' => 'export']),
-            get_string('report:csvexport_tab', 'mod_videotrack'),
+            new moodle_url('/mod/videolearningtool/report.php', ['id' => $cm->id, 'mode' => 'export']),
+            get_string('report:csvexport_tab', 'mod_videolearningtool'),
             ['class' => 'btn btn-sm btn-outline-secondary mt-2']
         );
     }

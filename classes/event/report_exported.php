@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\event;
+namespace mod_videolearningtool\event;
 
 /**
- * Fired when a teacher exports a VideoTrack report.
+ * Fired when a teacher exports a Video Learning Tool report.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -28,7 +28,7 @@ class report_exported extends \core\event\base {
      * Initialise event metadata.
      */
     protected function init(): void {
-        $this->data['objecttable'] = 'videotrack';
+        $this->data['objecttable'] = 'videolearningtool';
         $this->data['crud'] = 'r';
         $this->data['edulevel'] = self::LEVEL_TEACHING;
     }
@@ -39,7 +39,7 @@ class report_exported extends \core\event\base {
      * @return string Event name.
      */
     public static function get_name(): string {
-        return get_string('event:report_exported', 'mod_videotrack');
+        return get_string('event:report_exported', 'mod_videolearningtool');
     }
 
     /**
@@ -49,7 +49,7 @@ class report_exported extends \core\event\base {
      */
     public function get_description(): string {
         $exporttype = $this->other['exporttype'] ?? 'unknown';
-        return "The user with id '{$this->userid}' exported '{$exporttype}' from the videotrack activity " .
+        return "The user with id '{$this->userid}' exported '{$exporttype}' from the videolearningtool activity " .
             "with course module id '{$this->contextinstanceid}'.";
     }
 
@@ -59,7 +59,7 @@ class report_exported extends \core\event\base {
      * @return \moodle_url Event URL.
      */
     public function get_url(): \moodle_url {
-        return new \moodle_url('/mod/videotrack/report.php', ['id' => $this->contextinstanceid]);
+        return new \moodle_url('/mod/videolearningtool/report.php', ['id' => $this->contextinstanceid]);
     }
 
     /**
@@ -68,7 +68,7 @@ class report_exported extends \core\event\base {
     protected function validate_data(): void {
         parent::validate_data();
         if (empty($this->objectid) || (int)$this->objectid <= 0) {
-            throw new \coding_exception('The objectid must be the videotrack activity id.');
+            throw new \coding_exception('The objectid must be the videolearningtool activity id.');
         }
         if (!array_key_exists('exporttype', $this->other)) {
             throw new \coding_exception('The exporttype value must be set in other.');
@@ -84,6 +84,6 @@ class report_exported extends \core\event\base {
      * @return array Mapping information.
      */
     public static function get_objectid_mapping(): array {
-        return ['db' => 'videotrack', 'restore' => 'videotrack'];
+        return ['db' => 'videolearningtool', 'restore' => 'videolearningtool'];
     }
 }

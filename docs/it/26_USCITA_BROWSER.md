@@ -61,7 +61,7 @@ Il manutentore dà ora priorità alle sorgenti autenticate: OneDrive/SharePoint,
 
 La validazione nativa della candidata256 resta da eseguire. Inventari attesi:442 file repository/418 distribuiti,170 PHP distribuiti più1 helper repository,1141 callable PHP nominati (1134 distribuiti+7 solo repository),654 callable AMD e8 pacchetti da1001 chiavi. Schema, AMD, AJAX/player/tracking e CI restano invariati. I nuovi11 metodi PHPUnit richiedono esecuzione nativa; nessun PASS App o provider remoto è dichiarato. Le sezioni precedenti in attesa di prove sono checkpoint storici.
 
-Albero corrente: VideoTrack **1.7.256** (`2026111301`). Decisione registrata il 2026-11-09.
+Albero corrente: Video Learning Tool **1.7.256** (`2026111301`). Decisione registrata il 2026-11-09.
 
 ## Decisione
 

@@ -14,16 +14,16 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
-use mod_videotrack\local\form_validation;
-use mod_videotrack\local\random_pause_policy;
+use mod_videolearningtool\local\form_validation;
+use mod_videolearningtool\local\random_pause_policy;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Attention policy boundaries, persistence and real activity backup/restore.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -56,8 +56,8 @@ final class random_pause_policy_test extends \advanced_testcase {
      */
     public function test_zero_or_invalid_duration_uses_site_fallback(): void {
         $this->resetAfterTest();
-        set_config('randompauseminseconds', 120, 'mod_videotrack');
-        set_config('randompausemaxseconds', 900, 'mod_videotrack');
+        set_config('randompauseminseconds', 120, 'mod_videolearningtool');
+        set_config('randompausemaxseconds', 900, 'mod_videolearningtool');
         foreach ([0, -1, INF, NAN] as $duration) {
             $this->assertSame(['min' => 120, 'max' => 900], random_pause_policy::activity_bounds(
                 (object)['durationseconds' => $duration]
@@ -139,21 +139,21 @@ final class random_pause_policy_test extends \advanced_testcase {
 
         $this->resetAfterTest();
         $this->setAdminUser();
-        require_once($CFG->dirroot . '/mod/videotrack/lib.php');
+        require_once($CFG->dirroot . '/mod/videolearningtool/lib.php');
         $course = $this->getDataGenerator()->create_course();
-        $activity = $this->getDataGenerator()->create_module('videotrack', [
+        $activity = $this->getDataGenerator()->create_module('videolearningtool', [
             'course' => $course->id, 'durationseconds' => 900, 'completionpercent' => 50,
             'randomfocuspauses' => 1, 'randompauseminseconds' => '120', 'randompausemaxseconds' => '600',
         ]);
-        $data = $DB->get_record('videotrack', ['id' => $activity->id], '*', MUST_EXIST);
+        $data = $DB->get_record('videolearningtool', ['id' => $activity->id], '*', MUST_EXIST);
         $this->assertSame(['min' => 120, 'max' => 600], random_pause_policy::activity_bounds($data));
         $data->instance = $activity->id;
         $data->coursemodule = $activity->cmid;
         $data->randomfocuspauses = 0;
         $data->randompauseminseconds = '';
         $data->randompausemaxseconds = '600';
-        $this->assertTrue(\videotrack_update_instance($data));
-        $stored = $DB->get_record('videotrack', ['id' => $activity->id], '*', MUST_EXIST);
+        $this->assertTrue(\videolearningtool_update_instance($data));
+        $stored = $DB->get_record('videolearningtool', ['id' => $activity->id], '*', MUST_EXIST);
         $this->assertSame(0, (int)$stored->randompauseminseconds);
         $this->assertSame(600, (int)$stored->randompausemaxseconds);
         $this->assertSame(0, (int)$stored->randomfocuspauses);
@@ -172,7 +172,7 @@ final class random_pause_policy_test extends \advanced_testcase {
         require_once($CFG->dirroot . '/course/lib.php');
         $course = $this->getDataGenerator()->create_course();
         foreach ([[120, 600], [0, 0]] as [$minimum, $maximum]) {
-            $activity = $this->getDataGenerator()->create_module('videotrack', [
+            $activity = $this->getDataGenerator()->create_module('videolearningtool', [
                 'course' => $course->id, 'durationseconds' => 900, 'randomfocuspauses' => 1,
                 'randompauseminseconds' => $minimum, 'randompausemaxseconds' => $maximum,
             ]);
@@ -183,7 +183,7 @@ final class random_pause_policy_test extends \advanced_testcase {
                 $copy = \duplicate_module($course, $cm);
             }
             $this->assertNotNull($copy);
-            $stored = $DB->get_record('videotrack', ['id' => $copy->instance], '*', MUST_EXIST);
+            $stored = $DB->get_record('videolearningtool', ['id' => $copy->instance], '*', MUST_EXIST);
             $this->assertSame($minimum, (int)$stored->randompauseminseconds);
             $this->assertSame($maximum, (int)$stored->randompausemaxseconds);
             $this->assertSame(1, (int)$stored->randomfocuspauses);
@@ -198,7 +198,7 @@ final class random_pause_policy_test extends \advanced_testcase {
 
         $this->resetAfterTest();
         $this->setAdminUser();
-        set_config('playbackspeeds', '0.75,1', 'mod_videotrack');
+        set_config('playbackspeeds', '0.75,1', 'mod_videolearningtool');
         $course = $this->getDataGenerator()->create_course();
         $settings = [
             'course' => $course->id,
@@ -210,15 +210,15 @@ final class random_pause_policy_test extends \advanced_testcase {
             'randompauseminseconds' => 60,
             'randompausemaxseconds' => 60,
         ];
-        $unselected = $this->getDataGenerator()->create_module('videotrack', $settings);
-        $unselected = $DB->get_record('videotrack', ['id' => $unselected->id], '*', MUST_EXIST);
-        $this->assertNotContains(0.5, \videotrack_get_tracking_playback_speeds($unselected));
-        $selected = $this->getDataGenerator()->create_module('videotrack', $settings + [
+        $unselected = $this->getDataGenerator()->create_module('videolearningtool', $settings);
+        $unselected = $DB->get_record('videolearningtool', ['id' => $unselected->id], '*', MUST_EXIST);
+        $this->assertNotContains(0.5, \videolearningtool_get_tracking_playback_speeds($unselected));
+        $selected = $this->getDataGenerator()->create_module('videolearningtool', $settings + [
             'playbackspeed_0.5' => '0.5',
             'playbackspeed_1' => '1',
         ]);
-        $selected = $DB->get_record('videotrack', ['id' => $selected->id], '*', MUST_EXIST);
-        $this->assertContains(0.5, \videotrack_get_tracking_playback_speeds($selected));
+        $selected = $DB->get_record('videolearningtool', ['id' => $selected->id], '*', MUST_EXIST);
+        $this->assertContains(0.5, \videolearningtool_get_tracking_playback_speeds($selected));
         $this->assertSame(['min' => 60, 'max' => 60], random_pause_policy::activity_bounds($selected));
     }
 }

@@ -17,7 +17,7 @@
 /**
  * Export the current user's private video bookmarks.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -27,53 +27,53 @@ require_once(__DIR__ . '/../../config.php');
 /** @var stdClass $CFG Moodle configuration initialised by config.php. */
 /** @var moodle_database $DB Moodle database connection initialised by config.php. */
 /** @var stdClass $USER Current Moodle user initialised by config.php. */
-require_once($CFG->dirroot . '/mod/videotrack/lib.php');
+require_once($CFG->dirroot . '/mod/videolearningtool/lib.php');
 
 $id = required_param('id', PARAM_INT);
-$cm = get_coursemodule_from_id('videotrack', $id, 0, false, MUST_EXIST);
+$cm = get_coursemodule_from_id('videolearningtool', $id, 0, false, MUST_EXIST);
 $course = get_course($cm->course);
-$videotrack = $DB->get_record('videotrack', ['id' => $cm->instance], '*', MUST_EXIST);
+$videolearningtool = $DB->get_record('videolearningtool', ['id' => $cm->instance], '*', MUST_EXIST);
 $context = context_module::instance($cm->id);
 
 require_login($course, true, $cm);
-require_capability('mod/videotrack:view', $context);
-if (!\mod_videotrack\local\learner_scope::can_participate($context)) {
-    throw new moodle_exception('error:learnertrackingstaff', 'mod_videotrack');
+require_capability('mod/videolearningtool:view', $context);
+if (!\mod_videolearningtool\local\learner_scope::can_participate($context)) {
+    throw new moodle_exception('error:learnertrackingstaff', 'mod_videolearningtool');
 }
 require_sesskey();
-if (!data_submitted() || empty($videotrack->bookmarksenabled)) {
+if (!data_submitted() || empty($videolearningtool->bookmarksenabled)) {
     throw new moodle_exception('invalidrequest', 'error');
 }
 
-\mod_videotrack\event\bookmark_exported::create([
-    'objectid' => (int)$videotrack->id,
+\mod_videolearningtool\event\bookmark_exported::create([
+    'objectid' => (int)$videolearningtool->id,
     'context' => $context,
 ])->trigger();
 
-$filename = 'videotrack_bookmarks_' . $cm->id . '_' . gmdate('Ymd_His') . '.csv';
+$filename = 'videolearningtool_bookmarks_' . $cm->id . '_' . gmdate('Ymd_His') . '.csv';
 header('Content-Type: text/csv; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('Pragma: no-cache');
 header('Content-Disposition: attachment; filename="' . $filename . '"');
 $fh = fopen('php://output', 'w');
-\mod_videotrack\local\csv_export::write_utf8_bom($fh);
-$delimiter = \mod_videotrack\local\csv_export::delimiter($videotrack);
-\mod_videotrack\local\csv_export::write_row($fh, [
-    get_string('bookmark_export_timestamp', 'mod_videotrack'),
-    get_string('bookmark_export_label', 'mod_videotrack'),
-    get_string('bookmark_export_created', 'mod_videotrack'),
+\mod_videolearningtool\local\csv_export::write_utf8_bom($fh);
+$delimiter = \mod_videolearningtool\local\csv_export::delimiter($videolearningtool);
+\mod_videolearningtool\local\csv_export::write_row($fh, [
+    get_string('bookmark_export_timestamp', 'mod_videolearningtool'),
+    get_string('bookmark_export_label', 'mod_videolearningtool'),
+    get_string('bookmark_export_created', 'mod_videolearningtool'),
 ], $delimiter);
 $rs = $DB->get_recordset_select(
-    'videotrack_reactev',
-    "videotrackid = :vtid AND userid = :userid AND notetype = 'bookmark' AND isdeleted = 0",
-    ['vtid' => $videotrack->id, 'userid' => $USER->id],
+    'videolearningtool_reactev',
+    "videolearningtoolid = :vtid AND userid = :userid AND notetype = 'bookmark' AND isdeleted = 0",
+    ['vtid' => $videolearningtool->id, 'userid' => $USER->id],
     'videotime ASC, timecreated ASC',
     'videotime, notetext, timecreated'
 );
 foreach ($rs as $bookmark) {
-    \mod_videotrack\local\csv_export::write_row($fh, [
-        videotrack_format_video_timestamp((float)$bookmark->videotime, (float)$videotrack->durationseconds),
+    \mod_videolearningtool\local\csv_export::write_row($fh, [
+        videolearningtool_format_video_timestamp((float)$bookmark->videotime, (float)$videolearningtool->durationseconds),
         (string)$bookmark->notetext,
         userdate((int)$bookmark->timecreated),
     ], $delimiter);

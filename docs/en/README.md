@@ -1,7 +1,7 @@
-# VideoTrack documentation
+# Video Learning Tool documentation
 
 This directory contains the current English user, administrator and developer documentation for
-VideoTrack 1.8.0. Start with [`00_INDEX.md`](00_INDEX.md).
+Video Learning Tool 1.0.0. Start with [`00_INDEX.md`](00_INDEX.md).
 
 The documentation is deliberately version-local: it explains the code shipped in this release and
 does not embed the evolution of older releases. Use the root `CHANGELOG.md` for a concise release
@@ -27,4 +27,4 @@ The maintainability exit decision and debt register are in [`25_MAINTAINABILITY_
 
 [Administrator check of the saved Microsoft activity reference](45_MICROSOFT_ACTIVITY_CHECK.md).
 
-Release **1.8.0**, 30 November 2026: [release and upgrade notes](46_RELEASE_1_8_0.md).
+Release **1.8.0**, 30 November 2026: [release and upgrade notes](46_RELEASE_1_0_0.md).

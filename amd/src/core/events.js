@@ -1,14 +1,14 @@
 /**
- * Lightweight event bus for mod_videotrack AMD modules.
+ * Lightweight event bus for mod_videolearningtool AMD modules.
  *
  * The 1.3 refactor is moving player behaviour into small shared modules. This
  * helper gives those modules a tiny provider-neutral event flow without adding
  * a dependency on a framework or changing the public AMD entrypoints.
  *
- * @module mod_videotrack/core/events
+ * @module mod_videolearningtool/core/events
  */
 /* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-param-type, jsdoc/check-param-names, max-len, no-control-regex, promise/always-return, promise/no-nesting, promise/catch-or-return, no-throw-literal, promise/no-return-wrap, complexity */
-define(['mod_videotrack/core/debug'], function(Debug) {
+define(['mod_videolearningtool/core/debug'], function(Debug) {
     'use strict';
 
     var DEFAULT_MAX_HANDLERS_PER_EVENT = 100;

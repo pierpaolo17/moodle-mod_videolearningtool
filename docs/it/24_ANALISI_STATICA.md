@@ -1,6 +1,6 @@
 # PHPStan, Psalm e PHPMD
 
-L'analisi statica è un percorso di hardening progressivo, non sostituisce i test runtime Moodle. VideoTrack conserva
+L'analisi statica è un percorso di hardening progressivo, non sostituisce i test runtime Moodle. Video Learning Tool conserva
 le configurazioni nel plugin affinché esecuzioni locali, server e GitHub usino lo stesso perimetro di produzione.
 
 ## Configurazione e responsabilità
@@ -20,8 +20,8 @@ consultivi: sono errori infrastrutturali.
 ## Bootstrap Moodle
 
 `tools/static-analysis/bootstrap.php` carica il `config.php` del Moodle installato prima dell'analisi. Usa
-`MOODLE_ROOT` quando definita, poi verifica le root deterministiche ricavate dai layout classico `mod/videotrack` e
-Moodle `public/mod/videotrack`. Carica le API stabili di upgrade, CLI, gruppi, API esterna Forum, amministrazione e
+`MOODLE_ROOT` quando definita, poi verifica le root deterministiche ricavate dai layout classico `mod/videolearningtool` e
+Moodle `public/mod/videolearningtool`. Carica le API stabili di upgrade, CLI, gruppi, API esterna Forum, amministrazione e
 form, seguite dai grafi di include canonici di backup e restore Moodle prima delle librerie step Moodle 2 usate dal
 perimetro di produzione. L'ordine è necessario perché le librerie step dichiarano immediatamente le sottoclassi.
 Questo bootstrap esplicito serve perché gli analizzatori non seguono in modo affidabile ogni `require` legacy basata
@@ -43,7 +43,7 @@ dell'attributo.
 Dalla root Moodle, dopo aver sincronizzato l'esatta candidata:
 
 ```bash
-moodle-test -p mod_videotrack -m 50,53 -c phpstan,phpdoc,phpmd,psalm
+moodle-test -p mod_videolearningtool -m 50,53 -c phpstan,phpdoc,phpmd,psalm
 ```
 
 Il runner usa le configurazioni versionate. PHPStan avanza dal livello 1 all'8 e Psalm dall'error level 8 all'1,
@@ -54,8 +54,8 @@ Per esecuzioni PHPStan/Psalm dirette fuori da un percorso plugin installato, esp
 
 ```bash
 export MOODLE_ROOT=/percorso/assoluto/moodle
-vendor/bin/phpstan analyse --configuration=/percorso/assoluto/videotrack/phpstan.neon.dist
-vendor/bin/psalm --config=/percorso/assoluto/videotrack/psalm.xml --no-cache
+vendor/bin/phpstan analyse --configuration=/percorso/assoluto/videolearningtool/phpstan.neon.dist
+vendor/bin/psalm --config=/percorso/assoluto/videolearningtool/psalm.xml --no-cache
 ```
 
 ## Job baseline GitHub
@@ -120,7 +120,7 @@ dichiarazione di un parametro di metodo.
   confini preservano il contratto del controller eliminando la complessità di metodo prima assegnata a
   `report_support::optional_time_param()`. Anche la scelta del delimitatore CSV usa entry point distinti per sito e
   attività; nessuna delle due API usa flag di comportamento.
-- `videotrack_render_reaction_icon()` restituisce sempre l'icona insieme alla relativa etichetta accessibile visibile.
+- `videolearningtool_render_reaction_icon()` restituisce sempre l'icona insieme alla relativa etichetta accessibile visibile.
   I chiamanti non passano più un flag booleano di presentazione inutilizzato.
 - La lettura delle reazioni usa funzioni distinte per scope attivo e lifecycle completo. Il filtro dei record ha un
   solo contratto stabile con cache per richiesta; nessuna delle due API usa uno switch booleano opzionale.

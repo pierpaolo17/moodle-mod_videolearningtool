@@ -1,11 +1,11 @@
-# VideoTrack database and Entity–Relationship reference
+# Video Learning Tool database and Entity–Relationship reference
 
-- **Current tree / albero corrente:** VideoTrack 1.8.0 / 2026113000
-- **XMLDB source / sorgente XMLDB:** `db/install.xml` (`2026112401`)
+- **Current tree / albero corrente:** Video Learning Tool 1.0.0 / 2026120100
+- **XMLDB source / sorgente XMLDB:** `db/install.xml` (`2026120100`)
 - **Supported Moodle / Moodle supportato:** 5.0–5.3
 
-Visual artefacts / artefatti visuali: [Mermaid source](VIDEOTRACK_DB_ER_SCHEMA.mmd) ·
-[accessible SVG](VIDEOTRACK_DB_ER_SCHEMA.svg)
+Visual artefacts / artefatti visuali: [Mermaid source](VIDEOLEARNINGTOOL_DB_ER_SCHEMA.mmd) ·
+[accessible SVG](VIDEOLEARNINGTOOL_DB_ER_SCHEMA.svg)
 
 Full field dictionaries, indexes, settings, capabilities, services and file areas are maintained in
 [`en/05_VARIABLE_INVENTORY.md`](en/05_VARIABLE_INVENTORY.md) and
@@ -27,39 +27,39 @@ relazione e genera per ciascuna un indice non univoco esatto; il livello DDL Moo
 foreign key né cascade nel database. L'integrità del ciclo di vita continua quindi a dipendere da cancellazione
 transazionale, reset, Privacy API e backup/restore del plugin, mentre `cli/validate.php` rileva gli orfani.
 
-`REF(C)` identifies a conditional application reference. `videotrack.linkedforumid = 0` disables Forum integration;
-`videotrack_reactev.reactionid = 0` identifies a note or bookmark. Declaring either as a normal XMLDB foreign key
+`REF(C)` identifies a conditional application reference. `videolearningtool.linkedforumid = 0` disables Forum integration;
+`videolearningtool_reactev.reactionid = 0` identifies a note or bookmark. Declaring either as a normal XMLDB foreign key
 would misclassify valid rows as orphans, so the validator checks only their positive/reference-bearing states.
 
-`REF(C)` identifica un riferimento applicativo condizionale. `videotrack.linkedforumid = 0` disabilita l'integrazione
-Forum; `videotrack_reactev.reactionid = 0` identifica una nota o un bookmark. Dichiararli come normali foreign key
+`REF(C)` identifica un riferimento applicativo condizionale. `videolearningtool.linkedforumid = 0` disabilita l'integrazione
+Forum; `videolearningtool_reactev.reactionid = 0` identifica una nota o un bookmark. Dichiararli come normali foreign key
 XMLDB classificherebbe come orfani record validi: il validatore controlla quindi solo gli stati con riferimento.
 
 ## Plugin tables / Tabelle del plugin
 
 | Table | Responsibility / Responsabilità | Key cardinality / Cardinalità chiave |
 |---|---|---|
-| `videotrack` | Activity configuration / configurazione attività | One row per Moodle activity instance. |
-| `videotrack_seg` | Playback requests and validated segments / richieste e segmenti validati | Many rows per activity/user; request id unique in that scope. |
-| `videotrack_state` | Derived watched state / stato visto derivato | At most one row per activity/user. |
-| `videotrack_integrity` | Optional bounded diagnostics / diagnostica opzionale limitata | Many events per activity/user. |
-| `videotrack_react` | Configured reaction definitions / definizioni reazioni | Many definitions per activity. |
-| `videotrack_reactev` | Reactions, notes and bookmarks / reazioni, note e bookmark | Many personal events per activity/user. |
-| `videotrack_acknowledge` | Versioned acknowledgements / prese visione versionate | Unique per activity/user/statement hash. |
+| `videolearningtool` | Activity configuration / configurazione attività | One row per Moodle activity instance. |
+| `videolearningtool_seg` | Playback requests and validated segments / richieste e segmenti validati | Many rows per activity/user; request id unique in that scope. |
+| `videolearningtool_state` | Derived watched state / stato visto derivato | At most one row per activity/user. |
+| `videolearningtool_integrity` | Optional bounded diagnostics / diagnostica opzionale limitata | Many events per activity/user. |
+| `videolearningtool_react` | Configured reaction definitions / definizioni reazioni | Many definitions per activity. |
+| `videolearningtool_reactev` | Reactions, notes and bookmarks / reazioni, note e bookmark | Many personal events per activity/user. |
+| `videolearningtool_acknowledge` | Versioned acknowledgements / prese visione versionate | Unique per activity/user/statement hash. |
 
 ## Moodle core integrations / Integrazioni Moodle core
 
-| VideoTrack reference | Core target | Nature / Natura |
+| Video Learning Tool reference | Core target | Nature / Natura |
 |---|---|---|
-| `videotrack.course`, `*.courseid` | `course.id` | Stable XMLDB foreign keys / foreign key XMLDB stabili. |
-| `course_modules.instance` | `videotrack.id` | Standard activity-module link when `modules.name = videotrack`. |
+| `videolearningtool.course`, `*.courseid` | `course.id` | Stable XMLDB foreign keys / foreign key XMLDB stabili. |
+| `course_modules.instance` | `videolearningtool.id` | Standard activity-module link when `modules.name = videolearningtool`. |
 | `*.cmid` | `course_modules.id` | Stable XMLDB foreign keys plus semantic context check / foreign key stabili e controllo semantico del contesto. |
 | `*.userid` | `user.id` | Stable XMLDB foreign keys; users are soft-deleted by Moodle / foreign key stabili; Moodle elimina gli utenti logicamente. |
-| `videotrack.linkedforumid` | `forum.id` | `REF(C)`: optional same-course relation; `0` means disabled. |
+| `videolearningtool.linkedforumid` | `forum.id` | `REF(C)`: optional same-course relation; `0` means disabled. |
 | `files.contextid` + file area/itemid | `context` and plugin records | Moodle File API integration. |
-| `grade_items.iteminstance` | `videotrack.id` | Gradebook link with `itemmodule = videotrack`. |
+| `grade_items.iteminstance` | `videolearningtool.id` | Gradebook link with `itemmodule = videolearningtool`. |
 | `course_modules_completion` | course module + user | Core completion state managed through Completion API. |
-| `videotrack_reactev.reactionid` | `videotrack_react.id` | `REF(C)`: `0` is valid for notes/bookmarks. |
+| `videolearningtool_reactev.reactionid` | `videolearningtool_react.id` | `REF(C)`: `0` is valid for notes/bookmarks. |
 
 ## Ownership and cleanup / Proprietà e pulizia
 
@@ -77,7 +77,7 @@ CLI verifica inoltre orfani, coerenza corso/course module e riferimenti condizio
 ## Attention configuration / Configurazione attenzione
 
 The seven tables now contain **152 fields**, with the same 22 explicit indexes and 22 foreign keys.
-`videotrack.randompauseminseconds` and `videotrack.randompausemaxseconds` are NOT NULL `int(4)`, default `0`.
+`videolearningtool.randompauseminseconds` and `videolearningtool.randompausemaxseconds` are NOT NULL `int(4)`, default `0`.
 Zero means dynamic thirds of the saved activity duration, or the site fallback for duration zero; explicit
 values are whole seconds from 60 to 7200. These activity settings add no personal data or new relationships.
 
@@ -87,7 +87,7 @@ durata zero. I valori espliciti sono secondi interi da 60 a 7200. Nessun nuovo d
 
 ## Microsoft preparation / Preparazione Microsoft
 
-`videotrack.microsoftreference` is nullable TEXT, absent by default on existing activities.
+`videolearningtool.microsoftreference` is nullable TEXT, absent by default on existing activities.
 It stores an optional versioned drive/video identity and a local service association.
 There is no new foreign key, index, token or learner identifier. Course backup omits
 the local service id; restore saves an unbound identity requiring deliberate binding.

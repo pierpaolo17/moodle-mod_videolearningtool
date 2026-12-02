@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\event;
+namespace mod_videolearningtool\event;
 
 /**
- * Event fired when the VideoTrack course module is viewed.
+ * Event fired when the Video Learning Tool course module is viewed.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -28,7 +28,7 @@ class course_module_viewed extends \core\event\course_module_viewed {
      * Initialise event metadata.
      */
     protected function init(): void {
-        $this->data['objecttable'] = 'videotrack';
+        $this->data['objecttable'] = 'videolearningtool';
         parent::init();
     }
 }

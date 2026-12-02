@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 use html_writer;
 use invalid_parameter_exception;
@@ -22,7 +22,7 @@ use invalid_parameter_exception;
 /**
  * Request parsing and accessible controls for teacher-report time filters.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -108,7 +108,7 @@ final class report_time_filter {
             'step' => 1,
             'inputmode' => 'numeric',
             'autocomplete' => 'off',
-            'class' => 'form-control form-control-sm videotrack-time-part',
+            'class' => 'form-control form-control-sm videolearningtool-time-part',
             'style' => 'width:4.5rem',
         ];
         if ($showhours) {
@@ -242,7 +242,7 @@ final class report_time_filter {
      */
     private static function legacy_time(string $name): ?float {
         $rawvalue = optional_param($name, '', PARAM_RAW_TRIMMED);
-        $parsed = videotrack_parse_report_timestamp($rawvalue);
+        $parsed = videolearningtool_parse_report_timestamp($rawvalue);
         if ($rawvalue !== '' && $parsed === null) {
             self::throw_invalid_time();
         }
@@ -255,6 +255,6 @@ final class report_time_filter {
      * @return never
      */
     private static function throw_invalid_time(): never {
-        throw new invalid_parameter_exception(get_string('report:timeformatplaceholder', 'mod_videotrack'));
+        throw new invalid_parameter_exception(get_string('report:timeformatplaceholder', 'mod_videolearningtool'));
     }
 }

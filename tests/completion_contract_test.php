@@ -14,18 +14,18 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use advanced_testcase;
-use mod_videotrack\local\acknowledgement;
-use mod_videotrack\local\completion_config;
-use mod_videotrack\local\tracker;
+use mod_videolearningtool\local\acknowledgement;
+use mod_videolearningtool\local\completion_config;
+use mod_videolearningtool\local\tracker;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Completion integration contracts.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -54,7 +54,7 @@ final class completion_contract_test extends advanced_testcase {
     }
 
     /**
-     * Composite Moodle completion preserves VideoTrack OR semantics for individually required reactions.
+     * Composite Moodle completion preserves Video Learning Tool OR semantics for individually required reactions.
      */
     public function test_required_reaction_or_semantics_match_tracker(): void {
         $instance = (object)[
@@ -83,19 +83,19 @@ final class completion_contract_test extends advanced_testcase {
         $this->resetAfterTest();
         $this->setAdminUser();
         $course = $this->getDataGenerator()->create_course();
-        $activity = $this->getDataGenerator()->get_plugin_generator('mod_videotrack')->create_instance([
+        $activity = $this->getDataGenerator()->get_plugin_generator('mod_videolearningtool')->create_instance([
             'course' => $course->id,
             'reactionsenabled' => 1,
         ]);
-        $first = $DB->get_record('videotrack_react', [
-            'videotrackid' => $activity->id,
+        $first = $DB->get_record('videolearningtool_react', [
+            'videolearningtoolid' => $activity->id,
             'isdeleted' => 0,
         ], '*', MUST_EXIST);
         $second = clone $first;
         unset($second->id);
         $second->reactionkey = 'all_types_second_reaction';
         $second->sortorder = (int)$first->sortorder + 1;
-        $secondid = $DB->insert_record('videotrack_react', $second);
+        $secondid = $DB->insert_record('videolearningtool_react', $second);
         $activity->requireallreactiontypes = 1;
 
         $summary = ['uniquecount' => 1, 'uniqueids' => [(int)$first->id]];
@@ -104,7 +104,7 @@ final class completion_contract_test extends advanced_testcase {
         $summary = ['uniquecount' => 2, 'uniqueids' => [(int)$first->id, (int)$secondid]];
         $this->assertTrue(tracker::completion_satisfied($activity, null, $summary, []));
 
-        $DB->set_field('videotrack_react', 'isdeleted', 1, ['id' => $secondid]);
+        $DB->set_field('videolearningtool_react', 'isdeleted', 1, ['id' => $secondid]);
         $summary = ['uniquecount' => 1, 'uniqueids' => [(int)$first->id]];
         $this->assertTrue(tracker::completion_satisfied($activity, null, $summary, []));
     }
@@ -165,7 +165,7 @@ final class completion_contract_test extends advanced_testcase {
         $this->assertStringContainsString("customdata['customcompletionrules']", $lib);
         $this->assertStringContainsString('required_reaction_activity_set', $lib);
         $this->assertStringContainsString('custom_completion::RULE', $lib);
-        $this->assertStringContainsString("public const RULE = 'videotrackconditions';", $customcompletion);
+        $this->assertStringContainsString("public const RULE = 'videolearningtoolconditions';", $customcompletion);
         $this->assertStringContainsString('return [self::RULE];', $customcompletion);
         $this->assertStringContainsString('tracker::completion_satisfied(', $customcompletion);
     }
@@ -221,12 +221,12 @@ final class completion_contract_test extends advanced_testcase {
         $this->assertStringContainsString('completion_config::signature($updated)', $source);
         $this->assertStringContainsString('$synchronisemoodle = empty($data->completionunlocked);', $source);
         $this->assertStringContainsString(
-            'videotrack_recalculate_all_states((int)$data->id, $cm, 0, $synchronisemoodle);',
+            'videolearningtool_recalculate_all_states((int)$data->id, $cm, 0, $synchronisemoodle);',
             $source
         );
         $this->assertStringContainsString('bool $synchronisemoodle = true', $source);
         $this->assertStringContainsString(
-            "'acknowledgementhash' => acknowledgement::statement_hash(\$videotrack)",
+            "'acknowledgementhash' => acknowledgement::statement_hash(\$videolearningtool)",
             $configsource
         );
         $this->assertStringContainsString("'statementhash' => self::statement_hash(\$instance)", $acksource);
@@ -348,14 +348,14 @@ final class completion_contract_test extends advanced_testcase {
     }
 
     /**
-     * Moodle incomplete completion badges remain readable on VideoTrack pages.
+     * Moodle incomplete completion badges remain readable on Video Learning Tool pages.
      */
     public function test_activity_header_completion_badges_have_readable_contrast(): void {
         $source = file_get_contents(dirname(__DIR__) . '/styles.css');
         $this->assertIsString($source);
 
         $this->assertStringContainsString(
-            '.path-mod-videotrack .activity-header .badge.bg-light.text-dark',
+            '.path-mod-videolearningtool .activity-header .badge.bg-light.text-dark',
             $source
         );
         $this->assertStringContainsString('--bs-dark-rgb: 33, 37, 41;', $source);
@@ -363,7 +363,7 @@ final class completion_contract_test extends advanced_testcase {
     }
 
     /**
-     * Multiple Moodle completion items present the composite VideoTrack logic as a separate group label.
+     * Multiple Moodle completion items present the composite Video Learning Tool logic as a separate group label.
      */
     public function test_activity_header_groups_composite_completion_description_safely(): void {
         $root = dirname(__DIR__);
@@ -376,19 +376,19 @@ final class completion_contract_test extends advanced_testcase {
         $this->assertIsString($source);
         $this->assertIsString($build);
         $this->assertIsString($styles);
-        $this->assertStringContainsString("'mod_videotrack/completion_requirements', 'init'", $view);
+        $this->assertStringContainsString("'mod_videolearningtool/completion_requirements', 'init'", $view);
         $this->assertStringContainsString("'compositedescription' => get_string(", $view);
         $this->assertStringContainsString('directListItems(list).length < 2', $source);
         $this->assertStringContainsString("heading.textContent = config.logiclabel + ':';", $source);
         $this->assertStringContainsString('description.textContent = config.conditionsdescription;', $source);
         $this->assertStringNotContainsString('innerHTML', $source);
-        $this->assertStringContainsString('define("mod_videotrack/completion_requirements"', $build);
+        $this->assertStringContainsString('define("mod_videolearningtool/completion_requirements"', $build);
         $this->assertStringContainsString(
-            '.path-mod-videotrack [data-videotrack-completion-grouped="1"]',
+            '.path-mod-videolearningtool [data-videolearningtool-completion-grouped="1"]',
             $styles
         );
         $this->assertStringNotContainsString(
-            '[data-region="completionrequirements"][data-videotrack-completion-grouped="1"]',
+            '[data-region="completionrequirements"][data-videolearningtool-completion-grouped="1"]',
             $styles
         );
         $this->assertStringContainsString('display: flex;', $styles);
@@ -406,19 +406,19 @@ final class completion_contract_test extends advanced_testcase {
         $this->setAdminUser();
 
         $course = $this->getDataGenerator()->create_course();
-        $generator = $this->getDataGenerator()->get_plugin_generator('mod_videotrack');
+        $generator = $this->getDataGenerator()->get_plugin_generator('mod_videolearningtool');
         $activity = $generator->create_instance([
             'course' => $course->id,
             'name' => 'Composite completion descriptions',
             'reactionsenabled' => 1,
         ]);
-        $reaction = $DB->get_record('videotrack_react', [
-            'videotrackid' => $activity->id,
+        $reaction = $DB->get_record('videolearningtool_react', [
+            'videolearningtoolid' => $activity->id,
             'isdeleted' => 0,
         ], '*', MUST_EXIST);
         $reaction->label = 'Required reaction';
         $reaction->requiredforcompletion = 1;
-        $DB->update_record('videotrack_react', $reaction);
+        $DB->update_record('videolearningtool_react', $reaction);
 
         $activity->completionpercent = 80;
         $activity->completionacknowledgement = 0;
@@ -429,14 +429,14 @@ final class completion_contract_test extends advanced_testcase {
         $context = \context_module::instance((int)$activity->cmid);
 
         $reactionconditions = [
-            get_string('completiondetail:minreactions', 'mod_videotrack', 2),
-            get_string('completiondetail:requiredreactions', 'mod_videotrack', 'Required reaction'),
-            get_string('completiondetail:allreactiontypes', 'mod_videotrack'),
+            get_string('completiondetail:minreactions', 'mod_videolearningtool', 2),
+            get_string('completiondetail:requiredreactions', 'mod_videolearningtool', 'Required reaction'),
+            get_string('completiondetail:allreactiontypes', 'mod_videolearningtool'),
         ];
         $this->assertSame([
-            get_string('completiondetail:percent', 'mod_videotrack', 80),
-            get_string('completionreactionrules', 'mod_videotrack')
-                . ' — ' . get_string('logicor', 'mod_videotrack') . ': ' . implode('; ', $reactionconditions),
+            get_string('completiondetail:percent', 'mod_videolearningtool', 80),
+            get_string('completionreactionrules', 'mod_videolearningtool')
+                . ' — ' . get_string('logicor', 'mod_videolearningtool') . ': ' . implode('; ', $reactionconditions),
         ], completion_config::active_condition_descriptions($activity, $context));
     }
 }

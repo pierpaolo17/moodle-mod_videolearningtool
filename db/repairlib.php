@@ -17,7 +17,7 @@
 /**
  * Database-only repair helpers used by install and upgrade steps.
  *
- * @package   mod_videotrack
+ * @package   mod_videolearningtool
  * @copyright 2026 videotrack contributors
  * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -26,23 +26,23 @@
 defined('MOODLE_INTERNAL') || die();
 
 /**
- * Remove stale or ambiguous pre-production VideoTrack grade items.
+ * Remove stale or ambiguous pre-production Video Learning Tool grade items.
  *
- * A valid VideoTrack grade item must be the unique itemnumber 0 row for an
- * existing VideoTrack instance and exactly one matching course module in the
+ * A valid Video Learning Tool grade item must be the unique itemnumber 0 row for an
+ * existing Video Learning Tool instance and exactly one matching course module in the
  * same course. Orphan rows, non-canonical item numbers, course/context
  * mismatches and duplicate canonical rows can make Moodle's standard grading
  * form fail with morethanonerecordinfetch before the activity form is rendered.
  *
  * The repair intentionally uses DML only. For duplicate canonical rows the
  * newest item is retained because Moodle's common restore step inserts it after
- * the former VideoTrack module-specific restore step. Any non-conflicting
+ * the former Video Learning Tool module-specific restore step. Any non-conflicting
  * grade_grades rows attached to an older duplicate are moved to the retained
  * item before the duplicate is removed.
  *
  * @return void
  */
-function videotrack_repair_preproduction_gradebook_rows(): void {
+function videolearningtool_repair_preproduction_gradebook_rows(): void {
     global $DB;
 
     $transaction = $DB->start_delegated_transaction();
@@ -50,7 +50,7 @@ function videotrack_repair_preproduction_gradebook_rows(): void {
         $gradeitems = $DB->get_records_select(
             'grade_items',
             'itemtype = :itemtype AND itemmodule = :itemmodule',
-            ['itemtype' => 'mod', 'itemmodule' => 'videotrack'],
+            ['itemtype' => 'mod', 'itemmodule' => 'videolearningtool'],
             'iteminstance ASC, itemnumber ASC, id ASC',
             'id, courseid, iteminstance, itemnumber'
         );
@@ -59,9 +59,9 @@ function videotrack_repair_preproduction_gradebook_rows(): void {
             return;
         }
 
-        $instances = $DB->get_records('videotrack', null, '', 'id, course');
+        $instances = $DB->get_records('videolearningtool', null, '', 'id, course');
         $coursemodulecounts = [];
-        $moduleid = (int)$DB->get_field('modules', 'id', ['name' => 'videotrack'], IGNORE_MISSING);
+        $moduleid = (int)$DB->get_field('modules', 'id', ['name' => 'videolearningtool'], IGNORE_MISSING);
         if ($moduleid > 0) {
             $coursemodules = $DB->get_recordset(
                 'course_modules',
@@ -81,7 +81,7 @@ function videotrack_repair_preproduction_gradebook_rows(): void {
         foreach ($gradeitems as $gradeitem) {
             $instanceid = (int)$gradeitem->iteminstance;
             if (
-                !videotrack_repair_preproduction_grade_item_has_canonical_context(
+                !videolearningtool_repair_preproduction_grade_item_has_canonical_context(
                     $gradeitem,
                     $instances,
                     $coursemodulecounts
@@ -102,12 +102,12 @@ function videotrack_repair_preproduction_gradebook_rows(): void {
             sort($gradeitemids, SORT_NUMERIC);
             $keepid = (int)array_pop($gradeitemids);
             foreach ($gradeitemids as $duplicateid) {
-                videotrack_repair_preproduction_merge_grade_grades($keepid, (int)$duplicateid);
+                videolearningtool_repair_preproduction_merge_grade_grades($keepid, (int)$duplicateid);
                 $deleteids[] = (int)$duplicateid;
             }
         }
 
-        videotrack_repair_preproduction_delete_grade_items($deleteids);
+        videolearningtool_repair_preproduction_delete_grade_items($deleteids);
         $transaction->allow_commit();
     } catch (\Throwable $error) {
         $transaction->rollback($error);
@@ -119,11 +119,11 @@ function videotrack_repair_preproduction_gradebook_rows(): void {
  * Verify that one grade item belongs to an existing instance and exactly one matching course module.
  *
  * @param stdClass $gradeitem Gradebook row being checked.
- * @param stdClass[] $instances VideoTrack activities keyed by instance id.
+ * @param stdClass[] $instances Video Learning Tool activities keyed by instance id.
  * @param int[] $coursemodulecounts Matching course module counts keyed by instance and course.
  * @return bool Whether the item belongs to a canonical activity context.
  */
-function videotrack_repair_preproduction_grade_item_has_canonical_context(
+function videolearningtool_repair_preproduction_grade_item_has_canonical_context(
     stdClass $gradeitem,
     array $instances,
     array $coursemodulecounts
@@ -149,7 +149,7 @@ function videotrack_repair_preproduction_grade_item_has_canonical_context(
  * @param int $duplicateid Duplicate grade item id to remove.
  * @return void
  */
-function videotrack_repair_preproduction_merge_grade_grades(int $keepid, int $duplicateid): void {
+function videolearningtool_repair_preproduction_merge_grade_grades(int $keepid, int $duplicateid): void {
     global $DB;
 
     $grades = $DB->get_records(
@@ -179,7 +179,7 @@ function videotrack_repair_preproduction_merge_grade_grades(int $keepid, int $du
  * @param int[] $gradeitemids Grade item ids to delete.
  * @return void
  */
-function videotrack_repair_preproduction_delete_grade_items(array $gradeitemids): void {
+function videolearningtool_repair_preproduction_delete_grade_items(array $gradeitemids): void {
     global $DB;
 
     $gradeitemids = array_values(array_unique(array_filter(array_map('intval', $gradeitemids))));

@@ -14,23 +14,23 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use core\oauth2\client;
 use core\oauth2\endpoint;
 use core\oauth2\issuer;
-use mod_videotrack\form\microsoft_activity_reference_form;
-use mod_videotrack\form\microsoft_probe_form;
-use mod_videotrack\local\microsoft_activity_reference;
-use mod_videotrack\local\microsoft_graph;
-use mod_videotrack\local\microsoft_user_probe;
-use mod_videotrack\local\microsoft_video_reference;
+use mod_videolearningtool\form\microsoft_activity_reference_form;
+use mod_videolearningtool\form\microsoft_probe_form;
+use mod_videolearningtool\local\microsoft_activity_reference;
+use mod_videolearningtool\local\microsoft_graph;
+use mod_videolearningtool\local\microsoft_user_probe;
+use mod_videolearningtool\local\microsoft_video_reference;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Activity-bound diagnostics keep the saved identity, actor and watching evidence separate.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -58,7 +58,7 @@ final class microsoft_activity_probe_test extends \advanced_testcase {
         global $DB;
 
         [, $activity] = $this->activity();
-        $DB->set_field('videotrack', 'microsoftreference', $this->reference(7), ['id' => $activity->id]);
+        $DB->set_field('videolearningtool', 'microsoftreference', $this->reference(7), ['id' => $activity->id]);
         $before = $this->snapshot();
         $context = microsoft_activity_reference::diagnostic_context((int)$activity->cmid);
         $this->assertSame($activity->name, $context['activityname']);
@@ -93,7 +93,7 @@ final class microsoft_activity_probe_test extends \advanced_testcase {
     public function test_site_configuration_permission_does_not_bypass_course_permission(): void {
         [$course, $activity] = $this->activity();
         $user = $this->getDataGenerator()->create_user();
-        $role = create_role('VideoTrack diagnostic scope', 'vtdiagnosticscope', '');
+        $role = create_role('Video Learning Tool diagnostic scope', 'vtdiagnosticscope', '');
         $system = \context_system::instance();
         $context = \context_course::instance($course->id);
         role_assign($role, $user->id, $system->id);
@@ -121,7 +121,7 @@ final class microsoft_activity_probe_test extends \advanced_testcase {
     }
 
     /**
-     * A Forum's module id cannot resolve to a coincidentally numbered VideoTrack instance.
+     * A Forum's module id cannot resolve to a coincidentally numbered Video Learning Tool instance.
      */
     public function test_other_module_type_is_rejected(): void {
         [$course] = $this->activity();
@@ -212,10 +212,10 @@ final class microsoft_activity_probe_test extends \advanced_testcase {
         $service = $this->service();
         [, $activity] = $this->activity();
         $id = (int)$service->get('id');
-        $DB->set_field('videotrack', 'microsoftreference', $this->reference($id), ['id' => $activity->id]);
+        $DB->set_field('videolearningtool', 'microsoftreference', $this->reference($id), ['id' => $activity->id]);
         $old = microsoft_activity_reference::diagnostic_context((int)$activity->cmid);
         $updated = $this->reference($id, 'Updated_video');
-        $DB->set_field('videotrack', 'microsoftreference', $updated, ['id' => $activity->id]);
+        $DB->set_field('videolearningtool', 'microsoftreference', $updated, ['id' => $activity->id]);
         $current = microsoft_activity_reference::diagnostic_context((int)$activity->cmid);
         $this->assertNotSame($old['activityreference'], $current['activityreference']);
         $form = new microsoft_probe_form(null, $current);
@@ -223,7 +223,7 @@ final class microsoft_activity_probe_test extends \advanced_testcase {
             'operation' => 'metadata', 'reference' => $old['activityreference'], 'accountcontext' => 'system',
         ]);
         $this->assertSame('Updated_video', $target->itemid);
-        $this->assertSame($updated, $DB->get_field('videotrack', 'microsoftreference', ['id' => $activity->id]));
+        $this->assertSame($updated, $DB->get_field('videolearningtool', 'microsoftreference', ['id' => $activity->id]));
     }
 
     /**
@@ -247,7 +247,7 @@ final class microsoft_activity_probe_test extends \advanced_testcase {
      */
     public function test_shortcut_is_admin_only_and_contains_no_resource_identity(): void {
         [$course, $activity] = $this->activity();
-        $form = new \MoodleQuickForm('vt_saved_reference_admin', 'post', '');
+        $form = new \MoodleQuickForm('vlt_saved_reference_admin', 'post', '');
         microsoft_activity_reference_form::add_elements($form, (int)$activity->cmid);
         $html = $form->getElement('microsoftreferencecheck')->toHtml();
         $this->assertStringContainsString('target="_blank"', $html);
@@ -255,13 +255,13 @@ final class microsoft_activity_probe_test extends \advanced_testcase {
         $this->assertSame(1, preg_match('/href="([^"]+)"/', $html, $match));
         parse_str(parse_url(html_entity_decode($match[1], ENT_QUOTES), PHP_URL_QUERY), $query);
         $this->assertSame(['activitycmid' => (string)$activity->cmid], $query);
-        $new = new \MoodleQuickForm('vt_new_reference', 'post', '');
+        $new = new \MoodleQuickForm('vlt_new_reference', 'post', '');
         microsoft_activity_reference_form::add_elements($new);
         $this->assertFalse($new->elementExists('microsoftreferencecheck'));
         $teacher = $this->getDataGenerator()->create_user();
         $this->getDataGenerator()->enrol_user($teacher->id, $course->id, 'editingteacher');
         $this->setUser($teacher);
-        $restricted = new \MoodleQuickForm('vt_saved_reference_teacher', 'post', '');
+        $restricted = new \MoodleQuickForm('vlt_saved_reference_teacher', 'post', '');
         microsoft_activity_reference_form::add_elements($restricted, (int)$activity->cmid);
         $this->assertFalse($restricted->elementExists('microsoftreferencecheck'));
     }
@@ -274,7 +274,12 @@ final class microsoft_activity_probe_test extends \advanced_testcase {
 
         $service = $this->service();
         [, $activity] = $this->activity();
-        $DB->set_field('videotrack', 'microsoftreference', $this->reference((int)$service->get('id')), ['id' => $activity->id]);
+        $DB->set_field(
+            'videolearningtool',
+            'microsoftreference',
+            $this->reference((int)$service->get('id')),
+            ['id' => $activity->id]
+        );
         $before = $this->snapshot();
         $form = new microsoft_probe_form(null, microsoft_activity_reference::diagnostic_context((int)$activity->cmid));
         $target = $form->resolve_target((object)['operation' => 'metadata']);
@@ -309,11 +314,11 @@ final class microsoft_activity_probe_test extends \advanced_testcase {
     /**
      * Create an ordinary active source without importing a Microsoft resource.
      *
-     * @return array Course and VideoTrack records.
+     * @return array Course and Video Learning Tool records.
      */
     private function activity(): array {
         $course = $this->getDataGenerator()->create_course();
-        $activity = $this->getDataGenerator()->create_module('videotrack', ['course' => $course->id]);
+        $activity = $this->getDataGenerator()->create_module('videolearningtool', ['course' => $course->id]);
         return [$course, $activity];
     }
 
@@ -324,7 +329,7 @@ final class microsoft_activity_probe_test extends \advanced_testcase {
      */
     private function service(): issuer {
         $service = new issuer(0, (object)[
-            'name' => 'VideoTrack saved activity fixture', 'image' => '', 'servicetype' => 'microsoft',
+            'name' => 'Video Learning Tool saved activity fixture', 'image' => '', 'servicetype' => 'microsoft',
             'clientid' => 'private-client-marker', 'clientsecret' => 'private-secret-marker',
             'enabled' => true, 'showonloginpage' => issuer::SERVICEONLY,
         ]);
@@ -335,7 +340,7 @@ final class microsoft_activity_probe_test extends \advanced_testcase {
                 'url' => 'https://login.microsoftonline.com/common/oauth2/v2.0/' . $action,
             ]))->create();
         }
-        set_config('microsoftissuerid', $service->get('id'), 'mod_videotrack');
+        set_config('microsoftissuerid', $service->get('id'), 'mod_videolearningtool');
         return $service;
     }
 
@@ -362,8 +367,12 @@ final class microsoft_activity_probe_test extends \advanced_testcase {
         global $DB;
 
         $result = [];
-        $tables = ['videotrack', 'videotrack_seg', 'videotrack_state', 'videotrack_react', 'videotrack_reactev',
-            'videotrack_integrity', 'videotrack_acknowledge', 'grade_items', 'grade_grades', 'course_modules_completion'];
+        $tables = [
+            'videolearningtool', 'videolearningtool_seg', 'videolearningtool_state',
+            'videolearningtool_react', 'videolearningtool_reactev',
+            'videolearningtool_integrity', 'videolearningtool_acknowledge',
+            'grade_items', 'grade_grades', 'course_modules_completion',
+        ];
         foreach ($tables as $table) {
             $result[$table] = $DB->get_records($table, null, 'id');
         }

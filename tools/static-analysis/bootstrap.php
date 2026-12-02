@@ -17,7 +17,7 @@
 /**
  * Moodle-aware bootstrap shared by PHPStan and Psalm.
  *
- * @package   mod_videotrack
+ * @package   mod_videolearningtool
  * @copyright 2026 videotrack contributors
  * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

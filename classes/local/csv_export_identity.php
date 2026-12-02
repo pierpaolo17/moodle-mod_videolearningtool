@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 use context;
 use core_user\fields;
@@ -23,7 +23,7 @@ use stdClass;
 /**
  * Formats CSV identity headers, values and video links.
  *
- * @package   mod_videotrack
+ * @package   mod_videolearningtool
  * @copyright 2026 videotrack contributors
  * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -66,7 +66,7 @@ final class csv_export_identity {
      *
      * @param array $selected Selected optional fields.
      * @param stdClass $course Course record.
-     * @param stdClass $videotrack Activity record.
+     * @param stdClass $videolearningtool Activity record.
      * @param stdClass|null $user User record.
      * @param string $userlabel Fallback label when the user record is unavailable.
      * @param int $cmid Course module id, required for uploaded-video links.
@@ -76,7 +76,7 @@ final class csv_export_identity {
     public static function identity_values(
         array $selected,
         stdClass $course,
-        stdClass $videotrack,
+        stdClass $videolearningtool,
         ?stdClass $user,
         string $userlabel,
         int $cmid,
@@ -85,7 +85,7 @@ final class csv_export_identity {
         $values = [];
         foreach ($selected as $field) {
             if (in_array($field, self::CONTEXT_FIELDS, true)) {
-                $values[] = self::field_value($field, $course, $videotrack, $user, $cmid, $context);
+                $values[] = self::field_value($field, $course, $videolearningtool, $user, $cmid, $context);
             }
         }
         if ($user) {
@@ -99,7 +99,7 @@ final class csv_export_identity {
             if (in_array($field, self::CONTEXT_FIELDS, true)) {
                 continue;
             }
-            $values[] = self::field_value($field, $course, $videotrack, $user, $cmid, $context);
+            $values[] = self::field_value($field, $course, $videolearningtool, $user, $cmid, $context);
         }
         return $values;
     }
@@ -114,7 +114,7 @@ final class csv_export_identity {
         if (strpos($field, 'profile_field_') === 0) {
             return fields::get_display_name($field);
         }
-        return get_string('report:csvfield_' . $field, 'mod_videotrack');
+        return get_string('report:csvfield_' . $field, 'mod_videolearningtool');
     }
 
     /**
@@ -122,7 +122,7 @@ final class csv_export_identity {
      *
      * @param string $field Field key.
      * @param stdClass $course Course record.
-     * @param stdClass $videotrack Activity record.
+     * @param stdClass $videolearningtool Activity record.
      * @param stdClass|null $user User record.
      * @param int $cmid Course module id.
      * @param context $context Module context used by Moodle text filters.
@@ -131,7 +131,7 @@ final class csv_export_identity {
     private static function field_value(
         string $field,
         stdClass $course,
-        stdClass $videotrack,
+        stdClass $videolearningtool,
         ?stdClass $user,
         int $cmid,
         context $context
@@ -144,9 +144,9 @@ final class csv_export_identity {
             case 'courseid':
                 return (int)$course->id;
             case 'instancename':
-                return format_string($videotrack->name, true, ['context' => $context]);
+                return format_string($videolearningtool->name, true, ['context' => $context]);
             case 'videolink':
-                return self::video_url($videotrack, $cmid);
+                return self::video_url($videolearningtool, $cmid);
         }
         return self::user_field_value($field, $user);
     }
@@ -172,17 +172,17 @@ final class csv_export_identity {
     /**
      * Returns the configured video URL for CSV exports.
      *
-     * @param stdClass $videotrack Activity record.
+     * @param stdClass $videolearningtool Activity record.
      * @param int $cmid Course module id.
      * @return string
      */
-    private static function video_url(stdClass $videotrack, int $cmid): string {
-        $source = (string)($videotrack->videosource ?? 'youtube');
+    private static function video_url(stdClass $videolearningtool, int $cmid): string {
+        $source = (string)($videolearningtool->videosource ?? 'youtube');
         if ($source === 'upload') {
             $context = \context_module::instance($cmid);
             $files = get_file_storage()->get_area_files(
                 $context->id,
-                'mod_videotrack',
+                'mod_videolearningtool',
                 'videocontent',
                 0,
                 'id',
@@ -194,13 +194,13 @@ final class csv_export_identity {
             $file = reset($files);
             return \moodle_url::make_pluginfile_url(
                 $context->id,
-                'mod_videotrack',
+                'mod_videolearningtool',
                 'videocontent',
                 0,
                 $file->get_filepath(),
                 $file->get_filename()
             )->out(false);
         }
-        return trim((string)($videotrack->videourl ?? $videotrack->youtubeurl ?? ''));
+        return trim((string)($videolearningtool->videourl ?? $videolearningtool->youtubeurl ?? ''));
     }
 }

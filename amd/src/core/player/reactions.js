@@ -1,13 +1,13 @@
 /**
- * Player reaction announcement facade for mod_videotrack.
+ * Player reaction announcement facade for mod_videolearningtool.
  *
  * This module keeps reaction status handling out of the shared player facade.
  * It does not change reaction timing or tracking behaviour.
  *
- * @module mod_videotrack/core/player/reactions
+ * @module mod_videolearningtool/core/player/reactions
  */
 define([
-    'mod_videotrack/core/reactions'
+    'mod_videolearningtool/core/reactions'
 ], function(Reactions) {
     'use strict';
 

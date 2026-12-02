@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 /**
  * SQL builders for teacher-report event and learner discovery queries.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -29,7 +29,7 @@ final class report_event_query {
      *
      * Personal notes and bookmarks are intentionally excluded from this event stream.
      *
-     * @param int $videotrackid VideoTrack instance id.
+     * @param int $videolearningtoolid Video Learning Tool instance id.
      * @param string $learnerwhere Canonical learner-scope SQL fragment.
      * @param array $learnerparams Canonical learner-scope named parameters.
      * @param int $useridfilter Optional Moodle user id filter.
@@ -39,7 +39,7 @@ final class report_event_query {
      * @return array Tuple of SQL condition and named parameters.
      */
     public static function reaction_event_condition(
-        int $videotrackid,
+        int $videolearningtoolid,
         string $learnerwhere,
         array $learnerparams,
         int $useridfilter,
@@ -47,9 +47,9 @@ final class report_event_query {
         ?float $timefrom,
         ?float $timeto
     ): array {
-        $conditions = "videotrackid = :vtid AND isdeleted = 0 AND (notetype = '' OR notetype IS NULL)";
+        $conditions = "videolearningtoolid = :vtid AND isdeleted = 0 AND (notetype = '' OR notetype IS NULL)";
         $conditions .= " AND {$learnerwhere}";
-        $params = ['vtid' => $videotrackid] + $learnerparams;
+        $params = ['vtid' => $videolearningtoolid] + $learnerparams;
         if ($useridfilter > 0) {
             $conditions .= ' AND userid = :uid';
             $params['uid'] = $useridfilter;
@@ -72,7 +72,7 @@ final class report_event_query {
     /**
      * Builds the standard bookmark-event report condition and named parameters.
      *
-     * @param int $videotrackid VideoTrack instance id.
+     * @param int $videolearningtoolid Video Learning Tool instance id.
      * @param string $learnerwhere Canonical learner-scope SQL fragment.
      * @param array $learnerparams Canonical learner-scope named parameters.
      * @param int $useridfilter Optional Moodle user id filter.
@@ -81,15 +81,15 @@ final class report_event_query {
      * @return array Tuple of SQL condition and named parameters.
      */
     public static function bookmark_event_condition(
-        int $videotrackid,
+        int $videolearningtoolid,
         string $learnerwhere,
         array $learnerparams,
         int $useridfilter,
         ?float $timefrom,
         ?float $timeto
     ): array {
-        $conditions = "videotrackid = :bookmarkvtid AND isdeleted = 0 AND notetype = 'bookmark' AND {$learnerwhere}";
-        $params = ['bookmarkvtid' => $videotrackid] + $learnerparams;
+        $conditions = "videolearningtoolid = :bookmarkvtid AND isdeleted = 0 AND notetype = 'bookmark' AND {$learnerwhere}";
+        $params = ['bookmarkvtid' => $videolearningtoolid] + $learnerparams;
         if ($useridfilter > 0) {
             $conditions .= ' AND userid = :bookmarkuserid';
             $params['bookmarkuserid'] = $useridfilter;
@@ -108,7 +108,7 @@ final class report_event_query {
     /**
      * Builds the standard integrity-event report condition and named parameters.
      *
-     * @param int $videotrackid VideoTrack instance id.
+     * @param int $videolearningtoolid Video Learning Tool instance id.
      * @param string $learnerwhere Canonical learner-scope SQL fragment.
      * @param array $learnerparams Canonical learner-scope named parameters.
      * @param int $useridfilter Optional Moodle user id filter.
@@ -117,15 +117,15 @@ final class report_event_query {
      * @return array Tuple of SQL condition and named parameters.
      */
     public static function integrity_event_condition(
-        int $videotrackid,
+        int $videolearningtoolid,
         string $learnerwhere,
         array $learnerparams,
         int $useridfilter,
         ?float $timefrom,
         ?float $timeto
     ): array {
-        $conditions = "videotrackid = :integrityvtid AND {$learnerwhere}";
-        $params = ['integrityvtid' => $videotrackid] + $learnerparams;
+        $conditions = "videolearningtoolid = :integrityvtid AND {$learnerwhere}";
+        $params = ['integrityvtid' => $videolearningtoolid] + $learnerparams;
         if ($useridfilter > 0) {
             $conditions .= ' AND userid = :integrityuserid';
             $params['integrityuserid'] = $useridfilter;
@@ -147,20 +147,20 @@ final class report_event_query {
      * This condition is used only to discover learners with personal notes for report user options.
      * Note content, date filtering and export paths remain separate.
      *
-     * @param int $videotrackid VideoTrack instance id.
+     * @param int $videolearningtoolid Video Learning Tool instance id.
      * @param string $learnerwhere Canonical learner-scope SQL fragment.
      * @param array $learnerparams Canonical learner-scope named parameters.
      * @param int $useridfilter Optional Moodle user id filter.
      * @return array Tuple of SQL condition and named parameters.
      */
     public static function note_user_condition(
-        int $videotrackid,
+        int $videolearningtoolid,
         string $learnerwhere,
         array $learnerparams,
         int $useridfilter
     ): array {
-        $conditions = "videotrackid = :vtid AND isdeleted = 0 AND notetype = 'note' AND {$learnerwhere}";
-        $params = ['vtid' => $videotrackid] + $learnerparams;
+        $conditions = "videolearningtoolid = :vtid AND isdeleted = 0 AND notetype = 'note' AND {$learnerwhere}";
+        $params = ['vtid' => $videolearningtoolid] + $learnerparams;
         if ($useridfilter > 0) {
             $conditions .= ' AND userid = :uid';
             $params['uid'] = $useridfilter;
@@ -173,7 +173,7 @@ final class report_event_query {
      *
      * This condition is used by the per-student note list. Note exports remain separate.
      *
-     * @param int $videotrackid VideoTrack instance id.
+     * @param int $videolearningtoolid Video Learning Tool instance id.
      * @param string $learnerwhere Canonical learner-scope SQL fragment.
      * @param array $learnerparams Canonical learner-scope named parameters.
      * @param int $useridfilter Optional Moodle user id filter.
@@ -182,15 +182,15 @@ final class report_event_query {
      * @return array Tuple of SQL condition and named parameters.
      */
     public static function note_event_condition(
-        int $videotrackid,
+        int $videolearningtoolid,
         string $learnerwhere,
         array $learnerparams,
         int $useridfilter,
         int $createdfrom,
         int $createdto
     ): array {
-        $conditions = "videotrackid = :vtid AND isdeleted = 0 AND notetype = 'note' AND {$learnerwhere}";
-        $params = ['vtid' => $videotrackid] + $learnerparams;
+        $conditions = "videolearningtoolid = :vtid AND isdeleted = 0 AND notetype = 'note' AND {$learnerwhere}";
+        $params = ['vtid' => $videolearningtoolid] + $learnerparams;
         if ($useridfilter > 0) {
             $conditions .= ' AND userid = :uid';
             $params['uid'] = $useridfilter;
@@ -209,20 +209,20 @@ final class report_event_query {
     /**
      * Builds the state-row report condition and named parameters.
      *
-     * @param int $videotrackid VideoTrack instance id.
+     * @param int $videolearningtoolid Video Learning Tool instance id.
      * @param string $learnerwhere Canonical learner-scope SQL fragment.
      * @param array $learnerparams Canonical learner-scope named parameters.
      * @param int $useridfilter Optional Moodle user id filter.
      * @return array Tuple of SQL condition and named parameters.
      */
     public static function state_condition(
-        int $videotrackid,
+        int $videolearningtoolid,
         string $learnerwhere,
         array $learnerparams,
         int $useridfilter
     ): array {
-        $conditions = "videotrackid = :svtid AND {$learnerwhere}";
-        $params = ['svtid' => $videotrackid] + $learnerparams;
+        $conditions = "videolearningtoolid = :svtid AND {$learnerwhere}";
+        $params = ['svtid' => $videolearningtoolid] + $learnerparams;
         if ($useridfilter > 0) {
             $conditions .= ' AND userid = :suid';
             $params['suid'] = $useridfilter;
@@ -236,19 +236,19 @@ final class report_event_query {
      * This condition is used only to discover learners represented by validated/raw segment rows
      * when assembling the report user filter options. Segment loading and Analytics remain separate.
      *
-     * @param int $videotrackid VideoTrack instance id.
+     * @param int $videolearningtoolid Video Learning Tool instance id.
      * @param string $learnerwhere Canonical learner-scope SQL fragment.
      * @param array $learnerparams Canonical learner-scope named parameters.
      * @return array Tuple of SQL condition and named parameters.
      */
     public static function segment_user_condition(
-        int $videotrackid,
+        int $videolearningtoolid,
         string $learnerwhere,
         array $learnerparams
     ): array {
         return [
-            "videotrackid = :vtid AND {$learnerwhere}",
-            ['vtid' => $videotrackid] + $learnerparams,
+            "videolearningtoolid = :vtid AND {$learnerwhere}",
+            ['vtid' => $videolearningtoolid] + $learnerparams,
         ];
     }
 }

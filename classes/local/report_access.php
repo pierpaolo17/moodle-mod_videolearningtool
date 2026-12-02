@@ -14,18 +14,18 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 use context_module;
 
 /**
- * Capability policy for activity-level VideoTrack reports.
+ * Capability policy for activity-level Video Learning Tool reports.
  *
  * The historical viewreport capability remains a backwards-compatible full-access
  * grant. New capabilities allow delegated roles to receive aggregate report access
  * without individual learner detail or download privileges.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -38,7 +38,7 @@ final class report_access {
      * @return bool
      */
     public static function has_legacy_full_access(context_module $context, ?int $userid = null): bool {
-        return has_capability('mod/videotrack:viewreport', $context, $userid);
+        return has_capability('mod/videolearningtool:viewreport', $context, $userid);
     }
 
     /**
@@ -53,8 +53,8 @@ final class report_access {
      */
     public static function can_view_aggregate(context_module $context, ?int $userid = null): bool {
         return self::has_legacy_full_access($context, $userid)
-            || has_capability('mod/videotrack:viewaggregatereport', $context, $userid)
-            || has_capability('mod/videotrack:viewindividualreport', $context, $userid);
+            || has_capability('mod/videolearningtool:viewaggregatereport', $context, $userid)
+            || has_capability('mod/videolearningtool:viewindividualreport', $context, $userid);
     }
 
     /**
@@ -66,7 +66,7 @@ final class report_access {
      */
     public static function can_view_individual(context_module $context, ?int $userid = null): bool {
         return self::has_legacy_full_access($context, $userid)
-            || has_capability('mod/videotrack:viewindividualreport', $context, $userid);
+            || has_capability('mod/videolearningtool:viewindividualreport', $context, $userid);
     }
 
     /**
@@ -78,7 +78,7 @@ final class report_access {
      */
     public static function can_export_aggregate(context_module $context, ?int $userid = null): bool {
         return self::has_legacy_full_access($context, $userid)
-            || has_capability('mod/videotrack:exportaggregatereport', $context, $userid);
+            || has_capability('mod/videolearningtool:exportaggregatereport', $context, $userid);
     }
 
     /**
@@ -90,7 +90,7 @@ final class report_access {
      */
     public static function can_export_individual(context_module $context, ?int $userid = null): bool {
         return self::has_legacy_full_access($context, $userid)
-            || has_capability('mod/videotrack:exportindividualreport', $context, $userid);
+            || has_capability('mod/videolearningtool:exportindividualreport', $context, $userid);
     }
 
     /**
@@ -106,7 +106,7 @@ final class report_access {
         if (self::can_view_individual($context, $userid)) {
             return $requested;
         }
-        $configured = get_config('mod_videotrack', 'analyticsminusers');
+        $configured = get_config('mod_videolearningtool', 'analyticsminusers');
         $minimum = $configured === false || $configured === '' ? 5 : max(2, min(50, (int)$configured));
         return max($minimum, $requested);
     }

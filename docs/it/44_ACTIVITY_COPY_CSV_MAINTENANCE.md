@@ -1,6 +1,6 @@
 # Copie delle attività, campi CSV e manutenzione del completamento
 
-VideoTrack **1.7.274** (`2026112600`) conserva le impostazioni riutilizzabili,
+Video Learning Tool **1.7.274** (`2026112600`) conserva le impostazioni riutilizzabili,
 chiarisce l’accesso ai campi CSV e ritira la casella temporanea di recupero storico.
 
 ## Duplicazione e salvataggio delle impostazioni
@@ -18,7 +18,7 @@ riguardano la loro elaborazione:
   cancellarle. Il valore vuoto continua a ereditare i predefiniti; `none` resta esplicito.
 - Il ripristino disabilita inizialmente il link facoltativo al Forum e lo risolve
   in `after_restore`, quando tutte le mappature sono disponibili. Vale anche senza
-  dati utente e con un Forum collocato dopo VideoTrack nel corso. Se manca la
+  dati utente e con un Forum collocato dopo Video Learning Tool nel corso. Se manca la
   mappatura, conserva il Forum compatibile esistente soltanto sullo stesso sito
   e nello stesso corso originale/destinazione. Negli altri casi lascia il link
   disabilitato con avviso. Non sceglie un Forum estraneo soltanto per coincidenza di ID.

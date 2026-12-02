@@ -1,7 +1,7 @@
 /**
- * Shared UI helpers for mod_videotrack AMD player modules.
+ * Shared UI helpers for mod_videolearningtool AMD player modules.
  *
- * @module mod_videotrack/core/ui
+ * @module mod_videolearningtool/core/ui
  */
 /* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-param-type, jsdoc/check-param-names, max-len, no-control-regex, promise/always-return, promise/no-nesting, promise/catch-or-return, no-throw-literal, promise/no-return-wrap, complexity */
 define([], function() {
@@ -20,19 +20,19 @@ define([], function() {
      * @param {boolean} playing True when the player is currently playing.
      */
     function setReactionButtons(available, playing) {
-        var root = document.querySelector('.videotrack-player-shell');
-        document.dispatchEvent(new CustomEvent('videotrack:playstate', {detail: {playing: !!playing}}));
+        var root = document.querySelector('.videolearningtool-player-shell');
+        document.dispatchEvent(new CustomEvent('videolearningtool:playstate', {detail: {playing: !!playing}}));
         if (!root) {
             return;
         }
-        var hint = document.getElementById('videotrack-reactions-hint');
-        root.querySelectorAll('.videotrack-reaction-btn').forEach(function(button) {
+        var hint = document.getElementById('videolearningtool-reactions-hint');
+        root.querySelectorAll('.videolearningtool-reaction-btn').forEach(function(button) {
             button.removeAttribute('disabled');
             button.setAttribute('aria-disabled', available ? 'false' : 'true');
             if (hint && hint.id) {
                 button.setAttribute('aria-describedby', hint.id);
             }
-            button.classList.toggle('videotrack-reaction-disabled', !available);
+            button.classList.toggle('videolearningtool-reaction-disabled', !available);
         });
     }
 
@@ -130,7 +130,7 @@ define([], function() {
             img.setAttribute('src', String(src));
             img.setAttribute('alt', '');
             img.setAttribute('aria-hidden', 'true');
-            img.className = 'videotrack-reaction-icon-file';
+            img.className = 'videolearningtool-reaction-icon-file';
             target.appendChild(img);
             return;
         }
@@ -149,7 +149,7 @@ define([], function() {
         }
         if (text !== '') {
             var span = document.createElement('span');
-            span.className = 'videotrack-reaction-icon-text';
+            span.className = 'videolearningtool-reaction-icon-text';
             span.textContent = text;
             target.appendChild(span);
         }
@@ -160,7 +160,7 @@ define([], function() {
      * Announce that the current player reached the natural end after progress was saved.
      */
     function notifyVideoEnded() {
-        document.dispatchEvent(new CustomEvent('videotrack:ended'));
+        document.dispatchEvent(new CustomEvent('videolearningtool:ended'));
     }
 
     return {

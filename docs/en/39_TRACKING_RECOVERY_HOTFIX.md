@@ -3,7 +3,7 @@
 > Historical 269recovery procedure: from 1.7.274 the browser checkbox and request path are retired. Ordinary completion recalculation remains available and continues to count accepted `recovery269` rows. The legacy repair engine remains only as an internal compatibility API; ordinary recalculation does not invoke it. No original or repaired evidence is erased.
 
 
-VideoTrack **1.7.269** (`2026112300`), built from accepted **1.7.267**.
+Video Learning Tool **1.7.269** (`2026112300`), built from accepted **1.7.267**.
 The abandoned Microsoft-search268 patch is excluded. Its work remains paused.
 
 ## Corrected behaviour
@@ -91,7 +91,7 @@ remains separate from automated browser fixtures.
 The release gate must retain existing schema/privacy/security/lifecycle checks.
 Do not tag/package unreviewed main or merge the abandoned Microsoft 268 branch.
 Because an installed268 has a higher database version than267, upgrade directly to
-269; do not edit `config_plugins.version`, uninstall VideoTrack or restore an old
+269; do not edit `config_plugins.version`, uninstall Video Learning Tool or restore an old
 full database over learners' new work to manufacture a Moodle downgrade.
 
 ## Lessons and next work
@@ -109,7 +109,7 @@ manual 5.3 accessibility standby unchanged.
 
 ## Initial 269 CI failure and corrective candidate
 
-[Run 45227903298](https://github.com/pierpaolo17/videotrack/actions/runs/45227903298)
+[Run 45227903298](https://github.com/pierpaolo17/moodle-mod_videolearningtool/actions/runs/45227903298)
 executed commit `a8d58ffd21a7558b05e25bc5433344dca0aa1a16`, tree
 `80a28a42cc2e3ff3002b8e7dd35b5bc5902aa53e`. All six jobs fail. Each executes
 595 PHPUnit methods /6268 assertions with one failing old source-string assertion;
@@ -152,7 +152,7 @@ search remain paused. At this preparatory stage, corrected native execution was 
 
 ## Corrected CI and canonical builds
 
-[Run 45240781127](https://github.com/pierpaolo17/videotrack/actions/runs/45240781127)
+[Run 45240781127](https://github.com/pierpaolo17/moodle-mod_videolearningtool/actions/runs/45240781127)
 tests correction1 commit `b0814083eb44e83598bb20406e7549d8e006b536`.
 All six matrices pass PHPUnit595/6280, Behat75/1428 without reruns, standalone JS
 and strict10/0/0. The quality job passes lint, PHPCS and PHPDoc. Only AMD freshness

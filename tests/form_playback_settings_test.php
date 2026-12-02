@@ -14,15 +14,15 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
-use mod_videotrack\local\form_playback_settings;
+use mod_videolearningtool\local\form_playback_settings;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Behavioural checks for site-controlled playback form defaults, permissions and rate choices.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -64,12 +64,12 @@ final class form_playback_settings_test extends \advanced_testcase {
         foreach ($cases as $index => [$value, $expected]) {
             foreach ($settings as $setting) {
                 if ($value === null) {
-                    unset_config($setting, 'mod_videotrack');
+                    unset_config($setting, 'mod_videolearningtool');
                 } else {
-                    set_config($setting, $value, 'mod_videotrack');
+                    set_config($setting, $value, 'mod_videolearningtool');
                 }
             }
-            $form = new \MoodleQuickForm('videotrack_playback_defaults_' . $index, 'post', '');
+            $form = new \MoodleQuickForm('videolearningtool_playback_defaults_' . $index, 'post', '');
 
             form_playback_settings::add_elements($form, $context);
 
@@ -93,7 +93,7 @@ final class form_playback_settings_test extends \advanced_testcase {
             'resumeplayback' => 1, 'maxplaybackrate' => 150,
         ];
         foreach ($settings as $setting => $value) {
-            set_config($setting, $value, 'mod_videotrack');
+            set_config($setting, $value, 'mod_videolearningtool');
         }
         $generator = $this->getDataGenerator();
         $course = $generator->create_course();
@@ -101,15 +101,15 @@ final class form_playback_settings_test extends \advanced_testcase {
         $context = \context_course::instance($course->id);
         $othercontext = \context_course::instance($othercourse->id);
         $user = $generator->create_user();
-        $roleid = create_role('VideoTrack playback settings editor', 'videotrackplaybacksettingseditor', '');
+        $roleid = create_role('Video Learning Tool playback settings editor', 'videolearningtoolplaybacksettingseditor', '');
         role_assign($roleid, $user->id, $context->id);
-        assign_capability('mod/videotrack:overrideplayersettings', CAP_ALLOW, $roleid, $context->id);
+        assign_capability('mod/videolearningtool:overrideplayersettings', CAP_ALLOW, $roleid, $context->id);
         $this->setUser($user);
 
-        $this->assertTrue(has_capability('mod/videotrack:overrideplayersettings', $context));
-        $this->assertFalse(has_capability('mod/videotrack:overrideplayersettings', $othercontext));
+        $this->assertTrue(has_capability('mod/videolearningtool:overrideplayersettings', $context));
+        $this->assertFalse(has_capability('mod/videolearningtool:overrideplayersettings', $othercontext));
         foreach ([$context, $othercontext] as $scope) {
-            $form = new \MoodleQuickForm('videotrack_playback_lock_' . $scope->id, 'post', '');
+            $form = new \MoodleQuickForm('videolearningtool_playback_lock_' . $scope->id, 'post', '');
 
             form_playback_settings::add_elements($form, $scope);
 
@@ -133,7 +133,7 @@ final class form_playback_settings_test extends \advanced_testcase {
             $this->assertSame($scope->id !== $context->id, $form->elementExists('playersettings_locked_notice'));
             if ($scope->id !== $context->id) {
                 $this->assertStringContainsString(
-                    get_string('setting:lockedbyAdmin', 'mod_videotrack'),
+                    get_string('setting:lockedbyAdmin', 'mod_videolearningtool'),
                     $form->getElement('playersettings_locked_notice')->toHtml()
                 );
             }
@@ -146,11 +146,11 @@ final class form_playback_settings_test extends \advanced_testcase {
     public function test_rate_choices_and_saved_values_are_preserved(): void {
         $this->resetAfterTest();
         $this->setAdminUser();
-        set_config('maxplaybackrate', 150, 'mod_videotrack');
-        set_config('resumeplayback', 1, 'mod_videotrack');
+        set_config('maxplaybackrate', 150, 'mod_videolearningtool');
+        set_config('resumeplayback', 1, 'mod_videolearningtool');
         $course = $this->getDataGenerator()->create_course();
         $context = \context_course::instance($course->id);
-        $form = new \MoodleQuickForm('videotrack_playback_rates', 'post', '');
+        $form = new \MoodleQuickForm('videolearningtool_playback_rates', 'post', '');
 
         form_playback_settings::add_elements($form, $context);
 

@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\event;
+namespace mod_videolearningtool\event;
 
 /**
- * Fired when a teacher resets a student's VideoTrack data for an activity.
+ * Fired when a teacher resets a student's Video Learning Tool data for an activity.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -28,7 +28,7 @@ class student_progress_reset extends \core\event\base {
      * Initialise event metadata.
      */
     protected function init(): void {
-        $this->data['objecttable'] = 'videotrack';
+        $this->data['objecttable'] = 'videolearningtool';
         $this->data['crud']        = 'd';
         $this->data['edulevel']    = self::LEVEL_TEACHING;
     }
@@ -39,7 +39,7 @@ class student_progress_reset extends \core\event\base {
      * @return string Event name.
      */
     public static function get_name(): string {
-        return get_string('event:student_progress_reset', 'mod_videotrack');
+        return get_string('event:student_progress_reset', 'mod_videolearningtool');
     }
 
     /**
@@ -53,7 +53,7 @@ class student_progress_reset extends \core\event\base {
         $events = (int)($this->other['events'] ?? 0);
         $integrity = (int)($this->other['integrity'] ?? 0);
         $acknowledgements = (int)($this->other['acknowledgements'] ?? 0);
-        return "The user with id '{$this->userid}' reset VideoTrack data for user with id " .
+        return "The user with id '{$this->userid}' reset Video Learning Tool data for user with id " .
             "'{$this->relateduserid}' in the activity with course module id '{$this->contextinstanceid}' " .
             "(deleted {$segments} segments, {$states} state records, {$events} interaction events, " .
             "{$integrity} integrity events and {$acknowledgements} acknowledgement records).";
@@ -80,7 +80,7 @@ class student_progress_reset extends \core\event\base {
      * @return \moodle_url Event URL.
      */
     public function get_url(): \moodle_url {
-        return new \moodle_url('/mod/videotrack/report.php', ['id' => $this->contextinstanceid]);
+        return new \moodle_url('/mod/videolearningtool/report.php', ['id' => $this->contextinstanceid]);
     }
 
     /**
@@ -89,6 +89,6 @@ class student_progress_reset extends \core\event\base {
      * @return array Mapping information.
      */
     public static function get_objectid_mapping(): array {
-        return ['db' => 'videotrack', 'restore' => 'videotrack'];
+        return ['db' => 'videolearningtool', 'restore' => 'videolearningtool'];
     }
 }

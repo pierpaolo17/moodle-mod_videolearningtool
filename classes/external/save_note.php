@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\external;
+namespace mod_videolearningtool\external;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -25,8 +25,8 @@ use core_external\external_function_parameters;
 use core_external\external_single_structure;
 use core_external\external_value;
 use core_external\external_warnings;
-use mod_videotrack\local\tracker;
-use mod_videotrack\event\note_saved;
+use mod_videolearningtool\local\tracker;
+use mod_videolearningtool\event\note_saved;
 
 /**
  * External function: save a personal timestamped note for the current student.
@@ -34,7 +34,7 @@ use mod_videotrack\event\note_saved;
  * Notes are stored as reaction events with notetype='note' and notetext set.
  * reactionid is set to 0 (no associated reaction definition).
  *
- * @package   mod_videotrack
+ * @package   mod_videolearningtool
  * @copyright 2026 videotrack contributors
  * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -87,21 +87,21 @@ class save_note extends external_api {
 
         helper::require_ajax_sesskey();
         $loaded = helper::load_and_validate_context((int)$params['cmid']);
-        $videotrack = $loaded['videotrack'];
+        $videolearningtool = $loaded['videolearningtool'];
         $cm = $loaded['cm'];
         $context = $loaded['context'];
 
         // Check that notes are enabled for this instance.
-        if (empty($videotrack->studentnotesenabled)) {
-            throw new \moodle_exception('studentnotesdisabled', 'mod_videotrack');
+        if (empty($videolearningtool->studentnotesenabled)) {
+            throw new \moodle_exception('studentnotesdisabled', 'mod_videolearningtool');
         }
 
         [$text, $truncated] = self::normalise_note_text($params['notetext']);
-        $videotime = self::normalise_video_time($videotrack, (float)$params['videotime']);
-        self::require_watched_position($videotrack, (int)$USER->id, $params['sessionid'], $videotime);
-        self::require_note_rate_limit($videotrack, (int)$USER->id);
+        $videotime = self::normalise_video_time($videolearningtool, (float)$params['videotime']);
+        self::require_watched_position($videolearningtool, (int)$USER->id, $params['sessionid'], $videotime);
+        self::require_note_rate_limit($videolearningtool, (int)$USER->id);
 
-        $record = self::insert_note_record($videotrack, (int)$cm->id, (int)$USER->id, $params, $text, $videotime);
+        $record = self::insert_note_record($videolearningtool, (int)$cm->id, (int)$USER->id, $params, $text, $videotime);
         $warnings = self::collect_warnings($record, $context, (int)$USER->id, $truncated);
 
         return [
@@ -117,7 +117,7 @@ class save_note extends external_api {
      * @return array{0: string, 1: bool} Normalised text followed by its truncation flag.
      */
     private static function normalise_note_text(string $notetext): array {
-        $notemaxlength = \videotrack_get_config_int('notemaxlength', 2000, 100, 10000);
+        $notemaxlength = \videolearningtool_get_config_int('notemaxlength', 2000, 100, 10000);
         $rawtext = clean_param(trim($notetext), PARAM_TEXT);
         $truncated = $notemaxlength > 0 && \core_text::strlen($rawtext) > $notemaxlength;
         $text = \core_text::substr($rawtext, 0, $notemaxlength);
@@ -131,33 +131,33 @@ class save_note extends external_api {
     /**
      * Clamps the requested timestamp to the known media duration.
      *
-     * @param \stdClass $videotrack Activity record.
+     * @param \stdClass $videolearningtool Activity record.
      * @param float $rawtime Requested timestamp.
      * @return float Normalised timestamp.
      */
-    private static function normalise_video_time(\stdClass $videotrack, float $rawtime): float {
-        $duration = (float)($videotrack->durationseconds ?? 0);
+    private static function normalise_video_time(\stdClass $videolearningtool, float $rawtime): float {
+        $duration = (float)($videolearningtool->durationseconds ?? 0);
         return max(0.0, $duration > 0 ? min($rawtime, $duration) : $rawtime);
     }
 
     /**
      * Requires server-validated watched evidence for the note timestamp.
      *
-     * @param \stdClass $videotrack Activity record.
+     * @param \stdClass $videolearningtool Activity record.
      * @param int $userid Current user id.
      * @param string $sessionid Browser playback session id.
      * @param float $videotime Normalised timestamp.
      */
     private static function require_watched_position(
-        \stdClass $videotrack,
+        \stdClass $videolearningtool,
         int $userid,
         string $sessionid,
         float $videotime
     ): void {
-        $fallbackdays = \videotrack_get_config_int('validationfallbackdays', 30, 0, 3650);
+        $fallbackdays = \videolearningtool_get_config_int('validationfallbackdays', 30, 0, 3650);
         $maxage = $fallbackdays > 0 ? $fallbackdays * DAYSECS : 0;
-        if (!tracker::interaction_timestamp_allowed($videotrack, $userid, $sessionid, $videotime, 2.0, $maxage)) {
-            throw new \moodle_exception('error:playbackpositionnotwatched', 'mod_videotrack');
+        if (!tracker::interaction_timestamp_allowed($videolearningtool, $userid, $sessionid, $videotime, 2.0, $maxage)) {
+            throw new \moodle_exception('error:playbackpositionnotwatched', 'mod_videolearningtool');
         }
     }
 
@@ -167,30 +167,30 @@ class save_note extends external_api {
      * The predicate deliberately does not include sessionid, so opening multiple
      * browser sessions cannot bypass the maximum of five notes in ten seconds.
      *
-     * @param \stdClass $videotrack Activity record.
+     * @param \stdClass $videolearningtool Activity record.
      * @param int $userid Current user id.
      */
-    private static function require_note_rate_limit(\stdClass $videotrack, int $userid): void {
+    private static function require_note_rate_limit(\stdClass $videolearningtool, int $userid): void {
         global $DB;
 
         $recentnotes = $DB->count_records_select(
-            'videotrack_reactev',
-            "videotrackid = :vtid AND userid = :userid AND notetype = 'note' AND isdeleted = 0 AND timecreated >= :since",
+            'videolearningtool_reactev',
+            "videolearningtoolid = :vtid AND userid = :userid AND notetype = 'note' AND isdeleted = 0 AND timecreated >= :since",
             [
-                'vtid' => $videotrack->id,
+                'vtid' => $videolearningtool->id,
                 'userid' => $userid,
                 'since' => time() - 10,
             ]
         );
         if ($recentnotes >= 5) {
-            throw new \moodle_exception('error:notesratelimit', 'mod_videotrack');
+            throw new \moodle_exception('error:notesratelimit', 'mod_videolearningtool');
         }
     }
 
     /**
      * Persists one normalised personal note.
      *
-     * @param \stdClass $videotrack Activity record.
+     * @param \stdClass $videolearningtool Activity record.
      * @param int $cmid Course-module id.
      * @param int $userid Current user id.
      * @param array $params Validated external parameters.
@@ -199,7 +199,7 @@ class save_note extends external_api {
      * @return \stdClass Inserted note record.
      */
     private static function insert_note_record(
-        \stdClass $videotrack,
+        \stdClass $videolearningtool,
         int $cmid,
         int $userid,
         array $params,
@@ -210,15 +210,15 @@ class save_note extends external_api {
 
         $now = time();
         $record = (object)[
-            'videotrackid' => $videotrack->id,
-            'courseid'     => $videotrack->course,
+            'videolearningtoolid' => $videolearningtool->id,
+            'courseid'     => $videolearningtool->course,
             'cmid'         => $cmid,
             'userid'       => $userid,
-            'videoid'      => $videotrack->videoid,
+            'videoid'      => $videolearningtool->videoid,
             'sessionid'    => (string)$params['sessionid'],
             'reactionid'   => 0,
             'reactionkey'  => 'note',
-            'reactionlabel' => get_string('studentnote_label', 'mod_videotrack'),
+            'reactionlabel' => get_string('studentnote_label', 'mod_videolearningtool'),
             'reactiondesc' => '',
             'notetext'     => $text,
             'notetype'     => 'note',
@@ -228,7 +228,7 @@ class save_note extends external_api {
             'timecreated'  => $now,
             'timemodified' => $now,
         ];
-        $record->id = $DB->insert_record('videotrack_reactev', $record);
+        $record->id = $DB->insert_record('videolearningtool_reactev', $record);
 
         return $record;
     }
@@ -260,12 +260,12 @@ class save_note extends external_api {
             ]);
             $event->trigger();
         } catch (\Throwable $e) {
-            debugging('VideoTrack note event trigger failed: ' . $e->getMessage(), DEBUG_DEVELOPER);
+            debugging('Video Learning Tool note event trigger failed: ' . $e->getMessage(), DEBUG_DEVELOPER);
             $warnings[] = [
                 'item' => 'note',
                 'itemid' => (int)$record->id,
                 'warningcode' => 'eventtriggerfailed',
-                'message' => get_string('warning:noteeventtriggerfailed', 'mod_videotrack'),
+                'message' => get_string('warning:noteeventtriggerfailed', 'mod_videolearningtool'),
             ];
         }
 
@@ -274,7 +274,7 @@ class save_note extends external_api {
                 'item' => 'note',
                 'itemid' => (int)$record->id,
                 'warningcode' => 'notetruncated',
-                'message' => get_string('warning:notetruncated', 'mod_videotrack'),
+                'message' => get_string('warning:notetruncated', 'mod_videolearningtool'),
             ];
         }
 

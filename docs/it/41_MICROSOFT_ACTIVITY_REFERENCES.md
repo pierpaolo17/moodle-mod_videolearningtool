@@ -1,6 +1,6 @@
 # Riferimenti Microsoft nelle attività
 
-VideoTrack **1.7.271** (`2026112401`) prepara un riferimento Microsoft stabile e
+Video Learning Tool **1.7.271** (`2026112401`) prepara un riferimento Microsoft stabile e
 facoltativo nell’attività. Microsoft non è ancora disponibile come sorgente con
 tracciamento. HTTPS/OAuth, permessi reali del tenant, eventi browser e avanzamento
 studente richiedono le prove dal vivo. Il video attivo HTML5, YouTube o Vimeo resta
@@ -22,7 +22,7 @@ Il riferimento contiene esattamente questi campi scalari:
 L’issuer positivo deve corrispondere al servizio OAuth Microsoft core selezionato,
 esistente e abilitato nel sito. Gli ID di drive/video usano la grammatica circoscritta
 già esistente. URL, percorsi, anteprime temporanee, segreti e campi aggiuntivi vengono
-rifiutati. Il JSON canonico è salvato nel TEXT nullable `videotrack.microsoftreference`:
+rifiutati. Il JSON canonico è salvato nel TEXT nullable `videolearningtool.microsoftreference`:
 limite di 4096 byte e tipi rigorosi vengono verificati prima della scrittura.
 Un riferimento invariato sopravvive al cambio di configurazione; aggiornamenti che
 omettono il campo mantengono il precedente. Il docente autorizzato può svuotare anche

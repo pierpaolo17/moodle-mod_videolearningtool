@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\external;
+namespace mod_videolearningtool\external;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -23,9 +23,9 @@ require_once(__DIR__ . '/../../lib.php');
 use core_external\external_api;
 
 /**
- * Shared helpers for VideoTrack external AJAX endpoints.
+ * Shared helpers for Video Learning Tool external AJAX endpoints.
  *
- * @package   mod_videotrack
+ * @package   mod_videolearningtool
  * @copyright 2026 videotrack contributors
  * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -136,8 +136,8 @@ class helper extends external_api {
      */
     public static function load_and_validate_context(int $cmid): array {
         $loaded = self::load_and_validate_participant_context($cmid);
-        $source = (string)($loaded['videotrack']->videosource ?? 'youtube');
-        \mod_videotrack\local\video_source_policy::require_enabled($source);
+        $source = (string)($loaded['videolearningtool']->videosource ?? 'youtube');
+        \mod_videolearningtool\local\video_source_policy::require_enabled($source);
         return $loaded;
     }
 
@@ -152,25 +152,25 @@ class helper extends external_api {
     public static function load_and_validate_participant_context(int $cmid): array {
         global $DB;
 
-        $cmraw = get_coursemodule_from_id('videotrack', $cmid, 0, false, MUST_EXIST);
+        $cmraw = get_coursemodule_from_id('videolearningtool', $cmid, 0, false, MUST_EXIST);
         $course = get_course($cmraw->course);
-        $videotrack = $DB->get_record('videotrack', ['id' => $cmraw->instance], '*', MUST_EXIST);
+        $videolearningtool = $DB->get_record('videolearningtool', ['id' => $cmraw->instance], '*', MUST_EXIST);
 
         require_login($course, false, $cmraw);
         $cm = \cm_info::create($cmraw);
         $context = \context_module::instance($cm->id);
         self::validate_context($context);
-        require_capability('mod/videotrack:view', $context);
+        require_capability('mod/videolearningtool:view', $context);
         // Learner telemetry is controlled by an explicit participation capability,
         // not by the absence of report access. This supports custom and dual-role
         // learners while keeping ordinary teacher/admin previews non-tracking.
-        if (!\mod_videotrack\local\learner_scope::can_participate($context)) {
-            throw new \moodle_exception('error:learnertrackingstaff', 'mod_videotrack');
+        if (!\mod_videolearningtool\local\learner_scope::can_participate($context)) {
+            throw new \moodle_exception('error:learnertrackingstaff', 'mod_videolearningtool');
         }
 
         return [
             'course' => $course,
-            'videotrack' => $videotrack,
+            'videolearningtool' => $videolearningtool,
             'cm' => $cm,
             'context' => $context,
         ];

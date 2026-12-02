@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 use context_module;
 use moodle_exception;
@@ -23,7 +23,7 @@ use stdClass;
 /**
  * Versioned learner acknowledgement helpers.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -182,8 +182,8 @@ final class acknowledgement {
         if (!self::is_enabled($instance) || $userid <= 0) {
             return null;
         }
-        $record = $DB->get_record('videotrack_acknowledge', [
-            'videotrackid' => (int)$instance->id,
+        $record = $DB->get_record('videolearningtool_acknowledge', [
+            'videolearningtoolid' => (int)$instance->id,
             'userid' => $userid,
             'statementhash' => self::statement_hash($instance),
         ]);
@@ -209,17 +209,17 @@ final class acknowledgement {
             return $existing;
         }
 
-        $state = $DB->get_record('videotrack_state', [
-            'videotrackid' => (int)$instance->id,
+        $state = $DB->get_record('videolearningtool_state', [
+            'videolearningtoolid' => (int)$instance->id,
             'userid' => $userid,
         ]);
         if (!self::can_confirm($instance, $state ?: null)) {
-            throw new moodle_exception('acknowledgement:videoendrequired', 'mod_videotrack');
+            throw new moodle_exception('acknowledgement:videoendrequired', 'mod_videolearningtool');
         }
         $snapshot = self::progress_snapshot($instance, $state ?: null);
         $now = time();
         $record = (object)[
-            'videotrackid' => (int)$instance->id,
+            'videolearningtoolid' => (int)$instance->id,
             'courseid' => (int)$instance->course,
             'cmid' => $cmid,
             'userid' => $userid,
@@ -230,7 +230,7 @@ final class acknowledgement {
             'timeconfirmed' => $now,
         ];
         try {
-            $record->id = $DB->insert_record('videotrack_acknowledge', $record);
+            $record->id = $DB->insert_record('videolearningtool_acknowledge', $record);
         } catch (\dml_write_exception $exception) {
             // A parallel submission may have inserted the same unique record first.
             $existing = self::current_record($instance, $userid);
@@ -240,12 +240,12 @@ final class acknowledgement {
             return $existing;
         }
 
-        $event = \mod_videotrack\event\acknowledgement_confirmed::create([
+        $event = \mod_videolearningtool\event\acknowledgement_confirmed::create([
             'objectid' => (int)$record->id,
             'context' => context_module::instance($cmid),
             'userid' => $userid,
         ]);
-        $event->add_record_snapshot('videotrack_acknowledge', $record);
+        $event->add_record_snapshot('videolearningtool_acknowledge', $record);
         $event->trigger();
 
         return $record;
@@ -260,7 +260,7 @@ final class acknowledgement {
      */
     private static function require_available_confirmation(stdClass $instance, int $cmid, int $userid): void {
         if (!self::is_enabled($instance) || $userid <= 0 || $cmid <= 0) {
-            throw new moodle_exception('acknowledgement:unavailable', 'mod_videotrack');
+            throw new moodle_exception('acknowledgement:unavailable', 'mod_videolearningtool');
         }
     }
 
@@ -278,10 +278,10 @@ final class acknowledgement {
             return [];
         }
         $params = [
-            'videotrackid' => (int)$instance->id,
+            'videolearningtoolid' => (int)$instance->id,
             'statementhash' => self::statement_hash($instance),
         ];
-        $where = 'videotrackid = :videotrackid AND statementhash = :statementhash';
+        $where = 'videolearningtoolid = :videolearningtoolid AND statementhash = :statementhash';
         if ($userids) {
             [$usersql, $userparams] = $DB->get_in_or_equal(
                 array_map('intval', $userids),
@@ -291,6 +291,6 @@ final class acknowledgement {
             $where .= " AND userid {$usersql}";
             $params = array_merge($params, $userparams);
         }
-        return $DB->get_records_select('videotrack_acknowledge', $where, $params, 'timeconfirmed ASC', '*');
+        return $DB->get_records_select('videolearningtool_acknowledge', $where, $params, 'timeconfirmed ASC', '*');
     }
 }

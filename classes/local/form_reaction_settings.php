@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 use html_writer;
 
 /**
  * Builds reaction settings and row controls, then applies the course-scoped completion lock.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -34,15 +34,15 @@ final class form_reaction_settings {
      * @param \context_course $coursecontext Original course context used by the activity form.
      */
     public static function add_elements(\MoodleQuickForm $mform, \context $context, \context_course $coursecontext): void {
-        $canoverridecompleting = has_capability('mod/videotrack:overridecompletionsettings', $coursecontext);
+        $canoverridecompleting = has_capability('mod/videolearningtool:overridecompletionsettings', $coursecontext);
         $cfg = function (string $key, $fallback) {
-            $val = get_config('mod_videotrack', $key);
+            $val = get_config('mod_videolearningtool', $key);
             return ($val !== false && $val !== '') ? $val : $fallback;
         };
 
         // Reactions section.
-        $mform->addElement('header', 'reactionsheader', get_string('reactionsheader', 'mod_videotrack'));
-        $mform->addElement('advcheckbox', 'reactionsenabled', get_string('reactionsenabled', 'mod_videotrack'));
+        $mform->addElement('header', 'reactionsheader', get_string('reactionsheader', 'mod_videolearningtool'));
+        $mform->addElement('advcheckbox', 'reactionsenabled', get_string('reactionsenabled', 'mod_videolearningtool'));
 
         $mform->setType('reactionsenabled', PARAM_BOOL);
         $mform->setDefault('reactionsenabled', 0);
@@ -52,7 +52,7 @@ final class form_reaction_settings {
             '',
             html_writer::tag(
                 'div',
-                get_string('err:reactionconfigurationrequired', 'mod_videotrack'),
+                get_string('err:reactionconfigurationrequired', 'mod_videolearningtool'),
                 ['class' => 'alert alert-info mb-0']
             )
         );
@@ -60,14 +60,18 @@ final class form_reaction_settings {
 
         self::add_notice_elements($mform, $context);
 
-        $mform->addElement('advcheckbox', 'reactionsrequired', get_string('reactionsrequired', 'mod_videotrack'));
+        $mform->addElement('advcheckbox', 'reactionsrequired', get_string('reactionsrequired', 'mod_videolearningtool'));
 
         $mform->setType('reactionsrequired', PARAM_BOOL);
         $mform->setDefault('reactionsrequired', 0);
-        $mform->addElement('text', 'minreactions', get_string('minreactions', 'mod_videotrack'), ['size' => 3]);
+        $mform->addElement('text', 'minreactions', get_string('minreactions', 'mod_videolearningtool'), ['size' => 3]);
         $mform->setType('minreactions', PARAM_INT);
         $mform->setDefault('minreactions', 0);
-        $mform->addElement('advcheckbox', 'requireallreactiontypes', get_string('requireallreactiontypes', 'mod_videotrack'));
+        $mform->addElement(
+            'advcheckbox',
+            'requireallreactiontypes',
+            get_string('requireallreactiontypes', 'mod_videolearningtool')
+        );
 
         $mform->setType('requireallreactiontypes', PARAM_BOOL);
         $mform->setDefault('requireallreactiontypes', 0);
@@ -78,8 +82,8 @@ final class form_reaction_settings {
         $mform->addElement(
             'static',
             'reactioncompletionguide',
-            get_string('completionreactionrules', 'mod_videotrack'),
-            get_string('completionreactionrules_desc', 'mod_videotrack')
+            get_string('completionreactionrules', 'mod_videolearningtool'),
+            get_string('completionreactionrules_desc', 'mod_videolearningtool')
         );
         // Completion settings locked when teacher lacks overridecompletionsettings.
         if (!$canoverridecompleting) {
@@ -87,14 +91,18 @@ final class form_reaction_settings {
                 'static',
                 'completionsettings_locked_notice',
                 '',
-                html_writer::tag('div', get_string('setting:lockedbyAdmin', 'mod_videotrack'), ['class' => 'alert alert-info'])
+                html_writer::tag(
+                    'div',
+                    get_string('setting:lockedbyAdmin', 'mod_videolearningtool'),
+                    ['class' => 'alert alert-info']
+                )
             );
         }
 
         $mform->addElement(
             'select',
             'clusterwindow',
-            get_string('clusterwindow', 'mod_videotrack'),
+            get_string('clusterwindow', 'mod_videolearningtool'),
             [10 => 10, 15 => 15, 20 => 20, 30 => 30, 60 => 60]
         );
         $mform->setType('clusterwindow', PARAM_INT);
@@ -104,24 +112,24 @@ final class form_reaction_settings {
             $mform->freeze('clusterwindow');
         }
 
-        $mform->addElement('advcheckbox', 'showstudentreport', get_string('showstudentreport', 'mod_videotrack'));
+        $mform->addElement('advcheckbox', 'showstudentreport', get_string('showstudentreport', 'mod_videolearningtool'));
 
         $mform->setType('showstudentreport', PARAM_BOOL);
         $mform->setDefault('showstudentreport', 1);
 
         // Reaction preset selector.
-        $presetoptions = videotrack_get_preset_select_options();
+        $presetoptions = videolearningtool_get_preset_select_options();
         if (count($presetoptions) > 1) {
             // Only show the selector if at least one preset has been configured.
             $mform->addElement(
                 'select',
                 'reactionpreset',
-                get_string('reactionpreset', 'mod_videotrack'),
+                get_string('reactionpreset', 'mod_videolearningtool'),
                 $presetoptions
             );
             $mform->setType('reactionpreset', PARAM_ALPHANUMEXT);
             $mform->setDefault('reactionpreset', '');
-            $mform->addHelpButton('reactionpreset', 'reactionpreset', 'mod_videotrack');
+            $mform->addHelpButton('reactionpreset', 'reactionpreset', 'mod_videolearningtool');
             // Hidden field used by JS to carry preset JSON to the client.
             $mform->addElement('hidden', 'reactionpreset_json', '');
             $mform->setType('reactionpreset_json', PARAM_RAW_TRIMMED);
@@ -140,8 +148,8 @@ final class form_reaction_settings {
             'html',
             html_writer::tag(
                 'h4',
-                get_string('reactionx', 'mod_videotrack', $i + 1),
-                ['class' => 'h5 mt-4 mb-2 videotrack-reaction-config-heading']
+                get_string('reactionx', 'mod_videolearningtool', $i + 1),
+                ['class' => 'h5 mt-4 mb-2 videolearningtool-reaction-config-heading']
             )
         );
 
@@ -151,7 +159,7 @@ final class form_reaction_settings {
         $mform->addElement(
             'text',
             'reactionlabel[' . $i . ']',
-            get_string('reactionlabel', 'mod_videotrack'),
+            get_string('reactionlabel', 'mod_videolearningtool'),
             ['size' => 24]
         );
         $mform->setType('reactionlabel[' . $i . ']', PARAM_TEXT);
@@ -159,7 +167,7 @@ final class form_reaction_settings {
         $mform->addElement(
             'text',
             'reactiondescription[' . $i . ']',
-            get_string('reactiondescription', 'mod_videotrack'),
+            get_string('reactiondescription', 'mod_videolearningtool'),
             ['size' => 36]
         );
         $mform->setType('reactiondescription[' . $i . ']', PARAM_TEXT);
@@ -167,45 +175,45 @@ final class form_reaction_settings {
         $mform->addElement(
             'select',
             'reactionicontype[' . $i . ']',
-            get_string('reactionicontype', 'mod_videotrack'),
+            get_string('reactionicontype', 'mod_videolearningtool'),
             [
                 '' => get_string('choosedots'),
-                'emoji' => get_string('icontype:emoji', 'mod_videotrack'),
-                'fa' => get_string('icontype:fa', 'mod_videotrack'),
-                'file' => get_string('icontype:file', 'mod_videotrack'),
+                'emoji' => get_string('icontype:emoji', 'mod_videolearningtool'),
+                'fa' => get_string('icontype:fa', 'mod_videolearningtool'),
+                'file' => get_string('icontype:file', 'mod_videolearningtool'),
             ]
         );
         $mform->setType('reactionicontype[' . $i . ']', PARAM_ALPHA);
 
-        $iconlistid = 'videotrack-reactioniconvalue-suggestions-' . $i;
+        $iconlistid = 'videolearningtool-reactioniconvalue-suggestions-' . $i;
         $mform->addElement(
             'text',
             'reactioniconvalue[' . $i . ']',
-            get_string('reactioniconvalue', 'mod_videotrack'),
+            get_string('reactioniconvalue', 'mod_videolearningtool'),
             [
                 'size' => 24,
                 'list' => $iconlistid,
-                'class' => 'videotrack-icon-value-input',
+                'class' => 'videolearningtool-icon-value-input',
             ]
         );
         $mform->setType('reactioniconvalue[' . $i . ']', PARAM_TEXT);
-        $mform->addHelpButton('reactioniconvalue[' . $i . ']', 'reactioniconvalue', 'mod_videotrack');
+        $mform->addHelpButton('reactioniconvalue[' . $i . ']', 'reactioniconvalue', 'mod_videolearningtool');
         $mform->addElement(
             'static',
             'reactioniconvalue_suggestions_' . $i,
             '',
-            videotrack_reaction_icon_datalist($iconlistid)
-                . videotrack_reaction_icon_picker('reactioniconvalue[' . $i . ']', 'reactionicontype[' . $i . ']')
+            videolearningtool_reaction_icon_datalist($iconlistid)
+                . videolearningtool_reaction_icon_picker('reactioniconvalue[' . $i . ']', 'reactionicontype[' . $i . ']')
         );
 
         $mform->addElement(
             'filemanager',
             'reactioniconfile_' . $i,
-            get_string('reactioniconfile', 'mod_videotrack'),
+            get_string('reactioniconfile', 'mod_videolearningtool'),
             null,
             $options
         );
-        $mform->addHelpButton('reactioniconfile_' . $i, 'reactioniconfile', 'mod_videotrack');
+        $mform->addHelpButton('reactioniconfile_' . $i, 'reactioniconfile', 'mod_videolearningtool');
         // Warn teachers about square proportions and automatic resizing.
         $mform->addElement(
             'static',
@@ -213,7 +221,7 @@ final class form_reaction_settings {
             '',
             html_writer::tag(
                 'small',
-                get_string('reactioniconfile_notice', 'mod_videotrack'),
+                get_string('reactioniconfile_notice', 'mod_videolearningtool'),
                 ['class' => 'text-muted form-text']
             )
         );
@@ -221,7 +229,7 @@ final class form_reaction_settings {
         $mform->addElement(
             'advcheckbox',
             'reactionrequired[' . $i . ']',
-            get_string('reactionrequired', 'mod_videotrack')
+            get_string('reactionrequired', 'mod_videolearningtool')
         );
         $mform->setType('reactionrequired[' . $i . ']', PARAM_BOOL);
         self::add_row_visibility($mform, $i);
@@ -302,7 +310,7 @@ final class form_reaction_settings {
         \context_course $coursecontext,
         int $repeatcount
     ): void {
-        if (!has_capability('mod/videotrack:overridecompletionsettings', $coursecontext)) {
+        if (!has_capability('mod/videolearningtool:overridecompletionsettings', $coursecontext)) {
             foreach (['reactionsrequired', 'minreactions', 'requireallreactiontypes'] as $field) {
                 $mform->freeze($field);
             }
@@ -319,7 +327,7 @@ final class form_reaction_settings {
      * @param \context $context Original activity form context.
      */
     private static function add_notice_elements(\MoodleQuickForm $mform, \context $context): void {
-        $mform->addElement('advcheckbox', 'showreactionnotice', get_string('showreactionnotice', 'mod_videotrack'));
+        $mform->addElement('advcheckbox', 'showreactionnotice', get_string('showreactionnotice', 'mod_videolearningtool'));
         $mform->setType('showreactionnotice', PARAM_BOOL);
         $mform->setDefault('showreactionnotice', 1);
         $mform->disabledIf('showreactionnotice', 'reactionsenabled', 'notchecked');
@@ -333,7 +341,7 @@ final class form_reaction_settings {
         $mform->addElement(
             'editor',
             'reactionnotice_editor',
-            get_string('reactionnotice', 'mod_videotrack'),
+            get_string('reactionnotice', 'mod_videolearningtool'),
             null,
             $reactionnoticeoptions
         );

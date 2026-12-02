@@ -14,20 +14,20 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use core\oauth2\client;
 use core\oauth2\endpoint;
 use core\oauth2\issuer;
-use mod_videotrack\form\microsoft_probe_form;
-use mod_videotrack\local\microsoft_user_probe;
-use mod_videotrack\local\microsoft_video_reference;
+use mod_videolearningtool\form\microsoft_probe_form;
+use mod_videolearningtool\local\microsoft_user_probe;
+use mod_videolearningtool\local\microsoft_video_reference;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Reusable identities remain separate from credentials, permissions and fresh URLs.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -50,7 +50,7 @@ final class microsoft_video_reference_test extends \advanced_testcase {
         $this->setAdminUser();
         $this->originalroot = $CFG->wwwroot;
         $CFG->wwwroot = 'https://moodle.example.org';
-        set_config('microsoftissuerid', 7, 'mod_videotrack');
+        set_config('microsoftissuerid', 7, 'mod_videolearningtool');
     }
 
     /**
@@ -219,7 +219,7 @@ final class microsoft_video_reference_test extends \advanced_testcase {
         foreach (['private-marker', [], null] as $value) {
             $errors = $form->validation($this->reference_data(['reference' => $value, 'driveid' => 'drive']), []);
             $this->assertSame(['reference'], array_keys($errors));
-            $this->assertSame(get_string('providercheck:referenceinvalid', 'mod_videotrack'), $errors['reference']);
+            $this->assertSame(get_string('providercheck:referenceinvalid', 'mod_videolearningtool'), $errors['reference']);
         }
     }
 
@@ -227,10 +227,10 @@ final class microsoft_video_reference_test extends \advanced_testcase {
      * References for another local issuer fail before OAuth or Graph is possible.
      */
     public function test_reference_form_rejects_another_service(): void {
-        set_config('microsoftissuerid', 8, 'mod_videotrack');
+        set_config('microsoftissuerid', 8, 'mod_videolearningtool');
         $errors = (new microsoft_probe_form())->validation($this->reference_data(), []);
         $this->assertSame(['reference'], array_keys($errors));
-        $this->assertSame(get_string('providercheck:referenceissuer', 'mod_videotrack'), $errors['reference']);
+        $this->assertSame(get_string('providercheck:referenceissuer', 'mod_videolearningtool'), $errors['reference']);
     }
 
     /**
@@ -266,7 +266,7 @@ final class microsoft_video_reference_test extends \advanced_testcase {
         $form = new microsoft_probe_form();
         $data = $this->reference_data();
         $this->assertSame([], $form->validation($data, []));
-        set_config('microsoftissuerid', 9, 'mod_videotrack');
+        set_config('microsoftissuerid', 9, 'mod_videolearningtool');
         $this->expectException(\invalid_parameter_exception::class);
         $form->resolve_target((object)$data);
     }
@@ -318,9 +318,9 @@ final class microsoft_video_reference_test extends \advanced_testcase {
         $issuer = $this->create_issuer();
         $text = (new microsoft_video_reference((int)$issuer->get('id'), 'drive', 'video'))->encode();
         $course = $this->getDataGenerator()->create_course();
-        $this->getDataGenerator()->create_module('videotrack', ['course' => $course->id]);
-        $tables = ['videotrack', 'videotrack_react', 'videotrack_reactev', 'videotrack_seg',
-            'videotrack_state', 'videotrack_integrity', 'videotrack_acknowledge'];
+        $this->getDataGenerator()->create_module('videolearningtool', ['course' => $course->id]);
+        $tables = ['videolearningtool', 'videolearningtool_react', 'videolearningtool_reactev', 'videolearningtool_seg',
+            'videolearningtool_state', 'videolearningtool_integrity', 'videolearningtool_acknowledge'];
         $before = [];
         foreach ($tables as $table) {
             $before[$table] = $DB->get_records($table);
@@ -422,7 +422,7 @@ final class microsoft_video_reference_test extends \advanced_testcase {
      */
     private function create_issuer(): issuer {
         $issuer = new issuer(0, (object)[
-            'name' => 'VideoTrack reference fixture', 'image' => '', 'servicetype' => 'microsoft',
+            'name' => 'Video Learning Tool reference fixture', 'image' => '', 'servicetype' => 'microsoft',
             'clientid' => 'client-id-marker', 'clientsecret' => 'client-secret-marker',
             'enabled' => true, 'showonloginpage' => issuer::SERVICEONLY,
         ]);
@@ -433,7 +433,7 @@ final class microsoft_video_reference_test extends \advanced_testcase {
                 'url' => 'https://login.microsoftonline.com/common/oauth2/v2.0/' . $action,
             ]))->create();
         }
-        set_config('microsoftissuerid', $issuer->get('id'), 'mod_videotrack');
+        set_config('microsoftissuerid', $issuer->get('id'), 'mod_videolearningtool');
         return $issuer;
     }
 

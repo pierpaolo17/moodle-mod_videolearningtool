@@ -4,7 +4,7 @@ La266 aggiunge un’[anteprima diagnostica privata](37_MICROSOFT_PRIVATE_PREVIEW
 CLI metadati e azione pagina originale conservano i propri contratti; player studente tracciato
 e validazione Microsoft reale con browser restano gate distinti.
 
-VideoTrack **1.7.270** (`2026112400`).
+Video Learning Tool **1.7.270** (`2026112400`).
 
 Il servizio Graph/OAuth introdotto nella 1.7.259 accettata è conservato. La 1.7.261 aggiunge un modulo amministrativo che riutilizza la stessa diagnostica; la riproduzione Microsoft resta un gate futuro.
 
@@ -19,11 +19,11 @@ studenti e non dimostra streaming/range o i futuri permessi di riproduzione.
 1. Usare un sito Moodle HTTPS con callback pubblica funzionante e certificato valido.
    Un URL del sito in semplice HTTP fallisce prima del rinnovo del token.
 2. Configurare in Moodle un servizio OAuth 2 Microsoft abilitato per servizi,
-   collegare l'account di sistema e selezionarlo nelle impostazioni VideoTrack.
-   Credenziali e token restano nel core, senza copie nelle tabelle VideoTrack.
+   collegare l'account di sistema e selezionarlo nelle impostazioni Video Learning Tool.
+   Credenziali e token restano nel core, senza copie nelle tabelle Video Learning Tool.
 3. L'account collegato deve poter leggere drive/file. Il permesso delegato minimo
    indicato da Microsoft per queste API è `Files.Read`. Core e altri plugin possono
-   richiedere scopi aggiuntivi. VideoTrack non modifica scopi o consenso: dopo
+   richiedere scopi aggiuntivi. Video Learning Tool non modifica scopi o consenso: dopo
    modifiche agli scopi core, ricollegare l'account attraverso Moodle.
 4. Ottenere `driveId` e `id` del video mediante strumenti amministrativi/API Microsoft
    affidabili. URL del browser/condivisione e percorsi file non sono identificatori.
@@ -42,17 +42,17 @@ Usare l'eseguibile PHP e l'utente di servizio abituali del server. Gli apici sin
 evitano l'espansione della cronologia Bash per `!` presente negli ID drive OneDrive.
 
 ```bash
-php mod/videotrack/cli/provider_status.php --provider=microsoft --strict
-php mod/videotrack/cli/provider_probe.php --help
-php mod/videotrack/cli/provider_probe.php --driveid='DRIVE_ID'
-php mod/videotrack/cli/provider_probe.php --driveid='DRIVE_ID' --itemid='ITEM_ID'
+php mod/videolearningtool/cli/provider_status.php --provider=microsoft --strict
+php mod/videolearningtool/cli/provider_probe.php --help
+php mod/videolearningtool/cli/provider_probe.php --driveid='DRIVE_ID'
+php mod/videolearningtool/cli/provider_probe.php --driveid='DRIVE_ID' --itemid='ITEM_ID'
 ```
 
 `provider_status.php` legge soltanto la configurazione locale. `provider_probe.php` è
 un'operazione di rete esplicita: il core può rinnovare token, salvare il refresh token
 ruotato e aggiornare la cache. Non è quindi un comando in sola lettura per l'intero DB.
 Non inserisce, cambia o elimina attività, stati, segmenti, reazioni, note, segnalibri
-o record demo VideoTrack. Non viene aggiunto un probe pianificato/in background.
+o record demo Video Learning Tool. Non viene aggiunto un probe pianificato/in background.
 
 La risorsa riceve un solo GET Graph v1.0 dei metadati, senza retry né redirect:
 `/drives/{driveId}?$select=id,driveType` oppure

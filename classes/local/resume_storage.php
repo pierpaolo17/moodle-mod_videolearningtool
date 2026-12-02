@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 /**
  * Resolves an opaque browser resume key for one learner and video.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -43,6 +43,6 @@ final class resume_storage {
             return '';
         }
         $identity = json_encode([(string)$CFG->wwwroot, $userid, $cmid, $type, $videoid], JSON_THROW_ON_ERROR);
-        return 'videotrack:lastposition:v2:' . hash('sha256', $identity);
+        return 'videolearningtool:lastposition:v2:' . hash('sha256', $identity);
     }
 }

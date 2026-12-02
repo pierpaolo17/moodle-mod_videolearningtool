@@ -5,7 +5,7 @@
  * AJAX failures into compact categories so the transport layer can decide when
  * retrying or swallowing failures is safe.
  *
- * @module mod_videotrack/core/api/error
+ * @module mod_videolearningtool/core/api/error
  */
 /* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-param-type, jsdoc/check-param-names, max-len, no-control-regex, complexity */
 define([], function() {

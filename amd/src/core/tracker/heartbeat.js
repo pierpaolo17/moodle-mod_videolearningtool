@@ -1,12 +1,12 @@
 /**
  * Provider-neutral heartbeat helpers for tracker modules.
  *
- * @module mod_videotrack/core/tracker/heartbeat
+ * @module mod_videolearningtool/core/tracker/heartbeat
  */
 define([
-    'mod_videotrack/core/tracker/events',
-    'mod_videotrack/core/tracker/state',
-    'mod_videotrack/core/tracker/time'
+    'mod_videolearningtool/core/tracker/events',
+    'mod_videolearningtool/core/tracker/state',
+    'mod_videolearningtool/core/tracker/time'
 ], function(TrackerEvents, TrackerState, TrackerTime) {
     'use strict';
 

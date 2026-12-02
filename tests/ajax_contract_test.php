@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use advanced_testcase;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -22,7 +22,7 @@ use PHPUnit\Framework\Attributes\CoversNothing;
 /**
  * Static contract tests for browser AJAX calls and mutation endpoints.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -38,7 +38,7 @@ final class ajax_contract_test extends advanced_testcase {
 
         $declared = [];
         foreach ($functions as $name => $definition) {
-            if (!empty($definition['ajax']) && str_starts_with($name, 'mod_videotrack_')) {
+            if (!empty($definition['ajax']) && str_starts_with($name, 'mod_videolearningtool_')) {
                 $declared[] = $name;
             }
         }
@@ -50,7 +50,7 @@ final class ajax_contract_test extends advanced_testcase {
             1,
             preg_match('/var ALLOWED_METHODS = \{(?<body>.*?)\n    \};/s', $validatorsource, $matches)
         );
-        preg_match_all('/\b(mod_videotrack_[a-z0-9_]+)\s*:\s*true\b/', $matches['body'], $allowlistmatches);
+        preg_match_all('/\b(mod_videolearningtool_[a-z0-9_]+)\s*:\s*true\b/', $matches['body'], $allowlistmatches);
         $allowlist = array_values(array_unique($allowlistmatches[1]));
         sort($allowlist);
 
@@ -77,15 +77,15 @@ final class ajax_contract_test extends advanced_testcase {
             }
             $source = file_get_contents($file->getPathname());
             $this->assertIsString($source);
-            preg_match_all('/(?:Api\.)?call\(\s*[\'"](mod_videotrack_[a-z0-9_]+)[\'"]/', $source, $matches);
+            preg_match_all('/(?:Api\.)?call\(\s*[\'"](mod_videolearningtool_[a-z0-9_]+)[\'"]/', $source, $matches);
             $called = array_merge($called, $matches[1]);
         }
 
         foreach (array_unique($called) as $method) {
             $this->assertContains($method, $declared, "Undeclared AJAX method used by AMD: {$method}");
         }
-        $this->assertContains('mod_videotrack_save_integrity_event', $called);
-        $this->assertContains('mod_videotrack_start_playback', $called);
+        $this->assertContains('mod_videolearningtool_save_integrity_event', $called);
+        $this->assertContains('mod_videolearningtool_start_playback', $called);
     }
 
     /**
@@ -134,8 +134,8 @@ final class ajax_contract_test extends advanced_testcase {
     public function test_segment_rate_validation_uses_tracking_speed_contract(): void {
         $source = file_get_contents(__DIR__ . '/../classes/external/save_segment.php');
         $this->assertIsString($source);
-        $this->assertStringContainsString('videotrack_get_tracking_playback_speeds($videotrack)', $source);
-        $this->assertStringNotContainsString('videotrack_get_playback_speeds($videotrack)', $source);
+        $this->assertStringContainsString('videolearningtool_get_tracking_playback_speeds($videolearningtool)', $source);
+        $this->assertStringNotContainsString('videolearningtool_get_playback_speeds($videolearningtool)', $source);
     }
 
     /**
@@ -272,7 +272,7 @@ final class ajax_contract_test extends advanced_testcase {
     public function test_status_alert_uses_single_bootstrap_close_icon(): void {
         $source = file_get_contents(__DIR__ . '/../amd/src/core/status.js');
         $this->assertIsString($source);
-        $this->assertStringContainsString("button.className = 'btn-close videotrack-inline-notice-close ms-2'", $source);
+        $this->assertStringContainsString("button.className = 'btn-close videolearningtool-inline-notice-close ms-2'", $source);
         $this->assertStringNotContainsString("closeIcon.textContent = '\\u00d7'", $source);
         $this->assertStringNotContainsString('button.appendChild(closeIcon)', $source);
     }
@@ -289,19 +289,19 @@ final class ajax_contract_test extends advanced_testcase {
         $this->assertIsString($styles);
 
         $this->assertStringContainsString(
-            "notice.className = 'videotrack-resume-notice videotrack-inline-notice alert alert-info mt-1'",
+            "notice.className = 'videolearningtool-resume-notice videolearningtool-inline-notice alert alert-info mt-1'",
             $resume
         );
         $this->assertStringNotContainsString(
-            "videotrack-resume-notice alert alert-info alert-dismissible",
+            "videolearningtool-resume-notice alert alert-info alert-dismissible",
             $resume
         );
-        $this->assertStringContainsString('videotrack-seek-policy-notice videotrack-inline-notice', $status);
-        $this->assertStringContainsString('videotrack-status-message videotrack-inline-notice alert', $status);
-        $this->assertStringContainsString("button.className = 'btn-close videotrack-inline-notice-close ms-2'", $status);
+        $this->assertStringContainsString('videolearningtool-seek-policy-notice videolearningtool-inline-notice', $status);
+        $this->assertStringContainsString('videolearningtool-status-message videolearningtool-inline-notice alert', $status);
+        $this->assertStringContainsString("button.className = 'btn-close videolearningtool-inline-notice-close ms-2'", $status);
         $this->assertStringNotContainsString('alert-dismissible mt-2', $status);
-        $this->assertStringContainsString('.videotrack-inline-notice .videotrack-inline-notice-close', $styles);
-        $this->assertStringContainsString('.videotrack-inline-notice .videotrack-inline-notice-content', $styles);
+        $this->assertStringContainsString('.videolearningtool-inline-notice .videolearningtool-inline-notice-close', $styles);
+        $this->assertStringContainsString('.videolearningtool-inline-notice .videolearningtool-inline-notice-content', $styles);
         $this->assertStringContainsString('position: static;', $styles);
     }
 

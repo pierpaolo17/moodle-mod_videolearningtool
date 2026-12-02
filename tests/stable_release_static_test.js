@@ -23,7 +23,7 @@ assert(/\$plugin->maturity\s*=\s*MATURITY_STABLE;/.test(version), 'stable packag
 assert(/\$plugin->release\s*=\s*'1\.4\.\d+';/.test(version), 'stable release marker must remain on the 1.4 line');
 assert(exists('docs/funzionalita.md'), 'functional documentation must exist');
 assert(exists('docs/struttura_tecnica.md'), 'technical documentation must exist');
-assert(functionalDocs.includes('mod_videotrack'), 'functional documentation must describe mod_videotrack');
+assert(functionalDocs.includes('mod_videolearningtool'), 'functional documentation must describe mod_videolearningtool');
 assert(functionalDocs.includes('Privacy API'), 'functional documentation must document privacy scope');
 assert(technicalDocs.includes('AMD'), 'technical documentation must describe AMD modules');
 assert(exists('tests/final_static_test.js'), 'final static test must exist');

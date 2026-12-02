@@ -1,6 +1,6 @@
 # Activity copies, CSV fields and completion maintenance
 
-VideoTrack **1.7.274** (`2026112600`) preserves reusable activity settings,
+Video Learning Tool **1.7.274** (`2026112600`) preserves reusable activity settings,
 clarifies CSV field access and retires the temporary historical-repair checkbox.
 
 ## Duplication and settings saves
@@ -18,7 +18,7 @@ The fixes address processing rather than adding duplicate backup fields:
   Empty CSV preferences still inherit site defaults; `none` remains explicit.
 - Restore initially disables the optional Forum link and resolves it in
   `after_restore`, after all activity mappings are available. This includes
-  configuration-only backups and a Forum located after VideoTrack in the course.
+  configuration-only backups and a Forum located after Video Learning Tool in the course.
   A missing mapping may retain the existing compatible Forum only on the same
   site and in the same original/destination course. Other targets remain disabled
   with a warning. An unrelated same-numbered Forum is never selected by guesswork.

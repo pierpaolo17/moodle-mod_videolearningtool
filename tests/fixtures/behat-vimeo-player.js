@@ -14,10 +14,10 @@
         var player = this;
 
         if (!root) {
-            throw new Error('VideoTrack Vimeo fixture root not found.');
+            throw new Error('Video Learning Tool Vimeo fixture root not found.');
         }
-        iframe.title = 'Deterministic VideoTrack Vimeo fixture';
-        iframe.setAttribute('data-videotrack-behat-provider', 'vimeo');
+        iframe.title = 'Deterministic Video Learning Tool Vimeo fixture';
+        iframe.setAttribute('data-videolearningtool-behat-provider', 'vimeo');
         root.appendChild(iframe);
 
         function resolvedTime() {
@@ -56,7 +56,7 @@
 
         this.ready = function() {
             return Promise.resolve().then(function() {
-                window.__videotrackBehatProvider.ready = true;
+                window.__videolearningtoolBehatProvider.ready = true;
             });
         };
         this.getElement = function() {
@@ -147,7 +147,7 @@
             return Promise.resolve();
         };
 
-        window.__videotrackBehatProvider = {
+        window.__videolearningtoolBehatProvider = {
             kind: 'vimeo',
             ready: false,
             player: this,

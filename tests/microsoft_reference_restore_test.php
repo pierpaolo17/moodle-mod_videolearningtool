@@ -14,15 +14,15 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
-use mod_videotrack\local\microsoft_activity_reference;
+use mod_videolearningtool\local\microsoft_activity_reference;
 use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
  * Exercise portable references through real course backup and restore controllers.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -47,8 +47,11 @@ final class microsoft_reference_restore_test extends \advanced_testcase {
         [$course, $activity, $reference] = $this->fixture();
         $restored = $this->roundtrip($course, true);
         $this->assert_restored($activity, $restored);
-        $this->assertSame(1, $DB->count_records('videotrack_reactev', ['videotrackid' => $restored->id, 'notetype' => 'note']));
-        $this->assertSame($reference, $DB->get_field('videotrack', 'microsoftreference', ['id' => $activity->id]));
+        $this->assertSame(
+            1,
+            $DB->count_records('videolearningtool_reactev', ['videolearningtoolid' => $restored->id, 'notetype' => 'note'])
+        );
+        $this->assertSame($reference, $DB->get_field('videolearningtool', 'microsoftreference', ['id' => $activity->id]));
     }
 
     /**
@@ -60,7 +63,7 @@ final class microsoft_reference_restore_test extends \advanced_testcase {
         [$course, $activity] = $this->fixture();
         $restored = $this->roundtrip($course, false);
         $this->assert_restored($activity, $restored);
-        $this->assertSame(0, $DB->count_records('videotrack_reactev', ['videotrackid' => $restored->id]));
+        $this->assertSame(0, $DB->count_records('videolearningtool_reactev', ['videolearningtoolid' => $restored->id]));
     }
 
     /**
@@ -99,7 +102,7 @@ final class microsoft_reference_restore_test extends \advanced_testcase {
         $course = $this->getDataGenerator()->create_course();
         $user = $this->getDataGenerator()->create_user();
         $this->getDataGenerator()->enrol_user($user->id, $course->id, 'student');
-        $activity = $this->getDataGenerator()->create_module('videotrack', [
+        $activity = $this->getDataGenerator()->create_module('videolearningtool', [
             'course' => $course->id, 'durationseconds' => 5280, 'studentnotesenabled' => 1,
         ]);
         $reference = microsoft_activity_reference::canonical(json_encode([
@@ -107,9 +110,9 @@ final class microsoft_reference_restore_test extends \advanced_testcase {
             'driveid' => 'b!PortableDrive', 'itemid' => 'PortableVideo',
         ]));
         // Deliberately unavailable source service: backups must not require tokens or configuration.
-        $DB->set_field('videotrack', 'microsoftreference', $reference, ['id' => $activity->id]);
-        $DB->insert_record('videotrack_reactev', (object)[
-            'videotrackid' => $activity->id, 'courseid' => $course->id, 'cmid' => $activity->cmid,
+        $DB->set_field('videolearningtool', 'microsoftreference', $reference, ['id' => $activity->id]);
+        $DB->insert_record('videolearningtool_reactev', (object)[
+            'videolearningtoolid' => $activity->id, 'courseid' => $course->id, 'cmid' => $activity->cmid,
             'userid' => $user->id, 'videoid' => $activity->videoid, 'sessionid' => 'portable-backup-fixture',
             'reactionid' => 0, 'reactionkey' => '', 'reactionlabel' => '', 'reactiondesc' => null,
             'notetext' => 'Owned learner note', 'notetype' => 'note', 'videotime' => 60,
@@ -145,16 +148,16 @@ final class microsoft_reference_restore_test extends \advanced_testcase {
             $backupid = $backup->get_backupid();
             $backup->execute_plan();
             $base = $CFG->backuptempdir ?? ($CFG->tempdir . '/backup');
-            $paths = glob($base . '/' . $backupid . '/activities/videotrack_*/videotrack.xml');
+            $paths = glob($base . '/' . $backupid . '/activities/videolearningtool_*/videolearningtool.xml');
             $this->assertCount(1, $paths);
             $dom = new \DOMDocument();
             $this->assertTrue($dom->load($paths[0]));
             $xpath = new \DOMXPath($dom);
-            $this->assertSame(1, $xpath->query('//videotrack/microsoft_identity')->length);
-            $this->assertSame(0, $xpath->query('//videotrack/microsoftreference | //microsoft_identity/issuerid')->length);
+            $this->assertSame(1, $xpath->query('//videolearningtool/microsoft_identity')->length);
+            $this->assertSame(0, $xpath->query('//videolearningtool/microsoftreference | //microsoft_identity/issuerid')->length);
             $this->assertStringNotContainsString('777777', $dom->saveXML());
             if ($legacy) {
-                $root = $xpath->query('//videotrack')->item(0);
+                $root = $xpath->query('//videolearningtool')->item(0);
                 $child = $xpath->query('//microsoft_identity')->item(0);
                 $root->removeChild($child);
                 $root->appendChild($dom->createElement('microsoftreference', 'private-source-credential-marker'));
@@ -164,7 +167,7 @@ final class microsoft_reference_restore_test extends \advanced_testcase {
             $backup->destroy();
         }
         // A destination config change cannot auto-bind the portable activity identity.
-        set_config('microsoftissuerid', 888888, 'mod_videotrack');
+        set_config('microsoftissuerid', 888888, 'mod_videolearningtool');
         $courseid = \restore_dbops::create_new_course($course->fullname, $course->shortname . '_portable', $course->category);
         $restore = new \restore_controller(
             $backupid,
@@ -182,7 +185,7 @@ final class microsoft_reference_restore_test extends \advanced_testcase {
         } finally {
             $restore->destroy();
         }
-        return $DB->get_record('videotrack', ['course' => $courseid], '*', MUST_EXIST);
+        return $DB->get_record('videolearningtool', ['course' => $courseid], '*', MUST_EXIST);
     }
 
     /**

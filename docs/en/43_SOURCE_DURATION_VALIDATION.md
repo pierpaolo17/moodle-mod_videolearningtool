@@ -1,6 +1,6 @@
 # Source duration and every-save validation
 
-VideoTrack **1.7.273** (`2026112501`) checks the configured duration against the
+Video Learning Tool **1.7.273** (`2026112501`) checks the configured duration against the
 selected source when opening the settings and again on Save and display, Save and return to course, and Cancel.
 This applies when editing only reactions, notes, bookmarks or other settings,
 including a duplicated activity whose video link changes. A positive existing

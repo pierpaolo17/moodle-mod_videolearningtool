@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 /**
  * Privacy-safe summary of versioned learner confirmations.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -28,7 +28,7 @@ final class acknowledgement_analytics {
      * Build a privacy-safe Analytics summary from current confirmation records.
      *
      * Average viewing values use only records that contain the immutable progress
-     * snapshot introduced in VideoTrack 1.6.20. Legacy records are counted
+     * snapshot introduced in Video Learning Tool 1.6.20. Legacy records are counted
      * separately and are never treated as zero progress.
      *
      * @param iterable $records Current confirmation records.

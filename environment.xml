@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-    environment.xml - Environment requirements for mod_videotrack.
+    environment.xml - Environment requirements for mod_videolearningtool.
 
     Moodle reads this file during plugin installation/upgrade and displays the
     results under Site administration > Server > Environment.
@@ -14,15 +14,15 @@
 -->
 <COMPATIBILITY_MATRIX>
 
-  <PLUGIN name="mod_videotrack">
+  <PLUGIN name="mod_videolearningtool">
 
     <!-- GD is required only for automatic 64x64 reaction icon resizing. -->
     <!-- level="optional" shows a warning and does not block installation. -->
     <PHP_EXTENSION name="gd" level="optional">
       <FEEDBACK>
         <ON_CHECK>
-          <MESSAGE lang="en">The GD PHP extension is not enabled. mod_videotrack works normally but reaction icon images uploaded by teachers will NOT be automatically resized to 64x64 pixels. The original image will be served as-is, which may affect performance for large files. Ask your server administrator to install the php-gd package.</MESSAGE>
-          <MESSAGE lang="it">L'estensione PHP GD non è abilitata. mod_videotrack funziona normalmente ma le immagini caricate come icone delle reazioni NON verranno ridimensionate automaticamente a 64x64 pixel. Il file originale verrà servito così com'è, il che può influire sulle prestazioni per immagini di grandi dimensioni. Chiedere all'amministratore del server di installare il pacchetto php-gd.</MESSAGE>
+          <MESSAGE lang="en">The GD PHP extension is not enabled. mod_videolearningtool works normally but reaction icon images uploaded by teachers will NOT be automatically resized to 64x64 pixels. The original image will be served as-is, which may affect performance for large files. Ask your server administrator to install the php-gd package.</MESSAGE>
+          <MESSAGE lang="it">L'estensione PHP GD non è abilitata. mod_videolearningtool funziona normalmente ma le immagini caricate come icone delle reazioni NON verranno ridimensionate automaticamente a 64x64 pixel. Il file originale verrà servito così com'è, il che può influire sulle prestazioni per immagini di grandi dimensioni. Chiedere all'amministratore del server di installare il pacchetto php-gd.</MESSAGE>
         </ON_CHECK>
       </FEEDBACK>
     </PHP_EXTENSION>

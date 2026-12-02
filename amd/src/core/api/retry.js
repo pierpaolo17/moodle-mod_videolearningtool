@@ -1,7 +1,7 @@
 /**
- * Retry helpers for the mod_videotrack AJAX hardening layer.
+ * Retry helpers for the mod_videolearningtool AJAX hardening layer.
  *
- * @module mod_videotrack/core/api/retry
+ * @module mod_videolearningtool/core/api/retry
  */
 /* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-param-type, no-control-regex */
 define([], function() {

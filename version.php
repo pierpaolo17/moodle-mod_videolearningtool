@@ -15,20 +15,20 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * VideoTrack plugin file.
+ * Video Learning Tool plugin file.
  *
- * @package   mod_videotrack
+ * @package   mod_videolearningtool
  * @copyright 2026 videotrack contributors
  * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->component = 'mod_videotrack';
+$plugin->component = 'mod_videolearningtool';
 
-$plugin->version = 2026113000;
+$plugin->version = 2026120100;
 $plugin->requires = 2025041400; // Moodle 5.0.
-$plugin->maturity = MATURITY_STABLE;
-$plugin->release = '1.8.0';
+$plugin->maturity = MATURITY_RC;
+$plugin->release = '1.0.0';
 $plugin->supported = [500, 503];
 $plugin->dependencies = [];

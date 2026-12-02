@@ -1,6 +1,6 @@
 # Reusable Microsoft video references
 
-VideoTrack **1.7.270** (`2026112400`).
+Video Learning Tool **1.7.270** (`2026112400`).
 
 ## Repeat a personal video diagnostic
 
@@ -84,7 +84,7 @@ No new settings, table, user token store or activity data is written. Core may
 refresh its own OAuth tokens when the existing probe runs. Microsoft already
 receives the same resource ids under the existing Privacy declaration; this adds
 no new provider transport. The form retains submitted text only in its response;
-VideoTrack adds no database/session persistence of the reference.
+Video Learning Tool adds no database/session persistence of the reference.
 
 ## Evidence and roadmap
 

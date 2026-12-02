@@ -4,7 +4,7 @@ Release266 adds a [private diagnostic preview](37_MICROSOFT_PRIVATE_PREVIEW.md) 
 The metadata CLI and original-page action retain their own contracts; tracked learner playback
 and live Microsoft browser validation remain separate gates.
 
-VideoTrack **1.7.270** (`2026112400`).
+Video Learning Tool **1.7.270** (`2026112400`).
 
 The Graph/OAuth implementation introduced in accepted 1.7.259 is retained.
 Release 1.7.261 adds an [administrator web form](32_MICROSOFT_WEB_CHECK.md)
@@ -21,11 +21,11 @@ to learners, prove streaming/range support or enforce future playback permission
 1. Use an HTTPS Moodle site with a working public callback and trusted certificate.
    A site URL using plain HTTP intentionally fails readiness before token refresh.
 2. Configure a Microsoft OAuth 2 service in Moodle core, enable it for services,
-   connect its system account and select it in VideoTrack's Microsoft service setting.
-   Credentials and system-account tokens remain in core; none are copied into VideoTrack.
+   connect its system account and select it in Video Learning Tool's Microsoft service setting.
+   Credentials and system-account tokens remain in core; none are copied into Video Learning Tool.
 3. Ensure the connected account can read the target drive/file. Microsoft's least
    delegated permission for these metadata APIs is `Files.Read`. The core service or
-   other plugins may require additional scopes. VideoTrack does not add scopes or
+   other plugins may require additional scopes. Video Learning Tool does not add scopes or
    grant consent; after core scope changes, reconnect the account through Moodle.
 4. Obtain the explicit `driveId` and, for a video check, the item's `id` from trusted
    Microsoft administration/API tools. A browser/share URL or file path is not an id.
@@ -44,16 +44,16 @@ Use the server's usual PHP executable and Moodle service account. Single quotes
 around ids prevent Bash history expansion of the `!` found in OneDrive drive ids.
 
 ```bash
-php mod/videotrack/cli/provider_status.php --provider=microsoft --strict
-php mod/videotrack/cli/provider_probe.php --help
-php mod/videotrack/cli/provider_probe.php --driveid='DRIVE_ID'
-php mod/videotrack/cli/provider_probe.php --driveid='DRIVE_ID' --itemid='ITEM_ID'
+php mod/videolearningtool/cli/provider_status.php --provider=microsoft --strict
+php mod/videolearningtool/cli/provider_probe.php --help
+php mod/videolearningtool/cli/provider_probe.php --driveid='DRIVE_ID'
+php mod/videolearningtool/cli/provider_probe.php --driveid='DRIVE_ID' --itemid='ITEM_ID'
 ```
 
 `provider_status.php` reads local configuration only. `provider_probe.php` is an
 explicit network operation: core may refresh tokens, persist a rotated refresh token
 and update its token cache. It is therefore not a database-wide read-only command.
-No VideoTrack activity, learner state, segment, reaction, note, bookmark or demo
+No Video Learning Tool activity, learner state, segment, reaction, note, bookmark or demo
 record is inserted, changed or deleted. There is no scheduled/background probe.
 
 The resource request is one Graph v1.0 metadata GET, with no retry or redirect:

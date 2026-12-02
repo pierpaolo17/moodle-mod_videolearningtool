@@ -1,67 +1,60 @@
-# Documentation audit — 1.8.0 / 2026-11-30
+# Video Learning Tool documentation audit
 
-VideoTrack **1.8.0** (`2026113000`).
+Video Learning Tool **1.0.0** (`2026120100`) is an independent activity
+component based on the verified internal VideoTrack 1.8.0 tree. The internal project
+is unrelated to the already existing catalogue plugin with that name.
 
-Release identifier: **1.8.0**. Moodle plugin version: **2026113000**.
-Supported Moodle branches remain **5.0–5.3**.
+Install under `mod/videolearningtool`. No activities, files, settings, grades or
+learner evidence are imported from `mod_videotrack`; the old installation remains
+independent. New activities have new Moodle ids. No production migration or repair
+is part of this candidate.
 
-## Scope
+HTML5, YouTube and Vimeo remain the enabled-by-default source families. The player,
+tracking, reactions, notes, bookmarks, timed text, reports, CSV, completion and
+privacy behaviour is inherited from the accepted functional baseline. Microsoft
+remains preparation and administrator diagnostics, not a tracked learner player.
 
-This release promotes the functional code of **1.7.275** into the 1.8 series at
-the maintainer's request. Only version metadata, release notes and documentation
-are updated. It does not introduce another player or change tracking, completion,
-grades, permissions, exports, backup/restore, privacy or the database schema.
+The first candidate is a release candidate, not an accepted/public stable release.
+All 48 AMD modules require native regeneration under the new component id. New
+PHP/native/CI/server results must be produced for this component; previous passes
+establish only the source baseline. The six-job Moodle 5.0–5.3 matrix remains.
 
-The existing feature set includes HTML5/uploaded, YouTube and Vimeo playback;
-server-validated progress; reactions, personal notes and bookmarks; timed text;
-completion and acknowledgements; teacher reports, Analytics and configurable
-exports. The fixes for tracking, source-duration validation, activity duplication
-and CSV fields from the 1.7 series remain included. See the
-[complete feature guide](funzionalita.md) for configuration and limits.
+The old historical-upgrade chain has no predecessor versions in this component.
+Fresh installation uses the current XMLDB schema. Initial hooks do not import or
+repair the old component. The guarded disposable CI lifecycle now checks a fresh
+populated install, repeated core upgrade and populated uninstall while preserving
+neighbouring data and an explicit old-component configuration sentinel. Real
+backup/restore, privacy and reset tests remain part of the existing test suite.
 
-Microsoft support remains an administrator preparation/diagnostic workflow,
-including the saved-activity shortcut introduced in 1.7.275. It is not an enabled
-student playback source. Live delegated access, iframe authentication and reliable
-player telemetry still require verification. Google, Zoom and App work remain on
-the roadmap; this version number does not declare those integrations complete.
+At the maintainer's explicit request, three reported baseline issues are deferred:
+whole-course backup failures on the production Moodle 5.0 site, tracking with a
+student/nonediting-teacher dual role, and some YouTube 100% boundary cases. They are
+not claimed fixed by this rename. Diagnostic backup execution is prohibited on
+production under the maintainer's zero-change requirement; use an isolated test
+environment for active reproduction. No provider/App integration is added here.
 
-## Upgrade from 1.7.275
+Source baseline: commit `7f859ec80e4a93937b0b3da29bba204379899738`, tree `93b6c28c62e505eceb3579a74f5f518238c42fc1`. See [source provenance](../../PROVENANCE.md).
 
-Use the normal Moodle plugin upgrade. The version number increases from
-`2026112700` to `2026113000`. No schema migration, data cleanup or reseeding is
-added. Existing activity settings and user evidence are preserved. A completion
-recalculation is not required merely because of this version promotion.
-The ordinary, previously corrected calculation and recalculation remain in place.
+## Native preparation evidence — 2026-12-02
 
-## Accepted baseline and new checks
+The test-server return archive has SHA-256 `a2136588267595460ef72d841d14f62dae643b8be82803c26119ae63780d104f`.
+Its input source payload matches the prepared candidate exactly. Native Grunt AMD
+completed under Node 22.23.4: all 48 source hashes are unchanged, the 48 compiled
+modules use the new component id, and all 48 maps include their matching source.
+Native PHP lint passed for all 210 PHP files. PHPCBF corrected eight language-file
+headers.
 
-The baseline is main commit `5bdca2b40d6b38095203d3c3f9728c7529becad2`, tree
-`bdda75a4bd03718d3fbd80aad5310675a858a234`, corresponding to tag `v1.7.275`.
-The actual 505-file 1.7.275 install archive was compared byte for byte with that
-Git export. Its SHA256 is
-`ca9f21d79f0ce1b5ca2b6e1ac04afa2684b6a37c61185a1b8e71388f7b078cc8`.
+The returned canonical report contains zero errors and 53 warnings: 51 long lines
+following the longer component name and two unnecessary internal guards in pure
+initial-hook libraries. Those findings are addressed in the delivered source;
+canonical revalidation of those edits remains a CI gate. No PHPCS exclusions were
+added. PHP executable-token comparison preserves the reviewed code behaviour;
+the long Behat expressions retain the same positional captures.
 
-For **1.7.275**, candidate run `45979564263` and main run `46023712064` passed
-all six CI jobs. Each matrix passed PHPUnit **671 tests / 6988 assertions** and
-Behat **86 scenarios / 1600 steps** on the first pass. Both populated lifecycle
-matrices passed. Actual server reports for Moodle 5.0 and 5.3 passed canonical
-checks, PHP lint, native Grunt and PHPUnit; the supplied strict validators each
-reported **10 pass, 0 warn, 0 fail**. Browserslist data-age notices, advisory PHPMD
-findings and existing Psalm informational findings remain recorded; the strict
-validator result is not a claim of zero findings across every analysis tool.
+This preparation did not bootstrap Moodle or run database commands. It is not a
+new-component installation, PHPUnit/Behat run or production acceptance. The six
+CI jobs and subsequent test-server installation are still required.
 
-The new Microsoft diagnostic UI manual checks were not reported for 1.7.275.
-The requested version promotion does not imply that those checks passed.
-The **1.8.0** CI and test-server reports must be produced after applying this
-patch. Historical 1.7.275 passes are baseline evidence, not new 1.8.0 test results.
-No local PHP/Moodle runtime was available during release preparation.
+## Measured candidate inventory
 
-## Inventory
-
-536 repository files / 507 distributed files; 211 repository / 210 distributed
-PHP files; 1639 named PHP callables (1632 distributed), 668 named AMD callables;
-671 unit test methods; 86 expanded Behat scenarios / 1600 steps; eight language
-packs with 1083 keys; 48 AMD source/build/map sets. XMLDB remains 7 tables,
-152 fields, 22 explicit indexes and 22 foreign keys; 9 AJAX methods.
-
-The function inventory locations are unchanged; the file inventory adds only the two bilingual release notes. Historical guides retain the version that introduced their feature.
+539 files; 1628 named PHP callables; 668 named AMD callables; 668 PHPUnit methods; 86 expanded Behat scenarios/1600 steps. Eight language packs with1083 keys;48AMD sources;7tables/152fields/22explicitindexes/22foreignkeys;9AJAX services.

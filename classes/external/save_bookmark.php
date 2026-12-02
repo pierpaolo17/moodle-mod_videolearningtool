@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\external;
+namespace mod_videolearningtool\external;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -25,13 +25,13 @@ use core_external\external_function_parameters;
 use core_external\external_single_structure;
 use core_external\external_value;
 use core_external\external_warnings;
-use mod_videotrack\event\bookmark_saved;
-use mod_videotrack\local\tracker;
+use mod_videolearningtool\event\bookmark_saved;
+use mod_videolearningtool\local\tracker;
 
 /**
  * Saves a private named video bookmark for the current user.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -84,20 +84,20 @@ class save_bookmark extends external_api {
 
         helper::require_ajax_sesskey();
         $loaded = helper::load_and_validate_context((int)$params['cmid']);
-        $videotrack = $loaded['videotrack'];
+        $videolearningtool = $loaded['videolearningtool'];
         $cm = $loaded['cm'];
         $context = $loaded['context'];
-        if (empty($videotrack->bookmarksenabled)) {
-            throw new \moodle_exception('bookmarksdisabled', 'mod_videotrack');
+        if (empty($videolearningtool->bookmarksenabled)) {
+            throw new \moodle_exception('bookmarksdisabled', 'mod_videolearningtool');
         }
 
         $label = self::normalise_label((string)$params['label']);
-        $videotime = self::normalise_video_time($videotrack, (float)$params['videotime']);
-        self::require_watched_position($videotrack, (int)$USER->id, (string)$params['sessionid'], $videotime);
-        self::require_bookmark_rate_limit($videotrack, (int)$USER->id);
+        $videotime = self::normalise_video_time($videolearningtool, (float)$params['videotime']);
+        self::require_watched_position($videolearningtool, (int)$USER->id, (string)$params['sessionid'], $videotime);
+        self::require_bookmark_rate_limit($videolearningtool, (int)$USER->id);
 
         $record = self::insert_bookmark_record(
-            $videotrack,
+            $videolearningtool,
             (int)$cm->id,
             (int)$USER->id,
             $params,
@@ -121,10 +121,10 @@ class save_bookmark extends external_api {
      * @return string Normalised label.
      */
     private static function normalise_label(string $label): string {
-        $maxlength = \videotrack_get_config_int('bookmarkmaxlength', 120, 20, 255);
+        $maxlength = \videolearningtool_get_config_int('bookmarkmaxlength', 120, 20, 255);
         $label = \core_text::substr(clean_param(trim($label), PARAM_TEXT), 0, $maxlength);
         if ($label === '') {
-            throw new \moodle_exception('bookmarkempty', 'mod_videotrack');
+            throw new \moodle_exception('bookmarkempty', 'mod_videolearningtool');
         }
 
         return $label;
@@ -133,12 +133,12 @@ class save_bookmark extends external_api {
     /**
      * Clamps the requested timestamp to the known media duration.
      *
-     * @param \stdClass $videotrack Activity record.
+     * @param \stdClass $videolearningtool Activity record.
      * @param float $rawtime Requested timestamp.
      * @return float Normalised timestamp.
      */
-    private static function normalise_video_time(\stdClass $videotrack, float $rawtime): float {
-        $duration = (float)($videotrack->durationseconds ?? 0);
+    private static function normalise_video_time(\stdClass $videolearningtool, float $rawtime): float {
+        $duration = (float)($videolearningtool->durationseconds ?? 0);
         return max(0.0, $duration > 0 ? min($rawtime, $duration) : $rawtime);
     }
 
@@ -151,21 +151,21 @@ class save_bookmark extends external_api {
      * be covered by server-validated evidence. Forward-seek permission alone is not
      * sufficient evidence.
      *
-     * @param \stdClass $videotrack Activity record.
+     * @param \stdClass $videolearningtool Activity record.
      * @param int $userid Current user id.
      * @param string $sessionid Browser playback session id.
      * @param float $videotime Normalised timestamp.
      */
     private static function require_watched_position(
-        \stdClass $videotrack,
+        \stdClass $videolearningtool,
         int $userid,
         string $sessionid,
         float $videotime
     ): void {
-        $fallbackdays = \videotrack_get_config_int('validationfallbackdays', 30, 0, 3650);
+        $fallbackdays = \videolearningtool_get_config_int('validationfallbackdays', 30, 0, 3650);
         $maxage = $fallbackdays > 0 ? $fallbackdays * DAYSECS : 0;
         $alreadywatched = tracker::has_watched_videotime_any_session(
-            (int)$videotrack->id,
+            (int)$videolearningtool->id,
             $userid,
             $videotime,
             2.0,
@@ -174,7 +174,7 @@ class save_bookmark extends external_api {
         if (
             !$alreadywatched
             && !tracker::interaction_timestamp_allowed(
-                $videotrack,
+                $videolearningtool,
                 $userid,
                 $sessionid,
                 $videotime,
@@ -182,34 +182,34 @@ class save_bookmark extends external_api {
                 $maxage
             )
         ) {
-            throw new \moodle_exception('error:playbackpositionnotwatched', 'mod_videotrack');
+            throw new \moodle_exception('error:playbackpositionnotwatched', 'mod_videolearningtool');
         }
     }
 
     /**
      * Enforces the bookmark burst limit across all browser sessions.
      *
-     * @param \stdClass $videotrack Activity record.
+     * @param \stdClass $videolearningtool Activity record.
      * @param int $userid Current user id.
      */
-    private static function require_bookmark_rate_limit(\stdClass $videotrack, int $userid): void {
+    private static function require_bookmark_rate_limit(\stdClass $videolearningtool, int $userid): void {
         global $DB;
 
         $recent = $DB->count_records_select(
-            'videotrack_reactev',
-            "videotrackid = :vtid AND userid = :userid AND notetype = 'bookmark' " .
+            'videolearningtool_reactev',
+            "videolearningtoolid = :vtid AND userid = :userid AND notetype = 'bookmark' " .
                 'AND isdeleted = 0 AND timecreated >= :since',
-            ['vtid' => $videotrack->id, 'userid' => $userid, 'since' => time() - 10]
+            ['vtid' => $videolearningtool->id, 'userid' => $userid, 'since' => time() - 10]
         );
         if ($recent >= 10) {
-            throw new \moodle_exception('error:bookmarksratelimit', 'mod_videotrack');
+            throw new \moodle_exception('error:bookmarksratelimit', 'mod_videolearningtool');
         }
     }
 
     /**
      * Persists one normalised private bookmark.
      *
-     * @param \stdClass $videotrack Activity record.
+     * @param \stdClass $videolearningtool Activity record.
      * @param int $cmid Course-module id.
      * @param int $userid Current user id.
      * @param array $params Validated external parameters.
@@ -218,7 +218,7 @@ class save_bookmark extends external_api {
      * @return \stdClass Inserted bookmark record.
      */
     private static function insert_bookmark_record(
-        \stdClass $videotrack,
+        \stdClass $videolearningtool,
         int $cmid,
         int $userid,
         array $params,
@@ -229,15 +229,15 @@ class save_bookmark extends external_api {
 
         $now = time();
         $record = (object)[
-            'videotrackid' => $videotrack->id,
-            'courseid' => $videotrack->course,
+            'videolearningtoolid' => $videolearningtool->id,
+            'courseid' => $videolearningtool->course,
             'cmid' => $cmid,
             'userid' => $userid,
-            'videoid' => $videotrack->videoid,
+            'videoid' => $videolearningtool->videoid,
             'sessionid' => (string)$params['sessionid'],
             'reactionid' => 0,
             'reactionkey' => 'bookmark',
-            'reactionlabel' => get_string('bookmark_label', 'mod_videotrack'),
+            'reactionlabel' => get_string('bookmark_label', 'mod_videolearningtool'),
             'reactiondesc' => '',
             'notetext' => $label,
             'notetype' => 'bookmark',
@@ -247,7 +247,7 @@ class save_bookmark extends external_api {
             'timecreated' => $now,
             'timemodified' => $now,
         ];
-        $record->id = $DB->insert_record('videotrack_reactev', $record);
+        $record->id = $DB->insert_record('videolearningtool_reactev', $record);
 
         return $record;
     }

@@ -60,7 +60,7 @@ The maintainer now prioritises authenticated sources: OneDrive/SharePoint, Zoom 
 
 Candidate256 native validation remains pending. Expected inventories:442 repository/418 distributed files,170 distributed PHP plus1 repository helper,1141 named PHP callables (1134 distributed+7 repository-only),654 AMD callables and8 packs of1001 keys. Schema, AMD, AJAX/player/tracking and CI are unchanged. New11 PHPUnit methods need native execution; no App or remote-provider pass is claimed. Older candidate-pending sections below are historical checkpoints.
 
-Current tree: VideoTrack **1.7.256** (`2026111301`). Assisted review recorded 2026-11-11.
+Current tree: Video Learning Tool **1.7.256** (`2026111301`). Assisted review recorded 2026-11-11.
 
 ## Completed semantic scope and its limits
 
@@ -69,7 +69,7 @@ HI, IT, PL and PT. This pass adds the last **208 keys / 1664 values**, without r
 The accepted earlier scope contains 789 keys / 6312 values. No current key is outside this review claim.
 This is not native linguistic sign-off, WCAG certification or proof of every deployed provider/browser.
 
-The complete manifest is the sorted key set in [the canonical pack](../../lang/en/videotrack.php), identical
+The complete manifest is the sorted key set in [the canonical pack](../../lang/en/videolearningtool.php), identical
 in every pack. SHA-256 of those 997 UTF-8 key names, newline-separated with a final newline:
 `06d08c38e974996779f5ce9f6e05fce742c322b33c880c4f4091cc9f27983903`.
 All existing keys, order, Moodle placeholder multiplicities, literal Forum template tokens and numeric
@@ -88,7 +88,7 @@ tokens are preserved. Retained strings without an active rendering call do not i
 
 ## Current source findings
 
-- `report.php` showed reset controls only with full report access and `mod/videotrack:managereactions`,
+- `report.php` showed reset controls only with full report access and `mod/videolearningtool:managereactions`,
   but its direct reset POST required only the historical full-report gate. The candidate adds the missing
   management check before learner validation or deletion, preserving POST, sesskey and visibility checks.
   Technical capability keys/role grants are unchanged. The legacy-named permission now describes its actual
@@ -125,10 +125,10 @@ The reset guard is a deliberate production-logic change; this candidate is not d
 - `presets:reactions_help`
 - `reactioniconcategory:activity`
 - `reactionpreset:none`
-- `videotrack:grade`
-- `videotrack:managereactions`
-- `videotrack:managereactions_desc`
-- `videotrack:overrideplayersettings_desc`
+- `videolearningtool:grade`
+- `videolearningtool:managereactions`
+- `videolearningtool:managereactions_desc`
+- `videolearningtool:overrideplayersettings_desc`
 - `warning:notetruncated`
 - `warning:suspicioussegment`
 

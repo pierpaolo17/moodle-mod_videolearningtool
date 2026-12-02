@@ -1,13 +1,13 @@
 /**
- * Scoped player status helpers for mod_videotrack.
+ * Scoped player status helpers for mod_videolearningtool.
  *
  * The module owns player-shell lookup and delegates status rendering to the
  * shared core/status module. Keeping this provider-neutral code outside
  * core/player reduces the public facade without changing player behaviour.
  *
- * @module mod_videotrack/core/player/status
+ * @module mod_videolearningtool/core/player/status
  */
-define(['mod_videotrack/core/status', 'mod_videotrack/core/debug'], function(Status, Debug) {
+define(['mod_videolearningtool/core/status', 'mod_videolearningtool/core/debug'], function(Status, Debug) {
     'use strict';
 
     /**
@@ -19,7 +19,7 @@ define(['mod_videotrack/core/status', 'mod_videotrack/core/debug'], function(Sta
      * @returns {HTMLElement|null} The scoped player shell, when available.
      */
     function getShell() {
-        var shell = document.querySelector('.videotrack-player-shell');
+        var shell = document.querySelector('.videolearningtool-player-shell');
         if (!shell) {
             Debug.log('playershellmissing');
         }

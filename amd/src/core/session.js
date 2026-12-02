@@ -1,10 +1,10 @@
 /**
- * Session identity helpers for mod_videotrack player modules.
+ * Session identity helpers for mod_videolearningtool player modules.
  *
  * Kept separate from core/player so identifiers can be tested and reused by
  * future APIs without pulling DOM/player UI helpers into those modules.
  *
- * @module mod_videotrack/core/session
+ * @module mod_videolearningtool/core/session
  */
 /* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-param-type, jsdoc/check-param-names, max-len, no-control-regex, promise/always-return, promise/no-nesting, promise/catch-or-return, no-throw-literal, promise/no-return-wrap, complexity */
 define([], function() {

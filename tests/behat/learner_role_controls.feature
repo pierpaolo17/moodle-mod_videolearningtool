@@ -1,8 +1,8 @@
-@mod @mod_videotrack @javascript
+@mod @mod_videolearningtool @javascript
 Feature: Learner interaction controls respect participant scope
-  In order to keep VideoTrack participation separate from report permissions
+  In order to keep Video Learning Tool participation separate from report permissions
   As a course user
-  I need learner controls to be active only when I am also a VideoTrack participant
+  I need learner controls to be active only when I am also a Video Learning Tool participant
 
   Background:
     Given the following "users" exist:
@@ -23,31 +23,31 @@ Feature: Learner interaction controls respect participant scope
       | dual1 | editingteacher | Course       | C1        |
     And the following "activities" exist:
       | activity   | course | name    | reactionsenabled | studentnotesenabled | bookmarksenabled |
-      | videotrack | C1     | Video 1 | 1                | 1                   | 1                |
+      | videolearningtool | C1     | Video 1 | 1                | 1                   | 1                |
 
   Scenario: A learner gets active personal interaction controls
     Given I log in as "student1"
     And I am on "Course 1" course homepage
     When I click on "Video 1" "link"
-    Then "#videotrack-reactions .videotrack-reaction-btn[aria-disabled=\"false\"]" "css_element" should exist
-    And "#videotrack-note-input[disabled]" "css_element" should not exist
-    And "#videotrack-bookmark-input[disabled]" "css_element" should not exist
-    And ".videotrack-student-section-reactions" "css_element" should exist
+    Then "#videolearningtool-reactions .videolearningtool-reaction-btn[aria-disabled=\"false\"]" "css_element" should exist
+    And "#videolearningtool-note-input[disabled]" "css_element" should not exist
+    And "#videolearningtool-bookmark-input[disabled]" "css_element" should not exist
+    And ".videolearningtool-student-section-reactions" "css_element" should exist
 
   Scenario: A teacher without learner participation gets read-only personal controls
     Given I log in as "teacher1"
     And I am on "Course 1" course homepage
     When I click on "Video 1" "link"
-    Then "#videotrack-reactions .videotrack-reaction-btn[aria-disabled=\"true\"]" "css_element" should exist
-    And "#videotrack-note-input[disabled]" "css_element" should exist
-    And "#videotrack-bookmark-input[disabled]" "css_element" should exist
-    And ".videotrack-student-section-reactions" "css_element" should not exist
+    Then "#videolearningtool-reactions .videolearningtool-reaction-btn[aria-disabled=\"true\"]" "css_element" should exist
+    And "#videolearningtool-note-input[disabled]" "css_element" should exist
+    And "#videolearningtool-bookmark-input[disabled]" "css_element" should exist
+    And ".videolearningtool-student-section-reactions" "css_element" should not exist
 
   Scenario: A dual-role user keeps learner interaction controls active
     Given I log in as "dual1"
     And I am on "Course 1" course homepage
     When I click on "Video 1" "link"
-    Then "#videotrack-reactions .videotrack-reaction-btn[aria-disabled=\"false\"]" "css_element" should exist
-    And "#videotrack-note-input[disabled]" "css_element" should not exist
-    And "#videotrack-bookmark-input[disabled]" "css_element" should not exist
-    And ".videotrack-student-section-reactions" "css_element" should exist
+    Then "#videolearningtool-reactions .videolearningtool-reaction-btn[aria-disabled=\"false\"]" "css_element" should exist
+    And "#videolearningtool-note-input[disabled]" "css_element" should not exist
+    And "#videolearningtool-bookmark-input[disabled]" "css_element" should not exist
+    And ".videolearningtool-student-section-reactions" "css_element" should exist

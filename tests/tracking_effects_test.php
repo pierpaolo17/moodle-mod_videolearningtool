@@ -14,16 +14,16 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
-use mod_videotrack\external\save_segment;
-use mod_videotrack\local\tracker;
+use mod_videolearningtool\external\save_segment;
+use mod_videolearningtool\local\tracker;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Persisted tracking effects at the maintainability exit boundary.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -48,15 +48,15 @@ final class tracking_effects_test extends \advanced_testcase {
         $this->assertSame(0.0, (float)$state->serverbudgetseconds);
         $this->assertSame(0.0, (float)$state->servercreditedseconds);
         $this->assertSame(101000, (int)$state->serverlastactivity);
-        $conditions = ['videotrackid' => $fixture['activity']->id, 'userid' => $fixture['user']->id];
-        $before = $DB->get_record('videotrack_state', $conditions, '*', MUST_EXIST);
+        $conditions = ['videolearningtoolid' => $fixture['activity']->id, 'userid' => $fixture['user']->id];
+        $before = $DB->get_record('videolearningtool_state', $conditions, '*', MUST_EXIST);
         [$retried, $retryid, $replayed] = $this->persist($fixture, clone $segment, 200000);
 
         $this->assertSame(-1, $retryid);
         $this->assertTrue($replayed);
         $this->assertEquals($before, $retried);
-        $this->assertEquals($before, $DB->get_record('videotrack_state', $conditions, '*', MUST_EXIST));
-        $raw = $DB->get_records('videotrack_seg', $conditions + ['requestid' => $segment->requestid]);
+        $this->assertEquals($before, $DB->get_record('videolearningtool_state', $conditions, '*', MUST_EXIST));
+        $raw = $DB->get_records('videolearningtool_seg', $conditions + ['requestid' => $segment->requestid]);
         $this->assertCount(1, $raw);
         $rawrecord = reset($raw);
         $this->assertSame(0, (int)$rawrecord->servervalidated);
@@ -69,7 +69,7 @@ final class tracking_effects_test extends \advanced_testcase {
         $this->assertSame(1.0, (float)$state->uniquecoveredseconds);
         $this->assertSame(1.0, (float)$state->serverbudgetseconds);
         $this->assertSame(1.0, (float)$state->servercreditedseconds);
-        $this->assertSame(3, $DB->count_records('videotrack_seg', $conditions));
+        $this->assertSame(3, $DB->count_records('videolearningtool_seg', $conditions));
     }
 
     /**
@@ -98,18 +98,18 @@ final class tracking_effects_test extends \advanced_testcase {
         $this->assertGreaterThan(0, $id);
         $this->assertSame(10.0, (float)$state->uniquecoveredseconds);
         $this->assertSame(10.0, (float)$state->lastposition);
-        $conditions = ['videotrackid' => $fixture['activity']->id, 'userid' => $fixture['user']->id];
-        $before = $DB->get_record('videotrack_state', $conditions, '*', MUST_EXIST);
+        $conditions = ['videolearningtoolid' => $fixture['activity']->id, 'userid' => $fixture['user']->id];
+        $before = $DB->get_record('videolearningtool_state', $conditions, '*', MUST_EXIST);
         [$state, $id, $replayed] = $this->persist($fixture, clone $jump, 999000, false);
         $this->assertSame(-1, $id);
         $this->assertTrue($replayed);
         $this->assertEquals($before, $state);
-        $this->assertEquals($before, $DB->get_record('videotrack_state', $conditions, '*', MUST_EXIST));
-        $raw = $DB->get_record('videotrack_seg', $conditions + ['requestid' => $jump->requestid], '*', MUST_EXIST);
+        $this->assertEquals($before, $DB->get_record('videolearningtool_state', $conditions, '*', MUST_EXIST));
+        $raw = $DB->get_record('videolearningtool_seg', $conditions + ['requestid' => $jump->requestid], '*', MUST_EXIST);
         $this->assertSame(0, (int)$raw->servervalidated);
         $this->assertSame(50.0, (float)$raw->videotimestart);
         $this->assertSame(55.0, (float)$raw->videotimeend);
-        $this->assertSame(4, $DB->count_records('videotrack_seg', $conditions));
+        $this->assertSame(4, $DB->count_records('videolearningtool_seg', $conditions));
     }
 
     /**
@@ -120,7 +120,7 @@ final class tracking_effects_test extends \advanced_testcase {
 
         $this->resetAfterTest();
         $fixture = $this->fixture(2000.0);
-        $conditions = ['videotrackid' => $fixture['activity']->id, 'userid' => $fixture['user']->id];
+        $conditions = ['videolearningtoolid' => $fixture['activity']->id, 'userid' => $fixture['user']->id];
         $intervals = [];
         $segments = [];
         for ($i = 0; $i < tracker::MAX_INTERVALS; $i++) {
@@ -128,16 +128,16 @@ final class tracking_effects_test extends \advanced_testcase {
             $intervals[] = $interval;
             $segments[] = $this->segment($fixture, md5('cap-' . $i), $interval);
         }
-        $DB->insert_records('videotrack_seg', $segments);
+        $DB->insert_records('videolearningtool_seg', $segments);
         $rejected = $this->segment($fixture, md5('cap-rejected'), [0.0, 2000.0]);
         $rejected->servervalidated = 0;
-        $DB->insert_record('videotrack_seg', $rejected);
-        $state = $DB->get_record('videotrack_state', $conditions, '*', MUST_EXIST);
+        $DB->insert_record('videolearningtool_seg', $rejected);
+        $state = $DB->get_record('videolearningtool_state', $conditions, '*', MUST_EXIST);
         $state->intervaljson = tracker::encode_intervals($intervals);
         $state->uniquecoveredseconds = (float)tracker::MAX_INTERVALS;
         $state->completionpercent = 25.0;
         $state->lastposition = (float)(tracker::MAX_INTERVALS * 3 - 2);
-        $DB->update_record('videotrack_state', $state);
+        $DB->update_record('videolearningtool_state', $state);
         $newinterval = [(float)(tracker::MAX_INTERVALS * 3), (float)(tracker::MAX_INTERVALS * 3 + 1)];
         $segment = $this->segment($fixture, md5('cap-new'), $newinterval);
 
@@ -149,14 +149,17 @@ final class tracking_effects_test extends \advanced_testcase {
         $this->assertSame(25.05, (float)$state->completionpercent);
         $this->assertSame($newinterval[1], (float)$state->lastposition);
         $this->assertCount(tracker::MAX_INTERVALS, tracker::decode_intervals($state->intervaljson));
-        $this->assertSame(tracker::MAX_INTERVALS + 1, $DB->count_records('videotrack_seg', $conditions + ['servervalidated' => 1]));
-        $before = $DB->get_record('videotrack_state', $conditions, '*', MUST_EXIST);
+        $this->assertSame(
+            tracker::MAX_INTERVALS + 1,
+            $DB->count_records('videolearningtool_seg', $conditions + ['servervalidated' => 1])
+        );
+        $before = $DB->get_record('videolearningtool_state', $conditions, '*', MUST_EXIST);
         [$retried, $retryid, $replayed] = $this->persist($fixture, clone $segment, 201000);
         $this->assertTrue($replayed);
         $this->assertSame($id, $retryid);
         $this->assertEquals($before, $retried);
-        $this->assertEquals($before, $DB->get_record('videotrack_state', $conditions, '*', MUST_EXIST));
-        $this->assertSame(1, $DB->count_records('videotrack_seg', $conditions + ['requestid' => $segment->requestid]));
+        $this->assertEquals($before, $DB->get_record('videolearningtool_state', $conditions, '*', MUST_EXIST));
+        $this->assertSame(1, $DB->count_records('videolearningtool_seg', $conditions + ['requestid' => $segment->requestid]));
     }
 
     /**
@@ -181,8 +184,8 @@ final class tracking_effects_test extends \advanced_testcase {
             $this->assertTrue($first['iscompleted']);
             $this->assertSame(10.0, $first['uniquecoveredseconds']);
             $this->assertSame(100.0, $first['completionpercent']);
-            $conditions = ['videotrackid' => $fixture['activity']->id, 'userid' => $fixture['user']->id];
-            $state = $DB->get_record('videotrack_state', $conditions, '*', MUST_EXIST);
+            $conditions = ['videolearningtoolid' => $fixture['activity']->id, 'userid' => $fixture['user']->id];
+            $state = $DB->get_record('videolearningtool_state', $conditions, '*', MUST_EXIST);
             $nativeconditions = ['coursemoduleid' => $fixture['cm']->id, 'userid' => $fixture['user']->id];
             $native = $DB->get_record('course_modules_completion', $nativeconditions, '*', MUST_EXIST);
             $this->assertSame(COMPLETION_COMPLETE, (int)$native->completionstate);
@@ -190,8 +193,8 @@ final class tracking_effects_test extends \advanced_testcase {
             $this->assertSame(0, (int)$state->serverlastactivity);
             $events = $this->significant_events($sink->get_events());
             $this->assertSame([
-                \mod_videotrack\event\activity_completed::class => 1,
-                \mod_videotrack\event\segment_saved::class => 1,
+                \mod_videolearningtool\event\activity_completed::class => 1,
+                \mod_videolearningtool\event\segment_saved::class => 1,
             ], $events);
 
             $retry = save_segment::execute(...$arguments);
@@ -199,9 +202,9 @@ final class tracking_effects_test extends \advanced_testcase {
             $this->assertTrue($retry['requestreplayed']);
             $first['requestreplayed'] = true;
             $this->assertSame($first, $retry);
-            $this->assertEquals($state, $DB->get_record('videotrack_state', $conditions, '*', MUST_EXIST));
+            $this->assertEquals($state, $DB->get_record('videolearningtool_state', $conditions, '*', MUST_EXIST));
             $this->assertEquals($native, $DB->get_record('course_modules_completion', $nativeconditions, '*', MUST_EXIST));
-            $this->assertSame(2, $DB->count_records('videotrack_seg', $conditions));
+            $this->assertSame(2, $DB->count_records('videolearningtool_seg', $conditions));
             $this->assertSame($events, $this->significant_events($sink->get_events()));
         } finally {
             $sink->close();
@@ -218,9 +221,9 @@ final class tracking_effects_test extends \advanced_testcase {
         $this->resetAfterTest();
         $fixture = $this->fixture(100.0);
         $this->persist($fixture, $this->segment($fixture, md5('watched-before-empty'), [0.0, 30.0]), 130000);
-        $where = ['videotrackid' => $fixture['activity']->id, 'userid' => $fixture['user']->id];
-        $before = $DB->get_record('videotrack_state', $where, '*', MUST_EXIST);
-        $count = $DB->count_records('videotrack_seg', $where);
+        $where = ['videolearningtoolid' => $fixture['activity']->id, 'userid' => $fixture['user']->id];
+        $before = $DB->get_record('videolearningtool_state', $where, '*', MUST_EXIST);
+        $count = $DB->count_records('videolearningtool_seg', $where);
         $originalpost = $_POST;
         $_POST['sesskey'] = sesskey();
         try {
@@ -240,8 +243,8 @@ final class tracking_effects_test extends \advanced_testcase {
             $this->assertSame(30.0, $response['uniquecoveredseconds']);
             $this->assertSame(30.0, $response['completionpercent']);
             $this->assertSame((string)$before->intervaljson, $response['intervaljson']);
-            $this->assertEquals($before, $DB->get_record('videotrack_state', $where, '*', MUST_EXIST));
-            $this->assertSame($count, $DB->count_records('videotrack_seg', $where));
+            $this->assertEquals($before, $DB->get_record('videolearningtool_state', $where, '*', MUST_EXIST));
+            $this->assertSame($count, $DB->count_records('videolearningtool_seg', $where));
         } finally {
             $_POST = $originalpost;
         }
@@ -258,7 +261,7 @@ final class tracking_effects_test extends \advanced_testcase {
         set_config('enablecompletion', 1);
         $generator = $this->getDataGenerator();
         $course = $generator->create_course(['enablecompletion' => 1]);
-        $activity = $generator->create_module('videotrack', [
+        $activity = $generator->create_module('videolearningtool', [
             'course' => $course->id, 'durationseconds' => $duration, 'completionpercent' => 100,
             'allowseekforward' => 0,
             'completion' => COMPLETION_TRACKING_AUTOMATIC, 'completionview' => 0,
@@ -284,7 +287,7 @@ final class tracking_effects_test extends \advanced_testcase {
      */
     private function segment(array $fixture, string $requestid, array $interval): \stdClass {
         return (object)[
-            'videotrackid' => $fixture['activity']->id, 'courseid' => $fixture['activity']->course,
+            'videolearningtoolid' => $fixture['activity']->id, 'courseid' => $fixture['activity']->course,
             'cmid' => $fixture['cm']->id, 'userid' => $fixture['user']->id, 'videoid' => $fixture['activity']->videoid,
             'sessionid' => $fixture['sessionid'], 'requestid' => $requestid,
             'wallclockstart' => 100, 'wallclockend' => 105, 'videotimestart' => $interval[0], 'videotimeend' => $interval[1],
@@ -323,7 +326,7 @@ final class tracking_effects_test extends \advanced_testcase {
     }
 
     /**
-     * Count only VideoTrack completion and significant segment events, excluding unrelated core events.
+     * Count only Video Learning Tool completion and significant segment events, excluding unrelated core events.
      *
      * @param array $events Events captured by Moodle's real event sink.
      * @return array Counts keyed by canonical event class.
@@ -332,8 +335,8 @@ final class tracking_effects_test extends \advanced_testcase {
         $counts = [];
         foreach ($events as $event) {
             if (
-                $event instanceof \mod_videotrack\event\activity_completed
-                || $event instanceof \mod_videotrack\event\segment_saved
+                $event instanceof \mod_videolearningtool\event\activity_completed
+                || $event instanceof \mod_videolearningtool\event\segment_saved
             ) {
                 $name = get_class($event);
                 $counts[$name] = ($counts[$name] ?? 0) + 1;

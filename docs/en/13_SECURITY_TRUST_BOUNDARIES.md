@@ -8,7 +8,7 @@ do not bypass a disabled source. Owner deletion retains session, participation,
 context and ownership checks without requiring an enabled source.
 See [source policy](31_SOURCE_POLICY.md).
 
-VideoTrack treats the browser and public provider SDKs as untrusted clients. They may request operations and
+Video Learning Tool treats the browser and public provider SDKs as untrusted clients. They may request operations and
 report state, but only authenticated Moodle services and server-side evidence can advance authoritative progress.
 
 ## Request boundary
@@ -16,15 +16,15 @@ report state, but only authenticated Moodle services and server-side evidence ca
 Every AJAX write is declared in `db/services.php` and implemented in `classes/external/`. The common sequence is:
 
 1. validate external parameters and normalise scalar values;
-2. load the course module as `videotrack` and its module context;
-3. require login and `mod/videotrack:participate`;
+2. load the course module as `videolearningtool` and its module context;
+3. require login and `mod/videolearningtool:participate`;
 4. verify activity, course, user and ownership scope;
 5. acquire a scoped lock where concurrent writes could race;
 6. apply domain validation and write with Moodle DML;
 7. return only the declared response shape.
 
 CSRF/session protection is provided by Moodle's authenticated AJAX framework. Direct page actions additionally
-use `require_sesskey()` where appropriate. VideoTrack's browser-originated write services call the common
+use `require_sesskey()` where appropriate. Video Learning Tool's browser-originated write services call the common
 `external\helper::require_ajax_sesskey()` boundary before mutation. Moodle lifecycle callbacks (`lib.php`), upgrade,
 install/uninstall, backup/restore and Privacy API methods are invoked by trusted core orchestrators rather than as
 direct browser actions; adding request-level sesskey checks inside those callbacks would break their core contracts.
@@ -115,7 +115,7 @@ unwatched timestamp. This source review does not add a live-playback shortcut or
 
 ## Per-student report reset authorisation
 
-The reset POST requires full report access, `mod/videotrack:managereactions`, a valid sesskey and a learner
+The reset POST requires full report access, `mod/videolearningtool:managereactions`, a valid sesskey and a learner
 inside the viewer's scope before deletion. This matches the existing button gate. Viewing permission alone
 does not authorise reset. The technical capability/role grants remain unchanged; activity reaction editing
 continues to use Moodle's separate activity-editing permission. Read-only reports, grades, ownership, group
@@ -124,9 +124,9 @@ scenarios are candidate regressions awaiting native CI; see the [current review]
 
 ## Standard Moodle course reset
 
-Selecting VideoTrack learner-data reset now enters through the canonical `videotrack_reset_userdata()`
-callback and delegates to the retained `videotrack_reset_course_userdata()` implementation. The option
-`reset_videotrack_userdata` remains off by default. It clears learner records/grade values in the selected
+Selecting Video Learning Tool learner-data reset now enters through the canonical `videolearningtool_reset_userdata()`
+callback and delegates to the retained `videolearningtool_reset_course_userdata()` implementation. The option
+`reset_videolearningtool_userdata` remains off by default. It clears learner records/grade values in the selected
 course and retains activity configuration, reactions and shared files. Moodle separately controls native
 completion reset. The core reset page enforces `moodle/course:reset`; report-reset management permission
 is a separate route and is unchanged. See the [integration evidence](28_PRODUCTION_EXIT_AUDIT.md).

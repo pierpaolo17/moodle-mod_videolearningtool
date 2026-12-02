@@ -1,6 +1,6 @@
 # Riferimenti video Microsoft riutilizzabili
 
-VideoTrack **1.7.270** (`2026112400`).
+Video Learning Tool **1.7.270** (`2026112400`).
 
 ## Ripetere una diagnostica video personale
 
@@ -88,7 +88,7 @@ Nessuna nuova impostazione, tabella, archivio token o dato attività viene scrit
 Core può aggiornare i propri token OAuth quando gira il probe esistente. Microsoft
 riceve gli stessi ID risorsa nella dichiarazione Privacy esistente; non si aggiunge
 un nuovo trasporto provider. Il form mantiene il testo inviato solo nella propria
-risposta; VideoTrack non persiste il riferimento in database o sessione.
+risposta; Video Learning Tool non persiste il riferimento in database o sessione.
 
 ## Prove e roadmap
 

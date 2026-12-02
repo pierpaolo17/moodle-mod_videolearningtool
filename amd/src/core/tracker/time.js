@@ -1,11 +1,11 @@
 /**
  * Provider-neutral time and seek helpers for tracker modules.
  *
- * @module mod_videotrack/core/tracker/time
+ * @module mod_videolearningtool/core/tracker/time
  */
 define([
-    'mod_videotrack/core/tracker/state',
-    'mod_videotrack/core/tracker/events'
+    'mod_videolearningtool/core/tracker/state',
+    'mod_videolearningtool/core/tracker/events'
 ], function(TrackerState, TrackerEvents) {
     'use strict';
 

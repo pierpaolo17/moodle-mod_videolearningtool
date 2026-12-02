@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 use context_module;
 
 /**
  * Capability-safe SQL builders for teacher-report Analytics queries.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -50,7 +50,7 @@ final class report_analytics_query {
                 continue;
             }
             $vtparam = $prefix . 'vt' . $index;
-            $clause = 'videotrackid = :' . $vtparam;
+            $clause = 'videolearningtoolid = :' . $vtparam;
             $params[$vtparam] = (int)$scope->id;
             $scopecontext = context_module::instance((int)$scope->cmid, MUST_EXIST);
             $scopecm = (object)[
@@ -241,7 +241,7 @@ final class report_analytics_query {
             }
             $vtparam = $prefix . 'vt' . $index;
             $hashparam = $prefix . 'hash' . $index;
-            $clause = 'videotrackid = :' . $vtparam . ' AND statementhash = :' . $hashparam;
+            $clause = 'videolearningtoolid = :' . $vtparam . ' AND statementhash = :' . $hashparam;
             $params[$vtparam] = (int)$scope->id;
             $params[$hashparam] = acknowledgement::statement_hash($scope);
             $scopecontext = context_module::instance((int)$scope->cmid, MUST_EXIST);

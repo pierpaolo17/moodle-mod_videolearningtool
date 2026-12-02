@@ -1,12 +1,12 @@
 /**
  * Provider-neutral tracker page lifecycle helpers.
  *
- * @module mod_videotrack/core/tracker/lifecycle
+ * @module mod_videolearningtool/core/tracker/lifecycle
  */
 define([
-    'mod_videotrack/core/tracker/events',
-    'mod_videotrack/core/tracker/state',
-    'mod_videotrack/core/tracker/heartbeat'
+    'mod_videolearningtool/core/tracker/events',
+    'mod_videolearningtool/core/tracker/state',
+    'mod_videolearningtool/core/tracker/heartbeat'
 ], function(TrackerEvents, TrackerState, TrackerHeartbeat) {
     'use strict';
 

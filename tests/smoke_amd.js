@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AMD smoke checks for mod_videotrack.
+ * AMD smoke checks for mod_videolearningtool.
  *
  * This script intentionally avoids Moodle, Grunt and third-party dependencies so
  * it can be run from a clean plugin checkout during release preparation:
@@ -15,8 +15,8 @@ const pluginRoot = path.resolve(__dirname, '..');
 const srcRoot = path.join(pluginRoot, 'amd', 'src');
 const buildRoot = path.join(pluginRoot, 'amd', 'build');
 
-const CORE_PREFIX = 'mod_videotrack/core/';
-const LOCAL_MODULE_PREFIX = 'mod_videotrack/';
+const CORE_PREFIX = 'mod_videolearningtool/core/';
+const LOCAL_MODULE_PREFIX = 'mod_videolearningtool/';
 
 function fail(message) {
     throw new Error(message);

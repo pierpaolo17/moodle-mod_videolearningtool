@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 /**
  * Pure policy for validating configured reaction rows in the activity form.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -45,9 +45,9 @@ final class reaction_form_validation {
         $hasicon = $iconvalue !== '';
         $errors = [];
         if ($reactionsenabled && $rowhastext && !$hasicon) {
-            $errors['reactioniconvalue[' . $i . ']'] = get_string('err:reactioniconvaluerequired', 'mod_videotrack');
-        } else if ($hasicon && $type === 'fa' && !\videotrack_is_valid_reaction_icon_class($iconvalue)) {
-            $errors['reactioniconvalue[' . $i . ']'] = get_string('err:reactioniconvalueinvalidfa', 'mod_videotrack');
+            $errors['reactioniconvalue[' . $i . ']'] = get_string('err:reactioniconvaluerequired', 'mod_videolearningtool');
+        } else if ($hasicon && $type === 'fa' && !\videolearningtool_is_valid_reaction_icon_class($iconvalue)) {
+            $errors['reactioniconvalue[' . $i . ']'] = get_string('err:reactioniconvalueinvalidfa', 'mod_videolearningtool');
         }
         return ['hasicon' => $hasicon, 'errors' => $errors];
     }

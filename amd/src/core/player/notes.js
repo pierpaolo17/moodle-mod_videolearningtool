@@ -1,16 +1,16 @@
 /**
- * Shared personal notes helpers for mod_videotrack player modules.
+ * Shared personal notes helpers for mod_videolearningtool player modules.
  *
  * The concrete player modules pass player-specific callbacks for current time
  * and segment persistence, while note DOM handling and AJAX payloads stay here.
  *
- * @module mod_videotrack/core/player/notes
+ * @module mod_videolearningtool/core/player/notes
  */
 /* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-param-type, jsdoc/check-param-names, max-len, no-control-regex, promise/always-return, promise/no-nesting, promise/catch-or-return, no-throw-literal, promise/no-return-wrap, complexity */
 define([
-    'mod_videotrack/core/player/notes/row',
-    'mod_videotrack/core/player/notes/toggle',
-    'mod_videotrack/core/debug'
+    'mod_videolearningtool/core/player/notes/row',
+    'mod_videolearningtool/core/player/notes/toggle',
+    'mod_videolearningtool/core/debug'
 ], function(NoteRow, NoteToggle, Debug) {
     'use strict';
 
@@ -46,8 +46,8 @@ define([
             return 0;
         }
         var remaining = getRemainingChars(textarea, config, Utils);
-        var panel = textarea.closest('.videotrack-notes-panel');
-        var hint = panel ? panel.querySelector('.videotrack-note-charcount') : null;
+        var panel = textarea.closest('.videolearningtool-notes-panel');
+        var hint = panel ? panel.querySelector('.videolearningtool-note-charcount') : null;
         if (hint) {
             hint.textContent = remaining + ' ' + config.charsremaininglabel;
         }
@@ -66,7 +66,7 @@ define([
         }
         saveBtn.disabled = !enabled;
         saveBtn.setAttribute('aria-disabled', enabled ? 'false' : 'true');
-        saveBtn.classList.toggle('videotrack-note-save-disabled', !enabled);
+        saveBtn.classList.toggle('videolearningtool-note-save-disabled', !enabled);
     }
 
     /**
@@ -118,8 +118,8 @@ define([
 
         if (!config.studentnotesenabled || typeof showStatusMessage !== 'function') { return; }
 
-        var saveBtn = document.getElementById('videotrack-note-save');
-        var textarea = document.getElementById('videotrack-note-input');
+        var saveBtn = document.getElementById('videolearningtool-note-save');
+        var textarea = document.getElementById('videolearningtool-note-input');
         var savingNote = false;
         var noteSaveToken = 0;
         var charCounterTimer = null;
@@ -131,7 +131,7 @@ define([
             // Notes are user initiated: keep one retry so failures surface quickly to the user.
             return Api.call(methodname, args, {
                 retries: 1,
-                errorMessage: config.noteerrorlabel || config.statuserrorlabel || 'mod_videotrack_save_note',
+                errorMessage: config.noteerrorlabel || config.statuserrorlabel || 'mod_videolearningtool_save_note',
                 requestScope: state.ajaxRequestScope
             });
         }
@@ -143,7 +143,7 @@ define([
             savingNote = false;
             state.noteSaveInProgress = false;
             saveBtn.removeAttribute('aria-busy');
-            saveBtn.classList.remove('videotrack-note-save-saving');
+            saveBtn.classList.remove('videolearningtool-note-save-saving');
             setLocalButtonState(state.playing);
         }
 
@@ -171,7 +171,7 @@ define([
                 lastCharThreshold = null;
                 return;
             }
-            var live = document.getElementById('videotrack-note-live-status');
+            var live = document.getElementById('videolearningtool-note-live-status');
             if (!live) {
                 return;
             }
@@ -207,7 +207,7 @@ define([
             setLocalButtonState();
         };
         var cleanupNoteHandler = function() {
-            document.removeEventListener('videotrack:playstate', playStateHandler);
+            document.removeEventListener('videolearningtool:playstate', playStateHandler);
             saveBtn.removeEventListener('click', saveClickHandler);
             if (noteList) {
                 noteList.removeEventListener('click', noteListClickHandler);
@@ -220,7 +220,7 @@ define([
                 charCounterTimer = null;
             }
         };
-        var noteList = document.getElementById('videotrack-notes-list');
+        var noteList = document.getElementById('videolearningtool-notes-list');
 
         var saveClickHandler = function(event) {
             if (event) {
@@ -254,13 +254,13 @@ define([
             saveBtn.disabled = true;
             saveBtn.setAttribute('aria-disabled', 'true');
             saveBtn.setAttribute('aria-busy', 'true');
-            saveBtn.classList.add('videotrack-note-save-saving');
+            saveBtn.classList.add('videolearningtool-note-save-saving');
             Promise.resolve(saveCurrentProgress('note')).then(function(progressResponse) {
                 return Promise.resolve(getCurrentVideoTime()).then(function(time) {
                     currentTime = resolveNoteTime(progressResponse, time);
                 });
             }).then(function() {
-                return ajax('mod_videotrack_save_note', {
+                return ajax('mod_videolearningtool_save_note', {
                     cmid: config.cmid,
                     sessionid: state.sessionid,
                     videotime: currentTime,
@@ -293,7 +293,7 @@ define([
         };
 
         var noteListClickHandler = function(e) {
-                var delBtn = e.target.closest('.videotrack-delete-note');
+                var delBtn = e.target.closest('.videolearningtool-delete-note');
                 if (!delBtn || !noteList.contains(delBtn)) { return; }
                 e.preventDefault();
                 if (delBtn.disabled || delBtn.getAttribute('aria-busy') === 'true') { return; }
@@ -304,7 +304,7 @@ define([
                 // duplicate destructive requests from rapid double clicks.
                 delBtn.disabled = true;
                 delBtn.setAttribute('aria-busy', 'true');
-                ajax('mod_videotrack_delete_note', {
+                ajax('mod_videolearningtool_delete_note', {
                     cmid: config.cmid,
                     noteeventid: noteid
                 }).then(function(response) {
@@ -313,7 +313,7 @@ define([
                         if (li) {
                             var list = li.parentElement;
                             li.remove();
-                            var next = list ? list.querySelector('.videotrack-note-item button') : null;
+                            var next = list ? list.querySelector('.videolearningtool-note-item button') : null;
                             if (next) { next.focus(); } else if (textarea) { textarea.focus(); }
                             if (config.notedeletedlabel) {
                                 showStatusMessage(config.notedeletedlabel, false, config.dismisslabel);
@@ -345,7 +345,7 @@ define([
             }, CHAR_COUNTER_DEBOUNCE_MS);
         };
 
-        document.addEventListener('videotrack:playstate', playStateHandler);
+        document.addEventListener('videolearningtool:playstate', playStateHandler);
         setLocalButtonState();
         saveBtn.addEventListener('click', saveClickHandler);
         if (noteList) {

@@ -6,7 +6,7 @@ The save service validates its external parameters and AJAX sesskey before loadi
 
 The owner can list, replay, delete and CSV-export their bookmarks. Labels and exact timestamps are not shown to teachers. Per-student reports may show counts. In `report.php`, aggregate-only viewers retain the configured `analyticsminusers` masking, while viewers with individual-report access receive exact aggregate values inside the same Moodle activity/group scope. Bookmark labels and exact bookmark timestamps remain private to their owner. Course and teacher-centric dashboards keep their existing capability/privacy behaviour.
 
-Bookmarks reuse `videotrack_reactev` with `notetype='bookmark'`. Privacy export/erasure, deletion-based retention, reset and backup/restore include them. Standard reaction deletion cannot delete bookmark rows.
+Bookmarks reuse `videolearningtool_reactev` with `notetype='bookmark'`. Privacy export/erasure, deletion-based retention, reset and backup/restore include them. Standard reaction deletion cannot delete bookmark rows.
 
 Cross-course Analytics groups activities by a stable technical media identity. YouTube and Vimeo use the exact
 provider identifier, uploaded files use the Moodle content hash, and external media use a canonical URL produced by

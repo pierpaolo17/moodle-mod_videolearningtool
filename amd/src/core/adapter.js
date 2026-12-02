@@ -1,12 +1,12 @@
 /**
- * Provider-neutral player adapter helpers for mod_videotrack.
+ * Provider-neutral player adapter helpers for mod_videolearningtool.
  *
  * This module is the first small step toward thin YouTube/HTML5/Vimeo
  * adapters. It does not wrap any SDK directly yet; instead it centralises the
  * defensive checks that every concrete player needs when reading current time,
  * duration or when executing provider-specific commands.
  *
- * @module mod_videotrack/core/adapter
+ * @module mod_videolearningtool/core/adapter
  */
 /* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-param-type, jsdoc/check-param-names, max-len, no-control-regex, promise/always-return, promise/no-nesting, promise/catch-or-return, no-throw-literal, promise/no-return-wrap, complexity */
 define([], function() {
@@ -311,7 +311,7 @@ define([], function() {
             }
         } catch (error) {
             if (log && typeof log.debug === 'function') {
-                log.debug('VideoTrack adapter current-time read failed (' + (label || 'player') + '): ' + error);
+                log.debug('Video Learning Tool adapter current-time read failed (' + (label || 'player') + '): ' + error);
             }
         }
         return normaliseTime(fallback, 0);
@@ -342,7 +342,7 @@ define([], function() {
             }
         } catch (error) {
             if (log && typeof log.debug === 'function') {
-                log.debug('VideoTrack adapter duration read failed (' + (label || 'player') + '): ' + error);
+                log.debug('Video Learning Tool adapter duration read failed (' + (label || 'player') + '): ' + error);
             }
         }
         return normaliseTime(fallback, 0);
@@ -389,7 +389,7 @@ define([], function() {
             }
         } catch (error) {
             if (log && typeof log.debug === 'function') {
-                log.debug('VideoTrack adapter volume read failed (' + (label || 'player') + '): ' + error);
+                log.debug('Video Learning Tool adapter volume read failed (' + (label || 'player') + '): ' + error);
             }
         }
         return normaliseVolume(fallback, 1);
@@ -441,7 +441,7 @@ define([], function() {
             }
         } catch (error) {
             if (log && typeof log.debug === 'function') {
-                log.debug('VideoTrack adapter muted-state read failed (' + (label || 'player') + '): ' + error);
+                log.debug('Video Learning Tool adapter muted-state read failed (' + (label || 'player') + '): ' + error);
             }
         }
         return fallback;
@@ -494,7 +494,7 @@ define([], function() {
             }
         } catch (error) {
             if (log && typeof log.debug === 'function') {
-                log.debug('VideoTrack adapter playback-rate read failed (' + (label || 'player') + '): ' + error);
+                log.debug('Video Learning Tool adapter playback-rate read failed (' + (label || 'player') + '): ' + error);
             }
         }
         var fallbackRate = Number(fallback);
@@ -550,7 +550,7 @@ define([], function() {
             }
         } catch (error) {
             if (log && typeof log.debug === 'function') {
-                log.debug('VideoTrack adapter paused-state read failed (' + (label || 'player') + '): ' + error);
+                log.debug('Video Learning Tool adapter paused-state read failed (' + (label || 'player') + '): ' + error);
             }
         }
         return fallback;
@@ -595,7 +595,7 @@ define([], function() {
             }
         } catch (error) {
             if (log && typeof log.debug === 'function') {
-                log.debug('VideoTrack adapter ended-state read failed (' + (label || 'player') + '): ' + error);
+                log.debug('Video Learning Tool adapter ended-state read failed (' + (label || 'player') + '): ' + error);
             }
         }
         if (state) {
@@ -615,7 +615,7 @@ define([], function() {
     function run(action, log, label) {
         var logFailure = function(error) {
             if (log && typeof log.debug === 'function') {
-                log.debug('VideoTrack player adapter command failed' +
+                log.debug('Video Learning Tool player adapter command failed' +
                     (label ? ' (' + label + ')' : '') + ' - ' + error);
             }
         };

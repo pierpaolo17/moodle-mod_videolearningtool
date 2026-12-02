@@ -14,17 +14,17 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use advanced_testcase;
 use core_external\external_function_parameters;
-use mod_videotrack\external\save_integrity_event;
+use mod_videolearningtool\external\save_integrity_event;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for the integrity-indicator external function declaration.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later

@@ -1,23 +1,21 @@
-# Function inventory
+# Video Learning Tool 1.0.0 function inventory
 
-Generated from the VideoTrack 1.8.0 source tree. PHP entries include named functions and methods; AMD entries include named declarations, assigned function expressions and object-method functions.
+1628 named PHP callables; 668 named AMD callables.
 
-**PHP functions/methods:** 1639 (1632 distributed and 7 repository-only CI helpers). **Named AMD callables:** 668.
-
-| Location | Callable | Responsibility |
-|---|---|---|
-| `.github/lifecycle/site.php:41` | `videotrack_ci_root` | Rejects unsupported environments and resolves the disposable Moodle root before bootstrap. |
-| `.github/lifecycle/site.php:57` | `videotrack_ci_check` | Repository-only disposable-site lifecycle assertion helper; see production evidence for scope. |
-| `.github/lifecycle/site.php:74` | `videotrack_ci_rows` | Repository-only disposable-site lifecycle assertion helper; see production evidence for scope. |
-| `.github/lifecycle/site.php:91` | `videotrack_ci_related` | Repository-only disposable-site lifecycle assertion helper; see production evidence for scope. |
-| `.github/lifecycle/site.php:107` | `videotrack_ci_snapshot` | Repository-only disposable-site lifecycle assertion helper; see production evidence for scope. |
-| `.github/lifecycle/site.php:142` | `videotrack_ci_seed` | Repository-only disposable-site lifecycle assertion helper; see production evidence for scope. |
-| `.github/lifecycle/site.php:270` | `videotrack_ci_residue` | Repository-only disposable-site lifecycle assertion helper; see production evidence for scope. |
+| Source | Callable | Purpose |
+| --- | --- | --- |
+| `.github/lifecycle/site.php:41` | `videolearningtool_ci_root` | Rejects unsupported environments and resolves the disposable Moodle root before bootstrap. |
+| `.github/lifecycle/site.php:57` | `videolearningtool_ci_check` | Repository-only disposable-site lifecycle assertion helper; see production evidence for scope. |
+| `.github/lifecycle/site.php:74` | `videolearningtool_ci_rows` | Repository-only disposable-site lifecycle assertion helper; see production evidence for scope. |
+| `.github/lifecycle/site.php:91` | `videolearningtool_ci_related` | Repository-only disposable-site lifecycle assertion helper; see production evidence for scope. |
+| `.github/lifecycle/site.php:111` | `videolearningtool_ci_snapshot` | Repository-only disposable-site lifecycle assertion helper; see production evidence for scope. |
+| `.github/lifecycle/site.php:149` | `videolearningtool_ci_seed` | Repository-only disposable-site lifecycle assertion helper; see production evidence for scope. |
+| `.github/lifecycle/site.php:281` | `videolearningtool_ci_residue` | Repository-only disposable-site lifecycle assertion helper; see production evidence for scope. |
 | `amd/src/completion_requirements.js:38` | `normaliseText` | Normalises rendered completion text for exact locale-safe comparisons across theme whitespace. |
 | `amd/src/completion_requirements.js:48` | `directListItems` | Returns the direct completion items of a native or ARIA list. |
 | `amd/src/completion_requirements.js:62` | `updateAccessibleAttribute` | Removes the composite prefix from optional item accessibility attributes after visual grouping. |
 | `amd/src/completion_requirements.js:76` | `groupDescription` | Moves the logical group label before a multi-item completion list while preserving the existing status item. |
-| `amd/src/completion_requirements.js:107` | `init` | Initialises the localised, idempotent completion-requirements presentation on the VideoTrack activity page. |
+| `amd/src/completion_requirements.js:107` | `init` | Initialises the localised, idempotent completion-requirements presentation on the Video Learning Tool activity page. |
 | `amd/src/core/adapter.js:74` | `normaliseProviderType` | Named callable `normaliseProviderType` in the module; see its JSDoc and callers for parameter and side-effect details. |
 | `amd/src/core/adapter.js:85` | `isKnownProviderType` | Named callable `isKnownProviderType` in the module; see its JSDoc and callers for parameter and side-effect details. |
 | `amd/src/core/adapter.js:96` | `getCapabilityDefinition` | Named callable `getCapabilityDefinition` in the module; see its JSDoc and callers for parameter and side-effect details. |
@@ -681,35 +679,35 @@ Generated from the VideoTrack 1.8.0 source tree. PHP entries include named funct
 | `amd/src/vimeo_player.js:2145` | `_posterCleanup` | Named AMD callable `_posterCleanup`; see JSDoc and callers for the current contract. |
 | `amd/src/vimeo_player.js:2163` | `init` | Named callable `init` in the module; see its JSDoc and callers for parameter and side-effect details. |
 | `amd/src/vimeo_player.js:2199` | `getDuration` | Named callable `getDuration` in the module; see its JSDoc and callers for parameter and side-effect details. |
-| `backup/moodle2/backup_videotrack_activity_task.class.php:37` | `define_my_settings` | PHP callable `define_my_settings`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `backup/moodle2/backup_videotrack_activity_task.class.php:43` | `define_my_steps` | PHP callable `define_my_steps`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `backup/moodle2/backup_videotrack_activity_task.class.php:53` | `encode_content_links` | PHP callable `encode_content_links`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `backup/moodle2/backup_videotrack_stepslib.php:34` | `define_structure` | PHP callable `define_structure`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `backup/moodle2/backup_videotrack_stepslib.php:60` | `create_activity_element` | Create the root activity backup element and its complete field contract. |
-| `backup/moodle2/backup_videotrack_stepslib.php:91` | `add_microsoft_reference` | Export only portable target ids, independently of the user-data setting. |
-| `backup/moodle2/backup_videotrack_stepslib.php:109` | `create_reaction_elements` | Create the reaction wrapper and row elements. |
-| `backup/moodle2/backup_videotrack_stepslib.php:124` | `create_user_elements` | Create optional user-data wrapper and row elements. |
-| `backup/moodle2/backup_videotrack_stepslib.php:155` | `attach_user_elements` | Attach optional user-data elements in canonical XML order. |
-| `backup/moodle2/backup_videotrack_stepslib.php:173` | `configure_sources` | Configure activity, reaction and retained user-data sources and identifier annotations. |
-| `backup/moodle2/backup_videotrack_stepslib.php:245` | `annotate_files` | Register activity and reaction file areas. |
-| `backup/moodle2/restore_videotrack_activity_task.class.php:37` | `define_my_settings` | PHP callable `define_my_settings`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `backup/moodle2/restore_videotrack_activity_task.class.php:43` | `define_my_steps` | PHP callable `define_my_steps`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `backup/moodle2/restore_videotrack_activity_task.class.php:52` | `define_decode_contents` | PHP callable `define_decode_contents`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `backup/moodle2/restore_videotrack_activity_task.class.php:61` | `define_decode_rules` | PHP callable `define_decode_rules`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `backup/moodle2/restore_videotrack_activity_task.class.php:74` | `after_restore` | PHP callable `after_restore`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `backup/moodle2/restore_videotrack_stepslib.php:37` | `define_structure` | PHP callable `define_structure`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `backup/moodle2/restore_videotrack_stepslib.php:63` | `process_videotrack` | PHP callable `process_videotrack`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `backup/moodle2/restore_videotrack_stepslib.php:89` | `after_restore` | Resolve the optional Forum after all activity mappings exist, including configuration-only copies. |
-| `backup/moodle2/restore_videotrack_stepslib.php:119` | `process_videotrack_microsoft_identity` | Retain the resource identity while requiring a deliberate local service binding. |
-| `backup/moodle2/restore_videotrack_stepslib.php:131` | `process_videotrack_reaction` | PHP callable `process_videotrack_reaction`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `backup/moodle2/restore_videotrack_stepslib.php:162` | `process_videotrack_segment` | PHP callable `process_videotrack_segment`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `backup/moodle2/restore_videotrack_stepslib.php:224` | `process_videotrack_state` | PHP callable `process_videotrack_state`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `backup/moodle2/restore_videotrack_stepslib.php:236` | `process_videotrack_reactionevent` | PHP callable `process_videotrack_reactionevent`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `backup/moodle2/restore_videotrack_stepslib.php:306` | `restore_missing_reaction` | Creates and maps a hidden placeholder for an omitted reaction inside the restore transaction. |
-| `backup/moodle2/restore_videotrack_stepslib.php:342` | `process_videotrack_integrityevent` | PHP callable `process_videotrack_integrityevent`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `backup/moodle2/restore_videotrack_stepslib.php:384` | `process_videotrack_acknowledgement` | PHP callable `process_videotrack_acknowledgement`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `backup/moodle2/restore_videotrack_stepslib.php:429` | `get_restored_cmid` | PHP callable `get_restored_cmid`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `backup/moodle2/restore_videotrack_stepslib.php:442` | `after_execute` | PHP callable `after_execute`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `backup/moodle2/backup_videolearningtool_activity_task.class.php:37` | `define_my_settings` | PHP callable `define_my_settings`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `backup/moodle2/backup_videolearningtool_activity_task.class.php:43` | `define_my_steps` | PHP callable `define_my_steps`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `backup/moodle2/backup_videolearningtool_activity_task.class.php:55` | `encode_content_links` | PHP callable `encode_content_links`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `backup/moodle2/backup_videolearningtool_stepslib.php:34` | `define_structure` | PHP callable `define_structure`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `backup/moodle2/backup_videolearningtool_stepslib.php:60` | `create_activity_element` | Create the root activity backup element and its complete field contract. |
+| `backup/moodle2/backup_videolearningtool_stepslib.php:91` | `add_microsoft_reference` | Export only portable target ids, independently of the user-data setting. |
+| `backup/moodle2/backup_videolearningtool_stepslib.php:109` | `create_reaction_elements` | Create the reaction wrapper and row elements. |
+| `backup/moodle2/backup_videolearningtool_stepslib.php:124` | `create_user_elements` | Create optional user-data wrapper and row elements. |
+| `backup/moodle2/backup_videolearningtool_stepslib.php:155` | `attach_user_elements` | Attach optional user-data elements in canonical XML order. |
+| `backup/moodle2/backup_videolearningtool_stepslib.php:173` | `configure_sources` | Configure activity, reaction and retained user-data sources and identifier annotations. |
+| `backup/moodle2/backup_videolearningtool_stepslib.php:245` | `annotate_files` | Register activity and reaction file areas. |
+| `backup/moodle2/restore_videolearningtool_activity_task.class.php:37` | `define_my_settings` | PHP callable `define_my_settings`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `backup/moodle2/restore_videolearningtool_activity_task.class.php:43` | `define_my_steps` | PHP callable `define_my_steps`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `backup/moodle2/restore_videolearningtool_activity_task.class.php:54` | `define_decode_contents` | PHP callable `define_decode_contents`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `backup/moodle2/restore_videolearningtool_activity_task.class.php:63` | `define_decode_rules` | PHP callable `define_decode_rules`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `backup/moodle2/restore_videolearningtool_activity_task.class.php:76` | `after_restore` | PHP callable `after_restore`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `backup/moodle2/restore_videolearningtool_stepslib.php:37` | `define_structure` | PHP callable `define_structure`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `backup/moodle2/restore_videolearningtool_stepslib.php:69` | `process_videolearningtool` | PHP callable `process_videolearningtool`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `backup/moodle2/restore_videolearningtool_stepslib.php:95` | `after_restore` | Resolve the optional Forum after all activity mappings exist, including configuration-only copies. |
+| `backup/moodle2/restore_videolearningtool_stepslib.php:125` | `process_videolearningtool_microsoft_identity` | Retain the resource identity while requiring a deliberate local service binding. |
+| `backup/moodle2/restore_videolearningtool_stepslib.php:137` | `process_videolearningtool_reaction` | PHP callable `process_videolearningtool_reaction`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `backup/moodle2/restore_videolearningtool_stepslib.php:168` | `process_videolearningtool_segment` | PHP callable `process_videolearningtool_segment`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `backup/moodle2/restore_videolearningtool_stepslib.php:230` | `process_videolearningtool_state` | PHP callable `process_videolearningtool_state`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `backup/moodle2/restore_videolearningtool_stepslib.php:242` | `process_videolearningtool_reactionevent` | PHP callable `process_videolearningtool_reactionevent`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `backup/moodle2/restore_videolearningtool_stepslib.php:312` | `restore_missing_reaction` | Creates and maps a hidden placeholder for an omitted reaction inside the restore transaction. |
+| `backup/moodle2/restore_videolearningtool_stepslib.php:348` | `process_videolearningtool_integrityevent` | PHP callable `process_videolearningtool_integrityevent`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `backup/moodle2/restore_videolearningtool_stepslib.php:390` | `process_videolearningtool_acknowledgement` | PHP callable `process_videolearningtool_acknowledgement`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `backup/moodle2/restore_videolearningtool_stepslib.php:435` | `get_restored_cmid` | PHP callable `get_restored_cmid`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `backup/moodle2/restore_videolearningtool_stepslib.php:448` | `after_execute` | PHP callable `after_execute`; see its DocBlock and callers for parameter, return-value and side-effect details. |
 | `classes/admin/setting_int_range.php:43` | `__construct` | PHP callable `__construct`; see its DocBlock and callers for parameter, return-value and side-effect details. |
 | `classes/admin/setting_int_range.php:61` | `validate` | PHP callable `validate`; see its DocBlock and callers for parameter, return-value and side-effect details. |
 | `classes/admin/setting_nonnegative_int.php:36` | `validate` | PHP callable `validate`; see its DocBlock and callers for parameter, return-value and side-effect details. |
@@ -800,7 +798,7 @@ Generated from the VideoTrack 1.8.0 source tree. PHP entries include named funct
 | `classes/external/delete_note.php:98` | `execute_returns` | PHP callable `execute_returns`; see its DocBlock and callers for parameter, return-value and side-effect details. |
 | `classes/external/delete_reaction.php:44` | `execute_parameters` | PHP callable `execute_parameters`; see its DocBlock and callers for parameter, return-value and side-effect details. |
 | `classes/external/delete_reaction.php:61` | `execute` | PHP callable `execute`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `classes/external/delete_reaction.php:132` | `execute_returns` | PHP callable `execute_returns`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `classes/external/delete_reaction.php:135` | `execute_returns` | PHP callable `execute_returns`; see its DocBlock and callers for parameter, return-value and side-effect details. |
 | `classes/external/helper.php:42` | `require_ajax_sesskey` | PHP callable `require_ajax_sesskey`; see its DocBlock and callers for parameter, return-value and side-effect details. |
 | `classes/external/helper.php:54` | `validate_positive_id` | PHP callable `validate_positive_id`; see its DocBlock and callers for parameter, return-value and side-effect details. |
 | `classes/external/helper.php:74` | `validate_session_id` | PHP callable `validate_session_id`; see its DocBlock and callers for parameter, return-value and side-effect details. |
@@ -1013,7 +1011,7 @@ Generated from the VideoTrack 1.8.0 source tree. PHP entries include named funct
 | `classes/local/form_definition.php:760` | `add_random_pause_override_elements` | Add optional whole-second bounds using the existing site-setting labels. |
 | `classes/local/form_definition.php:790` | `add_acknowledgement_elements` | Adds acknowledgement fields with the original context, timing and editor options. |
 | `classes/local/form_playback_settings.php:35` | `add_elements` | Builds site-controlled playback defaults with the original course lock notice and seven-field freeze mask. |
-| `classes/local/form_playback_settings.php:118` | `add_rate_limit_elements` | Builds maximum-rate and blocked-seek-rate choices with their original hundredths-based values. |
+| `classes/local/form_playback_settings.php:126` | `add_rate_limit_elements` | Builds maximum-rate and blocked-seek-rate choices with their original hundredths-based values. |
 | `classes/local/form_preprocessing.php:36` | `reaction_defaults` | PHP callable `reaction_defaults`; see its DocBlock and callers for parameter, return-value and side-effect details. |
 | `classes/local/form_preprocessing.php:98` | `reaction_notice_defaults` | PHP callable `reaction_notice_defaults`; see its DocBlock and callers for parameter, return-value and side-effect details. |
 | `classes/local/form_preprocessing.php:119` | `completion_defaults` | PHP callable `completion_defaults`; see its DocBlock and callers for parameter, return-value and side-effect details. |
@@ -1022,10 +1020,10 @@ Generated from the VideoTrack 1.8.0 source tree. PHP entries include named funct
 | `classes/local/form_preprocessing.php:214` | `csv_defaults` | PHP callable `csv_defaults`; see its DocBlock and callers for parameter, return-value and side-effect details. |
 | `classes/local/form_preprocessing.php:241` | `site_defaults` | PHP callable `site_defaults`; see its DocBlock and callers for parameter, return-value and side-effect details. |
 | `classes/local/form_reaction_settings.php:36` | `add_elements` | Builds general reaction controls, notice editor, cluster default and preset selector before repeated rows exist. |
-| `classes/local/form_reaction_settings.php:138` | `add_row_elements` | Builds a reaction row in canonical field order with safe image options, then registers icon visibility rules. |
-| `classes/local/form_reaction_settings.php:236` | `add_row_visibility` | Keeps value/picker/file controls dependent on the same row’s selected icon type. |
-| `classes/local/form_reaction_settings.php:300` | `apply_completion_lock` | Applies the original course completion lock to top-level fields and the actual number of repeated rows. |
-| `classes/local/form_reaction_settings.php:321` | `add_notice_elements` | Builds the context-bound reaction notice editor with attachments and trusted HTML disabled. |
+| `classes/local/form_reaction_settings.php:146` | `add_row_elements` | Builds a reaction row in canonical field order with safe image options, then registers icon visibility rules. |
+| `classes/local/form_reaction_settings.php:244` | `add_row_visibility` | Keeps value/picker/file controls dependent on the same row’s selected icon type. |
+| `classes/local/form_reaction_settings.php:308` | `apply_completion_lock` | Applies the original course completion lock to top-level fields and the actual number of repeated rows. |
+| `classes/local/form_reaction_settings.php:329` | `add_notice_elements` | Builds the context-bound reaction notice editor with attachments and trusted HTML disabled. |
 | `classes/local/form_validation.php:35` | `source_availability_errors` | Reject empty, unsupported or disabled source selection before URL/file validation. |
 | `classes/local/form_validation.php:59` | `scalar_settings_errors` | Named PHP function/method `scalar_settings_errors`; see source DocBlock and callers for the current contract. |
 | `classes/local/form_validation.php:93` | `completion_percent_errors` | Validates the optional suffixed or fallback completion percentage and returns its group error. |
@@ -1222,12 +1220,12 @@ Generated from the VideoTrack 1.8.0 source tree. PHP entries include named funct
 | `classes/local/report_support.php:54` | `user_label` | Formats report-user labels while preserving email visibility. |
 | `classes/local/report_support.php:73` | `user_label_html` | Format the plain user label for an HTML cell or select option. |
 | `classes/local/report_support.php:84` | `dashboard_count_cell` | Render suppressed counts as hidden rather than incorrectly showing zero. |
-| `classes/local/report_support.php:101` | `analytics_prefers_state_fallback` | Selects state fallback by viewer priority and unique-seconds epsilon. |
-| `classes/local/report_support.php:116` | `analytics_highlights` | Selects top-watched, top-replayed and largest-drop Analytics highlights. |
-| `classes/local/report_support.php:156` | `analytics_acknowledgement_timing_counts` | Counts acknowledgement Analytics timing buckets with canonical fallback. |
-| `classes/local/report_support.php:178` | `user_options` | Builds source-priority report-user options with privacy-preserving labels. |
-| `classes/local/report_support.php:210` | `cluster_reaction_events` | Builds bounded reaction clusters with stable student-count and ordering semantics. |
-| `classes/local/report_support.php:279` | `tabs` | Builds capability-dependent teacher-report tabs. |
+| `classes/local/report_support.php:104` | `analytics_prefers_state_fallback` | Selects state fallback by viewer priority and unique-seconds epsilon. |
+| `classes/local/report_support.php:119` | `analytics_highlights` | Selects top-watched, top-replayed and largest-drop Analytics highlights. |
+| `classes/local/report_support.php:159` | `analytics_acknowledgement_timing_counts` | Counts acknowledgement Analytics timing buckets with canonical fallback. |
+| `classes/local/report_support.php:181` | `user_options` | Builds source-priority report-user options with privacy-preserving labels. |
+| `classes/local/report_support.php:213` | `cluster_reaction_events` | Builds bounded reaction clusters with stable student-count and ordering semantics. |
+| `classes/local/report_support.php:282` | `tabs` | Builds capability-dependent teacher-report tabs. |
 | `classes/local/report_time_filter.php:36` | `date_to_timestamp` | Parses a valid ISO date into the user's start-of-day timestamp, otherwise returns zero. |
 | `classes/local/report_time_filter.php:55` | `end_date_to_timestamp` | Parses a valid ISO date into the user's inclusive end-of-day timestamp, otherwise returns zero. |
 | `classes/local/report_time_filter.php:77` | `optional_time_param` | Selects structured request components when present and otherwise preserves legacy colon-form parsing. |
@@ -1327,152 +1325,144 @@ Generated from the VideoTrack 1.8.0 source tree. PHP entries include named funct
 | `classes/privacy/provider.php:297` | `delete_records_for_users_in_context` | PHP callable `delete_records_for_users_in_context`; see its DocBlock and callers for parameter, return-value and side-effect details. |
 | `classes/task/cleanup_task.php:38` | `get_name` | PHP callable `get_name`; see its DocBlock and callers for parameter, return-value and side-effect details. |
 | `classes/task/cleanup_task.php:45` | `execute` | PHP callable `execute`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `db/install.php:38` | `xmldb_videotrack_install` | Named PHP function/method `xmldb_videotrack_install`; see source DocBlock and callers for the current contract. |
-| `db/repairlib.php:45` | `videotrack_repair_preproduction_gradebook_rows` | Named PHP function/method `videotrack_repair_preproduction_gradebook_rows`; see source DocBlock and callers for the current contract. |
-| `db/repairlib.php:126` | `videotrack_repair_preproduction_grade_item_has_canonical_context` | Checks instance, course, module context and item number before repairing grade items. |
-| `db/repairlib.php:152` | `videotrack_repair_preproduction_merge_grade_grades` | Named PHP function/method `videotrack_repair_preproduction_merge_grade_grades`; see source DocBlock and callers for the current contract. |
-| `db/repairlib.php:182` | `videotrack_repair_preproduction_delete_grade_items` | Named PHP function/method `videotrack_repair_preproduction_delete_grade_items`; see source DocBlock and callers for the current contract. |
-| `db/uninstall.php:38` | `xmldb_videotrack_uninstall` | Pre-core uninstall cleanup for canonical/malformed grade items, followed by scoped native completion; also cleans completion without grade items. |
-| `db/uninstall.php:90` | `videotrack_uninstall_delete_completion` | Deletes native completion only for course modules owned by the registered VideoTrack module; missing identity performs no deletion. |
-| `db/uninstall.php:122` | `videotrack_uninstall_has_canonical_grade_context` | Checks the original activity and course-module references before deleting a grade item through the Grade API. |
-| `db/upgrade.php:35` | `xmldb_videotrack_upgrade` | PHP callable `xmldb_videotrack_upgrade`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `db/upgradelib.php:40` | `videotrack_repair_preproduction_schema` | Named PHP function/method `videotrack_repair_preproduction_schema`; see source DocBlock and callers for the current contract. |
-| `db/upgradelib.php:67` | `videotrack_repair_preproduction_table` | Creates missing tables or recovers an empty table without its id field. |
-| `db/upgradelib.php:101` | `videotrack_repair_preproduction_table_fields` | Adds missing fields and normalizes segment request identifiers before indexes. |
-| `db/upgradelib.php:125` | `videotrack_repair_preproduction_table_indexes` | Adds missing XMLDB indexes in declaration order after preparing unique data. |
-| `db/upgradelib.php:145` | `videotrack_repair_preproduction_add_field` | Named PHP function/method `videotrack_repair_preproduction_add_field`; see source DocBlock and callers for the current contract. |
-| `db/upgradelib.php:181` | `videotrack_repair_preproduction_unique_index_data` | Named PHP function/method `videotrack_repair_preproduction_unique_index_data`; see source DocBlock and callers for the current contract. |
-| `db/upgradelib.php:202` | `videotrack_repair_preproduction_requestids` | Named PHP function/method `videotrack_repair_preproduction_requestids`; see source DocBlock and callers for the current contract. |
-| `db/upgradelib.php:243` | `videotrack_repair_preproduction_deduplicate` | Named PHP function/method `videotrack_repair_preproduction_deduplicate`; see source DocBlock and callers for the current contract. |
-| `lib.php:38` | `videotrack_supports` | PHP callable `videotrack_supports`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:64` | `videotrack_whitelist_record` | PHP callable `videotrack_whitelist_record`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:87` | `videotrack_add_instance` | PHP callable `videotrack_add_instance`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:141` | `videotrack_update_instance` | PHP callable `videotrack_update_instance`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:218` | `videotrack_process_forum_fields` | PHP callable `videotrack_process_forum_fields`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:237` | `videotrack_process_acknowledgement_fields` | PHP callable `videotrack_process_acknowledgement_fields`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:264` | `videotrack_process_video_fields` | PHP callable `videotrack_process_video_fields`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:306` | `videotrack_process_playbackspeeds_field` | PHP callable `videotrack_process_playbackspeeds_field`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:348` | `videotrack_save_uploaded_video` | PHP callable `videotrack_save_uploaded_video`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:369` | `videotrack_delete_upload_source_files` | PHP callable `videotrack_delete_upload_source_files`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:386` | `videotrack_get_upload_url` | PHP callable `videotrack_get_upload_url`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:418` | `videotrack_get_module_context_from_data` | PHP callable `videotrack_get_module_context_from_data`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:441` | `videotrack_save_poster_image` | PHP callable `videotrack_save_poster_image`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:474` | `videotrack_is_valid_reaction_icon_class` | PHP callable `videotrack_is_valid_reaction_icon_class`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:507` | `videotrack_build_reaction_definition_record` | Builds a sanitised reaction definition record before it enters the database transaction. |
-| `lib.php:560` | `videotrack_apply_reaction_icon_file_operations` | Applies queued icon changes after the reaction definition transaction commits. |
-| `lib.php:598` | `videotrack_queue_reaction_icon_file_operation` | Queues file-area updates only when a draft icon exists or a reaction switches away from an uploaded icon. |
-| `lib.php:627` | `videotrack_save_reaction_definitions` | PHP callable `videotrack_save_reaction_definitions`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:705` | `videotrack_user_outline` | PHP callable `videotrack_user_outline`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:734` | `videotrack_user_complete` | PHP callable `videotrack_user_complete`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:775` | `videotrack_extend_settings_navigation` | PHP callable `videotrack_extend_settings_navigation`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:805` | `videotrack_extend_navigation_course` | PHP callable `videotrack_extend_navigation_course`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:838` | `videotrack_get_html5controls` | PHP callable `videotrack_get_html5controls`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:854` | `videotrack_process_html5controls_field` | PHP callable `videotrack_process_html5controls_field`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:896` | `videotrack_process_player_behavior_fields` | PHP callable `videotrack_process_player_behavior_fields`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:934` | `videotrack_get_player_width` | PHP callable `videotrack_get_player_width`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:949` | `videotrack_get_rewind_step` | PHP callable `videotrack_get_rewind_step`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:970` | `videotrack_get_fastforward_step` | PHP callable `videotrack_get_fastforward_step`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:991` | `videotrack_get_vtt_url` | PHP callable `videotrack_get_vtt_url`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:1014` | `videotrack_process_captions_fields` | PHP callable `videotrack_process_captions_fields`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:1057` | `videotrack_process_grade_fields` | PHP callable `videotrack_process_grade_fields`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:1085` | `videotrack_grade_item_update` | PHP callable `videotrack_grade_item_update`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:1159` | `videotrack_update_grades` | PHP callable `videotrack_update_grades`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:1171` | `videotrack_set_user_grade` | PHP callable `videotrack_set_user_grade`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:1188` | `videotrack_get_user_grade` | PHP callable `videotrack_get_user_grade`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:1214` | `videotrack_get_poster_url` | PHP callable `videotrack_get_poster_url`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:1254` | `videotrack_delete_user_progress` | PHP callable `videotrack_delete_user_progress`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:1286` | `videotrack_grade_item_delete` | PHP callable `videotrack_grade_item_delete`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:1307` | `videotrack_delete_instance` | PHP callable `videotrack_delete_instance`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:1363` | `videotrack_get_coursemodule_info` | PHP callable `videotrack_get_coursemodule_info`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:1390` | `videotrack_view` | PHP callable `videotrack_view`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:1416` | `videotrack_get_completion_state` | Named PHP function/method `videotrack_get_completion_state`; see source DocBlock and callers for the current contract. |
-| `lib.php:1454` | `videotrack_get_completion_active_rule_descriptions` | PHP callable `videotrack_get_completion_active_rule_descriptions`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:1486` | `videotrack_update_completion_for_user` | PHP callable `videotrack_update_completion_for_user`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:1505` | `videotrack_reset_userdata` | Canonical Moodle course-reset callback delegating to the retained implementation without changing its opt-in flag or data scope. |
-| `lib.php:1515` | `videotrack_reset_course_userdata` | Retained course-reset implementation for the canonical callback and historical direct callers; honours the existing opt-in flag and course scope. |
-| `lib.php:1564` | `videotrack_reset_course_form_definition` | PHP callable `videotrack_reset_course_form_definition`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:1584` | `videotrack_reset_course_form_defaults` | PHP callable `videotrack_reset_course_form_defaults`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:1600` | `videotrack_resize_reaction_icon` | PHP callable `videotrack_resize_reaction_icon`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:1690` | `videotrack_pluginfile_area_available` | Checks the current activity source and timed-text settings before file lookup. |
-| `lib.php:1715` | `videotrack_pluginfile_timed_text_available` | Checks transcript and chapter settings before serving their files. |
-| `lib.php:1739` | `videotrack_pluginfile_find_file` | Resolves a stored file after access checks, rejecting missing paths and directories. |
-| `lib.php:1761` | `videotrack_pluginfile_content_allowed` | Validates extension, image MIME and WebVTT MIME, size and contents. |
-| `lib.php:1804` | `videotrack_pluginfile_send_media` | Applies download and cache rules to the validated upload. |
-| `lib.php:1831` | `videotrack_pluginfile` | PHP callable `videotrack_pluginfile`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `lib.php:1877` | `videotrack_recalculation_userids` | Discovers learners with persisted tracking data in the same four activity tables. |
-| `lib.php:1920` | `videotrack_recalculate_all_states` | PHP callable `videotrack_recalculate_all_states`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:40` | `videotrack_get_config_int` | PHP callable `videotrack_get_config_int`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:64` | `videotrack_parse_https_media_url` | Normalises an absolute HTTPS media URL before provider-specific host and path validation. |
-| `locallib.php:92` | `videotrack_normalise_youtube_video_id` | Accepts only a scalar 11-character YouTube identifier with the provider alphabet. |
-| `locallib.php:104` | `videotrack_extract_videoid` | PHP callable `videotrack_extract_videoid`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:142` | `videotrack_extract_vimeo_id` | PHP callable `videotrack_extract_vimeo_id`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:174` | `videotrack_get_playback_speeds` | PHP callable `videotrack_get_playback_speeds`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:194` | `videotrack_normalise_playback_speeds` | PHP callable `videotrack_normalise_playback_speeds`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:215` | `videotrack_effective_playback_rate_cap` | PHP callable `videotrack_effective_playback_rate_cap`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:232` | `videotrack_cap_playback_speeds` | PHP callable `videotrack_cap_playback_speeds`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:247` | `videotrack_ensure_normal_playback_speed` | PHP callable `videotrack_ensure_normal_playback_speed`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:268` | `videotrack_get_tracking_playback_speeds` | Named PHP function/method `videotrack_get_tracking_playback_speeds`; see source DocBlock and callers for the current contract. |
-| `locallib.php:291` | `videotrack_get_max_playback_rate` | PHP callable `videotrack_get_max_playback_rate`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:305` | `videotrack_playback_speed_field_name` | Returns a playback checkbox name that PHP preserves when parsing a browser POST. |
-| `locallib.php:314` | `videotrack_get_site_playback_speeds` | PHP callable `videotrack_get_site_playback_speeds`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:333` | `videotrack_format_seconds` | PHP callable `videotrack_format_seconds`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:351` | `videotrack_format_video_timestamp` | PHP callable `videotrack_format_video_timestamp`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:371` | `videotrack_parse_video_timestamp` | PHP callable `videotrack_parse_video_timestamp`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:405` | `videotrack_parse_report_timestamp` | PHP callable `videotrack_parse_report_timestamp`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:425` | `videotrack_build_required_reaction_notice` | PHP callable `videotrack_build_required_reaction_notice`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:446` | `videotrack_get_reactions` | PHP callable `videotrack_get_reactions`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:469` | `videotrack_get_all_reactions` | Returns all configured reaction definitions, including soft-deleted rows needed by lifecycle operations. |
-| `locallib.php:490` | `videotrack_reaction_icon_url` | PHP callable `videotrack_reaction_icon_url`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:530` | `videotrack_render_reaction_icon` | PHP callable `videotrack_render_reaction_icon`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:573` | `videotrack_get_fallback_reaction_emoji_catalog` | PHP callable `videotrack_get_fallback_reaction_emoji_catalog`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:607` | `videotrack_get_moodle_reaction_emoji_catalog` | PHP callable `videotrack_get_moodle_reaction_emoji_catalog`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:632` | `videotrack_parse_moodle_reaction_emoji_source` | PHP callable `videotrack_parse_moodle_reaction_emoji_source`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:672` | `videotrack_get_reaction_icon_catalog` | PHP callable `videotrack_get_reaction_icon_catalog`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:718` | `videotrack_get_reaction_icon_suggestions` | PHP callable `videotrack_get_reaction_icon_suggestions`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:736` | `videotrack_reaction_icon_datalist` | PHP callable `videotrack_reaction_icon_datalist`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:763` | `videotrack_reaction_icon_picker` | PHP callable `videotrack_reaction_icon_picker`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:808` | `videotrack_reaction_icon_picker_header` | PHP callable `videotrack_reaction_icon_picker_header`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:844` | `videotrack_reaction_icon_picker_tabs` | PHP callable `videotrack_reaction_icon_picker_tabs`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:868` | `videotrack_reaction_icon_picker_body` | PHP callable `videotrack_reaction_icon_picker_body`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:918` | `videotrack_get_all_presets` | PHP callable `videotrack_get_all_presets`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:932` | `videotrack_save_presets` | PHP callable `videotrack_save_presets`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:942` | `videotrack_get_preset_select_options` | PHP callable `videotrack_get_preset_select_options`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:957` | `videotrack_get_all_presets_for_js` | PHP callable `videotrack_get_all_presets_for_js`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:973` | `videotrack_require_preset_amd` | PHP callable `videotrack_require_preset_amd`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:989` | `videotrack_optional_iso_date_param` | PHP callable `videotrack_optional_iso_date_param`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:1000` | `videotrack_get_compatible_forum_types` | PHP callable `videotrack_get_compatible_forum_types`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:1010` | `videotrack_get_compatible_forums` | PHP callable `videotrack_get_compatible_forums`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:1037` | `videotrack_get_compatible_forum_options` | PHP callable `videotrack_get_compatible_forum_options`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:1064` | `videotrack_is_compatible_forum` | PHP callable `videotrack_is_compatible_forum`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:1080` | `videotrack_build_forum_subject` | PHP callable `videotrack_build_forum_subject`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `locallib.php:1109` | `videotrack_build_replay_url` | PHP callable `videotrack_build_replay_url`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `db/install.php:30` | `xmldb_videolearningtool_install` | Named PHP function/method `xmldb_videolearningtool_install`; see source DocBlock and callers for the current contract. |
+| `db/repairlib.php:45` | `videolearningtool_repair_preproduction_gradebook_rows` | Named PHP function/method `videolearningtool_repair_preproduction_gradebook_rows`; see source DocBlock and callers for the current contract. |
+| `db/repairlib.php:126` | `videolearningtool_repair_preproduction_grade_item_has_canonical_context` | Checks instance, course, module context and item number before repairing grade items. |
+| `db/repairlib.php:152` | `videolearningtool_repair_preproduction_merge_grade_grades` | Named PHP function/method `videolearningtool_repair_preproduction_merge_grade_grades`; see source DocBlock and callers for the current contract. |
+| `db/repairlib.php:182` | `videolearningtool_repair_preproduction_delete_grade_items` | Named PHP function/method `videolearningtool_repair_preproduction_delete_grade_items`; see source DocBlock and callers for the current contract. |
+| `db/uninstall.php:38` | `xmldb_videolearningtool_uninstall` | Pre-core uninstall cleanup for canonical/malformed grade items, followed by scoped native completion; also cleans completion without grade items. |
+| `db/uninstall.php:90` | `videolearningtool_uninstall_delete_completion` | Deletes native completion only for course modules owned by the registered Video Learning Tool module; missing identity performs no deletion. |
+| `db/uninstall.php:122` | `videolearningtool_uninstall_has_canonical_grade_context` | Checks the original activity and course-module references before deleting a grade item through the Grade API. |
+| `db/upgrade.php:34` | `xmldb_videolearningtool_upgrade` | PHP callable `xmldb_videolearningtool_upgrade`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:38` | `videolearningtool_supports` | PHP callable `videolearningtool_supports`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:64` | `videolearningtool_whitelist_record` | PHP callable `videolearningtool_whitelist_record`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:87` | `videolearningtool_add_instance` | PHP callable `videolearningtool_add_instance`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:141` | `videolearningtool_update_instance` | PHP callable `videolearningtool_update_instance`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:218` | `videolearningtool_process_forum_fields` | PHP callable `videolearningtool_process_forum_fields`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:237` | `videolearningtool_process_acknowledgement_fields` | PHP callable `videolearningtool_process_acknowledgement_fields`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:264` | `videolearningtool_process_video_fields` | PHP callable `videolearningtool_process_video_fields`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:306` | `videolearningtool_process_playbackspeeds_field` | PHP callable `videolearningtool_process_playbackspeeds_field`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:348` | `videolearningtool_save_uploaded_video` | PHP callable `videolearningtool_save_uploaded_video`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:369` | `videolearningtool_delete_upload_source_files` | PHP callable `videolearningtool_delete_upload_source_files`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:386` | `videolearningtool_get_upload_url` | PHP callable `videolearningtool_get_upload_url`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:418` | `videolearningtool_get_module_context_from_data` | PHP callable `videolearningtool_get_module_context_from_data`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:441` | `videolearningtool_save_poster_image` | PHP callable `videolearningtool_save_poster_image`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:474` | `videolearningtool_is_valid_reaction_icon_class` | PHP callable `videolearningtool_is_valid_reaction_icon_class`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:507` | `videolearningtool_build_reaction_definition_record` | Builds a sanitised reaction definition record before it enters the database transaction. |
+| `lib.php:560` | `videolearningtool_apply_reaction_icon_file_operations` | Applies queued icon changes after the reaction definition transaction commits. |
+| `lib.php:598` | `videolearningtool_queue_reaction_icon_file_operation` | Queues file-area updates only when a draft icon exists or a reaction switches away from an uploaded icon. |
+| `lib.php:627` | `videolearningtool_save_reaction_definitions` | PHP callable `videolearningtool_save_reaction_definitions`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:705` | `videolearningtool_user_outline` | PHP callable `videolearningtool_user_outline`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:734` | `videolearningtool_user_complete` | PHP callable `videolearningtool_user_complete`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:775` | `videolearningtool_extend_settings_navigation` | PHP callable `videolearningtool_extend_settings_navigation`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:805` | `videolearningtool_extend_navigation_course` | PHP callable `videolearningtool_extend_navigation_course`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:838` | `videolearningtool_get_html5controls` | PHP callable `videolearningtool_get_html5controls`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:854` | `videolearningtool_process_html5controls_field` | PHP callable `videolearningtool_process_html5controls_field`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:896` | `videolearningtool_process_player_behavior_fields` | PHP callable `videolearningtool_process_player_behavior_fields`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:934` | `videolearningtool_get_player_width` | PHP callable `videolearningtool_get_player_width`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:949` | `videolearningtool_get_rewind_step` | PHP callable `videolearningtool_get_rewind_step`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:970` | `videolearningtool_get_fastforward_step` | PHP callable `videolearningtool_get_fastforward_step`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:991` | `videolearningtool_get_vtt_url` | PHP callable `videolearningtool_get_vtt_url`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:1014` | `videolearningtool_process_captions_fields` | PHP callable `videolearningtool_process_captions_fields`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:1057` | `videolearningtool_process_grade_fields` | PHP callable `videolearningtool_process_grade_fields`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:1085` | `videolearningtool_grade_item_update` | PHP callable `videolearningtool_grade_item_update`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:1159` | `videolearningtool_update_grades` | PHP callable `videolearningtool_update_grades`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:1171` | `videolearningtool_set_user_grade` | PHP callable `videolearningtool_set_user_grade`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:1188` | `videolearningtool_get_user_grade` | PHP callable `videolearningtool_get_user_grade`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:1214` | `videolearningtool_get_poster_url` | PHP callable `videolearningtool_get_poster_url`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:1254` | `videolearningtool_delete_user_progress` | PHP callable `videolearningtool_delete_user_progress`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:1286` | `videolearningtool_grade_item_delete` | PHP callable `videolearningtool_grade_item_delete`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:1307` | `videolearningtool_delete_instance` | PHP callable `videolearningtool_delete_instance`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:1363` | `videolearningtool_get_coursemodule_info` | PHP callable `videolearningtool_get_coursemodule_info`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:1390` | `videolearningtool_view` | PHP callable `videolearningtool_view`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:1416` | `videolearningtool_get_completion_state` | Named PHP function/method `videolearningtool_get_completion_state`; see source DocBlock and callers for the current contract. |
+| `lib.php:1454` | `videolearningtool_get_completion_active_rule_descriptions` | PHP callable `videolearningtool_get_completion_active_rule_descriptions`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:1486` | `videolearningtool_update_completion_for_user` | PHP callable `videolearningtool_update_completion_for_user`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:1505` | `videolearningtool_reset_userdata` | Canonical Moodle course-reset callback delegating to the retained implementation without changing its opt-in flag or data scope. |
+| `lib.php:1515` | `videolearningtool_reset_course_userdata` | Retained course-reset implementation for the canonical callback and historical direct callers; honours the existing opt-in flag and course scope. |
+| `lib.php:1564` | `videolearningtool_reset_course_form_definition` | PHP callable `videolearningtool_reset_course_form_definition`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:1584` | `videolearningtool_reset_course_form_defaults` | PHP callable `videolearningtool_reset_course_form_defaults`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:1600` | `videolearningtool_resize_reaction_icon` | PHP callable `videolearningtool_resize_reaction_icon`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:1690` | `videolearningtool_pluginfile_area_available` | Checks the current activity source and timed-text settings before file lookup. |
+| `lib.php:1715` | `videolearningtool_pluginfile_timed_text_available` | Checks transcript and chapter settings before serving their files. |
+| `lib.php:1739` | `videolearningtool_pluginfile_find_file` | Resolves a stored file after access checks, rejecting missing paths and directories. |
+| `lib.php:1761` | `videolearningtool_pluginfile_content_allowed` | Validates extension, image MIME and WebVTT MIME, size and contents. |
+| `lib.php:1804` | `videolearningtool_pluginfile_send_media` | Applies download and cache rules to the validated upload. |
+| `lib.php:1831` | `videolearningtool_pluginfile` | PHP callable `videolearningtool_pluginfile`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `lib.php:1877` | `videolearningtool_recalculation_userids` | Discovers learners with persisted tracking data in the same four activity tables. |
+| `lib.php:1930` | `videolearningtool_recalculate_all_states` | PHP callable `videolearningtool_recalculate_all_states`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:40` | `videolearningtool_get_config_int` | PHP callable `videolearningtool_get_config_int`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:64` | `videolearningtool_parse_https_media_url` | Normalises an absolute HTTPS media URL before provider-specific host and path validation. |
+| `locallib.php:92` | `videolearningtool_normalise_youtube_video_id` | Accepts only a scalar 11-character YouTube identifier with the provider alphabet. |
+| `locallib.php:104` | `videolearningtool_extract_videoid` | PHP callable `videolearningtool_extract_videoid`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:142` | `videolearningtool_extract_vimeo_id` | PHP callable `videolearningtool_extract_vimeo_id`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:174` | `videolearningtool_get_playback_speeds` | PHP callable `videolearningtool_get_playback_speeds`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:194` | `videolearningtool_normalise_playback_speeds` | PHP callable `videolearningtool_normalise_playback_speeds`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:215` | `videolearningtool_effective_playback_rate_cap` | PHP callable `videolearningtool_effective_playback_rate_cap`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:232` | `videolearningtool_cap_playback_speeds` | PHP callable `videolearningtool_cap_playback_speeds`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:247` | `videolearningtool_ensure_normal_playback_speed` | PHP callable `videolearningtool_ensure_normal_playback_speed`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:268` | `videolearningtool_get_tracking_playback_speeds` | Named PHP function/method `videolearningtool_get_tracking_playback_speeds`; see source DocBlock and callers for the current contract. |
+| `locallib.php:291` | `videolearningtool_get_max_playback_rate` | PHP callable `videolearningtool_get_max_playback_rate`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:305` | `videolearningtool_playback_speed_field_name` | Returns a playback checkbox name that PHP preserves when parsing a browser POST. |
+| `locallib.php:314` | `videolearningtool_get_site_playback_speeds` | PHP callable `videolearningtool_get_site_playback_speeds`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:333` | `videolearningtool_format_seconds` | PHP callable `videolearningtool_format_seconds`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:351` | `videolearningtool_format_video_timestamp` | PHP callable `videolearningtool_format_video_timestamp`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:371` | `videolearningtool_parse_video_timestamp` | PHP callable `videolearningtool_parse_video_timestamp`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:405` | `videolearningtool_parse_report_timestamp` | PHP callable `videolearningtool_parse_report_timestamp`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:425` | `videolearningtool_build_required_reaction_notice` | PHP callable `videolearningtool_build_required_reaction_notice`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:446` | `videolearningtool_get_reactions` | PHP callable `videolearningtool_get_reactions`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:469` | `videolearningtool_get_all_reactions` | Returns all configured reaction definitions, including soft-deleted rows needed by lifecycle operations. |
+| `locallib.php:490` | `videolearningtool_reaction_icon_url` | PHP callable `videolearningtool_reaction_icon_url`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:530` | `videolearningtool_render_reaction_icon` | PHP callable `videolearningtool_render_reaction_icon`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:573` | `videolearningtool_get_fallback_reaction_emoji_catalog` | PHP callable `videolearningtool_get_fallback_reaction_emoji_catalog`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:607` | `videolearningtool_get_moodle_reaction_emoji_catalog` | PHP callable `videolearningtool_get_moodle_reaction_emoji_catalog`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:632` | `videolearningtool_parse_moodle_reaction_emoji_source` | PHP callable `videolearningtool_parse_moodle_reaction_emoji_source`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:672` | `videolearningtool_get_reaction_icon_catalog` | PHP callable `videolearningtool_get_reaction_icon_catalog`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:718` | `videolearningtool_get_reaction_icon_suggestions` | PHP callable `videolearningtool_get_reaction_icon_suggestions`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:736` | `videolearningtool_reaction_icon_datalist` | PHP callable `videolearningtool_reaction_icon_datalist`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:763` | `videolearningtool_reaction_icon_picker` | PHP callable `videolearningtool_reaction_icon_picker`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:808` | `videolearningtool_reaction_icon_picker_header` | PHP callable `videolearningtool_reaction_icon_picker_header`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:844` | `videolearningtool_reaction_icon_picker_tabs` | PHP callable `videolearningtool_reaction_icon_picker_tabs`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:868` | `videolearningtool_reaction_icon_picker_body` | PHP callable `videolearningtool_reaction_icon_picker_body`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:921` | `videolearningtool_get_all_presets` | PHP callable `videolearningtool_get_all_presets`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:935` | `videolearningtool_save_presets` | PHP callable `videolearningtool_save_presets`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:945` | `videolearningtool_get_preset_select_options` | PHP callable `videolearningtool_get_preset_select_options`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:960` | `videolearningtool_get_all_presets_for_js` | PHP callable `videolearningtool_get_all_presets_for_js`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:976` | `videolearningtool_require_preset_amd` | PHP callable `videolearningtool_require_preset_amd`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:992` | `videolearningtool_optional_iso_date_param` | PHP callable `videolearningtool_optional_iso_date_param`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:1003` | `videolearningtool_get_compatible_forum_types` | PHP callable `videolearningtool_get_compatible_forum_types`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:1013` | `videolearningtool_get_compatible_forums` | PHP callable `videolearningtool_get_compatible_forums`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:1040` | `videolearningtool_get_compatible_forum_options` | PHP callable `videolearningtool_get_compatible_forum_options`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:1067` | `videolearningtool_is_compatible_forum` | PHP callable `videolearningtool_is_compatible_forum`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:1083` | `videolearningtool_build_forum_subject` | PHP callable `videolearningtool_build_forum_subject`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `locallib.php:1112` | `videolearningtool_build_replay_url` | PHP callable `videolearningtool_build_replay_url`; see its DocBlock and callers for parameter, return-value and side-effect details. |
 | `mod_form.php:47` | `definition` | PHP callable `definition`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `mod_form.php:238` | `apply_default_section_expansion` | PHP callable `apply_default_section_expansion`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `mod_form.php:276` | `require_filepicker_accept_filter` | PHP callable `require_filepicker_accept_filter`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `mod_form.php:322` | `add_reaction_elements` | PHP callable `add_reaction_elements`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `mod_form.php:359` | `get_reaction_repeat_count` | PHP callable `get_reaction_repeat_count`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `mod_form.php:387` | `add_completion_rules` | PHP callable `add_completion_rules`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `mod_form.php:456` | `completion_rule_enabled` | PHP callable `completion_rule_enabled`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `mod_form.php:468` | `data_preprocessing` | PHP callable `data_preprocessing`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `mod_form.php:567` | `draft_area_contains_only_reaction_images` | PHP callable `draft_area_contains_only_reaction_images`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `mod_form.php:603` | `draft_area_contains_only_vtt` | PHP callable `draft_area_contains_only_vtt`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `mod_form.php:634` | `source_errors` | PHP callable `source_errors`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `mod_form.php:658` | `youtube_source_errors` | PHP callable `youtube_source_errors`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `mod_form.php:671` | `vimeo_source_errors` | PHP callable `vimeo_source_errors`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `mod_form.php:684` | `upload_source_errors` | PHP callable `upload_source_errors`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `mod_form.php:703` | `timed_text_errors` | PHP callable `timed_text_errors`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `mod_form.php:728` | `timed_text_draft_errors` | PHP callable `timed_text_draft_errors`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `mod_form.php:753` | `timed_text_required_errors` | PHP callable `timed_text_required_errors`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `mod_form.php:781` | `reaction_file_icon_errors` | PHP callable `reaction_file_icon_errors`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `mod_form.php:819` | `existing_reaction_icon_file` | PHP callable `existing_reaction_icon_file`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `mod_form.php:842` | `forum_errors` | PHP callable `forum_errors`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `mod_form.php:863` | `reaction_errors` | PHP callable `reaction_errors`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `mod_form.php:887` | `reaction_row_errors` | PHP callable `reaction_row_errors`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `mod_form.php:941` | `validation` | PHP callable `validation`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `reports_course.php:35` | `videotrack_course_report_count_cell` | PHP callable `videotrack_course_report_count_cell`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `reports_course.php:46` | `videotrack_course_report_percentage_cell` | PHP callable `videotrack_course_report_percentage_cell`; renders the text-only aggregate percentage. |
-| `reports_course.php:65` | `videotrack_course_report_percentage_bar_cell` | PHP callable `videotrack_course_report_percentage_bar_cell`; renders the aggregate percentage with its accessible compact bar. |
-| `reports_course.php:88` | `videotrack_course_report_drop_cell` | PHP callable `videotrack_course_report_drop_cell`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `mod_form.php:246` | `apply_default_section_expansion` | PHP callable `apply_default_section_expansion`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `mod_form.php:284` | `require_filepicker_accept_filter` | PHP callable `require_filepicker_accept_filter`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `mod_form.php:330` | `add_reaction_elements` | PHP callable `add_reaction_elements`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `mod_form.php:367` | `get_reaction_repeat_count` | PHP callable `get_reaction_repeat_count`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `mod_form.php:395` | `add_completion_rules` | PHP callable `add_completion_rules`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `mod_form.php:464` | `completion_rule_enabled` | PHP callable `completion_rule_enabled`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `mod_form.php:476` | `data_preprocessing` | PHP callable `data_preprocessing`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `mod_form.php:575` | `draft_area_contains_only_reaction_images` | PHP callable `draft_area_contains_only_reaction_images`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `mod_form.php:611` | `draft_area_contains_only_vtt` | PHP callable `draft_area_contains_only_vtt`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `mod_form.php:642` | `source_errors` | PHP callable `source_errors`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `mod_form.php:666` | `youtube_source_errors` | PHP callable `youtube_source_errors`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `mod_form.php:679` | `vimeo_source_errors` | PHP callable `vimeo_source_errors`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `mod_form.php:692` | `upload_source_errors` | PHP callable `upload_source_errors`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `mod_form.php:711` | `timed_text_errors` | PHP callable `timed_text_errors`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `mod_form.php:736` | `timed_text_draft_errors` | PHP callable `timed_text_draft_errors`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `mod_form.php:761` | `timed_text_required_errors` | PHP callable `timed_text_required_errors`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `mod_form.php:789` | `reaction_file_icon_errors` | PHP callable `reaction_file_icon_errors`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `mod_form.php:827` | `existing_reaction_icon_file` | PHP callable `existing_reaction_icon_file`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `mod_form.php:850` | `forum_errors` | PHP callable `forum_errors`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `mod_form.php:871` | `reaction_errors` | PHP callable `reaction_errors`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `mod_form.php:895` | `reaction_row_errors` | PHP callable `reaction_row_errors`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `mod_form.php:949` | `validation` | PHP callable `validation`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `reports_course.php:35` | `videolearningtool_course_report_count_cell` | PHP callable `videolearningtool_course_report_count_cell`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `reports_course.php:46` | `videolearningtool_course_report_percentage_cell` | PHP callable `videolearningtool_course_report_percentage_cell`; renders the text-only aggregate percentage. |
+| `reports_course.php:65` | `videolearningtool_course_report_percentage_bar_cell` | PHP callable `videolearningtool_course_report_percentage_bar_cell`; renders the aggregate percentage with its accessible compact bar. |
+| `reports_course.php:88` | `videolearningtool_course_report_drop_cell` | PHP callable `videolearningtool_course_report_drop_cell`; see its DocBlock and callers for parameter, return-value and side-effect details. |
 | `tests/accessibility_contract_test.php:35` | `test_chapter_buttons_have_visible_keyboard_focus_contract` | PHP callable `test_chapter_buttons_have_visible_keyboard_focus_contract`; verifies explicit keyboard focus and forced-colour chapter styling. |
 | `tests/accessibility_contract_test.php:50` | `test_chapter_navigation_keeps_native_button_semantics` | PHP callable `test_chapter_navigation_keeps_native_button_semantics`; verifies native button semantics and accessible chapter labels. |
 | `tests/acknowledgement_test.php:38` | `test_statement_hash_versions_the_statement_content` | PHP callable `test_statement_hash_versions_the_statement_content`; see its DocBlock and callers for parameter, return-value and side-effect details. |
@@ -1486,13 +1476,13 @@ Generated from the VideoTrack 1.8.0 source tree. PHP entries include named funct
 | `tests/acknowledgement_test.php:233` | `test_analytics_summary_preserves_empty_and_repeat_user_boundaries` | Checks empty results, invalid users, repeat users and privacy masking. |
 | `tests/activity_settings_restore_test.php:35` | `setUp` | Load the native controllers and real form callbacks on an isolated test site. |
 | `tests/activity_settings_restore_test.php:51` | `test_duplicate_preserves_all_settings_without_copying_owned_notes` | Actual single-activity duplication preserves every scalar setting and the same-course Forum. |
-| `tests/activity_settings_restore_test.php:82` | `test_course_restore_remaps_a_later_forum_without_user_data` | A Forum created after VideoTrack must be resolved after the complete course restore. |
-| `tests/activity_settings_restore_test.php:95` | `test_activity_restore_into_another_course_disables_an_omitted_forum` | An omitted Forum from another course cannot be rebound by its original numeric id. |
-| `tests/activity_settings_restore_test.php:104` | `test_record_update_preserves_playback_csv_and_control_preferences` | Saving a stored activity record does not erase scalar checkbox preferences. |
-| `tests/activity_settings_restore_test.php:124` | `test_fractional_speed_names_survive_php_post_parsing_and_quickform_export` | Real PHP query parsing and QuickForm must agree on fractional-rate field names and unchecked values. |
-| `tests/activity_settings_restore_test.php:163` | `fixture` | Create an already configured activity, followed by its linked Forum. |
-| `tests/activity_settings_restore_test.php:191` | `roundtrip` | Execute native backup/restore controllers with configuration-only activity or course backups. |
-| `tests/activity_settings_restore_test.php:237` | `assert_settings` | Compare every saved scalar except the fields Moodle deliberately assigns to the copy. |
+| `tests/activity_settings_restore_test.php:88` | `test_course_restore_remaps_a_later_forum_without_user_data` | A Forum created after Video Learning Tool must be resolved after the complete course restore. |
+| `tests/activity_settings_restore_test.php:101` | `test_activity_restore_into_another_course_disables_an_omitted_forum` | An omitted Forum from another course cannot be rebound by its original numeric id. |
+| `tests/activity_settings_restore_test.php:110` | `test_record_update_preserves_playback_csv_and_control_preferences` | Saving a stored activity record does not erase scalar checkbox preferences. |
+| `tests/activity_settings_restore_test.php:130` | `test_fractional_speed_names_survive_php_post_parsing_and_quickform_export` | Real PHP query parsing and QuickForm must agree on fractional-rate field names and unchecked values. |
+| `tests/activity_settings_restore_test.php:169` | `fixture` | Create an already configured activity, followed by its linked Forum. |
+| `tests/activity_settings_restore_test.php:200` | `roundtrip` | Execute native backup/restore controllers with configuration-only activity or course backups. |
+| `tests/activity_settings_restore_test.php:246` | `assert_settings` | Compare every saved scalar except the fields Moodle deliberately assigns to the copy. |
 | `tests/admin_settings_test.php:40` | `setUp` | PHP callable `setUp`; see its DocBlock and callers for parameter, return-value and side-effect details. |
 | `tests/admin_settings_test.php:50` | `test_nonnegative_int_validation_accepts_zero_and_rejects_invalid_values` | PHP callable `test_nonnegative_int_validation_accepts_zero_and_rejects_invalid_values`; see its DocBlock and callers for parameter, return-value and side-effect details. |
 | `tests/admin_settings_test.php:63` | `test_int_range_validation_enforces_configured_bounds` | PHP callable `test_int_range_validation_enforces_configured_bounds`; see its DocBlock and callers for parameter, return-value and side-effect details. |
@@ -1552,56 +1542,56 @@ Generated from the VideoTrack 1.8.0 source tree. PHP entries include named funct
 | `tests/backup_structure_contract_test.php:64` | `test_user_data_sources_keep_privacy_boundaries` | Verify retained-user filters and annotations. |
 | `tests/backup_structure_contract_test.php:80` | `test_activity_and_file_contracts_remain_complete` | Verify source tables, Forum mapping and file areas. |
 | `tests/backup_structure_contract_test.php:106` | `source` | Read the canonical backup structure source for contract assertions. |
-| `tests/behat/behat_mod_videotrack.php:46` | `i_store_a_videotrack_browser_resume_hint` | Store a scoped hint and a conflicting legacy hint without writing tracking evidence. |
-| `tests/behat/behat_mod_videotrack.php:71` | `i_restore_stale_videotrack_browser_hints_before_opening` | Injects known foreign browser hints before the next player initialises, retaining Moodle cache metadata. |
-| `tests/behat/behat_mod_videotrack.php:97` | `the_videotrack_browser_resume_key_belongs_to_a_different_learner` | Confirm a second login leaves the first hint intact but does not read it. |
-| `tests/behat/behat_mod_videotrack.php:126` | `i_request_the_videotrack_report_for_forbidden_learner` | Verifies the exact invaliduser response without learner data, then restores the authorised report before normal error hooks. |
-| `tests/behat/behat_mod_videotrack.php:156` | `the_videotrack_report_shows_only_learner` | Checks the selected learner id and exactly one matching rendered progress row independently from available options. |
-| `tests/behat/behat_mod_videotrack.php:187` | `the_videotrack_learner_tracking_policy_is` | Reads the actual page tracking switch for staff preview and learner participation. |
-| `tests/behat/behat_mod_videotrack.php:204` | `preview_creates_no_learner_tracking` | Reads plugin segment/state and native completion to reject learner evidence from staff preview. |
-| `tests/behat/behat_mod_videotrack.php:228` | `i_open_the_videotrack_report_for_learner` | Visits the real report endpoint with resolved fixture ids, including deliberate out-of-scope requests. |
-| `tests/behat/behat_mod_videotrack.php:247` | `the_videotrack_report_learner_choices_are` | Compares actual rendered report option ids with the exact expected learner set. |
-| `tests/behat/behat_mod_videotrack.php:281` | `i_request_videotrack_playback_rate` | Requests a selected native/SDK rate or intentional above-cap probe through the real media surface. |
-| `tests/behat/behat_mod_videotrack.php:305` | `the_videotrack_playback_rate_is` | Observes the actual native/SDK playback rate, including asynchronous Vimeo results. |
-| `tests/behat/behat_mod_videotrack.php:328` | `the_videotrack_player_reaches_its_natural_end` | Waits for the natural 60-second fixture end without a seek or clock override. |
-| `tests/behat/behat_mod_videotrack.php:346` | `an_accepted_end_closes_playback` | Reads an accepted end and closed credit, then snapshots browser-earned coverage for replay assertions. |
-| `tests/behat/behat_mod_videotrack.php:393` | `replaying_watched_footage_adds_no_coverage` | Reads a new accepted replay cycle and checks unchanged unique coverage and completion. |
-| `tests/behat/behat_mod_videotrack.php:430` | `browser_activity_conditions` | Resolves the exact user/activity/course-module scope for read-only browser assertions. |
-| `tests/behat/behat_mod_videotrack.php:451` | `read_browser_playback_cycle` | Reads the latest actual playback start, requested terminal event and aggregate state. |
-| `tests/behat/behat_mod_videotrack.php:471` | `browser_playback_cycle_is_closed` | Checks a positive accepted terminal interval after its same-session handshake with closed credit. |
-| `tests/behat/behat_mod_videotrack.php:488` | `the_videotrack_attention_policy_is` | Read the effective per-activity attention configuration without changing it. |
-| `tests/behat/behat_mod_videotrack.php:510` | `i_use_half_speed_for_the_videotrack_attention_check` | Slow the unchanged 60-second fixtures so the real one-minute deadline precedes video end. |
-| `tests/behat/behat_mod_videotrack.php:536` | `the_videotrack_attention_check_pauses_playback` | Observe the actual timer-driven provider pause and student notice, without clock overrides. |
-| `tests/behat/behat_mod_videotrack.php:559` | `the_videotrack_focus_policy_is` | Asserts the effective focus policy exposed by the real player JSON. |
-| `tests/behat/behat_mod_videotrack.php:582` | `the_videotrack_html5_media_is_ready` | Waits for local HTML5 fixture metadata in Behat. |
-| `tests/behat/behat_mod_videotrack.php:602` | `i_seek_the_videotrack_html5_media_to_seconds` | Drives a deterministic HTML5 seek in the browser test harness. |
-| `tests/behat/behat_mod_videotrack.php:620` | `the_videotrack_html5_media_time_should_be_between` | Asserts the HTML5 media timestamp is inside the expected browser-test range. |
-| `tests/behat/behat_mod_videotrack.php:646` | `the_videotrack_html5_media_playback_is` | Asserts deterministic HTML5 play/pause state in the Behat browser harness. |
-| `tests/behat/behat_mod_videotrack.php:671` | `the_deterministic_videotrack_provider_is_ready` | Waits for the selected deterministic provider SDK double and production adapter. |
-| `tests/behat/behat_mod_videotrack.php:690` | `i_control_the_deterministic_videotrack_provider` | Drives provider play/pause through the SDK surface used by production. |
-| `tests/behat/behat_mod_videotrack.php:717` | `the_deterministic_videotrack_provider_playback_is` | Asserts provider play/pause state after an asynchronous production-adapter recovery. |
-| `tests/behat/behat_mod_videotrack.php:738` | `i_seek_the_deterministic_videotrack_provider_to_seconds` | Drives a deterministic provider seek through the production adapter boundary. |
-| `tests/behat/behat_mod_videotrack.php:760` | `the_deterministic_videotrack_provider_time_is_between` | Requires a provider timestamp to remain inside the expected range for one polling window. |
-| `tests/behat/behat_mod_videotrack.php:801` | `the_deterministic_videotrack_provider_time_matches_the_validated_frontier` | Verifies blocked provider rollback against a dynamically stable persisted validated frontier. |
-| `tests/behat/behat_mod_videotrack.php:865` | `the_playback_credit_window_is_closed_by_an_accepted_pause` | Verifies that a real browser play/pause cycle uses one server-bound session and closes its credit window. |
-| `tests/behat/behat_mod_videotrack.php:934` | `no_validated_playback_exists` | Checks that a browser completion case starts with no server-validated ledger rows for its learner/activity. |
-| `tests/behat/behat_mod_videotrack.php:959` | `browser_playback_completes_moodle_tracking` | Polls actual state, accepted browser pause and native Moodle completion without injecting progress or completion. |
-| `tests/behat/behat_mod_videotrack.php:1028` | `allowed_forward_seek_preserves_unwatched_gap` | Reads actual browser ledger/state/native completion to require allowed-seek playback before and after an uncredited gap. |
-| `tests/behat/behat_mod_videotrack.php:1112` | `seek_intervals_exclude_unwatched_gap` | Checks positive persisted intervals stay outside the deliberately skipped middle of the 60-second browser fixture. |
-| `tests/behat/behat_mod_videotrack.php:1134` | `i_pause_the_videotrack_player_after_rollback_recovery` | Observes bounded native/SDK rollback recovery and explicitly pauses via the media surface before persisted frontier assertions. |
-| `tests/behat/behat_mod_videotrack.php:1196` | `paused_player_matches_validated_frontier` | Polls paused native/SDK-double media until its time stably matches the actual persisted validated frontier. |
-| `tests/behat/behat_mod_videotrack.php:1243` | `post_rollback_interactions_retain_safe_timestamps` | Reads saved learner actions and the real Forum composer URL to check frontier timestamps, session scope and preserved completion. |
-| `tests/behat/behat_mod_videotrack.php:1337` | `the_user_has_watched_videotrack_through_seconds` | Seeds bounded validated watched evidence for deterministic post-seek Behat interaction scenarios. |
-| `tests/behat/behat_mod_videotrack.php:1431` | `the_moodle_completion_state_for_videotrack_is` | Asserts the persisted Moodle core completion state after a VideoTrack browser interaction. |
-| `tests/behat/behat_mod_videotrack.php:1472` | `the_videotrack_forum_time_should_be_between` | Asserts the linked Forum composer keeps a timestamp inside the expected validated range after rollback. |
-| `tests/behat/behat_mod_videotrack.php:1495` | `the_latest_seek_segment_matches_the_pre_seek_browser_time` | Verifies the raw pre-seek endpoint and rejects any aggregate credit or resume position inside the skipped gap. |
-| `tests/behat/behat_mod_videotrack.php:1569` | `the_videotrack_completion_requirements_are_stacked_vertically` | Verifies computed column layout and non-overlapping vertical geometry for grouped Moodle completion items. |
-| `tests/behat/behat_mod_videotrack.php:1622` | `i_submit_a_videotrack_reset_expecting` | Submits a real authenticated report-reset POST; verifies exact permission denial/preservation or target-only reset and restores a normal page without disabling error hooks. |
-| `tests/behat/behat_mod_videotrack.php:1754` | `videotrack_reset_snapshot` | Reads target and other-learner plugin/native grade/completion records for reset assertions without normalising mutations. |
-| `tests/behat/behat_mod_videotrack.php:1800` | `watched_progress_is_contiguous_and_retained` | Tracking continuity/recovery callable; see source contract and regression tests. |
-| `tests/behat/behat_mod_videotrack.php:1830` | `i_watch_the_videotrack_player_through_seconds` | Bounded real-play browser wait; no seek or fabricated credit. |
-| `tests/behat/behat_mod_videotrack.php:1859` | `i_submit_videotrack_settings_with_fixture_duration` | Uses fixed 60-second metadata for the reserved YouTube fixture and clicks the real settings save button in the same task. |
-| `tests/behat/behat_mod_videotrack.php:1889` | `the_videotrack_settings_match` | Compare saved settings after real Moodle duplication or a browser form submission. |
+| `tests/behat/behat_mod_videolearningtool.php:46` | `i_store_a_videolearningtool_browser_resume_hint` | Store a scoped hint and a conflicting legacy hint without writing tracking evidence. |
+| `tests/behat/behat_mod_videolearningtool.php:71` | `i_restore_stale_videolearningtool_browser_hints_before_opening` | Injects known foreign browser hints before the next player initialises, retaining Moodle cache metadata. |
+| `tests/behat/behat_mod_videolearningtool.php:97` | `the_videolearningtool_browser_resume_key_belongs_to_a_different_learner` | Confirm a second login leaves the first hint intact but does not read it. |
+| `tests/behat/behat_mod_videolearningtool.php:126` | `i_request_the_videolearningtool_report_for_forbidden_learner` | Verifies the exact invaliduser response without learner data, then restores the authorised report before normal error hooks. |
+| `tests/behat/behat_mod_videolearningtool.php:156` | `the_videolearningtool_report_shows_only_learner` | Checks the selected learner id and exactly one matching rendered progress row independently from available options. |
+| `tests/behat/behat_mod_videolearningtool.php:187` | `the_videolearningtool_learner_tracking_policy_is` | Reads the actual page tracking switch for staff preview and learner participation. |
+| `tests/behat/behat_mod_videolearningtool.php:207` | `preview_creates_no_learner_tracking` | Reads plugin segment/state and native completion to reject learner evidence from staff preview. |
+| `tests/behat/behat_mod_videolearningtool.php:231` | `i_open_the_videolearningtool_report_for_learner` | Visits the real report endpoint with resolved fixture ids, including deliberate out-of-scope requests. |
+| `tests/behat/behat_mod_videolearningtool.php:250` | `the_videolearningtool_report_learner_choices_are` | Compares actual rendered report option ids with the exact expected learner set. |
+| `tests/behat/behat_mod_videolearningtool.php:284` | `i_request_videolearningtool_playback_rate` | Requests a selected native/SDK rate or intentional above-cap probe through the real media surface. |
+| `tests/behat/behat_mod_videolearningtool.php:308` | `the_videolearningtool_playback_rate_is` | Observes the actual native/SDK playback rate, including asynchronous Vimeo results. |
+| `tests/behat/behat_mod_videolearningtool.php:331` | `the_videolearningtool_player_reaches_its_natural_end` | Waits for the natural 60-second fixture end without a seek or clock override. |
+| `tests/behat/behat_mod_videolearningtool.php:349` | `an_accepted_end_closes_playback` | Reads an accepted end and closed credit, then snapshots browser-earned coverage for replay assertions. |
+| `tests/behat/behat_mod_videolearningtool.php:396` | `replaying_watched_footage_adds_no_coverage` | Reads a new accepted replay cycle and checks unchanged unique coverage and completion. |
+| `tests/behat/behat_mod_videolearningtool.php:433` | `browser_activity_conditions` | Resolves the exact user/activity/course-module scope for read-only browser assertions. |
+| `tests/behat/behat_mod_videolearningtool.php:454` | `read_browser_playback_cycle` | Reads the latest actual playback start, requested terminal event and aggregate state. |
+| `tests/behat/behat_mod_videolearningtool.php:474` | `browser_playback_cycle_is_closed` | Checks a positive accepted terminal interval after its same-session handshake with closed credit. |
+| `tests/behat/behat_mod_videolearningtool.php:491` | `the_videolearningtool_attention_policy_is` | Read the effective per-activity attention configuration without changing it. |
+| `tests/behat/behat_mod_videolearningtool.php:513` | `i_use_half_speed_for_the_videolearningtool_attention_check` | Slow the unchanged 60-second fixtures so the real one-minute deadline precedes video end. |
+| `tests/behat/behat_mod_videolearningtool.php:539` | `the_videolearningtool_attention_check_pauses_playback` | Observe the actual timer-driven provider pause and student notice, without clock overrides. |
+| `tests/behat/behat_mod_videolearningtool.php:562` | `the_videolearningtool_focus_policy_is` | Asserts the effective focus policy exposed by the real player JSON. |
+| `tests/behat/behat_mod_videolearningtool.php:585` | `the_videolearningtool_html5_media_is_ready` | Waits for local HTML5 fixture metadata in Behat. |
+| `tests/behat/behat_mod_videolearningtool.php:605` | `i_seek_the_videolearningtool_html5_media_to_seconds` | Drives a deterministic HTML5 seek in the browser test harness. |
+| `tests/behat/behat_mod_videolearningtool.php:623` | `the_videolearningtool_html5_media_time_should_be_between` | Asserts the HTML5 media timestamp is inside the expected browser-test range. |
+| `tests/behat/behat_mod_videolearningtool.php:649` | `the_videolearningtool_html5_media_playback_is` | Asserts deterministic HTML5 play/pause state in the Behat browser harness. |
+| `tests/behat/behat_mod_videolearningtool.php:674` | `the_deterministic_videolearningtool_provider_is_ready` | Waits for the selected deterministic provider SDK double and production adapter. |
+| `tests/behat/behat_mod_videolearningtool.php:693` | `i_control_the_deterministic_videolearningtool_provider` | Drives provider play/pause through the SDK surface used by production. |
+| `tests/behat/behat_mod_videolearningtool.php:720` | `the_deterministic_videolearningtool_provider_playback_is` | Asserts provider play/pause state after an asynchronous production-adapter recovery. |
+| `tests/behat/behat_mod_videolearningtool.php:741` | `i_seek_the_deterministic_videolearningtool_provider_to_seconds` | Drives a deterministic provider seek through the production adapter boundary. |
+| `tests/behat/behat_mod_videolearningtool.php:763` | `the_deterministic_videolearningtool_provider_time_is_between` | Requires a provider timestamp to remain inside the expected range for one polling window. |
+| `tests/behat/behat_mod_videolearningtool.php:804` | `the_deterministic_videolearningtool_provider_time_matches_the_validated_frontier` | Verifies blocked provider rollback against a dynamically stable persisted validated frontier. |
+| `tests/behat/behat_mod_videolearningtool.php:868` | `the_playback_credit_window_is_closed_by_an_accepted_pause` | Verifies that a real browser play/pause cycle uses one server-bound session and closes its credit window. |
+| `tests/behat/behat_mod_videolearningtool.php:937` | `no_validated_playback_exists` | Checks that a browser completion case starts with no server-validated ledger rows for its learner/activity. |
+| `tests/behat/behat_mod_videolearningtool.php:962` | `browser_playback_completes_moodle_tracking` | Polls actual state, accepted browser pause and native Moodle completion without injecting progress or completion. |
+| `tests/behat/behat_mod_videolearningtool.php:1031` | `allowed_forward_seek_preserves_unwatched_gap` | Reads actual browser ledger/state/native completion to require allowed-seek playback before and after an uncredited gap. |
+| `tests/behat/behat_mod_videolearningtool.php:1115` | `seek_intervals_exclude_unwatched_gap` | Checks positive persisted intervals stay outside the deliberately skipped middle of the 60-second browser fixture. |
+| `tests/behat/behat_mod_videolearningtool.php:1137` | `i_pause_the_videolearningtool_player_after_rollback_recovery` | Observes bounded native/SDK rollback recovery and explicitly pauses via the media surface before persisted frontier assertions. |
+| `tests/behat/behat_mod_videolearningtool.php:1199` | `paused_player_matches_validated_frontier` | Polls paused native/SDK-double media until its time stably matches the actual persisted validated frontier. |
+| `tests/behat/behat_mod_videolearningtool.php:1246` | `post_rollback_interactions_retain_safe_timestamps` | Reads saved learner actions and the real Forum composer URL to check frontier timestamps, session scope and preserved completion. |
+| `tests/behat/behat_mod_videolearningtool.php:1340` | `the_user_has_watched_videolearningtool_through_seconds` | Seeds bounded validated watched evidence for deterministic post-seek Behat interaction scenarios. |
+| `tests/behat/behat_mod_videolearningtool.php:1434` | `the_moodle_completion_state_for_videolearningtool_is` | Asserts the persisted Moodle core completion state after a Video Learning Tool browser interaction. |
+| `tests/behat/behat_mod_videolearningtool.php:1475` | `the_videolearningtool_forum_time_should_be_between` | Asserts the linked Forum composer keeps a timestamp inside the expected validated range after rollback. |
+| `tests/behat/behat_mod_videolearningtool.php:1498` | `the_latest_seek_segment_matches_the_pre_seek_browser_time` | Verifies the raw pre-seek endpoint and rejects any aggregate credit or resume position inside the skipped gap. |
+| `tests/behat/behat_mod_videolearningtool.php:1572` | `the_videolearningtool_completion_requirements_are_stacked_vertically` | Verifies computed column layout and non-overlapping vertical geometry for grouped Moodle completion items. |
+| `tests/behat/behat_mod_videolearningtool.php:1625` | `i_submit_a_videolearningtool_reset_expecting` | Submits a real authenticated report-reset POST; verifies exact permission denial/preservation or target-only reset and restores a normal page without disabling error hooks. |
+| `tests/behat/behat_mod_videolearningtool.php:1761` | `videolearningtool_reset_snapshot` | Reads target and other-learner plugin/native grade/completion records for reset assertions without normalising mutations. |
+| `tests/behat/behat_mod_videolearningtool.php:1813` | `watched_progress_is_contiguous_and_retained` | Tracking continuity/recovery callable; see source contract and regression tests. |
+| `tests/behat/behat_mod_videolearningtool.php:1843` | `i_watch_the_videolearningtool_player_through_seconds` | Bounded real-play browser wait; no seek or fabricated credit. |
+| `tests/behat/behat_mod_videolearningtool.php:1872` | `i_submit_videolearningtool_settings_with_fixture_duration` | Uses fixed 60-second metadata for the reserved YouTube fixture and clicks the real settings save button in the same task. |
+| `tests/behat/behat_mod_videolearningtool.php:1902` | `the_videolearningtool_settings_match` | Compare saved settings after real Moodle duplication or a browser form submission. |
 | `tests/cli_contract_test.php:35` | `test_validator_is_read_only_and_covers_release_contracts` | Named PHP function/method `test_validator_is_read_only_and_covers_release_contracts`; see source DocBlock and callers for the current contract. |
 | `tests/cli_contract_test.php:65` | `test_course_analytics_benchmark_uses_real_read_only_metrics` | Named PHP function/method `test_course_analytics_benchmark_uses_real_read_only_metrics`; see source DocBlock and callers for the current contract. |
 | `tests/cli_contract_test.php:87` | `test_cli_tools_are_documented_for_admins_and_maintainers` | Named PHP function/method `test_cli_tools_are_documented_for_admins_and_maintainers`; see source DocBlock and callers for the current contract. |
@@ -1657,9 +1647,9 @@ Generated from the VideoTrack 1.8.0 source tree. PHP entries include named funct
 | `tests/csv_field_access_test.php:81` | `test_scoped_viewer_gets_precise_reasons_and_only_visible_profile_fields` | A scoped viewer keeps hidden/custom restrictions even when the site preselects them. |
 | `tests/csv_field_access_test.php:108` | `test_full_profile_permission_is_effective_only_in_its_course` | Full-profile permission grants the administrative scalar fields without changing global identity settings. |
 | `tests/csv_field_access_test.php:142` | `test_unavailable_stored_preferences_survive_but_do_not_authorise_export` | Disabled selections survive an unrelated save while runtime CSV still omits their values. |
-| `tests/csv_field_access_test.php:160` | `test_forged_unavailable_checkbox_does_not_add_a_new_preference` | An attacker cannot add a newly selected unavailable field through a forged checkbox. |
-| `tests/csv_field_access_test.php:173` | `test_scalar_preferences_inheritance_and_explicit_none_remain_distinct` | Stored records, explicit none and inherited selections retain their distinct meaning. |
-| `tests/csv_field_access_test.php:199` | `viewer` | Create a viewer with explicit field permissions, independent of archetype defaults. |
+| `tests/csv_field_access_test.php:163` | `test_forged_unavailable_checkbox_does_not_add_a_new_preference` | An attacker cannot add a newly selected unavailable field through a forged checkbox. |
+| `tests/csv_field_access_test.php:176` | `test_scalar_preferences_inheritance_and_explicit_none_remain_distinct` | Stored records, explicit none and inherited selections retain their distinct meaning. |
+| `tests/csv_field_access_test.php:202` | `viewer` | Create a viewer with explicit field permissions, independent of archetype defaults. |
 | `tests/focus_policy_test.php:37` | `test_exception_group_is_idempotent_hidden_and_non_participating` | Verifies stable hidden/non-participating group creation. |
 | `tests/focus_policy_test.php:58` | `test_member_receives_hidden_only_policy_when_site_is_strict` | Verifies the strict-focus exception for an authorised member. |
 | `tests/focus_policy_test.php:83` | `test_non_member_keeps_strict_policy` | Verifies strict policy remains effective outside the exception group. |
@@ -1705,8 +1695,8 @@ Generated from the VideoTrack 1.8.0 source tree. PHP entries include named funct
 | `tests/form_reaction_settings_test.php:101` | `test_preset_selector_keeps_configuration_guard_and_saved_values` | Checks the no-preset guard, named preset choices, default cluster window and saved selector/JSON values. |
 | `tests/form_reaction_settings_test.php:139` | `test_completion_lock_respects_course_permission_and_row_count` | Checks completion permission independently of player permission, including zero rows and bounded row locks. |
 | `tests/form_reaction_settings_test.php:193` | `test_row_fields_preserve_order_types_picker_targets_and_file_options` | Checks nonconsecutive row order, cleaning types, unique picker targets and original internal image options. |
-| `tests/form_reaction_settings_test.php:273` | `test_row_visibility_is_isolated_and_saved_icon_values_are_preserved` | Checks exact per-row dependencies and saved blank/emoji/Font Awesome/file values without cross-row leakage. |
-| `tests/form_reaction_settings_test.php:323` | `test_activity_form_retains_repeat_count_add_button_and_upload_options` | Executes the real activity row loop to check minimum/capped counts, the no-submit Add button and image options. |
+| `tests/form_reaction_settings_test.php:276` | `test_row_visibility_is_isolated_and_saved_icon_values_are_preserved` | Checks exact per-row dependencies and saved blank/emoji/Font Awesome/file values without cross-row leakage. |
+| `tests/form_reaction_settings_test.php:326` | `test_activity_form_retains_repeat_count_add_button_and_upload_options` | Executes the real activity row loop to check minimum/capped counts, the no-submit Add button and image options. |
 | `tests/form_validation_test.php:36` | `test_scalar_settings_errors_preserve_existing_rules` | Named PHP function/method `test_scalar_settings_errors_preserve_existing_rules`; see source DocBlock and callers for the current contract. |
 | `tests/form_validation_test.php:72` | `test_acknowledgement_errors_preserve_existing_rules` | Named PHP function/method `test_acknowledgement_errors_preserve_existing_rules`; see source DocBlock and callers for the current contract. |
 | `tests/form_validation_test.php:91` | `test_completion_rule_enabled_preserves_existing_rules` | Named PHP function/method `test_completion_rule_enabled_preserves_existing_rules`; see source DocBlock and callers for the current contract. |
@@ -1722,7 +1712,7 @@ Generated from the VideoTrack 1.8.0 source tree. PHP entries include named funct
 | `tests/forum_bridge_test.php:196` | `test_dual_role_learner_does_not_bypass_watched_check` | Named PHP function/method `test_dual_role_learner_does_not_bypass_watched_check`; see source DocBlock and callers for the current contract. |
 | `tests/forum_bridge_test.php:219` | `test_forum_composer_invokes_timestamp_access_validation` | Named PHP function/method `test_forum_composer_invokes_timestamp_access_validation`; see source DocBlock and callers for the current contract. |
 | `tests/forum_bridge_test.php:236` | `insert_validated_segment` | Named PHP function/method `insert_validated_segment`; see source DocBlock and callers for the current contract. |
-| `tests/generator/lib.php:43` | `create_instance` | Creates deterministic VideoTrack module fixtures for PHPUnit and Behat. |
+| `tests/generator/lib.php:43` | `create_instance` | Creates deterministic Video Learning Tool module fixtures for PHPUnit and Behat. |
 | `tests/generator_test.php:35` | `test_generator_creates_activity_with_learner_features` | Verifies the generator can create an activity with learner study tools enabled. |
 | `tests/generator_test.php:67` | `test_generator_creates_local_html5_fixture` | Verifies the generator stores the deterministic HTML5 fixture in the module filearea. |
 | `tests/generator_test.php:98` | `test_generator_creates_youtube_provider_fixture` | Verifies the reserved deterministic YouTube fixture identifier and duration. |
@@ -1804,10 +1794,10 @@ Generated from the VideoTrack 1.8.0 source tree. PHP entries include named funct
 | `tests/microsoft_activity_probe_test.php:232` | `test_bound_operation_is_allowlisted` | Native activity-bound diagnostic regression or isolated fixture: test bound operation is allowlisted. |
 | `tests/microsoft_activity_probe_test.php:248` | `test_shortcut_is_admin_only_and_contains_no_resource_identity` | Native activity-bound diagnostic regression or isolated fixture: test shortcut is admin only and contains no resource identity. |
 | `tests/microsoft_activity_probe_test.php:272` | `test_saved_identity_reuses_personal_transport_and_preserves_data` | Native activity-bound diagnostic regression or isolated fixture: test saved identity reuses personal transport and preserves data. |
-| `tests/microsoft_activity_probe_test.php:314` | `activity` | Native activity-bound diagnostic regression or isolated fixture: activity. |
-| `tests/microsoft_activity_probe_test.php:325` | `service` | Native activity-bound diagnostic regression or isolated fixture: service. |
-| `tests/microsoft_activity_probe_test.php:349` | `reference` | Native activity-bound diagnostic regression or isolated fixture: reference. |
-| `tests/microsoft_activity_probe_test.php:361` | `snapshot` | Native activity-bound diagnostic regression or isolated fixture: snapshot. |
+| `tests/microsoft_activity_probe_test.php:319` | `activity` | Native activity-bound diagnostic regression or isolated fixture: activity. |
+| `tests/microsoft_activity_probe_test.php:330` | `service` | Native activity-bound diagnostic regression or isolated fixture: service. |
+| `tests/microsoft_activity_probe_test.php:354` | `reference` | Native activity-bound diagnostic regression or isolated fixture: reference. |
+| `tests/microsoft_activity_probe_test.php:366` | `snapshot` | Native activity-bound diagnostic regression or isolated fixture: snapshot. |
 | `tests/microsoft_activity_reference_test.php:39` | `setUp` | Keep all identities and service settings isolated without a tenant connection. |
 | `tests/microsoft_activity_reference_test.php:48` | `test_diagnostic_reference_is_canonicalised` | The existing diagnostic output is accepted without copying transient URLs. |
 | `tests/microsoft_activity_reference_test.php:60` | `test_malformed_or_private_payloads_are_rejected` | Scalar grammar rejects credentials, malformed shapes and ambiguous versions. |
@@ -1824,11 +1814,11 @@ Generated from the VideoTrack 1.8.0 source tree. PHP entries include named funct
 | `tests/microsoft_activity_reference_test.php:222` | `test_unprivileged_user_cannot_change_or_clear_reference` | Reference edits and clears require course activity management permission. |
 | `tests/microsoft_activity_reference_test.php:243` | `test_form_errors_do_not_expose_submitted_contents` | Field validation reports a translatable error without reflecting private input. |
 | `tests/microsoft_activity_reference_test.php:252` | `test_activity_callbacks_preserve_active_video_and_learner_tables` | Actual activity callbacks persist metadata while retaining the playable source. |
-| `tests/microsoft_activity_reference_test.php:279` | `test_invalid_update_does_not_partially_write_the_activity` | Invalid metadata aborts a real activity update before changing any stored activity field. |
-| `tests/microsoft_activity_reference_test.php:296` | `service` | Create only local OAuth configuration; no token or HTTP client is requested. |
-| `tests/microsoft_activity_reference_test.php:312` | `editing_teacher` | Use a genuine course role when checking permitted local metadata changes. |
-| `tests/microsoft_activity_reference_test.php:324` | `reference` | Produce the fixed resource identity under a caller-selected local binding. |
-| `tests/microsoft_activity_reference_test.php:336` | `assert_invalid` | Assert a bounded validation error without exposing the submitted marker. |
+| `tests/microsoft_activity_reference_test.php:284` | `test_invalid_update_does_not_partially_write_the_activity` | Invalid metadata aborts a real activity update before changing any stored activity field. |
+| `tests/microsoft_activity_reference_test.php:301` | `service` | Create only local OAuth configuration; no token or HTTP client is requested. |
+| `tests/microsoft_activity_reference_test.php:317` | `editing_teacher` | Use a genuine course role when checking permitted local metadata changes. |
+| `tests/microsoft_activity_reference_test.php:329` | `reference` | Produce the fixed resource identity under a caller-selected local binding. |
+| `tests/microsoft_activity_reference_test.php:341` | `assert_invalid` | Assert a bounded validation error without exposing the submitted marker. |
 | `tests/microsoft_graph_test.php:46` | `setUp` | Provider diagnostic callable `setUp`; its DocBlock defines inputs, output and side effects. |
 | `tests/microsoft_graph_test.php:57` | `tearDown` | Provider diagnostic callable `tearDown`; its DocBlock defines inputs, output and side effects. |
 | `tests/microsoft_graph_test.php:66` | `test_explicit_resource_paths_and_selects` | Native regression `test_explicit_resource_paths_and_selects`; see its DocBlock for the exercised boundary. |
@@ -1841,18 +1831,18 @@ Generated from the VideoTrack 1.8.0 source tree. PHP entries include named funct
 | `tests/microsoft_graph_test.php:168` | `test_oauth_unavailable_is_not_graph_success` | Native regression `test_oauth_unavailable_is_not_graph_success`; see its DocBlock for the exercised boundary. |
 | `tests/microsoft_graph_test.php:183` | `test_oauth_exception_is_redacted` | Native regression `test_oauth_exception_is_redacted`; see its DocBlock for the exercised boundary. |
 | `tests/microsoft_graph_test.php:198` | `test_ready_probe_uses_core_client_without_activity_writes` | Native regression `test_ready_probe_uses_core_client_without_activity_writes`; see its DocBlock for the exercised boundary. |
-| `tests/microsoft_graph_test.php:228` | `test_drive_metadata_is_allowlisted` | Native regression `test_drive_metadata_is_allowlisted`; see its DocBlock for the exercised boundary. |
-| `tests/microsoft_graph_test.php:245` | `test_video_metadata_conversion_and_redaction` | Native regression `test_video_metadata_conversion_and_redaction`; see its DocBlock for the exercised boundary. |
-| `tests/microsoft_graph_test.php:267` | `test_request_transport_policy` | Native regression `test_request_transport_policy`; see its DocBlock for the exercised boundary. |
-| `tests/microsoft_graph_test.php:290` | `test_http_failures_do_not_parse_or_echo_provider_errors` | Native regression `test_http_failures_do_not_parse_or_echo_provider_errors`; see its DocBlock for the exercised boundary. |
-| `tests/microsoft_graph_test.php:309` | `test_transport_errors_override_http_success` | Native regression `test_transport_errors_override_http_success`; see its DocBlock for the exercised boundary. |
-| `tests/microsoft_graph_test.php:319` | `test_transport_exception_is_redacted` | Native regression `test_transport_exception_is_redacted`; see its DocBlock for the exercised boundary. |
-| `tests/microsoft_graph_test.php:330` | `test_invalid_responses_are_rejected` | Native regression `test_invalid_responses_are_rejected`; see its DocBlock for the exercised boundary. |
-| `tests/microsoft_graph_test.php:346` | `test_non_video_and_deleted_items_are_rejected` | Native regression `test_non_video_and_deleted_items_are_rejected`; see its DocBlock for the exercised boundary. |
-| `tests/microsoft_graph_test.php:363` | `test_invalid_video_numbers_are_rejected` | Native regression `test_invalid_video_numbers_are_rejected`; see its DocBlock for the exercised boundary. |
-| `tests/microsoft_graph_test.php:381` | `inert_probe` | Provider diagnostic callable `inert_probe`; its DocBlock defines inputs, output and side effects. |
-| `tests/microsoft_graph_test.php:395` | `response_client` | Provider diagnostic callable `response_client`; its DocBlock defines inputs, output and side effects. |
-| `tests/microsoft_graph_test.php:410` | `create_issuer` | Provider diagnostic callable `create_issuer`; its DocBlock defines inputs, output and side effects. |
+| `tests/microsoft_graph_test.php:234` | `test_drive_metadata_is_allowlisted` | Native regression `test_drive_metadata_is_allowlisted`; see its DocBlock for the exercised boundary. |
+| `tests/microsoft_graph_test.php:251` | `test_video_metadata_conversion_and_redaction` | Native regression `test_video_metadata_conversion_and_redaction`; see its DocBlock for the exercised boundary. |
+| `tests/microsoft_graph_test.php:273` | `test_request_transport_policy` | Native regression `test_request_transport_policy`; see its DocBlock for the exercised boundary. |
+| `tests/microsoft_graph_test.php:296` | `test_http_failures_do_not_parse_or_echo_provider_errors` | Native regression `test_http_failures_do_not_parse_or_echo_provider_errors`; see its DocBlock for the exercised boundary. |
+| `tests/microsoft_graph_test.php:315` | `test_transport_errors_override_http_success` | Native regression `test_transport_errors_override_http_success`; see its DocBlock for the exercised boundary. |
+| `tests/microsoft_graph_test.php:325` | `test_transport_exception_is_redacted` | Native regression `test_transport_exception_is_redacted`; see its DocBlock for the exercised boundary. |
+| `tests/microsoft_graph_test.php:336` | `test_invalid_responses_are_rejected` | Native regression `test_invalid_responses_are_rejected`; see its DocBlock for the exercised boundary. |
+| `tests/microsoft_graph_test.php:352` | `test_non_video_and_deleted_items_are_rejected` | Native regression `test_non_video_and_deleted_items_are_rejected`; see its DocBlock for the exercised boundary. |
+| `tests/microsoft_graph_test.php:369` | `test_invalid_video_numbers_are_rejected` | Native regression `test_invalid_video_numbers_are_rejected`; see its DocBlock for the exercised boundary. |
+| `tests/microsoft_graph_test.php:387` | `inert_probe` | Provider diagnostic callable `inert_probe`; its DocBlock defines inputs, output and side effects. |
+| `tests/microsoft_graph_test.php:401` | `response_client` | Provider diagnostic callable `response_client`; its DocBlock defines inputs, output and side effects. |
+| `tests/microsoft_graph_test.php:416` | `create_issuer` | Provider diagnostic callable `create_issuer`; its DocBlock defines inputs, output and side effects. |
 | `tests/microsoft_preview_test.php:52` | `setUp` | PHP callable `setUp` for private Microsoft preview; see its DocBlock and native regression contract. |
 | `tests/microsoft_preview_test.php:65` | `tearDown` | PHP callable `tearDown` for private Microsoft preview; see its DocBlock and native regression contract. |
 | `tests/microsoft_preview_test.php:75` | `test_preview_urls_are_preserved_only_in_the_private_accessor` | PHP callable `test_preview_urls_are_preserved_only_in_the_private_accessor` for private Microsoft preview; see its DocBlock and native regression contract. |
@@ -1903,12 +1893,12 @@ Generated from the VideoTrack 1.8.0 source tree. PHP entries include named funct
 | `tests/microsoft_probe_form_test.php:141` | `test_controller_checks_precede_probe` | Keep the controller's permission and CSRF checks before network-capable code. |
 | `tests/microsoft_reference_restore_test.php:35` | `setUp` | Isolate the course controllers and their local fixtures from real providers. |
 | `tests/microsoft_reference_restore_test.php:44` | `test_restore_with_users_preserves_note_and_portable_reference` | User-data backups retain the owned note and active video but strip local binding. |
-| `tests/microsoft_reference_restore_test.php:57` | `test_restore_without_users_keeps_reference_and_excludes_notes` | Configuration-only backups still carry the target while excluding learner notes. |
-| `tests/microsoft_reference_restore_test.php:69` | `test_legacy_backup_ignores_a_raw_reference_field` | Older backups without the child cannot import a forged raw local-binding field. |
-| `tests/microsoft_reference_restore_test.php:80` | `test_rebackup_of_an_unbound_reference_stays_unbound` | Repeated backups retain portable ids without guessing another site's OAuth service. |
-| `tests/microsoft_reference_restore_test.php:96` | `fixture` | Create a prepared activity and one independently owned note without provider calls. |
-| `tests/microsoft_reference_restore_test.php:129` | `roundtrip` | Run native controllers and inspect the actual activity XML before restore. |
-| `tests/microsoft_reference_restore_test.php:194` | `assert_restored` | Check that restored metadata never changes the active playable source. |
+| `tests/microsoft_reference_restore_test.php:60` | `test_restore_without_users_keeps_reference_and_excludes_notes` | Configuration-only backups still carry the target while excluding learner notes. |
+| `tests/microsoft_reference_restore_test.php:72` | `test_legacy_backup_ignores_a_raw_reference_field` | Older backups without the child cannot import a forged raw local-binding field. |
+| `tests/microsoft_reference_restore_test.php:83` | `test_rebackup_of_an_unbound_reference_stays_unbound` | Repeated backups retain portable ids without guessing another site's OAuth service. |
+| `tests/microsoft_reference_restore_test.php:99` | `fixture` | Create a prepared activity and one independently owned note without provider calls. |
+| `tests/microsoft_reference_restore_test.php:132` | `roundtrip` | Run native controllers and inspect the actual activity XML before restore. |
+| `tests/microsoft_reference_restore_test.php:197` | `assert_restored` | Check that restored metadata never changes the active playable source. |
 | `tests/microsoft_search_test.php:50` | `setUp` | Personal Microsoft search callable `setUp`; see DocBlock and native regression coverage. |
 | `tests/microsoft_search_test.php:64` | `tearDown` | Personal Microsoft search callable `tearDown`; see DocBlock and native regression coverage. |
 | `tests/microsoft_search_test.php:74` | `test_query_url_is_fixed_and_odata_escaped` | Personal Microsoft search callable `test_query_url_is_fixed_and_odata_escaped`; see DocBlock and native regression coverage. |
@@ -2131,16 +2121,16 @@ Generated from the VideoTrack 1.8.0 source tree. PHP entries include named funct
 | `tests/report_contract_test.php:35` | `test_student_report_contains_reaction_replay_section` | PHP callable `test_student_report_contains_reaction_replay_section`; static regression contract for the teacher report controller. |
 | `tests/report_contract_test.php:48` | `test_instance_analytics_uses_capability_aware_privacy_threshold` | PHP callable `test_instance_analytics_uses_capability_aware_privacy_threshold`; static contract for exact versus thresholded instance Analytics. |
 | `tests/report_contract_test.php:71` | `test_report_controller_enforces_granular_report_capabilities` | PHP callable `test_report_controller_enforces_granular_report_capabilities`; static controller contract for granular report view/export gates. |
-| `tests/report_contract_test.php:106` | `test_granular_report_capabilities_clone_legacy_assignments` | PHP callable `test_granular_report_capabilities_clone_legacy_assignments`; static upgrade contract preserving customised legacy report-role assignments. |
-| `tests/report_contract_test.php:132` | `test_report_confirmation_uses_supported_modal_api` | PHP callable `test_report_confirmation_uses_supported_modal_api`; static regression contract for the teacher report controller. |
-| `tests/report_contract_test.php:145` | `test_custom_csv_event_rows_delegate_to_writer` | PHP callable `test_custom_csv_event_rows_delegate_to_writer`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `tests/report_contract_test.php:157` | `test_custom_csv_export_supports_private_bookmark_counts` | PHP callable `test_custom_csv_export_supports_private_bookmark_counts`; static regression contract for the teacher report controller. |
-| `tests/report_contract_test.php:173` | `test_custom_csv_event_writer_receives_module_context` | PHP callable `test_custom_csv_event_writer_receives_module_context`; see its DocBlock and callers for parameter, return-value and side-effect details. |
-| `tests/report_contract_test.php:189` | `test_student_grade_visibility_depends_on_participation_not_report_access` | PHP callable `test_student_grade_visibility_depends_on_participation_not_report_access`; static regression contract for the teacher report controller. |
-| `tests/report_contract_test.php:207` | `test_student_grade_label_uses_plugin_string` | PHP callable `test_student_grade_label_uses_plugin_string`; static regression contract for the teacher report controller. |
-| `tests/report_contract_test.php:217` | `test_provider_and_integrity_notices_share_one_alert` | PHP callable `test_provider_and_integrity_notices_share_one_alert`; static regression contract for the teacher report controller. |
-| `tests/report_contract_test.php:234` | `test_report_helpers_are_extracted_from_controller` | Static regression contract for the focused report support and time-filter boundaries. |
-| `tests/report_contract_test.php:329` | `test_analytics_rendering_is_extracted_from_report_controller` | PHP callable `test_analytics_rendering_is_extracted_from_report_controller`; static regression contract for the teacher report controller. |
+| `tests/report_contract_test.php:107` | `test_granular_report_capabilities_clone_legacy_assignments` | PHP callable `test_granular_report_capabilities_clone_legacy_assignments`; static upgrade contract preserving customised legacy report-role assignments. |
+| `tests/report_contract_test.php:133` | `test_report_confirmation_uses_supported_modal_api` | PHP callable `test_report_confirmation_uses_supported_modal_api`; static regression contract for the teacher report controller. |
+| `tests/report_contract_test.php:146` | `test_custom_csv_event_rows_delegate_to_writer` | PHP callable `test_custom_csv_event_rows_delegate_to_writer`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `tests/report_contract_test.php:158` | `test_custom_csv_export_supports_private_bookmark_counts` | PHP callable `test_custom_csv_export_supports_private_bookmark_counts`; static regression contract for the teacher report controller. |
+| `tests/report_contract_test.php:174` | `test_custom_csv_event_writer_receives_module_context` | PHP callable `test_custom_csv_event_writer_receives_module_context`; see its DocBlock and callers for parameter, return-value and side-effect details. |
+| `tests/report_contract_test.php:190` | `test_student_grade_visibility_depends_on_participation_not_report_access` | PHP callable `test_student_grade_visibility_depends_on_participation_not_report_access`; static regression contract for the teacher report controller. |
+| `tests/report_contract_test.php:208` | `test_student_grade_label_uses_plugin_string` | PHP callable `test_student_grade_label_uses_plugin_string`; static regression contract for the teacher report controller. |
+| `tests/report_contract_test.php:218` | `test_provider_and_integrity_notices_share_one_alert` | PHP callable `test_provider_and_integrity_notices_share_one_alert`; static regression contract for the teacher report controller. |
+| `tests/report_contract_test.php:238` | `test_report_helpers_are_extracted_from_controller` | Static regression contract for the focused report support and time-filter boundaries. |
+| `tests/report_contract_test.php:333` | `test_analytics_rendering_is_extracted_from_report_controller` | PHP callable `test_analytics_rendering_is_extracted_from_report_controller`; static regression contract for the teacher report controller. |
 | `tests/report_support_test.php:41` | `test_user_label_respects_email_visibility` | PHP callable `test_user_label_respects_email_visibility`; behavioural coverage for extracted report support helpers. |
 | `tests/report_support_test.php:61` | `test_tabs_preserve_capability_dependent_set` | PHP callable `test_tabs_preserve_capability_dependent_set`; behavioural coverage for extracted report support helpers. |
 | `tests/report_support_test.php:77` | `test_empty_scope_conditions_remain_deny_all` | PHP callable `test_empty_scope_conditions_remain_deny_all`; behavioural coverage for extracted report support helpers. |
@@ -2215,27 +2205,27 @@ Generated from the VideoTrack 1.8.0 source tree. PHP entries include named funct
 | `tests/security_hardening_test.php:44` | `setUp` | Load the actual module save callbacks for each regression. |
 | `tests/security_hardening_test.php:53` | `test_creation_policy_uses_defaults_and_clears_aliases` | Creation uses site defaults rather than forged scalar or checkbox values. |
 | `tests/security_hardening_test.php:79` | `test_update_rejects_forged_values_before_file_side_effects` | Real updates retain locked values and VTT files before caption processing. |
-| `tests/security_hardening_test.php:116` | `test_authorised_update_still_changes_protected_fields` | Explicitly authorised editors retain the ability to change settings. |
-| `tests/security_hardening_test.php:135` | `test_zero_duration_cannot_disable_a_locked_percentage` | Zero duration cannot silently disable a locked percentage rule. |
-| `tests/security_hardening_test.php:157` | `test_reordered_reactions_preserve_requirements_and_enablement` | Required flags follow stored reaction ids even after reordering the form. |
-| `tests/security_hardening_test.php:185` | `test_removing_a_required_reaction_is_rejected` | Removing an existing type cannot weaken locked reaction completion rules. |
-| `tests/security_hardening_test.php:201` | `test_locked_acknowledgement_keeps_its_required_dependencies` | A locked acknowledgement rule cannot be bypassed by disabling its feature. |
-| `tests/security_hardening_test.php:224` | `test_locked_acknowledgement_rejects_an_empty_statement` | An empty acknowledgement editor is rejected before saving a locked rule. |
-| `tests/security_hardening_test.php:246` | `test_aggregate_dashboard_cannot_request_exact_small_cohorts` | Aggregate-only access masks each metric below the configured floor. |
-| `tests/security_hardening_test.php:270` | `test_course_only_role_without_activity_report_access_gets_no_rows` | A course-report grant alone never reveals statistics for an activity. |
-| `tests/security_hardening_test.php:283` | `test_mixed_module_permissions_resolve_thresholds_independently` | An individual grant applies only to its activity, never the neighbouring one. |
-| `tests/security_hardening_test.php:298` | `test_points_grade_can_be_cleared_without_recording_zero` | Clearing a points grade preserves null, while zero remains a real grade. |
-| `tests/security_hardening_test.php:315` | `test_scale_grade_can_be_cleared` | Clearing a scale grade does not select the lowest scale item. |
-| `tests/security_hardening_test.php:331` | `test_user_labels_separate_html_from_plain_export_text` | HTML labels are escaped once, while CSV labels keep their original text. |
-| `tests/security_hardening_test.php:351` | `test_uninstall_removes_only_owned_groups_without_grades` | Full uninstall removes owned groups even when there are no grade items. |
-| `tests/security_hardening_test.php:371` | `test_core_creation_without_form_enforces_the_same_policy` | The actual creation callback enforces policy when core supplies no form. |
-| `tests/security_hardening_test.php:394` | `test_period_dashboard_masks_a_single_group_member` | Period-based summaries use the same aggregate privacy floor as all-time rows. |
-| `tests/security_hardening_test.php:420` | `test_grade_repair_rolls_back_a_mid_batch_failure` | A failed grade-item cleanup rolls back earlier grade moves in the same repair. |
-| `tests/security_hardening_test.php:446` | `__construct` | Keep the real connection and its delegated transactions. |
-| `tests/security_hardening_test.php:457` | `__call` | Fail only after the repair has already moved a user grade. |
-| `tests/security_hardening_test.php:483` | `restricted_teacher` | Return an editing teacher whose two override capabilities are revoked. |
-| `tests/security_hardening_test.php:503` | `edit_data` | Return a complete edit payload with current reaction identities. |
-| `tests/security_hardening_test.php:522` | `analytics_fixture` | Build five enrolled learners with states and each kind of interaction. |
+| `tests/security_hardening_test.php:118` | `test_authorised_update_still_changes_protected_fields` | Explicitly authorised editors retain the ability to change settings. |
+| `tests/security_hardening_test.php:137` | `test_zero_duration_cannot_disable_a_locked_percentage` | Zero duration cannot silently disable a locked percentage rule. |
+| `tests/security_hardening_test.php:159` | `test_reordered_reactions_preserve_requirements_and_enablement` | Required flags follow stored reaction ids even after reordering the form. |
+| `tests/security_hardening_test.php:187` | `test_removing_a_required_reaction_is_rejected` | Removing an existing type cannot weaken locked reaction completion rules. |
+| `tests/security_hardening_test.php:203` | `test_locked_acknowledgement_keeps_its_required_dependencies` | A locked acknowledgement rule cannot be bypassed by disabling its feature. |
+| `tests/security_hardening_test.php:226` | `test_locked_acknowledgement_rejects_an_empty_statement` | An empty acknowledgement editor is rejected before saving a locked rule. |
+| `tests/security_hardening_test.php:248` | `test_aggregate_dashboard_cannot_request_exact_small_cohorts` | Aggregate-only access masks each metric below the configured floor. |
+| `tests/security_hardening_test.php:272` | `test_course_only_role_without_activity_report_access_gets_no_rows` | A course-report grant alone never reveals statistics for an activity. |
+| `tests/security_hardening_test.php:285` | `test_mixed_module_permissions_resolve_thresholds_independently` | An individual grant applies only to its activity, never the neighbouring one. |
+| `tests/security_hardening_test.php:305` | `test_points_grade_can_be_cleared_without_recording_zero` | Clearing a points grade preserves null, while zero remains a real grade. |
+| `tests/security_hardening_test.php:322` | `test_scale_grade_can_be_cleared` | Clearing a scale grade does not select the lowest scale item. |
+| `tests/security_hardening_test.php:341` | `test_user_labels_separate_html_from_plain_export_text` | HTML labels are escaped once, while CSV labels keep their original text. |
+| `tests/security_hardening_test.php:361` | `test_uninstall_removes_only_owned_groups_without_grades` | Full uninstall removes owned groups even when there are no grade items. |
+| `tests/security_hardening_test.php:381` | `test_core_creation_without_form_enforces_the_same_policy` | The actual creation callback enforces policy when core supplies no form. |
+| `tests/security_hardening_test.php:404` | `test_period_dashboard_masks_a_single_group_member` | Period-based summaries use the same aggregate privacy floor as all-time rows. |
+| `tests/security_hardening_test.php:430` | `test_grade_repair_rolls_back_a_mid_batch_failure` | A failed grade-item cleanup rolls back earlier grade moves in the same repair. |
+| `tests/security_hardening_test.php:456` | `__construct` | Keep the real connection and its delegated transactions. |
+| `tests/security_hardening_test.php:467` | `__call` | Fail only after the repair has already moved a user grade. |
+| `tests/security_hardening_test.php:493` | `restricted_teacher` | Return an editing teacher whose two override capabilities are revoked. |
+| `tests/security_hardening_test.php:513` | `edit_data` | Return a complete edit payload with current reaction identities. |
+| `tests/security_hardening_test.php:534` | `analytics_fixture` | Build five enrolled learners with states and each kind of interaction. |
 | `tests/student_view_contract_test.php:35` | `test_personal_lists_are_native_collapsible_sections` | Protects the three native collapsed learner sections. |
 | `tests/student_view_contract_test.php:71` | `test_learner_page_has_stable_vertical_order` | Protects the learner vertical order, active composers and unboxed completion-condition presentation. |
 | `tests/teacher_analytics_test.php:35` | `test_period_bounds` | PHP callable `test_period_bounds`; see its DocBlock and callers for parameter, return-value and side-effect details. |
@@ -2274,17 +2264,14 @@ Generated from the VideoTrack 1.8.0 source tree. PHP entries include named funct
 | `tests/tracking_effects_test.php:37` | `test_budget_rejection_retry_preserves_state_and_audit_row` | Checks rejected request replay leaves credit/state unchanged and stores one unvalidated audit row. |
 | `tests/tracking_effects_test.php:78` | `test_forward_rejection_keeps_frontier_and_does_not_replay_its_budget_reset` | Checks rejected seek retains the watched frontier and its retry cannot reset a later valid budget. |
 | `tests/tracking_effects_test.php:118` | `test_live_interval_cap_rebuild_preserves_exact_validated_coverage` | Checks live capped-state rebuilding uses validated ledger evidence, exact coverage and idempotent replay. |
-| `tests/tracking_effects_test.php:165` | `test_external_completion_retry_keeps_persisted_effects_and_events_once` | Executes the authenticated segment endpoint twice and checks stable native completion, ledger and once-only events. |
-| `tests/tracking_effects_test.php:215` | `test_empty_external_segment_returns_the_existing_progress` | Tracking continuity/recovery callable; see source contract and regression tests. |
-| `tests/tracking_effects_test.php:256` | `fixture` | Creates a real activity, enrolled learner and explicit playback-credit window. |
-| `tests/tracking_effects_test.php:285` | `segment` | Builds a raw segment using actual fixture identifiers and a stable request key. |
-| `tests/tracking_effects_test.php:304` | `persist` | Invokes the real tracker with a deterministic clock and returns state, segment result and replay flag. |
-| `tests/tracking_effects_test.php:331` | `significant_events` | Counts canonical VideoTrack completion/segment events while excluding unrelated core events. |
-| `tests/upgrade_contract_test.php:35` | `test_modern_schema_fast_forward_precedes_legacy_steps` | Named PHP function/method `test_modern_schema_fast_forward_precedes_legacy_steps`; see source DocBlock and callers for the current contract. |
-| `tests/upgrade_contract_test.php:84` | `test_failed_install_schema_recovery_supersedes_obsolete_lineage` | Named PHP function/method `test_failed_install_schema_recovery_supersedes_obsolete_lineage`; see source DocBlock and callers for the current contract. |
-| `tests/upgrade_contract_test.php:114` | `test_gradebook_recovery_uses_dml_only` | Named PHP function/method `test_gradebook_recovery_uses_dml_only`; see source DocBlock and callers for the current contract. |
-| `tests/upgrade_contract_test.php:136` | `test_preproduction_gradebook_repair_covers_install_and_upgrade` | Named PHP function/method `test_preproduction_gradebook_repair_covers_install_and_upgrade`; see source DocBlock and callers for the current contract. |
-| `tests/upgrade_contract_test.php:160` | `test_duplicate_grade_item_repair_is_upgrade_safe` | Named PHP function/method `test_duplicate_grade_item_repair_is_upgrade_safe`; see source DocBlock and callers for the current contract. |
+| `tests/tracking_effects_test.php:168` | `test_external_completion_retry_keeps_persisted_effects_and_events_once` | Executes the authenticated segment endpoint twice and checks stable native completion, ledger and once-only events. |
+| `tests/tracking_effects_test.php:218` | `test_empty_external_segment_returns_the_existing_progress` | Tracking continuity/recovery callable; see source contract and regression tests. |
+| `tests/tracking_effects_test.php:259` | `fixture` | Creates a real activity, enrolled learner and explicit playback-credit window. |
+| `tests/tracking_effects_test.php:288` | `segment` | Builds a raw segment using actual fixture identifiers and a stable request key. |
+| `tests/tracking_effects_test.php:307` | `persist` | Invokes the real tracker with a deterministic clock and returns state, segment result and replay flag. |
+| `tests/tracking_effects_test.php:334` | `significant_events` | Counts canonical Video Learning Tool completion/segment events while excluding unrelated core events. |
+| `tests/upgrade_contract_test.php:35` | `test_install_schema_uses_distinct_table_and_owner_field_names` | Initial-component lifecycle contract or namespaced callback. |
+| `tests/upgrade_contract_test.php:57` | `test_initial_hooks_preserve_populated_data_and_other_component_settings` | Initial-component lifecycle contract or namespaced callback. |
 | `tests/video_source_policy_test.php:50` | `setUp` | Isolate configuration changes and load real activity callbacks. |
 | `tests/video_source_policy_test.php:64` | `tearDown` | Restore submitted fields even after an expected rejection. |
 | `tests/video_source_policy_test.php:72` | `test_missing_settings_preserve_defaults` | Missing settings preserve all three supported sources on existing sites. |
@@ -2292,18 +2279,18 @@ Generated from the VideoTrack 1.8.0 source tree. PHP entries include named funct
 | `tests/video_source_policy_test.php:103` | `test_options_preserve_existing_disabled_source` | Editing retains the original disabled value without offering it for creation. |
 | `tests/video_source_policy_test.php:119` | `test_all_disabled_sources_have_no_creation_fallback` | All-off has an explicit empty placeholder rather than a disabled fallback. |
 | `tests/video_source_policy_test.php:133` | `test_form_rejects_disabled_and_empty_selections` | Form validation rejects a forged disabled source before media validation. |
-| `tests/video_source_policy_test.php:154` | `test_create_callback_rejects_disabled_source_before_insert` | A direct create callback cannot bypass the policy with no Moodle form. |
-| `tests/video_source_policy_test.php:172` | `test_update_callback_preserves_disabled_activity` | A direct update rejection preserves the entire original activity row. |
-| `tests/video_source_policy_test.php:189` | `test_update_can_switch_to_an_enabled_source` | Teachers can explicitly switch an existing activity to an enabled source. |
-| `tests/video_source_policy_test.php:208` | `test_context_guard_preserves_owner_deletion_access` | Disabled sources reject learner context for writes but retain owner deletion access. |
-| `tests/video_source_policy_test.php:219` | `test_start_playback_is_rejected_before_state_write` | Starting playback after a toggle cannot create learner state. |
-| `tests/video_source_policy_test.php:236` | `test_stale_tab_cannot_submit_segments_after_disabling` | A tab opened before disabling cannot submit new segments or alter saved state. |
-| `tests/video_source_policy_test.php:266` | `test_disabled_source_does_not_prevent_personal_erasure` | Owners can still permanently erase existing personal content while disabled. |
-| `tests/video_source_policy_test.php:300` | `test_uploaded_media_access_follows_policy_without_deleting_files` | Direct media access is blocked while stored video and caption files are retained. |
-| `tests/video_source_policy_test.php:326` | `test_usage_counts_include_disabled_activities` | The administrator sees affected counts even when a source is disabled. |
-| `tests/video_source_policy_test.php:337` | `test_reenable_preserves_media_identity_and_state` | Re-enabling restores access to the same media identity and learner state. |
-| `tests/video_source_policy_test.php:357` | `fixture` | Create a real activity and an enrolled learner with a valid request. |
-| `tests/video_source_policy_test.php:380` | `assert_disabled` | Assert the exact policy rejection rather than an unrelated validation error. |
+| `tests/video_source_policy_test.php:158` | `test_create_callback_rejects_disabled_source_before_insert` | A direct create callback cannot bypass the policy with no Moodle form. |
+| `tests/video_source_policy_test.php:176` | `test_update_callback_preserves_disabled_activity` | A direct update rejection preserves the entire original activity row. |
+| `tests/video_source_policy_test.php:193` | `test_update_can_switch_to_an_enabled_source` | Teachers can explicitly switch an existing activity to an enabled source. |
+| `tests/video_source_policy_test.php:212` | `test_context_guard_preserves_owner_deletion_access` | Disabled sources reject learner context for writes but retain owner deletion access. |
+| `tests/video_source_policy_test.php:223` | `test_start_playback_is_rejected_before_state_write` | Starting playback after a toggle cannot create learner state. |
+| `tests/video_source_policy_test.php:240` | `test_stale_tab_cannot_submit_segments_after_disabling` | A tab opened before disabling cannot submit new segments or alter saved state. |
+| `tests/video_source_policy_test.php:270` | `test_disabled_source_does_not_prevent_personal_erasure` | Owners can still permanently erase existing personal content while disabled. |
+| `tests/video_source_policy_test.php:304` | `test_uploaded_media_access_follows_policy_without_deleting_files` | Direct media access is blocked while stored video and caption files are retained. |
+| `tests/video_source_policy_test.php:330` | `test_usage_counts_include_disabled_activities` | The administrator sees affected counts even when a source is disabled. |
+| `tests/video_source_policy_test.php:341` | `test_reenable_preserves_media_identity_and_state` | Re-enabling restores access to the same media identity and learner state. |
+| `tests/video_source_policy_test.php:361` | `fixture` | Create a real activity and an enrolled learner with a valid request. |
+| `tests/video_source_policy_test.php:384` | `assert_disabled` | Assert the exact policy rejection rather than an unrelated validation error. |
 | `tests/vimeo_seek_contract_test.php:35` | `test_blocked_seek_resume_does_not_wait_for_penalty_promise` | Named PHP function/method `test_blocked_seek_resume_does_not_wait_for_penalty_promise`; see source DocBlock and callers for the current contract. |
 | `tests/vimeo_seek_contract_test.php:56` | `test_blocked_seek_clears_forward_guard_after_rollback` | Named PHP function/method `test_blocked_seek_clears_forward_guard_after_rollback`; see source DocBlock and callers for the current contract. |
 | `tests/vimeo_seek_contract_test.php:74` | `test_blocked_seek_resume_retries_never_reseek` | Named PHP function/method `test_blocked_seek_resume_retries_never_reseek`; see source DocBlock and callers for the current contract. |

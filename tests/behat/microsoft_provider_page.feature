@@ -1,4 +1,4 @@
-@mod @mod_videotrack @mod_videotrack_provider_check @javascript
+@mod @mod_videolearningtool @mod_videolearningtool_provider_check @javascript
 Feature: Microsoft page links stay separate from tracked playback
   In order to open the original provider page without importing a video
   As a site administrator
@@ -6,9 +6,9 @@ Feature: Microsoft page links stay separate from tracked playback
 
   Background:
     Given the following config values are set as admin:
-      | microsoftissuerid | 0 | mod_videotrack |
+      | microsoftissuerid | 0 | mod_videolearningtool |
     And I log in as "admin"
-    And I navigate to "Plugins > Activity modules > VideoTrack" in site administration
+    And I navigate to "Plugins > Activity modules > Video Learning Tool" in site administration
     And I follow "Microsoft connection check"
 
   Scenario: Existing checks retain metadata as the default action
@@ -34,4 +34,4 @@ Feature: Microsoft page links stay separate from tracked playback
     Then I should see "Verification result"
     And I should see "not_configured"
     And "Open in Microsoft" "link" should not exist
-    And "#page-mod-videotrack-provider_check .fatalerror" "css_element" should not exist
+    And "#page-mod-videolearningtool-provider_check .fatalerror" "css_element" should not exist

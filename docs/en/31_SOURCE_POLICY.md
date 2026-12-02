@@ -4,11 +4,11 @@ Release266 adds a [private diagnostic preview](37_MICROSOFT_PRIVATE_PREVIEW.md) 
 The metadata CLI and original-page action retain their own contracts; tracked learner playback
 and live Microsoft browser validation remain separate gates.
 
-VideoTrack **1.7.270** (`2026112400`).
+Video Learning Tool **1.7.270** (`2026112400`).
 
 ## Configure implemented sources
 
-Open **Site administration → Plugins → Activity modules → VideoTrack → Video sources**.
+Open **Site administration → Plugins → Activity modules → Video Learning Tool → Video sources**.
 YouTube, Vimeo and Upload (the local HTML5 player) each have an independent enable
 checkbox, enabled by default. Missing settings on an upgraded site also mean enabled.
 The description shows how many activities currently use that source, including
@@ -74,9 +74,9 @@ before creating another plugin. The proposed boundary is:
 | Component | Responsibility |
 |---|---|
 | Optional Zoom repository | Account configuration, scoped recording selection, stable meeting-instance/file identity, metadata and availability resolution. |
-| VideoTrack Zoom adapter | Player initialisation, current position and playback events, reactions, watched intervals and supported controls. |
+| Video Learning Tool Zoom adapter | Player initialisation, current position and playback events, reactions, watched intervals and supported controls. |
 
-The repository should expose a small documented server-side interface. VideoTrack
+The repository should expose a small documented server-side interface. Video Learning Tool
 must not read another plugin's private token storage, copy credentials or make
 the repository a mandatory dependency for HTML5/YouTube/Vimeo installations.
 A future provider is selectable only when its optional dependency, configuration,

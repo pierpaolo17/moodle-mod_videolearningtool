@@ -14,19 +14,19 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use advanced_testcase;
 use core\oauth2\endpoint;
 use core\oauth2\issuer;
 use core\oauth2\system_account;
-use mod_videotrack\local\provider_connection;
+use mod_videolearningtool\local\provider_connection;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Local OAuth readiness and credential disclosure regressions.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -76,7 +76,7 @@ final class provider_connection_test extends advanced_testcase {
         $id = (int)$issuer->get('id');
         $issuer->delete();
         $this->assertSame('issuer_missing', provider_connection::configuration_status('microsoft')['status']);
-        $this->assertSame($id, (int)get_config('mod_videotrack', 'microsoftissuerid'));
+        $this->assertSame($id, (int)get_config('mod_videolearningtool', 'microsoftissuerid'));
     }
 
     /**
@@ -184,7 +184,7 @@ final class provider_connection_test extends advanced_testcase {
         $this->assertEquals($before, $DB->get_record('oauth2_issuer', ['id' => $issuer->get('id')]));
         $this->assertEquals($account, $DB->get_record('oauth2_system_account', ['issuerid' => $issuer->get('id')]));
         $this->assertSame(
-            [0 => get_string('none'), (int)$issuer->get('id') => 'VideoTrack fixture Microsoft'],
+            [0 => get_string('none'), (int)$issuer->get('id') => 'Video Learning Tool fixture Microsoft'],
             provider_connection::issuer_options('microsoft')
         );
     }
@@ -205,7 +205,7 @@ final class provider_connection_test extends advanced_testcase {
      */
     private function create_issuer(array $overrides = []): issuer {
         $issuer = new issuer(0, (object)array_replace([
-            'name' => 'VideoTrack fixture Microsoft',
+            'name' => 'Video Learning Tool fixture Microsoft',
             'image' => '',
             'servicetype' => 'microsoft',
             'clientid' => 'client-id-marker',
@@ -230,7 +230,7 @@ final class provider_connection_test extends advanced_testcase {
             'username' => 'fixture-account',
         ]);
         $account->create();
-        set_config('microsoftissuerid', $issuer->get('id'), 'mod_videotrack');
+        set_config('microsoftissuerid', $issuer->get('id'), 'mod_videolearningtool');
         return $issuer;
     }
 }

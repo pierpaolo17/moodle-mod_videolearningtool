@@ -18,7 +18,7 @@ import json, os, signal, socket, subprocess, sys, threading, time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 workspace = Path(os.environ["GITHUB_WORKSPACE"])
-mode = os.environ["VT_RUNNER_TEST_MODE"]
+mode = os.environ["VLT_RUNNER_TEST_MODE"]
 def serve(port):
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
@@ -79,14 +79,14 @@ elif Path(sys.argv[0]).name == "moodle-plugin-ci":
 
 class RunnerTest(unittest.TestCase):
     def setUp(self):
-        self.directory = tempfile.TemporaryDirectory(prefix="vt-behat-runner-")
+        self.directory = tempfile.TemporaryDirectory(prefix="vlt-behat-runner-")
         self.addCleanup(self.directory.cleanup)
         self.workspace = Path(self.directory.name)
         self.public = self.workspace / "moodle/public"
         entry = self.public / "admin/tool/behat/cli/run.php"
         entry.parent.mkdir(parents=True)
         entry.touch()
-        (self.public / "mod/videotrack").mkdir(parents=True)
+        (self.public / "mod/videolearningtool").mkdir(parents=True)
         (self.workspace / "ci-reports").mkdir()
         commands = self.workspace / "bin"
         commands.mkdir()
@@ -96,11 +96,11 @@ class RunnerTest(unittest.TestCase):
             path.chmod(0o700)
         self.env = dict(os.environ, GITHUB_ACTIONS="true", GITHUB_WORKSPACE=str(self.workspace),
                         MOODLE_ROOT=str(self.workspace / "moodle"),
-                        VIDEOTRACK_ROOT=str(self.public / "mod/videotrack"),
-                        VT_RUNNER_TEST_MODE="success", PATH=str(commands) + os.pathsep + os.environ["PATH"])
+                        VIDEOLEARNINGTOOL_ROOT=str(self.public / "mod/videolearningtool"),
+                        VLT_RUNNER_TEST_MODE="success", PATH=str(commands) + os.pathsep + os.environ["PATH"])
 
     def execute(self, mode="success"):
-        self.env["VT_RUNNER_TEST_MODE"] = mode
+        self.env["VLT_RUNNER_TEST_MODE"] = mode
         result = subprocess.run([sys.executable, str(RUNNER)], env=self.env,
                                 capture_output=True, text=True, timeout=15)
         state = json.loads((self.workspace / "ci-reports/behat-server-state.json").read_text())
@@ -124,7 +124,7 @@ class RunnerTest(unittest.TestCase):
     def test_classic_moodle_layout_uses_the_same_gate(self):
         for directory in ["admin", "mod"]:
             (self.public / directory).rename(self.workspace / "moodle" / directory)
-        self.env["VIDEOTRACK_ROOT"] = str(self.workspace / "moodle/mod/videotrack")
+        self.env["VIDEOLEARNINGTOOL_ROOT"] = str(self.workspace / "moodle/mod/videolearningtool")
         result, state = self.execute()
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertEqual(0, state["behat_exit"])
@@ -172,7 +172,7 @@ class RunnerTest(unittest.TestCase):
             self.assertFalse((self.workspace / "fake-selenium.pid").exists())
 
     def test_interruption_still_stops_owned_servers_and_records_cleanup(self):
-        self.env["VT_RUNNER_TEST_MODE"] = "interrupt"
+        self.env["VLT_RUNNER_TEST_MODE"] = "interrupt"
         process = subprocess.Popen([sys.executable, str(RUNNER)], env=self.env,
                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         try:

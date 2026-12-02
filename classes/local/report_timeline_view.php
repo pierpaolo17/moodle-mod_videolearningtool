@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 use html_table;
 use html_writer;
@@ -25,7 +25,7 @@ use html_writer;
  * Presentation-only services keep the request controller auditable without
  * changing Analytics queries, privacy thresholds or rendered contracts.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -69,8 +69,8 @@ final class report_timeline_view {
      * @return string Formatted interval.
      */
     public static function analytics_interval(float $start, float $end, float $duration): string {
-        return videotrack_format_video_timestamp($start, $duration) . '–' .
-            videotrack_format_video_timestamp($end, $duration);
+        return videolearningtool_format_video_timestamp($start, $duration) . '–' .
+            videolearningtool_format_video_timestamp($end, $duration);
     }
 
     /**
@@ -90,25 +90,25 @@ final class report_timeline_view {
     ): string {
         $visiblecounts = array_filter(array_column($bins, 'viewers'), static fn($value): bool => $value !== null);
         $maxviewers = $visiblecounts ? (float)max($visiblecounts) : 0.0;
-        $title = get_string('report:analytics_heatmap_title', 'mod_videotrack');
-        $description = get_string('report:analytics_heatmap_desc', 'mod_videotrack');
+        $title = get_string('report:analytics_heatmap_title', 'mod_videolearningtool');
+        $description = get_string('report:analytics_heatmap_desc', 'mod_videolearningtool');
 
         $svg = html_writer::start_tag('svg', [
             'viewBox' => '0 0 ' . self::HEATMAP_WIDTH . ' ' . self::HEATMAP_HEIGHT,
             'xmlns' => 'http://www.w3.org/2000/svg',
             'role' => 'img',
-            'aria-labelledby' => 'videotrack-analytics-heatmap-title videotrack-analytics-heatmap-desc',
-            'aria-describedby' => 'videotrack-analytics-table',
-            'class' => 'videotrack-analytics-svg videotrack-analytics-heatmap',
+            'aria-labelledby' => 'videolearningtool-analytics-heatmap-title videolearningtool-analytics-heatmap-desc',
+            'aria-describedby' => 'videolearningtool-analytics-table',
+            'class' => 'videolearningtool-analytics-svg videolearningtool-analytics-heatmap',
         ]);
-        $svg .= html_writer::tag('title', s($title), ['id' => 'videotrack-analytics-heatmap-title']);
-        $svg .= html_writer::tag('desc', s($description), ['id' => 'videotrack-analytics-heatmap-desc']);
+        $svg .= html_writer::tag('title', s($title), ['id' => 'videolearningtool-analytics-heatmap-title']);
+        $svg .= html_writer::tag('desc', s($description), ['id' => 'videolearningtool-analytics-heatmap-desc']);
         $svg .= html_writer::start_tag('defs');
         $svg .= html_writer::tag('pattern', html_writer::empty_tag('path', [
             'd' => 'M0 8 L8 0 M-2 2 L2 -2 M6 10 L10 6',
-            'class' => 'videotrack-analytics-suppressed-line',
+            'class' => 'videolearningtool-analytics-suppressed-line',
         ]), [
-            'id' => 'videotrack-analytics-suppressed-pattern',
+            'id' => 'videolearningtool-analytics-suppressed-pattern',
             'width' => 8,
             'height' => 8,
             'patternUnits' => 'userSpaceOnUse',
@@ -119,7 +119,7 @@ final class report_timeline_view {
             'y' => self::HEATMAP_BAR_START,
             'width' => self::HEATMAP_WIDTH,
             'height' => self::HEATMAP_BAR_HEIGHT,
-            'class' => 'videotrack-analytics-background',
+            'class' => 'videolearningtool-analytics-background',
         ]);
 
         foreach ($bins as $bin) {
@@ -133,13 +133,13 @@ final class report_timeline_view {
         $svg .= html_writer::tag('text', '0', [
             'x' => 0,
             'y' => 84,
-            'class' => 'videotrack-analytics-axis-label',
+            'class' => 'videolearningtool-analytics-axis-label',
         ]);
-        $svg .= html_writer::tag('text', s(videotrack_format_video_timestamp($duration, $duration)), [
+        $svg .= html_writer::tag('text', s(videolearningtool_format_video_timestamp($duration, $duration)), [
             'x' => self::HEATMAP_WIDTH,
             'y' => 84,
             'text-anchor' => 'end',
-            'class' => 'videotrack-analytics-axis-label',
+            'class' => 'videolearningtool-analytics-axis-label',
         ]);
         $svg .= html_writer::end_tag('svg');
         return $svg;
@@ -154,39 +154,39 @@ final class report_timeline_view {
      */
     public static function heatmap_legend(bool $showreactions, bool $hassuppressed): string {
         $items = [
-            html_writer::span('', 'videotrack-analytics-legend-swatch videotrack-analytics-legend-bar', [
+            html_writer::span('', 'videolearningtool-analytics-legend-swatch videolearningtool-analytics-legend-bar', [
                 'aria-hidden' => 'true',
-            ]) . html_writer::span(get_string('report:analytics_heatmap_legend_interval', 'mod_videotrack')),
-            html_writer::span('', 'videotrack-analytics-legend-swatch videotrack-analytics-legend-low', [
+            ]) . html_writer::span(get_string('report:analytics_heatmap_legend_interval', 'mod_videolearningtool')),
+            html_writer::span('', 'videolearningtool-analytics-legend-swatch videolearningtool-analytics-legend-low', [
                 'aria-hidden' => 'true',
-            ]) . html_writer::span(get_string('report:analytics_heatmap_legend_low', 'mod_videotrack')),
-            html_writer::span('', 'videotrack-analytics-legend-swatch videotrack-analytics-legend-high', [
+            ]) . html_writer::span(get_string('report:analytics_heatmap_legend_low', 'mod_videolearningtool')),
+            html_writer::span('', 'videolearningtool-analytics-legend-swatch videolearningtool-analytics-legend-high', [
                 'aria-hidden' => 'true',
-            ]) . html_writer::span(get_string('report:analytics_heatmap_legend_high', 'mod_videotrack')),
+            ]) . html_writer::span(get_string('report:analytics_heatmap_legend_high', 'mod_videolearningtool')),
         ];
         if ($hassuppressed) {
             $items[] = html_writer::span(
                 '',
-                'videotrack-analytics-legend-swatch videotrack-analytics-legend-suppressed',
+                'videolearningtool-analytics-legend-swatch videolearningtool-analytics-legend-suppressed',
                 ['aria-hidden' => 'true']
-            ) . html_writer::span(get_string('report:analytics_heatmap_legend_suppressed', 'mod_videotrack'));
+            ) . html_writer::span(get_string('report:analytics_heatmap_legend_suppressed', 'mod_videolearningtool'));
         }
         if ($showreactions) {
             $items[] = html_writer::span(
                 '',
-                'videotrack-analytics-legend-swatch videotrack-analytics-legend-reaction',
+                'videolearningtool-analytics-legend-swatch videolearningtool-analytics-legend-reaction',
                 ['aria-hidden' => 'true']
-            ) . html_writer::span(get_string('report:analytics_heatmap_legend_reaction', 'mod_videotrack'));
+            ) . html_writer::span(get_string('report:analytics_heatmap_legend_reaction', 'mod_videolearningtool'));
         }
 
         $content = '';
         foreach ($items as $item) {
-            $content .= html_writer::tag('li', $item, ['class' => 'videotrack-analytics-legend-item']);
+            $content .= html_writer::tag('li', $item, ['class' => 'videolearningtool-analytics-legend-item']);
         }
         return html_writer::div(
-            html_writer::tag('strong', get_string('report:analytics_heatmap_legend', 'mod_videotrack')) .
-                html_writer::tag('ul', $content, ['class' => 'videotrack-analytics-legend-list']),
-            'videotrack-analytics-legend'
+            html_writer::tag('strong', get_string('report:analytics_heatmap_legend', 'mod_videolearningtool')) .
+                html_writer::tag('ul', $content, ['class' => 'videolearningtool-analytics-legend-list']),
+            'videolearningtool-analytics-legend'
         );
     }
 
@@ -209,24 +209,24 @@ final class report_timeline_view {
         }
 
         $table = new html_table();
-        $table->caption = get_string('report:analytics_reactionclusters_caption', 'mod_videotrack');
+        $table->caption = get_string('report:analytics_reactionclusters_caption', 'mod_videolearningtool');
         $table->head = [
-            get_string('report:analytics_reaction_time', 'mod_videotrack'),
-            get_string('report:analytics_reaction_type', 'mod_videotrack'),
-            get_string('report:analytics_reaction_events', 'mod_videotrack'),
-            get_string('report:analytics_reaction_students', 'mod_videotrack'),
+            get_string('report:analytics_reaction_time', 'mod_videolearningtool'),
+            get_string('report:analytics_reaction_type', 'mod_videolearningtool'),
+            get_string('report:analytics_reaction_events', 'mod_videolearningtool'),
+            get_string('report:analytics_reaction_students', 'mod_videolearningtool'),
         ];
         foreach ($clusters as $cluster) {
             $timestamp = max(0.0, (float)($cluster['timestamp'] ?? 0));
             $table->data[] = [
-                videotrack_format_video_timestamp($timestamp, $duration),
+                videolearningtool_format_video_timestamp($timestamp, $duration),
                 format_string((string)($cluster['reactionlabel'] ?? '')),
                 (int)($cluster['count'] ?? 0),
                 (int)($cluster['students'] ?? 0),
             ];
         }
 
-        return $OUTPUT->heading(get_string('report:analytics_reactionclusters_title', 'mod_videotrack'), 4) .
+        return $OUTPUT->heading(get_string('report:analytics_reactionclusters_title', 'mod_videolearningtool'), 4) .
             html_writer::table($table);
     }
 
@@ -240,8 +240,8 @@ final class report_timeline_view {
     public static function analytics_retention(array $bins, float $duration): string {
         $plotwidth = self::RETENTION_WIDTH - self::RETENTION_LEFT - self::RETENTION_RIGHT;
         $plotheight = self::RETENTION_HEIGHT - self::RETENTION_TOP - self::RETENTION_BOTTOM;
-        $title = get_string('report:analytics_retention_title', 'mod_videotrack');
-        $description = get_string('report:analytics_retention_desc', 'mod_videotrack');
+        $title = get_string('report:analytics_retention_title', 'mod_videolearningtool');
+        $description = get_string('report:analytics_retention_desc', 'mod_videolearningtool');
         [$retentionprivacyhidden, $privacyhiddenmessage] = self::retention_privacy_state($bins);
         if ($retentionprivacyhidden) {
             $description .= ' ' . $privacyhiddenmessage;
@@ -251,12 +251,12 @@ final class report_timeline_view {
             'viewBox' => '0 0 ' . self::RETENTION_WIDTH . ' ' . self::RETENTION_HEIGHT,
             'xmlns' => 'http://www.w3.org/2000/svg',
             'role' => 'img',
-            'aria-labelledby' => 'videotrack-analytics-retention-title videotrack-analytics-retention-desc',
-            'aria-describedby' => 'videotrack-analytics-table',
-            'class' => 'videotrack-analytics-svg videotrack-analytics-retention',
+            'aria-labelledby' => 'videolearningtool-analytics-retention-title videolearningtool-analytics-retention-desc',
+            'aria-describedby' => 'videolearningtool-analytics-table',
+            'class' => 'videolearningtool-analytics-svg videolearningtool-analytics-retention',
         ]);
-        $svg .= html_writer::tag('title', s($title), ['id' => 'videotrack-analytics-retention-title']);
-        $svg .= html_writer::tag('desc', s($description), ['id' => 'videotrack-analytics-retention-desc']);
+        $svg .= html_writer::tag('title', s($title), ['id' => 'videolearningtool-analytics-retention-title']);
+        $svg .= html_writer::tag('desc', s($description), ['id' => 'videolearningtool-analytics-retention-desc']);
         $svg .= self::retention_grid_markup($plotwidth, $plotheight);
 
         if ($retentionprivacyhidden) {
@@ -264,7 +264,7 @@ final class report_timeline_view {
                 'x' => format_float(self::RETENTION_LEFT + ($plotwidth / 2), 3, false, true),
                 'y' => format_float(self::RETENTION_TOP + ($plotheight / 2), 3, false, true),
                 'text-anchor' => 'middle',
-                'class' => 'videotrack-analytics-privacy-label',
+                'class' => 'videolearningtool-analytics-privacy-label',
             ]);
         }
         $paths = self::retention_paths($bins, $duration, $plotwidth, $plotheight);
@@ -273,13 +273,13 @@ final class report_timeline_view {
         $svg .= html_writer::tag('text', '0', [
             'x' => self::RETENTION_LEFT,
             'y' => self::RETENTION_HEIGHT - 8,
-            'class' => 'videotrack-analytics-axis-label',
+            'class' => 'videolearningtool-analytics-axis-label',
         ]);
-        $svg .= html_writer::tag('text', s(videotrack_format_video_timestamp($duration, $duration)), [
+        $svg .= html_writer::tag('text', s(videolearningtool_format_video_timestamp($duration, $duration)), [
             'x' => self::RETENTION_LEFT + $plotwidth,
             'y' => self::RETENTION_HEIGHT - 8,
             'text-anchor' => 'end',
-            'class' => 'videotrack-analytics-axis-label',
+            'class' => 'videolearningtool-analytics-axis-label',
         ]);
         $svg .= html_writer::end_tag('svg');
         return $svg;
@@ -307,25 +307,25 @@ final class report_timeline_view {
         $interval = self::analytics_interval($bin['start'], $bin['end'], $duration);
 
         if (!empty($bin['suppressed'])) {
-            $tooltip = get_string('report:analytics_bin_suppressed_title', 'mod_videotrack', [
+            $tooltip = get_string('report:analytics_bin_suppressed_title', 'mod_videolearningtool', [
                 'interval' => $interval,
                 'minusers' => $minusers,
             ]);
-            $class = 'videotrack-analytics-bin videotrack-analytics-bin-suppressed';
-            $attributes = ['fill' => 'url(#videotrack-analytics-suppressed-pattern)'];
+            $class = 'videolearningtool-analytics-bin videolearningtool-analytics-bin-suppressed';
+            $attributes = ['fill' => 'url(#videolearningtool-analytics-suppressed-pattern)'];
         } else {
             $viewers = (int)($bin['viewers'] ?? 0);
             $tooltip = !empty($bin['retentionsuppressed'])
-                ? get_string('report:analytics_bin_title_privacy', 'mod_videotrack', [
+                ? get_string('report:analytics_bin_title_privacy', 'mod_videolearningtool', [
                     'interval' => $interval,
                     'viewers' => $viewers,
                 ])
-                : get_string('report:analytics_bin_title', 'mod_videotrack', [
+                : get_string('report:analytics_bin_title', 'mod_videolearningtool', [
                     'interval' => $interval,
                     'viewers' => $viewers,
                     'retention' => format_float((float)($bin['retention'] ?? 0), 1),
                 ]);
-            $class = 'videotrack-analytics-bin';
+            $class = 'videolearningtool-analytics-bin';
             $opacity = $maxviewers > 0 ? max(0.08, $viewers / $maxviewers) : 0.08;
             $attributes = ['opacity' => format_float($opacity, 3, false, true)];
         }
@@ -348,11 +348,11 @@ final class report_timeline_view {
      */
     private static function heatmap_reaction_marker_markup(array $cluster, float $duration): string {
         $x = $duration > 0 ? ($cluster['timestamp'] / $duration) * self::HEATMAP_WIDTH : 0;
-        $tooltip = get_string('report:analytics_reactionmarker', 'mod_videotrack', [
+        $tooltip = get_string('report:analytics_reactionmarker', 'mod_videolearningtool', [
             'reaction' => format_string($cluster['reactionlabel'], true, ['escape' => false]),
             'count' => (int)$cluster['count'],
             'students' => (int)$cluster['students'],
-            'time' => videotrack_format_video_timestamp((float)$cluster['timestamp'], $duration),
+            'time' => videolearningtool_format_video_timestamp((float)$cluster['timestamp'], $duration),
         ]);
         $marker = html_writer::tag('title', s($tooltip));
         $marker .= html_writer::empty_tag('line', [
@@ -360,15 +360,15 @@ final class report_timeline_view {
             'x2' => format_float($x, 3, false, true),
             'y1' => 14,
             'y2' => self::HEATMAP_BAR_START + self::HEATMAP_BAR_HEIGHT + 7,
-            'class' => 'videotrack-analytics-reaction-line',
+            'class' => 'videolearningtool-analytics-reaction-line',
         ]);
         $marker .= html_writer::empty_tag('circle', [
             'cx' => format_float($x, 3, false, true),
             'cy' => 12,
             'r' => 5,
-            'class' => 'videotrack-analytics-reaction-marker',
+            'class' => 'videolearningtool-analytics-reaction-marker',
         ]);
-        return html_writer::tag('g', $marker, ['class' => 'videotrack-analytics-reaction-cluster']);
+        return html_writer::tag('g', $marker, ['class' => 'videolearningtool-analytics-reaction-cluster']);
     }
 
     /**
@@ -391,7 +391,7 @@ final class report_timeline_view {
 
         $privacyhidden = !$hasvisibleretention && $hasprivacysuppression;
         $message = $privacyhidden
-            ? get_string('report:analytics_retention_privacy_hidden', 'mod_videotrack')
+            ? get_string('report:analytics_retention_privacy_hidden', 'mod_videolearningtool')
             : '';
         return [$privacyhidden, $message];
     }
@@ -412,13 +412,13 @@ final class report_timeline_view {
                 'x2' => self::RETENTION_LEFT + $plotwidth,
                 'y1' => format_float($y, 3, false, true),
                 'y2' => format_float($y, 3, false, true),
-                'class' => 'videotrack-analytics-gridline',
+                'class' => 'videolearningtool-analytics-gridline',
             ]);
             $markup .= html_writer::tag('text', $percentage . '%', [
                 'x' => self::RETENTION_LEFT - 8,
                 'y' => format_float($y + 4, 3, false, true),
                 'text-anchor' => 'end',
-                'class' => 'videotrack-analytics-axis-label',
+                'class' => 'videolearningtool-analytics-axis-label',
             ]);
         }
         return $markup;
@@ -476,11 +476,11 @@ final class report_timeline_view {
             if (count($points) > 1) {
                 $markup .= html_writer::empty_tag('polyline', [
                     'points' => implode(' ', $points),
-                    'class' => 'videotrack-analytics-retention-line',
+                    'class' => 'videolearningtool-analytics-retention-line',
                 ]);
             }
             foreach ($path as [$x, $y, $bin]) {
-                $tooltip = get_string('report:analytics_retention_point', 'mod_videotrack', [
+                $tooltip = get_string('report:analytics_retention_point', 'mod_videolearningtool', [
                     'interval' => self::analytics_interval($bin['start'], $bin['end'], $duration),
                     'retention' => format_float((float)$bin['retention'], 1),
                     'viewers' => (int)$bin['viewers'],
@@ -489,7 +489,7 @@ final class report_timeline_view {
                     'cx' => format_float($x, 3, false, true),
                     'cy' => format_float($y, 3, false, true),
                     'r' => 3.5,
-                    'class' => 'videotrack-analytics-retention-point',
+                    'class' => 'videolearningtool-analytics-retention-point',
                 ]);
             }
         }

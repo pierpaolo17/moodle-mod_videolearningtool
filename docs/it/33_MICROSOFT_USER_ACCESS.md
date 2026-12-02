@@ -10,13 +10,13 @@ il normale GET diagnostico resta locale. Prove native264 e tenant reale da svolg
 
 La 1.7.263 offre anche un’azione esplicita per [la pagina originale Microsoft](34_MICROSOFT_PROVIDER_PAGE.md).
 Richiede account personale e ID video. La pagina provider si apre separatamente;
-VideoTrack non accredita la visione in quella scheda.
+Video Learning Tool non accredita la visione in quella scheda.
 
-VideoTrack **1.7.270** (`2026112400`).
+Video Learning Tool **1.7.270** (`2026112400`).
 
 ## Scegliere esplicitamente l’identità
 
-Aprire **Amministrazione del sito → Plugin → Moduli attività → VideoTrack → Verifica
+Aprire **Amministrazione del sito → Plugin → Moduli attività → Video Learning Tool → Verifica
 connessione Microsoft**. La pagina resta riservata a `moodle/site:config` nel contesto
 di sistema. Docenti e studenti non ricevono un nuovo endpoint diagnostico o diritto di riproduzione.
 
@@ -30,7 +30,7 @@ di sistema. Docenti e studenti non ricevono un nuovo endpoint diagnostico o diri
 Il default esplicito resta sistema. I due oggetti di stato mostrati su GET sono solo
 locali: non verificano il login personale e non creano client. Le CLI `provider_status.php`
 e `provider_probe.php` conservano il significato di account di sistema. Nessuna nuova
-opzione CLI o impostazione persistente VideoTrack per la scelta dell’account.
+opzione CLI o impostazione persistente Video Learning Tool per la scelta dell’account.
 
 ## Riutilizzare la connessione Moodle esistente
 
@@ -38,7 +38,7 @@ Configurare il servizio secondo la [guida Graph](30_MICROSOFT_GRAPH.md). Nella26
 l’[azione di collegamento personale](35_MICROSOFT_USER_CONNECTION.md) usa lo stesso
 issuer core direttamente dalla diagnostica. Una connessione già aperta da un repository
 Moodle resta riutilizzabile. Core gestisce login/consenso, scope configurati e token;
-VideoTrack non aggiunge scope, archivi credenziali o selettori di altri utenti.
+Video Learning Tool non aggiunge scope, archivi credenziali o selettori di altri utenti.
 
 Solo un POST esplicito valido con sesskey avvia la verifica scelta. La validazione
 degli ID opachi drive/file resta invariata. Il percorso personale controlla configurazione
@@ -57,7 +57,7 @@ Gli esiti mantengono `account_context: current_user` (oppure `system` per la ver
 web condivisa), fase configurazione/OAuth/Graph e metadati/stati ridotti esistenti.
 Non restituiscono nomi, ID risorsa, token, URL di download o testo grezzo delle eccezioni.
 JSON di stato ed esito con escape e pagina non memorizzabile in cache. Nessuna modifica
-a record VideoTrack, demo, file dei contenuti, voti o progresso di visione.
+a record Video Learning Tool, demo, file dei contenuti, voti o progresso di visione.
 
 ## Cosa prova e cosa resta aperto
 

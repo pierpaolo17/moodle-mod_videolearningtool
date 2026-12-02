@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Static privacy-provider review for mod_videotrack.
+// Static privacy-provider review for mod_videolearningtool.
 // This intentionally avoids bootstrapping Moodle. It checks that the Privacy API
 // provider, language metadata and plugin-owned tables stay aligned during the
 // release preparation phase.
@@ -14,7 +14,7 @@ const root = path.resolve(__dirname, '..');
 const providerPath = path.join(root, 'classes', 'privacy', 'provider.php');
 const privacyManagerPath = path.join(root, 'classes', 'local', 'privacy_manager.php');
 const installXmlPath = path.join(root, 'db', 'install.xml');
-const englishLangPath = path.join(root, 'lang', 'en', 'videotrack.php');
+const englishLangPath = path.join(root, 'lang', 'en', 'videolearningtool.php');
 
 const provider = fs.readFileSync(providerPath, 'utf8');
 const privacyManager = fs.readFileSync(privacyManagerPath, 'utf8');
@@ -38,13 +38,13 @@ function assertOrdered(source, first, second, context) {
 }
 
 const personalTables = [
-    'videotrack_seg',
-    'videotrack_state',
-    'videotrack_reactev',
+    'videolearningtool_seg',
+    'videolearningtool_state',
+    'videolearningtool_reactev',
 ];
 
 containsAll(provider, [
-    'namespace mod_videotrack\\privacy;',
+    'namespace mod_videolearningtool\\privacy;',
     'class provider implements',
     '\\core_privacy\\local\\metadata\\provider',
     '\\core_privacy\\local\\request\\plugin\\provider',
@@ -82,22 +82,22 @@ containsAll(provider, [
 ], 'Privacy API method coverage');
 
 containsAll(provider, [
-    'SELECT cmid FROM {videotrack_state} WHERE userid = :userid1',
-    'SELECT cmid FROM {videotrack_seg} WHERE userid = :userid2',
-    'SELECT cmid FROM {videotrack_reactev} WHERE userid = :userid3',
-    'SELECT userid FROM {videotrack_state} WHERE cmid = :cmid1 AND userid > 0',
-    'SELECT userid FROM {videotrack_seg} WHERE cmid = :cmid2 AND userid > 0',
-    'SELECT userid FROM {videotrack_reactev} WHERE cmid = :cmid3 AND userid > 0',
+    'SELECT cmid FROM {videolearningtool_state} WHERE userid = :userid1',
+    'SELECT cmid FROM {videolearningtool_seg} WHERE userid = :userid2',
+    'SELECT cmid FROM {videolearningtool_reactev} WHERE userid = :userid3',
+    'SELECT userid FROM {videolearningtool_state} WHERE cmid = :cmid1 AND userid > 0',
+    'SELECT userid FROM {videolearningtool_seg} WHERE cmid = :cmid2 AND userid > 0',
+    'SELECT userid FROM {videolearningtool_reactev} WHERE cmid = :cmid3 AND userid > 0',
 ], 'context and user-list SQL coverage');
 
 containsAll(provider, [
-    "$DB->get_record('videotrack_state'",
-    "$DB->get_recordset('videotrack_seg'",
-    "$DB->get_recordset('videotrack_reactev'",
-    "get_string('privacy:state', 'mod_videotrack')",
-    "get_string('privacy:segmentschunk', 'mod_videotrack'",
-    "get_string('privacy:reactionsactivechunk', 'mod_videotrack'",
-    "get_string('privacy:notesactivechunk', 'mod_videotrack'",
+    "$DB->get_record('videolearningtool_state'",
+    "$DB->get_recordset('videolearningtool_seg'",
+    "$DB->get_recordset('videolearningtool_reactev'",
+    "get_string('privacy:state', 'mod_videolearningtool')",
+    "get_string('privacy:segmentschunk', 'mod_videolearningtool'",
+    "get_string('privacy:reactionsactivechunk', 'mod_videolearningtool'",
+    "get_string('privacy:notesactivechunk', 'mod_videolearningtool'",
 ], 'export path coverage');
 
 containsAll(provider, [
@@ -110,19 +110,19 @@ containsAll(provider, [
 ], 'export transform coverage');
 
 containsAll(provider, [
-    'unset($state->id, $state->videotrackid, $state->courseid',
-    'unset($segment->id, $segment->videotrackid, $segment->courseid',
-    'unset($reactionevent->id, $reactionevent->videotrackid, $reactionevent->courseid',
+    'unset($state->id, $state->videolearningtoolid, $state->courseid',
+    'unset($segment->id, $segment->videolearningtoolid, $segment->courseid',
+    'unset($reactionevent->id, $reactionevent->videolearningtoolid, $reactionevent->courseid',
 ], 'export internal identifier cleanup');
 
 containsAll(privacyManager, [
     'class privacy_manager',
     'delete_all_user_data_in_context(context $context): void',
     'delete_user_data_in_context(context $context, int $userid): void',
-    "delete_records('videotrack_seg'",
-    "delete_records('videotrack_state'",
-    "delete_records('videotrack_reactev'",
-    "delete_area_files($context->id, 'mod_videotrack'",
+    "delete_records('videolearningtool_seg'",
+    "delete_records('videolearningtool_state'",
+    "delete_records('videolearningtool_reactev'",
+    "delete_area_files($context->id, 'mod_videolearningtool'",
 ], 'privacy manager erasure coverage');
 
 containsAll(provider, [

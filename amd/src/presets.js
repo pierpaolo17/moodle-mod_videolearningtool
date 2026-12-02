@@ -16,12 +16,12 @@
 /**
  * AMD module for reaction preset management.
  *
- * @module     mod_videotrack/presets
+ * @module     mod_videolearningtool/presets
  * @copyright  2024 mod_videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 /* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-param-type, jsdoc/check-param-names, max-len, no-control-regex, promise/always-return, promise/no-nesting, promise/catch-or-return, no-throw-literal, promise/no-return-wrap, complexity */
-define(['core/log', 'mod_videotrack/core/confirm', 'mod_videotrack/core/debug'], function(Log, Confirm, Debug) {
+define(['core/log', 'mod_videolearningtool/core/confirm', 'mod_videolearningtool/core/debug'], function(Log, Confirm, Debug) {
     'use strict';
 
     var openDialog = null;
@@ -41,7 +41,7 @@ define(['core/log', 'mod_videotrack/core/confirm', 'mod_videotrack/core/debug'],
     }
 
     function findPicker(element) {
-        return element.closest('.videotrack-icon-picker');
+        return element.closest('.videolearningtool-icon-picker');
     }
 
     function findTargetInput(element) {
@@ -50,27 +50,27 @@ define(['core/log', 'mod_videotrack/core/confirm', 'mod_videotrack/core/debug'],
             return null;
         }
         var form = picker.closest('form') || document;
-        return queryByName(form, picker.getAttribute('data-videotrack-icon-target'));
+        return queryByName(form, picker.getAttribute('data-videolearningtool-icon-target'));
     }
 
     function findTypeSelect(picker) {
         var form = picker.closest('form') || document;
-        return queryByName(form, picker.getAttribute('data-videotrack-icon-type-target'));
+        return queryByName(form, picker.getAttribute('data-videolearningtool-icon-type-target'));
     }
 
     function renderPreview(input) {
         var form = input.closest('form') || document;
-        var pickers = form.querySelectorAll('.videotrack-icon-picker[data-videotrack-icon-target="' +
+        var pickers = form.querySelectorAll('.videolearningtool-icon-picker[data-videolearningtool-icon-target="' +
             cssEscape(input.name) + '"]');
         Array.prototype.forEach.call(pickers, function(picker) {
-            var preview = picker.querySelector('.videotrack-icon-picker-current');
+            var preview = picker.querySelector('.videolearningtool-icon-picker-current');
             var typeSelect = findTypeSelect(picker);
             var type = typeSelect ? typeSelect.value : 'emoji';
             if (!preview) {
                 return;
             }
             preview.innerHTML = '';
-            preview.classList.toggle('videotrack-icon-picker-current-empty', !input.value);
+            preview.classList.toggle('videolearningtool-icon-picker-current-empty', !input.value);
             if (!input.value) {
                 preview.textContent = '—';
                 return;
@@ -91,10 +91,10 @@ define(['core/log', 'mod_videotrack/core/confirm', 'mod_videotrack/core/debug'],
             return;
         }
         var form = input.closest('form') || document;
-        var pickers = form.querySelectorAll('.videotrack-icon-picker[data-videotrack-icon-target="' +
+        var pickers = form.querySelectorAll('.videolearningtool-icon-picker[data-videolearningtool-icon-target="' +
             cssEscape(input.name) + '"]');
         Array.prototype.forEach.call(pickers, function(picker) {
-            var buttons = picker.querySelectorAll('.videotrack-icon-choice');
+            var buttons = picker.querySelectorAll('.videolearningtool-icon-choice');
             Array.prototype.forEach.call(buttons, function(choice) {
                 var selected = choice.getAttribute('data-icon-value') === input.value;
                 choice.classList.toggle('active', selected);
@@ -105,11 +105,11 @@ define(['core/log', 'mod_videotrack/core/confirm', 'mod_videotrack/core/debug'],
     }
 
     function filterDialog(picker) {
-        var dialog = picker.querySelector('.videotrack-icon-picker-dialog');
+        var dialog = picker.querySelector('.videolearningtool-icon-picker-dialog');
         if (!dialog) {
             return;
         }
-        var search = dialog.querySelector('.videotrack-icon-picker-search');
+        var search = dialog.querySelector('.videolearningtool-icon-picker-search');
         var typeSelect = findTypeSelect(picker);
         var activeType = typeSelect ? typeSelect.value : 'emoji';
         if (activeType !== 'emoji' && activeType !== 'fa') {
@@ -117,18 +117,18 @@ define(['core/log', 'mod_videotrack/core/confirm', 'mod_videotrack/core/debug'],
         }
         var query = search ? search.value.trim().toLowerCase() : '';
         var visible = 0;
-        Array.prototype.forEach.call(dialog.querySelectorAll('.videotrack-icon-picker-tab'), function(tab) {
+        Array.prototype.forEach.call(dialog.querySelectorAll('.videolearningtool-icon-picker-tab'), function(tab) {
             tab.classList.toggle('active', tab.getAttribute('data-icon-type') === activeType);
         });
-        Array.prototype.forEach.call(dialog.querySelectorAll('.videotrack-icon-picker-type'), function(group) {
+        Array.prototype.forEach.call(dialog.querySelectorAll('.videolearningtool-icon-picker-type'), function(group) {
             var showType = group.getAttribute('data-icon-type') === activeType;
             group.hidden = !showType;
             if (!showType) {
                 return;
             }
-            Array.prototype.forEach.call(group.querySelectorAll('.videotrack-icon-picker-group'), function(category) {
+            Array.prototype.forEach.call(group.querySelectorAll('.videolearningtool-icon-picker-group'), function(category) {
                 var categoryVisible = 0;
-                Array.prototype.forEach.call(category.querySelectorAll('.videotrack-icon-choice'), function(choice) {
+                Array.prototype.forEach.call(category.querySelectorAll('.videolearningtool-icon-choice'), function(choice) {
                     var haystack = choice.getAttribute('data-icon-search') || '';
                     var show = !query || haystack.indexOf(query) !== -1;
                     choice.hidden = !show;
@@ -140,7 +140,7 @@ define(['core/log', 'mod_videotrack/core/confirm', 'mod_videotrack/core/debug'],
                 category.hidden = categoryVisible === 0;
             });
         });
-        var empty = dialog.querySelector('.videotrack-icon-picker-empty');
+        var empty = dialog.querySelector('.videolearningtool-icon-picker-empty');
         if (empty) {
             empty.hidden = visible !== 0;
         }
@@ -150,11 +150,11 @@ define(['core/log', 'mod_videotrack/core/confirm', 'mod_videotrack/core/debug'],
         if (!picker) {
             return;
         }
-        var dialog = picker.querySelector('.videotrack-icon-picker-dialog');
+        var dialog = picker.querySelector('.videolearningtool-icon-picker-dialog');
         if (dialog) {
             dialog.hidden = true;
         }
-        picker.classList.remove('videotrack-icon-picker-opened');
+        picker.classList.remove('videolearningtool-icon-picker-opened');
         if (openDialog === picker) {
             openDialog = null;
         }
@@ -167,15 +167,15 @@ define(['core/log', 'mod_videotrack/core/confirm', 'mod_videotrack/core/debug'],
         if (openDialog && openDialog !== picker) {
             closePicker(openDialog);
         }
-        var dialog = picker.querySelector('.videotrack-icon-picker-dialog');
+        var dialog = picker.querySelector('.videolearningtool-icon-picker-dialog');
         if (!dialog) {
             return;
         }
         dialog.hidden = false;
-        picker.classList.add('videotrack-icon-picker-opened');
+        picker.classList.add('videolearningtool-icon-picker-opened');
         openDialog = picker;
         filterDialog(picker);
-        var search = dialog.querySelector('.videotrack-icon-picker-search');
+        var search = dialog.querySelector('.videolearningtool-icon-picker-search');
         if (search) {
             search.focus();
         }
@@ -183,19 +183,19 @@ define(['core/log', 'mod_videotrack/core/confirm', 'mod_videotrack/core/debug'],
 
     function attachIconPickers() {
         document.addEventListener('click', function(event) {
-            var openButton = event.target.closest('.videotrack-icon-picker-open');
+            var openButton = event.target.closest('.videolearningtool-icon-picker-open');
             if (openButton) {
                 openPicker(findPicker(openButton));
                 return;
             }
-            var closeButton = event.target.closest('.videotrack-icon-picker-close');
+            var closeButton = event.target.closest('.videolearningtool-icon-picker-close');
             if (closeButton) {
                 closePicker(findPicker(closeButton));
                 return;
             }
-            var button = event.target.closest('.videotrack-icon-choice');
+            var button = event.target.closest('.videolearningtool-icon-choice');
             if (!button) {
-                if (openDialog && !event.target.closest('.videotrack-icon-picker-panel')) {
+                if (openDialog && !event.target.closest('.videolearningtool-icon-picker-panel')) {
                     closePicker(openDialog);
                 }
                 return;
@@ -215,7 +215,7 @@ define(['core/log', 'mod_videotrack/core/confirm', 'mod_videotrack/core/debug'],
                 closePicker(openDialog);
             }
         });
-        var inputs = document.querySelectorAll('.videotrack-icon-value-input');
+        var inputs = document.querySelectorAll('.videolearningtool-icon-value-input');
         Array.prototype.forEach.call(inputs, function(input) {
             updateChoiceState(input);
             input.addEventListener('input', function() {
@@ -225,9 +225,9 @@ define(['core/log', 'mod_videotrack/core/confirm', 'mod_videotrack/core/debug'],
                 updateChoiceState(input);
             });
         });
-        var pickers = document.querySelectorAll('.videotrack-icon-picker');
+        var pickers = document.querySelectorAll('.videolearningtool-icon-picker');
         Array.prototype.forEach.call(pickers, function(picker) {
-            var search = picker.querySelector('.videotrack-icon-picker-search');
+            var search = picker.querySelector('.videolearningtool-icon-picker-search');
             var typeSelect = findTypeSelect(picker);
             if (search) {
                 search.addEventListener('input', function() {
@@ -243,7 +243,7 @@ define(['core/log', 'mod_videotrack/core/confirm', 'mod_videotrack/core/debug'],
                     filterDialog(picker);
                 });
             }
-            Array.prototype.forEach.call(picker.querySelectorAll('.videotrack-icon-picker-tab'), function(tab) {
+            Array.prototype.forEach.call(picker.querySelectorAll('.videolearningtool-icon-picker-tab'), function(tab) {
                 tab.addEventListener('click', function() {
                     if (typeSelect) {
                         typeSelect.value = tab.getAttribute('data-icon-type') || 'emoji';
@@ -307,7 +307,7 @@ define(['core/log', 'mod_videotrack/core/confirm', 'mod_videotrack/core/debug'],
                 config = {};
             }
             if (config.confirmdelete) {
-                Confirm.attachToForms('.videotrack-delete-preset-form', {
+                Confirm.attachToForms('.videolearningtool-delete-preset-form', {
                     message: config.confirmdelete,
                     okString: {key: 'delete', component: 'moodle'},
                     fallbackLabels: {
@@ -316,7 +316,7 @@ define(['core/log', 'mod_videotrack/core/confirm', 'mod_videotrack/core/debug'],
                         cancel: config.cancellabel
                     },
                     logger: Log,
-                    logPrefix: 'mod_videotrack/presets'
+                    logPrefix: 'mod_videolearningtool/presets'
                 });
             }
             attachIconPickers();

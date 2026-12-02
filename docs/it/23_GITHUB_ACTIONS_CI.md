@@ -1,8 +1,8 @@
 # Integrazione continua con GitHub Actions
 
-VideoTrack esegue l'integrazione continua del repository tramite `.github/workflows/ci.yml`. Per ogni voce della
+Video Learning Tool esegue l'integrazione continua del repository tramite `.github/workflows/ci.yml`. Per ogni voce della
 matrice GitHub prepara un runner Ubuntu nuovo; il workflow avvia soltanto il servizio database selezionato e
-`moodle-plugin-ci` installa il ramo Moodle richiesto e VideoTrack nell'ambiente temporaneo. Non viene modificata
+`moodle-plugin-ci` installa il ramo Moodle richiesto e Video Learning Tool nell'ambiente temporaneo. Non viene modificata
 l'installazione Moodle di produzione e non servono segreti del repository.
 
 ## Attivazione e permessi
@@ -32,13 +32,13 @@ avanza al ramo di sviluppo Moodle successivo dopo la separazione del ramo stabil
 ## Controlli bloccanti
 
 Ogni voce della matrice installa gli ambienti PHPUnit e Behat, esegue il task AMD di Grunt Moodle con il confronto
-canonico degli artefatti, installa il database Moodle ordinario, esegue il validatore VideoTrack in sola lettura e
+canonico degli artefatti, installa il database Moodle ordinario, esegue il validatore Video Learning Tool in sola lettura e
 infine lancia PHPUnit e Behat. Gli schemi normale, PHPUnit e Behat usano i prefissi indipendenti già configurati. La
 voce canonica Moodle 5.0/MariaDB esegue inoltre lint PHP, PHPCS senza warning, PHPDoc senza warning, validazione
 plugin, controllo dei savepoint di upgrade e lint Mustache.
 
 Il workflow usa `set -o pipefail` prima di inviare l'output a `tee`: un checker fallito resta quindi uno step
-fallito. I log della console sono raccolti anche in un artefatto scaricabile `videotrack-ci-<matrix-id>` per 14
+fallito. I log della console sono raccolti anche in un artefatto scaricabile `videolearningtool-ci-<matrix-id>` per 14
 giorni. I dump Behat disponibili vengono caricati separatamente per ogni esito del
 job, incluso il successo dopo un rerun interno; dump assente ignorato. Dopo uno step
 Behat completato, `behat-runtime.txt` registra esito e risorse del runner prima del
@@ -56,7 +56,7 @@ e 16 altri finding. È un riferimento pre-ruleset, non la baseline corrente. L'e
 consultivo; ogni altro stato non zero è un errore dello strumento/configurazione e blocca il job.
 
 PHPStan 2.2.13 e Psalm 6.16.1 sono fissati da `.github/static-analysis/composer.json`. Nei job MariaDB Moodle 5.0 e
-5.3 vengono eseguiti dopo l'installazione del sito ordinario, solo sui percorsi VideoTrack di produzione. Le
+5.3 vengono eseguiti dopo l'installazione del sito ordinario, solo sui percorsi Video Learning Tool di produzione. Le
 configurazioni versionate caricano `tools/static-analysis/bootstrap.php`; `MOODLE_ROOT` seleziona l'esatto albero
 testato, con fallback deterministico classico/`public/` per i runner maintainer. PHPStan parte dal livello 1 e Psalm
 dal livello 8. I finding sono temporaneamente
@@ -84,15 +84,15 @@ gate della build AMD: il debito lint CSS e JavaScript richiede gate dedicati e r
 
 `moodle-plugin-ci install` prepara i database isolati di PHPUnit e Behat, ma non installa lo schema ordinario del
 sito usato da `cli/validate.php`. Subito dopo l'installazione il workflow risolve i percorsi dalla root Moodle nota,
-in ordine deterministico: prima `moodle/public/mod/videotrack`, poi il layout classico
-`moodle/mod/videotrack`. L'installer Moodle viene verificato separatamente nel percorso
+in ordine deterministico: prima `moodle/public/mod/videolearningtool`, poi il layout classico
+`moodle/mod/videolearningtool`. L'installer Moodle viene verificato separatamente nel percorso
 `moodle/admin/cli/install_database.php`.
 
 Il resolver non scandisce l'intero workspace. Questo è essenziale sui rami Moodle in cui il task Grunt `amdtypes`
-crea il mirror generato `.types/amd/public/mod/videotrack`: il percorso somiglia a quello del plugin ma non contiene
+crea il mirror generato `.types/amd/public/mod/videolearningtool`: il percorso somiglia a quello del plugin ma non contiene
 un'attività installabile. Un controllo difensivo rifiuta qualsiasi risultato `.types`. I percorsi validati vengono
 scritti una volta nell'ambiente del job e riutilizzati sia dall'installazione ordinaria sia dal validatore strict.
-`paths.txt`, `site-install.txt` e `videotrack-validate.txt` conservano il contratto dei percorsi e le evidenze dei
+`paths.txt`, `site-install.txt` e `videolearningtool-validate.txt` conservano il contratto dei percorsi e le evidenze dei
 comandi. La password amministratore viene generata nel job usa e getta e non viene né versionata né conservata. Il
 validatore deve terminare in modalità strict senza fallimenti.
 
@@ -101,8 +101,8 @@ validatore deve terminare in modalità strict senza fallimenti.
 1. Aprire **Actions → Moodle Plugin CI** e scegliere il commit o la pull request.
 2. Controllare tutti i sei job. I report riconosciuti con finding PHPStan/Psalm/PHPMD sono consultivi durante la
    fase di baseline dichiarata; un errore di strumento/configurazione rende rosso il job.
-3. Scaricare gli artefatti `videotrack-ci-*` per i log completi; verificare `paths.txt`, `grunt.txt`,
-   `site-install.txt`, `videotrack-validate.txt` e, dove previsti, `static-tools.txt`, `phpstan.txt` e `psalm.txt`.
+3. Scaricare gli artefatti `videolearningtool-ci-*` per i log completi; verificare `paths.txt`, `grunt.txt`,
+   `site-install.txt`, `videolearningtool-validate.txt` e, dove previsti, `static-tools.txt`, `phpstan.txt` e `psalm.txt`.
 4. Leggere tutto il log Behat, inclusi i rerun interni. Esaminare screenshot/HTML dei dump disponibili anche
    dopo il pass finale e usare `behat-runtime.txt` entro i limiti documentati della fotografia dopo il comando.
 5. Associare ogni risultato allo SHA del commit testato; un commit successivo richiede una nuova esecuzione.

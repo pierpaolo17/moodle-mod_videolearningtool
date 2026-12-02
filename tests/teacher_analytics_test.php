@@ -14,16 +14,16 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
-use mod_videotrack\local\analytics;
-use mod_videotrack\local\teacher_analytics;
+use mod_videolearningtool\local\analytics;
+use mod_videolearningtool\local\teacher_analytics;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for cross-course dashboard helpers.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -54,17 +54,17 @@ final class teacher_analytics_test extends \advanced_testcase {
         $studentroleid = $DB->get_field('role', 'id', ['shortname' => 'student'], MUST_EXIST);
         $generator->enrol_user($teacher->id, $course->id, $teacherroleid);
         $generator->enrol_user($student->id, $course->id, $studentroleid);
-        $videotrackgenerator = $generator->get_plugin_generator('mod_videotrack');
-        $videotrack = $videotrackgenerator->create_instance([
+        $videolearningtoolgenerator = $generator->get_plugin_generator('mod_videolearningtool');
+        $videolearningtool = $videolearningtoolgenerator->create_instance([
             'course' => $course->id,
             'durationseconds' => 100,
         ]);
 
         $now = time();
-        $DB->insert_record('videotrack_state', (object)[
-            'videotrackid' => $videotrack->id,
+        $DB->insert_record('videolearningtool_state', (object)[
+            'videolearningtoolid' => $videolearningtool->id,
             'courseid' => $course->id,
-            'cmid' => $videotrack->cmid,
+            'cmid' => $videolearningtool->cmid,
             'userid' => $student->id,
             'videoid' => 'teacher-dashboard-test',
             'lastposition' => 40.0,
@@ -86,12 +86,12 @@ final class teacher_analytics_test extends \advanced_testcase {
             $teacher->id,
             analytics::EXACT_REPORT_MIN_USERS,
             $course->id,
-            $videotrack->id
+            $videolearningtool->id
         );
 
         $this->assertArrayHasKey($course->id, $dashboard);
-        $this->assertArrayHasKey($videotrack->id, $dashboard[$course->id]['rows']);
-        $row = $dashboard[$course->id]['rows'][$videotrack->id];
+        $this->assertArrayHasKey($videolearningtool->id, $dashboard[$course->id]['rows']);
+        $row = $dashboard[$course->id]['rows'][$videolearningtool->id];
         $this->assertFalse($row->summary['datasetsuppressed']);
         $this->assertSame(1, $row->summary['started']['eventcount']);
         $this->assertSame(40.0, $row->summary['averagepercent']);
@@ -106,6 +106,6 @@ final class teacher_analytics_test extends \advanced_testcase {
         $this->assertIsString($source);
         $this->assertStringContainsString('report_support::dashboard_count_cell(', $source);
         $this->assertStringContainsString("\$row->summary['minusers']", $source);
-        $this->assertStringContainsString("'mod/videotrack:viewcoursereport'", $source);
+        $this->assertStringContainsString("'mod/videolearningtool:viewcoursereport'", $source);
     }
 }

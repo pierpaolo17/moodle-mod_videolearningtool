@@ -14,19 +14,19 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use core_privacy\local\request\approved_contextlist;
 use core_privacy\local\request\transform;
 use core_privacy\local\request\writer;
-use mod_videotrack\privacy\event_exporter;
-use mod_videotrack\privacy\exporter;
+use mod_videolearningtool\privacy\event_exporter;
+use mod_videolearningtool\privacy\exporter;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Checks the actual Moodle privacy writer paths, values and bounded event chunks.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later.
@@ -45,8 +45,8 @@ final class privacy_exporter_test extends \advanced_testcase {
         $user = $this->getDataGenerator()->create_user();
         $other = $this->getDataGenerator()->create_user();
         $time = 2000000000;
-        $DB->insert_record('videotrack_state', (object)[
-            'videotrackid' => $activity->id, 'courseid' => $activity->course,
+        $DB->insert_record('videolearningtool_state', (object)[
+            'videolearningtoolid' => $activity->id, 'courseid' => $activity->course,
             'cmid' => $context->instanceid, 'userid' => $user->id,
             'videoid' => 'exporttest', 'serverplaybacksessionid' => '',
             'intervaljson' => '[[0,83],[165,190],[3,2]]', 'iscompleted' => 1,
@@ -54,17 +54,17 @@ final class privacy_exporter_test extends \advanced_testcase {
             'timecreated' => $time, 'timemodified' => $time,
         ]);
         $segment = [
-            'videotrackid' => $activity->id, 'courseid' => $activity->course,
+            'videolearningtoolid' => $activity->id, 'courseid' => $activity->course,
             'cmid' => $context->instanceid, 'userid' => $user->id,
             'videoid' => 'exporttest', 'sessionid' => 'private-session',
             'requestid' => 'first', 'wallclockstart' => $time,
             'wallclockend' => $time + 5, 'videotimestart' => 0,
             'videotimeend' => 5, 'timecreated' => $time,
         ];
-        $DB->insert_record('videotrack_seg', (object)$segment);
+        $DB->insert_record('videolearningtool_seg', (object)$segment);
         $segment['userid'] = $other->id;
         $segment['requestid'] = 'other';
-        $DB->insert_record('videotrack_seg', (object)$segment);
+        $DB->insert_record('videolearningtool_seg', (object)$segment);
 
         $labels = [
             ['reaction', 0, 'active'], ['reaction', 1, 'deleted'],
@@ -77,20 +77,20 @@ final class privacy_exporter_test extends \advanced_testcase {
         $this->insert_event($activity, $context, $other->id, 'note', 0, 'other-user', $time + 10);
 
         writer::reset();
-        exporter::export_user_data(new approved_contextlist($user, 'mod_videotrack', [$context->id]));
+        exporter::export_user_data(new approved_contextlist($user, 'mod_videolearningtool', [$context->id]));
         $written = writer::with_context($context);
-        $watch = get_string('watch', 'mod_videotrack');
-        $state = $written->get_data([$watch, get_string('privacy:state', 'mod_videotrack')])->state;
+        $watch = get_string('watch', 'mod_videolearningtool');
+        $state = $written->get_data([$watch, get_string('privacy:state', 'mod_videolearningtool')])->state;
         $this->assertSame('0:00-1:23, 2:45-3:10', $state->intervaljson);
         $this->assertSame(transform::datetime($time), $state->serverlastactivity);
         $this->assertSame(transform::yesno(true), $state->iscompleted);
         $this->assertArrayNotHasKey('userid', (array)$state);
-        $segments = $written->get_data([$watch, get_string('privacy:segmentschunk', 'mod_videotrack', 1)])->segments;
+        $segments = $written->get_data([$watch, get_string('privacy:segmentschunk', 'mod_videolearningtool', 1)])->segments;
         $this->assertCount(1, $segments);
         $this->assertSame('first', $segments[0]->requestid);
         $this->assertArrayNotHasKey('sessionid', (array)$segments[0]);
         $this->assertSame(
-            get_string('privacy:videoid_export_note', 'mod_videotrack', 'exporttest'),
+            get_string('privacy:videoid_export_note', 'mod_videolearningtool', 'exporttest'),
             $segments[0]->videoid
         );
 
@@ -101,7 +101,7 @@ final class privacy_exporter_test extends \advanced_testcase {
             ['bookmarks_title', 'privacy:bookmarksactivechunk', 'bookmarks', 'bookmarks', false],
         ];
         foreach ($categories as [$title, $chunk, $field, $label, $deleted]) {
-            $path = [get_string($title, 'mod_videotrack'), get_string($chunk, 'mod_videotrack', 1)];
+            $path = [get_string($title, 'mod_videolearningtool'), get_string($chunk, 'mod_videolearningtool', 1)];
             $data = $written->get_data($path);
             $this->assertCount(1, $data->$field);
             $event = $data->{$field}[0];
@@ -115,7 +115,7 @@ final class privacy_exporter_test extends \advanced_testcase {
             ['bookmarks_title', 'privacy:bookmarksdeletedchunk', 'bookmarks'],
         ];
         foreach ($removedcategories as [$title, $chunk, $field]) {
-            $path = [get_string($title, 'mod_videotrack'), get_string($chunk, 'mod_videotrack', 1)];
+            $path = [get_string($title, 'mod_videolearningtool'), get_string($chunk, 'mod_videolearningtool', 1)];
             $this->assertArrayNotHasKey($field, (array)$written->get_data($path));
         }
     }
@@ -133,19 +133,19 @@ final class privacy_exporter_test extends \advanced_testcase {
         $this->insert_event($activity, $context, $user->id, 'note', 1, 'deleted note', 2000000501);
 
         writer::reset();
-        exporter::export_user_data(new approved_contextlist($user, 'mod_videotrack', [$context->id]));
+        exporter::export_user_data(new approved_contextlist($user, 'mod_videolearningtool', [$context->id]));
         $written = writer::with_context($context);
-        $title = get_string('reactionsheader', 'mod_videotrack');
-        $first = $written->get_data([$title, get_string('privacy:reactionsactivechunk', 'mod_videotrack', 1)]);
-        $second = $written->get_data([$title, get_string('privacy:reactionsactivechunk', 'mod_videotrack', 2)]);
+        $title = get_string('reactionsheader', 'mod_videolearningtool');
+        $first = $written->get_data([$title, get_string('privacy:reactionsactivechunk', 'mod_videolearningtool', 1)]);
+        $second = $written->get_data([$title, get_string('privacy:reactionsactivechunk', 'mod_videolearningtool', 2)]);
         $this->assertCount(500, $first->events);
         $this->assertSame('0', $first->events[0]->notetext);
         $this->assertSame('499', $first->events[499]->notetext);
         $this->assertCount(1, $second->events);
         $this->assertSame('500', $second->events[0]->notetext);
         $notepath = [
-            get_string('studentnotes_title', 'mod_videotrack'),
-            get_string('privacy:notesdeletedchunk', 'mod_videotrack', 1),
+            get_string('studentnotes_title', 'mod_videolearningtool'),
+            get_string('privacy:notesdeletedchunk', 'mod_videolearningtool', 1),
         ];
         $this->assertArrayNotHasKey('notes', (array)$written->get_data($notepath));
     }
@@ -161,24 +161,24 @@ final class privacy_exporter_test extends \advanced_testcase {
         $course = $this->getDataGenerator()->create_course(['enablecompletion' => 1]);
         $forum = $this->getDataGenerator()->create_module('forum', ['course' => $course->id]);
         $time = time();
-        $id = $DB->insert_record('videotrack', (object)[
+        $id = $DB->insert_record('videolearningtool', (object)[
             'course' => $course->id, 'name' => 'Privacy export test',
             'videoid' => 'exporttest', 'videosource' => 'youtube',
             'durationseconds' => 600, 'timecreated' => $time, 'timemodified' => $time,
         ]);
-        $moduleid = $DB->get_field('modules', 'id', ['name' => 'videotrack'], MUST_EXIST);
+        $moduleid = $DB->get_field('modules', 'id', ['name' => 'videolearningtool'], MUST_EXIST);
         $DB->update_record('course_modules', (object)[
             'id' => $forum->cmid, 'module' => $moduleid,
             'instance' => $id, 'completion' => COMPLETION_TRACKING_NONE,
         ]);
         rebuild_course_cache($course->id, true);
-        return [$DB->get_record('videotrack', ['id' => $id], '*', MUST_EXIST), \context_module::instance($forum->cmid)];
+        return [$DB->get_record('videolearningtool', ['id' => $id], '*', MUST_EXIST), \context_module::instance($forum->cmid)];
     }
 
     /**
      * Insert one private interaction for a given user and category.
      *
-     * @param \stdClass $activity VideoTrack activity.
+     * @param \stdClass $activity Video Learning Tool activity.
      * @param \context_module $context Module context.
      * @param int $userid Owner of the event.
      * @param string $type Empty for reactions, note or bookmark otherwise.
@@ -197,8 +197,8 @@ final class privacy_exporter_test extends \advanced_testcase {
     ): void {
         global $DB;
 
-        $DB->insert_record('videotrack_reactev', (object)[
-            'videotrackid' => $activity->id, 'courseid' => $activity->course,
+        $DB->insert_record('videolearningtool_reactev', (object)[
+            'videolearningtoolid' => $activity->id, 'courseid' => $activity->course,
             'cmid' => $context->instanceid, 'userid' => $userid,
             'videoid' => 'exporttest', 'sessionid' => 'private-session',
             'reactionkey' => '', 'reactionlabel' => '', 'notetype' => $type,

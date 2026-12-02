@@ -1,6 +1,6 @@
 # Personal Microsoft video search
 
-VideoTrack **1.7.270** (`2026112400`).
+Video Learning Tool **1.7.270** (`2026112400`).
 
 ## Find a reusable reference
 
@@ -20,7 +20,7 @@ is provisional metadata, not a permission grant or proof that a browser can play
 
 One request searches the root hierarchy of the specified drive. Microsoft documents
 matches across names, metadata and content, with delegated `Files.Read` as the
-least permission. VideoTrack adds no scopes or consent grants. It does not search
+least permission. Video Learning Tool adds no scopes or consent grants. It does not search
 all drives, provision `/me/drive` or follow shared shortcuts into another drive.
 
 The fixed Graphv1 metadata URL selects only the required facets and asks for20
@@ -56,7 +56,7 @@ return page remain the same. Core owns tokens and may refresh them. No File API
 reference, draft, media import, file-cache or streaming proxy is created. Existing
 Moodle repository credentials are not read from private storage.
 
-Privacy metadata explicitly declares the query sent to Microsoft. VideoTrack adds
+Privacy metadata explicitly declares the query sent to Microsoft. Video Learning Tool adds
 no query/candidate persistence, session state or application logging. Provider and
 infrastructure logging remain outside this claim. Search text may itself identify
 a person; use only text appropriate for the configured Microsoft service. The

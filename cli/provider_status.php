@@ -17,7 +17,7 @@
 /**
  * Read-only local OAuth configuration diagnostics for future media providers.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -29,10 +29,10 @@ require(__DIR__ . '/../../../config.php');
 require_once($CFG->libdir . '/clilib.php');
 
 $usage = <<<'USAGE'
-Inspects local VideoTrack provider configuration without contacting any provider.
+Inspects local Video Learning Tool provider configuration without contacting any provider.
 
 Usage:
-    php mod/videotrack/cli/provider_status.php [--provider=microsoft] [--strict]
+    php mod/videolearningtool/cli/provider_status.php [--provider=microsoft] [--strict]
 
 Options:
     --provider=<name>    Provider configuration to inspect. Currently: microsoft.
@@ -57,7 +57,7 @@ if ($options['help']) {
     exit(0);
 }
 try {
-    $status = \mod_videotrack\local\provider_connection::configuration_status((string)$options['provider']);
+    $status = \mod_videolearningtool\local\provider_connection::configuration_status((string)$options['provider']);
 } catch (invalid_parameter_exception $error) {
     cli_error($error->getMessage(), 2);
     exit(2);

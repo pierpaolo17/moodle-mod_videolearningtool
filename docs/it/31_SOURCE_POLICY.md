@@ -4,11 +4,11 @@ La266 aggiunge un’[anteprima diagnostica privata](37_MICROSOFT_PRIVATE_PREVIEW
 CLI metadati e azione pagina originale conservano i propri contratti; player studente tracciato
 e validazione Microsoft reale con browser restano gate distinti.
 
-VideoTrack **1.7.270** (`2026112400`).
+Video Learning Tool **1.7.270** (`2026112400`).
 
 ## Configurare le sorgenti implementate
 
-Aprire **Amministrazione del sito → Plugin → Moduli attività → VideoTrack → Sorgenti video**.
+Aprire **Amministrazione del sito → Plugin → Moduli attività → Video Learning Tool → Sorgenti video**.
 YouTube, Vimeo e Caricamento (player HTML5 locale) hanno ciascuna una casella
 indipendente, attivata per impostazione predefinita. Anche su un sito aggiornato,
 l'assenza della configurazione equivale ad abilitazione. La descrizione mostra
@@ -77,10 +77,10 @@ creare un nuovo plugin vanno esaminate le integrazioni esistenti. La separazione
 | Componente | Responsabilità |
 |---|---|
 | Repository Zoom opzionale | Configurazione dell'account, selezione autorizzata delle registrazioni, identità stabile istanza riunione/file, metadati e verifica disponibilità. |
-| Adapter Zoom VideoTrack | Avvio del player, posizione corrente ed eventi di riproduzione, reazioni, intervalli guardati e controlli supportati. |
+| Adapter Zoom Video Learning Tool | Avvio del player, posizione corrente ed eventi di riproduzione, reazioni, intervalli guardati e controlli supportati. |
 
 Il repository dovrebbe esporre una piccola interfaccia documentata lato server.
-VideoTrack non deve leggere token privati di un altro plugin, duplicare credenziali
+Video Learning Tool non deve leggere token privati di un altro plugin, duplicare credenziali
 o imporre il repository a chi usa soltanto HTML5/YouTube/Vimeo. Una futura sorgente
 diventa selezionabile quando dipendenza opzionale, configurazione, autorizzazioni
 e contratto di riproduzione supportato sono pronti.

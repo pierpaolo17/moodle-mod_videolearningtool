@@ -24,10 +24,10 @@
         var player = this;
 
         if (!root) {
-            throw new Error('VideoTrack YouTube fixture root not found.');
+            throw new Error('Video Learning Tool YouTube fixture root not found.');
         }
-        iframe.title = 'Deterministic VideoTrack YouTube fixture';
-        iframe.setAttribute('data-videotrack-behat-provider', 'youtube');
+        iframe.title = 'Deterministic Video Learning Tool YouTube fixture';
+        iframe.setAttribute('data-videolearningtool-behat-provider', 'youtube');
         root.appendChild(iframe);
 
         function resolvedTime() {
@@ -112,7 +112,7 @@
             iframe.remove();
         };
 
-        window.__videotrackBehatProvider = {
+        window.__videolearningtoolBehatProvider = {
             kind: 'youtube',
             ready: false,
             player: this,
@@ -134,7 +134,7 @@
         };
 
         window.setTimeout(function() {
-            window.__videotrackBehatProvider.ready = true;
+            window.__videolearningtoolBehatProvider.ready = true;
             dispatch('onReady');
         }, 0);
     }

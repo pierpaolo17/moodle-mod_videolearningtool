@@ -14,16 +14,16 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
-use mod_videotrack\local\csv_export;
-use mod_videotrack\local\csv_export_fields;
+use mod_videolearningtool\local\csv_export;
+use mod_videolearningtool\local\csv_export_fields;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * CSV permission, preference and actual output regressions.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -54,7 +54,7 @@ final class csv_field_access_test extends \advanced_testcase {
             'shortname' => 'vtdepartmentcode', 'name' => 'Department code', 'datatype' => 'text', 'visible' => PROFILE_VISIBLE_NONE,
         ]);
         $course = $this->getDataGenerator()->create_course();
-        $activity = $this->getDataGenerator()->create_module('videotrack', ['course' => $course->id]);
+        $activity = $this->getDataGenerator()->create_module('videolearningtool', ['course' => $course->id]);
         $context = \context_module::instance($activity->cmid);
         $student = $this->getDataGenerator()->create_user(['department' => 'Physics', 'phone1' => '123456']);
         $this->getDataGenerator()->enrol_user($student->id, $course->id);
@@ -151,7 +151,10 @@ final class csv_field_access_test extends \advanced_testcase {
         $this->assertSame('idnumber,email', $data->csvexportfields);
         $selected = csv_export::activity_fields($data, $context);
         $this->assertSame(['email'], $selected);
-        $this->assertNotContains(get_string('report:csvfield_idnumber', 'mod_videotrack'), csv_export::identity_headers($selected));
+        $this->assertNotContains(
+            get_string('report:csvfield_idnumber', 'mod_videolearningtool'),
+            csv_export::identity_headers($selected)
+        );
     }
 
     /**
@@ -171,7 +174,7 @@ final class csv_field_access_test extends \advanced_testcase {
      * Stored records, explicit none and inherited selections retain their distinct meaning.
      */
     public function test_scalar_preferences_inheritance_and_explicit_none_remain_distinct(): void {
-        set_config('csvexportfields', 'coursefullname,email', 'mod_videotrack');
+        set_config('csvexportfields', 'coursefullname,email', 'mod_videolearningtool');
         $course = $this->getDataGenerator()->create_course();
         $context = \context_course::instance($course->id);
         foreach (['', 'none', 'department,email'] as $raw) {
@@ -198,7 +201,7 @@ final class csv_field_access_test extends \advanced_testcase {
      */
     private function viewer(\context $context): int {
         $user = $this->getDataGenerator()->create_user();
-        $role = create_role('VideoTrack CSV scope', 'vtcsvscope', '');
+        $role = create_role('Video Learning Tool CSV scope', 'vtcsvscope', '');
         role_assign($role, $user->id, $context->id);
         foreach (['moodle/site:viewuseridentity', 'moodle/user:viewdetails'] as $capability) {
             assign_capability($capability, CAP_ALLOW, $role, $context->id);

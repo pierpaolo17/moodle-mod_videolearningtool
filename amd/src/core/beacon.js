@@ -1,16 +1,16 @@
 /**
- * sendBeacon helpers for mod_videotrack player modules.
+ * sendBeacon helpers for mod_videolearningtool player modules.
  *
  * The concrete player modules call this through the PlayerCore facade during
  * page unload. The helper is intentionally small and defensive because unload
  * handlers must not throw or depend on normal Moodle AJAX promises.
  *
- * @module mod_videotrack/core/beacon
+ * @module mod_videolearningtool/core/beacon
  */
 /* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-param-type, jsdoc/check-param-names, max-len, no-control-regex, promise/always-return, promise/no-nesting, promise/catch-or-return, no-throw-literal, promise/no-return-wrap, complexity */
 define([
-    'mod_videotrack/core/api',
-    'mod_videotrack/core/debug'
+    'mod_videolearningtool/core/api',
+    'mod_videolearningtool/core/debug'
 ], function(Api, Debug) {
     'use strict';
 
@@ -45,7 +45,7 @@ define([
         try {
             var payload = [{
                 index: 0,
-                methodname: 'mod_videotrack_save_segment',
+                methodname: 'mod_videolearningtool_save_segment',
                 args: args
             }];
             var payloadText = JSON.stringify(payload);

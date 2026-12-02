@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\privacy;
+namespace mod_videolearningtool\privacy;
 
 use core_privacy\local\request\transform;
 use core_privacy\local\request\content_writer;
@@ -23,7 +23,7 @@ use core_privacy\local\request\writer;
 /**
  * Streams retained privacy event categories in bounded chunks.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later.
  */
@@ -53,12 +53,12 @@ final class event_exporter {
         ];
         $batches = array_fill_keys(array_keys($categories), []);
         $chunks = array_fill_keys(array_keys($categories), 1);
-        $eventrs = $DB->get_recordset('videotrack_reactev', [
+        $eventrs = $DB->get_recordset('videolearningtool_reactev', [
             'cmid' => $cmid,
             'userid' => $userid,
         ], 'timecreated ASC');
         foreach ($eventrs as $event) {
-            if (\mod_videotrack\local\personal_item::is_deleted($event)) {
+            if (\mod_videolearningtool\local\personal_item::is_deleted($event)) {
                 continue;
             }
             $category = self::category($event);
@@ -88,11 +88,11 @@ final class event_exporter {
         $event->timemodified = transform::datetime($event->timemodified);
         $event->isdeleted = transform::yesno(!empty($event->isdeleted));
         if (!empty($event->videoid)) {
-            $event->videoid = get_string('privacy:videoid_export_note', 'mod_videotrack', $event->videoid);
+            $event->videoid = get_string('privacy:videoid_export_note', 'mod_videolearningtool', $event->videoid);
         }
         unset(
             $event->id,
-            $event->videotrackid,
+            $event->videolearningtoolid,
             $event->courseid,
             $event->cmid,
             $event->userid,
@@ -129,7 +129,7 @@ final class event_exporter {
     private static function write_chunk(content_writer $writer, array $details, int $chunk, array $events): void {
         [$title, $label, $field] = $details;
         $writer->export_data(
-            [get_string($title, 'mod_videotrack'), get_string($label, 'mod_videotrack', $chunk)],
+            [get_string($title, 'mod_videolearningtool'), get_string($label, 'mod_videolearningtool', $chunk)],
             (object)[$field => $events]
         );
     }

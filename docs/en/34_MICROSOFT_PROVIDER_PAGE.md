@@ -8,11 +8,11 @@ Release 1.7.264 adds [Connect my Microsoft account](35_MICROSOFT_USER_CONNECTION
 to the existing administrator page. It starts core OAuth only after an explicit
 protected POST; ordinary diagnostics GET remains local. Native264/265 are accepted; live tenant testing remains pending.
 
-VideoTrack **1.7.270** (`2026112400`).
+Video Learning Tool **1.7.270** (`2026112400`).
 
 ## Administrator procedure
 
-Open **Site administration → Plugins → Activity modules → VideoTrack → Microsoft
+Open **Site administration → Plugins → Activity modules → Video Learning Tool → Microsoft
 connection check**. Select **Action → Resolve Microsoft page link** and **Account to
 check → My connected Microsoft account**. Enter both the explicit drive and video item
 ids, then submit **Check Microsoft access**. The existing metadata action remains the
@@ -23,7 +23,7 @@ page link. Both the form and controller require the personal account; the backen
 also checks capability, target, local readiness, trusted OAuth endpoints and current
 client login before Graph. No system-account fallback or other-user selector exists.
 Use the same core OAuth issuer and connection as in [the personal guide](33_MICROSOFT_USER_ACCESS.md).
-Core may refresh/invalidate its user credentials; VideoTrack owns no token store.
+Core may refresh/invalidate its user credentials; Video Learning Tool owns no token store.
 
 The action performs one fixed-host GET:
 `/v1.0/drives/{driveId}/items/{itemId}?$select=id,file,video,size,deleted,webUrl`.
@@ -43,7 +43,7 @@ preview, download, sharing or permission-writing endpoint is called.
 
 A ready result shows **Open in Microsoft**, opening the page in a separate tab.
 The URL is kept separate from the JSON diagnostic; serialising the result object also
-omits it. It is rendered only in the authorised response, not stored in VideoTrack,
+omits it. It is rendered only in the authorised response, not stored in Video Learning Tool,
 a session cache or a content-free event. No link is emailed, copied into an activity
 or made public. The page remains non-cacheable. The link uses `noopener noreferrer`
 and `referrerpolicy=no-referrer`; it is not an iframe or an automatic redirect.
@@ -67,9 +67,9 @@ The Graph check uses the current Moodle user's delegated Microsoft identity. The
 new tab uses the browser's Microsoft sign-in, which may be another account, require
 login, be denied or behave differently under tenant policy. This release does not
 prove successful playback, the same browser identity or an individual learner's rights.
-Microsoft renders its resource page; VideoTrack does not supply a player controller.
+Microsoft renders its resource page; Video Learning Tool does not supply a player controller.
 
-No watched seconds, progress, native completion, grades or VideoTrack activity-view
+No watched seconds, progress, native completion, grades or Video Learning Tool activity-view
 event are credited. No media is imported, streamed or proxied by Moodle. The three
 implemented source switches and existing YouTube/Vimeo/HTML5 behaviour remain unchanged.
 The nine AJAX contracts, database schema and AMD sources/builds/maps are untouched.

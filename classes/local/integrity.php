@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 /**
  * Integrity-indicator definitions and privacy-safe aggregation helpers.
@@ -22,7 +22,7 @@ namespace mod_videotrack\local;
  * The recorded signals are diagnostic indicators. They are not proof of
  * misconduct and must not be used as an automatic disciplinary decision.
  *
- * @package   mod_videotrack
+ * @package   mod_videolearningtool
  * @copyright 2026 videotrack contributors
  * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -98,8 +98,8 @@ class integrity {
      * @return array Inclusive bounds in seconds.
      */
     public static function random_pause_bounds(): array {
-        $minimum = get_config('mod_videotrack', 'randompauseminseconds');
-        $maximum = get_config('mod_videotrack', 'randompausemaxseconds');
+        $minimum = get_config('mod_videolearningtool', 'randompauseminseconds');
+        $maximum = get_config('mod_videolearningtool', 'randompausemaxseconds');
         return self::normalise_random_pause_bounds(
             $minimum === false ? null : (int)$minimum,
             $maximum === false ? null : (int)$maximum
@@ -112,7 +112,7 @@ class integrity {
      * @return string One of the FOCUS_POLICY_* constants.
      */
     public static function focus_loss_policy(): string {
-        $policy = (string)get_config('mod_videotrack', 'focuslosspolicy');
+        $policy = (string)get_config('mod_videolearningtool', 'focuslosspolicy');
         return $policy === self::FOCUS_POLICY_STRICT
             ? self::FOCUS_POLICY_STRICT
             : self::FOCUS_POLICY_HIDDEN_ONLY;
@@ -124,7 +124,7 @@ class integrity {
      * @return int Grace period in seconds.
      */
     public static function focus_loss_grace_seconds(): int {
-        $configured = get_config('mod_videotrack', 'focuslossgraceseconds');
+        $configured = get_config('mod_videolearningtool', 'focuslossgraceseconds');
         $seconds = $configured === false ? self::FOCUS_LOSS_DEFAULT_GRACE_SECONDS : (int)$configured;
         return min(self::FOCUS_LOSS_MAX_GRACE_SECONDS, max(0, $seconds));
     }

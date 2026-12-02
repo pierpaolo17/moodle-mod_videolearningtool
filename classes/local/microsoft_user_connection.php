@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 use core\oauth2\api;
 use core\oauth2\client;
@@ -23,16 +23,16 @@ use core\oauth2\issuer;
 /**
  * Explicit administrator connection using the current user's core OAuth client.
  *
- * Only a short-lived, one-use request marker belongs to VideoTrack. Core owns
+ * Only a short-lived, one-use request marker belongs to Video Learning Tool. Core owns
  * credentials, its callback and token handling; this service never calls Graph.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class microsoft_user_connection {
     /** Session property holding a request marker, never credentials. */
-    private const SESSION_KEY = 'mod_videotrack_msconnect';
+    private const SESSION_KEY = 'mod_videolearningtool_msconnect';
 
     /** @var \Closure Trusted current-user client factory. */
     private \Closure $clientfactory;
@@ -182,7 +182,7 @@ final class microsoft_user_connection {
      * @return \moodle_url Fixed local destination used by core's callback.
      */
     private static function return_url(string $nonce): \moodle_url {
-        return new \moodle_url('/mod/videotrack/provider_check.php', [
+        return new \moodle_url('/mod/videolearningtool/provider_check.php', [
             'oauthreturn' => 1,
             'connectnonce' => $nonce,
             'sesskey' => sesskey(),

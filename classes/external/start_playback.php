@@ -14,19 +14,19 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\external;
+namespace mod_videolearningtool\external;
 
 use core_external\external_api;
 use core_external\external_function_parameters;
 use core_external\external_single_structure;
 use core_external\external_value;
 use core_external\external_warnings;
-use mod_videotrack\local\tracker;
+use mod_videolearningtool\local\tracker;
 
 /**
  * Opens a server-authoritative playback-credit window.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -83,15 +83,15 @@ final class start_playback extends external_api {
 
         helper::require_ajax_sesskey();
         $loaded = helper::load_and_validate_context((int)$params['cmid']);
-        $videotrack = $loaded['videotrack'];
+        $videolearningtool = $loaded['videolearningtool'];
         $cm = $loaded['cm'];
-        $duration = max(0.0, (float)($videotrack->durationseconds ?? 0));
+        $duration = max(0.0, (float)($videolearningtool->durationseconds ?? 0));
         $videotime = $duration > 0
             ? min((float)$params['videotime'], $duration)
             : (float)$params['videotime'];
 
         $result = tracker::begin_playback(
-            $videotrack,
+            $videolearningtool,
             $cm,
             (int)$USER->id,
             $params['sessionid'],

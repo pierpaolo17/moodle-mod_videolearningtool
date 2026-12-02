@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Preserve real Moodle Grunt output on the disposable GitHub Actions site only."""
-# Copyright 2026 VideoTrack contributors.
+# Copyright 2026 Video Learning Tool contributors.
 # SPDX-License-Identifier: GPL-3.0-or-later
 import hashlib
 import json
@@ -66,8 +66,8 @@ def main():
         raise ValueError("Native capture requires the disposable GitHub Actions site")
     workspace = Path(os.environ["GITHUB_WORKSPACE"]).resolve()
     moodle = Path(os.environ["MOODLE_ROOT"]).resolve()
-    plugin = Path(os.environ["VIDEOTRACK_ROOT"]).resolve()
-    if moodle != workspace / "moodle" or plugin not in [moodle / "mod/videotrack", moodle / "public/mod/videotrack"]:
+    plugin = Path(os.environ["VIDEOLEARNINGTOOL_ROOT"]).resolve()
+    if moodle != workspace / "moodle" or plugin not in [moodle / "mod/videolearningtool", moodle / "public/mod/videolearningtool"]:
         raise ValueError("Refusing an unexpected Moodle/plugin path")
     commit = os.environ["GITHUB_SHA"]
     if not re.fullmatch(r"[a-f0-9]{40}", commit):

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\external;
+namespace mod_videolearningtool\external;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -25,12 +25,12 @@ use core_external\external_function_parameters;
 use core_external\external_single_structure;
 use core_external\external_value;
 use core_external\external_warnings;
-use mod_videotrack\local\integrity;
+use mod_videolearningtool\local\integrity;
 
 /**
  * Stores a bounded diagnostic integrity signal for the current student.
  *
- * @package   mod_videotrack
+ * @package   mod_videolearningtool
  * @copyright 2026 videotrack contributors
  * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -87,16 +87,16 @@ class save_integrity_event extends external_api {
 
         helper::require_ajax_sesskey();
         $loaded = helper::load_and_validate_context((int)$params['cmid']);
-        $videotrack = $loaded['videotrack'];
+        $videolearningtool = $loaded['videolearningtool'];
         $cm = $loaded['cm'];
 
-        if (empty($videotrack->integrityindicatorsenabled)) {
+        if (empty($videolearningtool->integrityindicatorsenabled)) {
             return ['stored' => false, 'integrityeventid' => 0, 'warnings' => []];
         }
 
         $since = time() - self::DUPLICATE_WINDOW_SECONDS;
         $duplicate = $DB->record_exists_select(
-            'videotrack_integrity',
+            'videolearningtool_integrity',
             'cmid = :cmid AND userid = :userid AND sessionid = :sessionid ' .
                 'AND eventtype = :eventtype AND timecreated >= :since',
             [
@@ -112,17 +112,17 @@ class save_integrity_event extends external_api {
         }
 
         $record = (object)[
-            'videotrackid' => (int)$videotrack->id,
-            'courseid' => (int)$videotrack->course,
+            'videolearningtoolid' => (int)$videolearningtool->id,
+            'courseid' => (int)$videolearningtool->course,
             'cmid' => (int)$cm->id,
             'userid' => (int)$USER->id,
-            'videoid' => (string)$videotrack->videoid,
+            'videoid' => (string)$videolearningtool->videoid,
             'sessionid' => $params['sessionid'],
             'eventtype' => $params['eventtype'],
             'videotime' => round((float)$params['videotime'], 3),
             'timecreated' => time(),
         ];
-        $record->id = $DB->insert_record('videotrack_integrity', $record);
+        $record->id = $DB->insert_record('videolearningtool_integrity', $record);
 
         return [
             'stored' => true,

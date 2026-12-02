@@ -1,11 +1,11 @@
 # Accessibility
 
-VideoTrack targets WCAG 2.2 AA within the parts of the interface controlled by the plugin. External-provider
+Video Learning Tool targets WCAG 2.2 AA within the parts of the interface controlled by the plugin. External-provider
 iframes remain partly controlled by YouTube/Vimeo and must be evaluated in the deployment context.
 
 ## Keyboard and focus
 
-- all VideoTrack actions use native buttons, links, inputs, summaries or equivalent keyboard semantics;
+- all Video Learning Tool actions use native buttons, links, inputs, summaries or equivalent keyboard semantics;
 - focus indicators remain visible in normal and forced-colours modes;
 - opening/closing interactive regions preserves a logical focus destination;
 - custom player controls expose accessible names and do not rely on colour alone;
@@ -18,7 +18,7 @@ has a course-group exception for learners who need split view or assistive workf
 
 Headings follow page hierarchy. Personal histories use native `<details>/<summary>`. Progress and transient
 messages use appropriate status/live regions without moving focus unexpectedly. The completion enhancement keeps
-Moodle's list/listitem semantics and moves only the composite VideoTrack logic label before multi-item lists.
+Moodle's list/listitem semantics and moves only the composite Video Learning Tool logic label before multi-item lists.
 
 ## Reflow, zoom and contrast
 
@@ -28,7 +28,7 @@ Text/icon contrast must be checked in Boost and any supported custom theme.
 
 ## Timed media
 
-Teachers can provide WebVTT subtitles, searchable transcripts and chapters. VideoTrack does not generate captions
+Teachers can provide WebVTT subtitles, searchable transcripts and chapters. Video Learning Tool does not generate captions
 or guarantee their accuracy; content authors must provide synchronised, meaningful text and descriptions required
 by their accessibility policy.
 
@@ -48,7 +48,7 @@ Automated tests protect structural contracts but do not replace perception and a
 
 ## Manual evidence protocol U-020
 
-**Status: PARTIALLY COVERED.** The maintainer reports M01–M08 PASS on VideoTrack 1.7.248,
+**Status: PARTIALLY COVERED.** The maintainer reports M01–M08 PASS on Video Learning Tool 1.7.248,
 Moodle 5.0, Academi, Windows 11, Chrome and NVDA. Moodle 5.3 manual coverage remains unrecorded.
 Automated U-007 acceptance is in the [browser exit audit](26_BROWSER_EXIT_AUDIT.md).
 
@@ -75,7 +75,7 @@ unless recorded; do not extrapolate from the six Chrome CI environments.
 Repeat applicable rows for each recorded setup. Mark PASS, FAIL, BLOCKED or N/A with a reason and evidence.
 The rows below record the maintainer-reported results for the stated Moodle 5.0 environment.
 
-| Id | Action on VideoTrack | Expected observation | Reported result, Moodle 5.0 |
+| Id | Action on Video Learning Tool | Expected observation | Reported result, Moodle 5.0 |
 |---|---|---|---|
 | M01 | Tab/Shift+Tab through player, timed text, interactions and report controls; activate with Enter/Space | Logical order, meaningful names, one intended action and no keyboard trap | PASS (reported) |
 | M02 | Add/remove a note or bookmark, open/close histories and enter/leave the Forum composer | Focus stays identifiable and returns to a sensible control; saved state and errors remain discoverable | PASS (reported) |

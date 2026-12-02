@@ -112,17 +112,17 @@ Each adapter must provide reliable current time, duration, play/pause, seek, rat
 
 ## Data model
 
-- `videotrack`: activity configuration.
-- `videotrack_seg`: append-only watched segments.
-- `videotrack_state`: merged intervals, progress and completion per user/activity.
-- `videotrack_react`: configured reaction definitions.
-- `videotrack_reactev`: standard reactions, personal notes and private bookmarks, distinguished by `notetype`.
-- `videotrack_integrity`: bounded diagnostic signals.
-- `videotrack_acknowledge`: versioned acknowledgement confirmations and progress snapshots.
+- `videolearningtool`: activity configuration.
+- `videolearningtool_seg`: append-only watched segments.
+- `videolearningtool_state`: merged intervals, progress and completion per user/activity.
+- `videolearningtool_react`: configured reaction definitions.
+- `videolearningtool_reactev`: standard reactions, personal notes and private bookmarks, distinguished by `notetype`.
+- `videolearningtool_integrity`: bounded diagnostic signals.
+- `videolearningtool_acknowledge`: versioned acknowledgement confirmations and progress snapshots.
 
 Ordinary presentation and participation code reads active reaction definitions through
-`videotrack_get_reactions()`. Lifecycle operations that must preserve historical event references use the explicit
-`videotrack_get_all_reactions()` contract, which also returns soft-deleted definitions. The two scopes are separate
+`videolearningtool_get_reactions()`. Lifecycle operations that must preserve historical event references use the explicit
+`videolearningtool_get_all_reactions()` contract, which also returns soft-deleted definitions. The two scopes are separate
 APIs rather than a boolean mode on one function, so callers state their data-retention intent directly.
 
 Timed-text storage likewise has explicit scopes. The standard `timed_text` lookups read only the dedicated
@@ -132,15 +132,15 @@ that compatibility contract only when the legacy caption source exists.
 
 ## Identity and scope
 
-Course-module context and Moodle capabilities are authoritative. `mod/videotrack:participate` explicitly identifies users whose learner telemetry and personal study tools may be written; report access is independent. Group visibility is resolved with the effective activity group mode. Cross-course Analytics recomputes participation, report and group scope for every included activity and identifies the same technical video by provider id, uploaded-file content hash or a canonical external URL. `analytics_scope` owns the stable public identity and group contracts, while `analytics_scope_matcher` owns candidate SQL, source-specific identity predicates, canonical external-URL filtering, per-module report capability checks, current-instance fallback and deterministic current-first ordering. External URL identity has one public contract; private authority, path and query normalisers make its default-port, separator, fragment and query-order rules explicit.
+Course-module context and Moodle capabilities are authoritative. `mod/videolearningtool:participate` explicitly identifies users whose learner telemetry and personal study tools may be written; report access is independent. Group visibility is resolved with the effective activity group mode. Cross-course Analytics recomputes participation, report and group scope for every included activity and identifies the same technical video by provider id, uploaded-file content hash or a canonical external URL. `analytics_scope` owns the stable public identity and group contracts, while `analytics_scope_matcher` owns candidate SQL, source-specific identity predicates, canonical external-URL filtering, per-module report capability checks, current-instance fallback and deterministic current-first ordering. External URL identity has one public contract; private authority, path and query normalisers make its default-port, separator, fragment and query-order rules explicit.
 
 ## Playback ledger trust boundary
 
-A provider PLAY event opens a zero-credit server handshake through `mod_videotrack_start_playback`. Segment requests then earn cumulative credit only from elapsed server time at an allowed playback rate. Each request has a persistent idempotency identifier protected by a unique database index; retries reuse the stored result instead of inserting another raw segment. `intervaljson` remains a bounded transport representation, while exact unique coverage is recalculated from validated raw rows when the cap is reached.
+A provider PLAY event opens a zero-credit server handshake through `mod_videolearningtool_start_playback`. Segment requests then earn cumulative credit only from elapsed server time at an allowed playback rate. Each request has a persistent idempotency identifier protected by a unique database index; retries reuse the stored result instead of inserting another raw segment. `intervaljson` remains a bounded transport representation, while exact unique coverage is recalculated from validated raw rows when the cap is reached.
 
 ## Privacy architecture
 
-Collection is feature-gated. Instance Analytics expose exact aggregates only to viewers with individual-report access inside Moodle capability/group scope; aggregate-only viewers retain the configured minimum-user threshold. The separate course and teacher dashboards keep their existing capability/privacy behaviour pending dedicated review. Bookmark labels are owner-only. Personal note text is visible to the owner and may be visible/exportable to authorised report viewers when notes are enabled; note text is excluded from aggregate Analytics. Privacy export streams large collections in bounded chunks. Erasure and scheduled retention delete personal rows rather than retaining deterministic pseudonyms. `videotrack_state` is derived personal data and is rebuilt only from retained server-validated segments and retained completion inputs. User-data backup excludes expired rows and derived state; restore reapplies the destination retention policy and rebuilds state after Moodle completion restore. Activity configuration files are removed by the normal activity-deletion lifecycle, not by learner-data erasure.
+Collection is feature-gated. Instance Analytics expose exact aggregates only to viewers with individual-report access inside Moodle capability/group scope; aggregate-only viewers retain the configured minimum-user threshold. The separate course and teacher dashboards keep their existing capability/privacy behaviour pending dedicated review. Bookmark labels are owner-only. Personal note text is visible to the owner and may be visible/exportable to authorised report viewers when notes are enabled; note text is excluded from aggregate Analytics. Privacy export streams large collections in bounded chunks. Erasure and scheduled retention delete personal rows rather than retaining deterministic pseudonyms. `videolearningtool_state` is derived personal data and is rebuilt only from retained server-validated segments and retained completion inputs. User-data backup excludes expired rows and derived state; restore reapplies the destination retention policy and rebuilds state after Moodle completion restore. Activity configuration files are removed by the normal activity-deletion lifecycle, not by learner-data erasure.
 
 ## Accessibility architecture
 

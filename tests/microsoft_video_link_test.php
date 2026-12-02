@@ -14,21 +14,21 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use core\oauth2\client;
 use core\oauth2\endpoint;
 use core\oauth2\issuer;
-use mod_videotrack\form\microsoft_probe_form;
-use mod_videotrack\local\microsoft_graph;
-use mod_videotrack\local\microsoft_link_result;
-use mod_videotrack\local\microsoft_user_probe;
+use mod_videolearningtool\form\microsoft_probe_form;
+use mod_videolearningtool\local\microsoft_graph;
+use mod_videolearningtool\local\microsoft_link_result;
+use mod_videolearningtool\local\microsoft_user_probe;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Original Microsoft page handoff without live accounts or external requests.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -241,7 +241,7 @@ final class microsoft_video_link_test extends \advanced_testcase {
         });
         $this->assertSame('invalid_target', $probe->video_link('drive', '')->diagnostic()['status']);
         $this->assertSame('invalid_target', $probe->video_link('../drive', 'video')->diagnostic()['status']);
-        unset_config('microsoftissuerid', 'mod_videotrack');
+        unset_config('microsoftissuerid', 'mod_videolearningtool');
         $this->assertSame('not_configured', $probe->video_link('drive', 'video')->diagnostic()['status']);
     }
 
@@ -270,8 +270,8 @@ final class microsoft_video_link_test extends \advanced_testcase {
         global $DB;
 
         $this->create_issuer();
-        $tables = ['videotrack', 'videotrack_seg', 'videotrack_state', 'videotrack_react',
-            'videotrack_reactev', 'videotrack_integrity', 'videotrack_acknowledge'];
+        $tables = ['videolearningtool', 'videolearningtool_seg', 'videolearningtool_state', 'videolearningtool_react',
+            'videolearningtool_reactev', 'videolearningtool_integrity', 'videolearningtool_acknowledge'];
         $before = [];
         foreach ($tables as $table) {
             $before[$table] = $DB->count_records($table);
@@ -358,7 +358,7 @@ final class microsoft_video_link_test extends \advanced_testcase {
         $this->assertNotFalse($previewstart);
         $this->assertGreaterThan($linkstart, $previewstart);
         $this->assertStringNotContainsString('iframe', substr($source, $linkstart, $previewstart - $linkstart));
-        $this->assertStringNotContainsString('videotrack_view(', $source);
+        $this->assertStringNotContainsString('videolearningtool_view(', $source);
     }
 
     /**
@@ -368,7 +368,7 @@ final class microsoft_video_link_test extends \advanced_testcase {
      */
     private function create_issuer(): issuer {
         $issuer = new issuer(0, (object)[
-            'name' => 'VideoTrack page fixture', 'image' => '', 'servicetype' => 'microsoft',
+            'name' => 'Video Learning Tool page fixture', 'image' => '', 'servicetype' => 'microsoft',
             'clientid' => 'client-id-marker', 'clientsecret' => 'client-secret-marker',
             'enabled' => true, 'showonloginpage' => issuer::SERVICEONLY,
         ]);
@@ -379,7 +379,7 @@ final class microsoft_video_link_test extends \advanced_testcase {
                 'url' => 'https://login.microsoftonline.com/common/oauth2/v2.0/' . $action,
             ]))->create();
         }
-        set_config('microsoftissuerid', $issuer->get('id'), 'mod_videotrack');
+        set_config('microsoftissuerid', $issuer->get('id'), 'mod_videolearningtool');
         return $issuer;
     }
 

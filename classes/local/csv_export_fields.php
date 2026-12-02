@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 use context;
 use context_system;
@@ -24,7 +24,7 @@ use stdClass;
 /**
  * Resolves configured and context-permitted CSV export fields.
  *
- * @package   mod_videotrack
+ * @package   mod_videolearningtool
  * @copyright 2026 videotrack contributors
  * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -57,11 +57,11 @@ final class csv_export_fields {
         global $DB;
 
         $options = [
-            'coursefullname' => get_string('report:csvfield_coursefullname', 'mod_videotrack'),
-            'courseshortname' => get_string('report:csvfield_courseshortname', 'mod_videotrack'),
-            'courseid' => get_string('report:csvfield_courseid', 'mod_videotrack'),
-            'instancename' => get_string('report:csvfield_instancename', 'mod_videotrack'),
-            'videolink' => get_string('report:csvfield_videolink', 'mod_videotrack'),
+            'coursefullname' => get_string('report:csvfield_coursefullname', 'mod_videolearningtool'),
+            'courseshortname' => get_string('report:csvfield_courseshortname', 'mod_videolearningtool'),
+            'courseid' => get_string('report:csvfield_courseid', 'mod_videolearningtool'),
+            'instancename' => get_string('report:csvfield_instancename', 'mod_videolearningtool'),
+            'videolink' => get_string('report:csvfield_videolink', 'mod_videolearningtool'),
         ];
 
         $unavailable = $context === null ? [] : self::unavailable_reasons($context);
@@ -69,7 +69,7 @@ final class csv_export_fields {
             if (isset($unavailable[$field])) {
                 continue;
             }
-            $options[$field] = get_string('report:csvfield_' . $field, 'mod_videotrack');
+            $options[$field] = get_string('report:csvfield_' . $field, 'mod_videolearningtool');
         }
 
         if ($context === null) {
@@ -198,14 +198,14 @@ final class csv_export_fields {
         global $DB;
 
         $options = [
-            'coursefullname' => get_string('report:csvfield_coursefullname', 'mod_videotrack'),
-            'courseshortname' => get_string('report:csvfield_courseshortname', 'mod_videotrack'),
-            'courseid' => get_string('report:csvfield_courseid', 'mod_videotrack'),
-            'instancename' => get_string('report:csvfield_instancename', 'mod_videotrack'),
-            'videolink' => get_string('report:csvfield_videolink', 'mod_videotrack'),
+            'coursefullname' => get_string('report:csvfield_coursefullname', 'mod_videolearningtool'),
+            'courseshortname' => get_string('report:csvfield_courseshortname', 'mod_videolearningtool'),
+            'courseid' => get_string('report:csvfield_courseid', 'mod_videolearningtool'),
+            'instancename' => get_string('report:csvfield_instancename', 'mod_videolearningtool'),
+            'videolink' => get_string('report:csvfield_videolink', 'mod_videolearningtool'),
         ];
         foreach (self::STANDARD_USER_FIELDS as $field) {
-            $options[$field] = get_string('report:csvfield_' . $field, 'mod_videotrack');
+            $options[$field] = get_string('report:csvfield_' . $field, 'mod_videolearningtool');
         }
         $customfields = $DB->get_records('user_info_field', null, 'sortorder ASC, id ASC', 'id, shortname, name');
         foreach ($customfields as $customfield) {
@@ -221,7 +221,7 @@ final class csv_export_fields {
      * @return string[]
      */
     public static function site_default_fields(): array {
-        $configured = get_config('mod_videotrack', 'csvexportfields');
+        $configured = get_config('mod_videolearningtool', 'csvexportfields');
         if ($configured === false || $configured === null || $configured === '') {
             return ['coursefullname', 'instancename', 'username', 'email'];
         }
@@ -231,12 +231,12 @@ final class csv_export_fields {
     /**
      * Resolves activity fields, applying Moodle identity permissions.
      *
-     * @param stdClass $videotrack Activity record.
+     * @param stdClass $videolearningtool Activity record.
      * @param context $context Module context.
      * @return string[]
      */
-    public static function activity_fields(stdClass $videotrack, context $context): array {
-        $raw = trim((string)($videotrack->csvexportfields ?? ''));
+    public static function activity_fields(stdClass $videolearningtool, context $context): array {
+        $raw = trim((string)($videolearningtool->csvexportfields ?? ''));
         if ($raw === 'none') {
             return [];
         }

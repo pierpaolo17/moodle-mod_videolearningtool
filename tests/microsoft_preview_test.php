@@ -14,25 +14,25 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use core\oauth2\api;
 use core\oauth2\client;
 use core\oauth2\endpoint;
 use core\oauth2\issuer;
 use core\oauth2\system_account;
-use mod_videotrack\form\microsoft_probe_form;
-use mod_videotrack\local\microsoft_graph;
-use mod_videotrack\local\microsoft_link_result;
-use mod_videotrack\local\microsoft_preview_result;
-use mod_videotrack\local\microsoft_user_probe;
-use mod_videotrack\privacy\provider as privacy_provider;
+use mod_videolearningtool\form\microsoft_probe_form;
+use mod_videolearningtool\local\microsoft_graph;
+use mod_videolearningtool\local\microsoft_link_result;
+use mod_videolearningtool\local\microsoft_preview_result;
+use mod_videolearningtool\local\microsoft_user_probe;
+use mod_videolearningtool\privacy\provider as privacy_provider;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Private Microsoft preview boundaries with synthetic responses and no provider traffic.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -419,9 +419,9 @@ final class microsoft_preview_test extends \advanced_testcase {
 
         $this->create_issuer();
         $course = $this->getDataGenerator()->create_course();
-        $this->getDataGenerator()->create_module('videotrack', ['course' => $course->id]);
-        $tables = ['videotrack', 'videotrack_seg', 'videotrack_state', 'videotrack_react',
-            'videotrack_reactev', 'videotrack_integrity', 'videotrack_acknowledge'];
+        $this->getDataGenerator()->create_module('videolearningtool', ['course' => $course->id]);
+        $tables = ['videolearningtool', 'videolearningtool_seg', 'videolearningtool_state', 'videolearningtool_react',
+            'videolearningtool_reactev', 'videolearningtool_integrity', 'videolearningtool_acknowledge'];
         $before = [];
         foreach ($tables as $table) {
             $before[$table] = $DB->get_records($table);
@@ -458,7 +458,7 @@ final class microsoft_preview_test extends \advanced_testcase {
         $data = ['operation' => 'provider_preview', 'driveid' => 'drive'];
         $errors = $form->validation($data, []);
         $this->assertArrayHasKey('accountcontext', $errors);
-        $this->assertSame(get_string('providercheck:previewitemrequired', 'mod_videotrack'), $errors['itemid']);
+        $this->assertSame(get_string('providercheck:previewitemrequired', 'mod_videolearningtool'), $errors['itemid']);
         $data['accountcontext'] = 'current_user';
         $data['itemid'] = 'video';
         $this->assertSame([], $form->validation($data, []));
@@ -509,7 +509,7 @@ final class microsoft_preview_test extends \advanced_testcase {
         $this->assertStringContainsString("'sandbox' => 'allow-scripts allow-same-origin allow-forms allow-popups'", $source);
         $this->assertStringContainsString("'referrerpolicy' => 'no-referrer'", $source);
         $this->assertStringContainsString('$PAGE->set_cacheable(false);', $source);
-        $this->assertStringNotContainsString('videotrack_view(', $source);
+        $this->assertStringNotContainsString('videolearningtool_view(', $source);
         $this->assertStringNotContainsString('allow-top-navigation', $source);
     }
 
@@ -517,7 +517,7 @@ final class microsoft_preview_test extends \advanced_testcase {
      * The Privacy API declares Microsoft diagnostic and browser-preview transfers.
      */
     public function test_privacy_metadata_declares_microsoft_transfers(): void {
-        $collection = privacy_provider::get_metadata(new \core_privacy\local\metadata\collection('mod_videotrack'));
+        $collection = privacy_provider::get_metadata(new \core_privacy\local\metadata\collection('mod_videolearningtool'));
         $locations = array_filter($collection->get_collection(), static fn($item) => $item->get_name() === 'microsoft');
         $this->assertCount(1, $locations);
         $fields = reset($locations)->get_privacy_fields();
@@ -526,7 +526,7 @@ final class microsoft_preview_test extends \advanced_testcase {
             array_keys($fields)
         );
         foreach ($fields as $key) {
-            $this->assertTrue(get_string_manager()->string_exists($key, 'mod_videotrack'));
+            $this->assertTrue(get_string_manager()->string_exists($key, 'mod_videolearningtool'));
         }
     }
 
@@ -537,7 +537,7 @@ final class microsoft_preview_test extends \advanced_testcase {
      */
     private function create_issuer(): issuer {
         $issuer = new issuer(0, (object)[
-            'name' => 'VideoTrack preview fixture', 'image' => '', 'servicetype' => 'microsoft',
+            'name' => 'Video Learning Tool preview fixture', 'image' => '', 'servicetype' => 'microsoft',
             'clientid' => 'client-id-marker', 'clientsecret' => 'client-secret-marker',
             'enabled' => true, 'showonloginpage' => issuer::SERVICEONLY,
         ]);
@@ -548,7 +548,7 @@ final class microsoft_preview_test extends \advanced_testcase {
                 'url' => 'https://login.microsoftonline.com/common/oauth2/v2.0/' . $action,
             ]))->create();
         }
-        set_config('microsoftissuerid', $issuer->get('id'), 'mod_videotrack');
+        set_config('microsoftissuerid', $issuer->get('id'), 'mod_videolearningtool');
         return $issuer;
     }
 

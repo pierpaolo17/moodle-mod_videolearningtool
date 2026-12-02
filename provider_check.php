@@ -17,7 +17,7 @@
 /**
  * Administrator-only Microsoft connection and metadata diagnostics.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -25,7 +25,7 @@
 require_once(__DIR__ . '/../../config.php');
 require_once($CFG->libdir . '/adminlib.php');
 
-admin_externalpage_setup('mod_videotrack_providercheck');
+admin_externalpage_setup('mod_videolearningtool_providercheck');
 require_capability('moodle/site:config', context_system::instance());
 $PAGE->set_cacheable(false);
 header('Referrer-Policy: no-referrer');
@@ -33,7 +33,7 @@ header('Referrer-Policy: no-referrer');
 $connectpersonal = optional_param('connectpersonal', false, PARAM_BOOL);
 $oauthreturn = optional_param('oauthreturn', false, PARAM_BOOL);
 if ($connectpersonal || $oauthreturn) {
-    $connection = new \mod_videotrack\local\microsoft_user_connection();
+    $connection = new \mod_videolearningtool\local\microsoft_user_connection();
     if ($connectpersonal) {
         $loginurl = $connection->begin();
         if ($loginurl !== null) {
@@ -50,20 +50,20 @@ if ($connectpersonal || $oauthreturn) {
         'connection_cancelled' => 'providercheck:connectcancelled',
         default => 'providercheck:connectfailed',
     };
-    \core\notification::add(get_string($messagekey, 'mod_videotrack'), $connected ? 'success' : 'warning');
-    redirect(new moodle_url('/mod/videotrack/provider_check.php'));
+    \core\notification::add(get_string($messagekey, 'mod_videolearningtool'), $connected ? 'success' : 'warning');
+    redirect(new moodle_url('/mod/videolearningtool/provider_check.php'));
 }
 
 $activitycmid = optional_param('activitycmid', 0, PARAM_INT);
 $activitycontext = $activitycmid !== 0
-    ? \mod_videotrack\local\microsoft_activity_reference::diagnostic_context($activitycmid) : null;
+    ? \mod_videolearningtool\local\microsoft_activity_reference::diagnostic_context($activitycmid) : null;
 $PAGE->set_url(new moodle_url(
-    '/mod/videotrack/provider_check.php',
+    '/mod/videolearningtool/provider_check.php',
     $activitycontext ? ['activitycmid' => $activitycmid] : []
 ));
-$configuration = \mod_videotrack\local\provider_connection::configuration_status('microsoft');
-$userconfiguration = \mod_videotrack\local\provider_connection::user_configuration_status('microsoft');
-$form = new \mod_videotrack\form\microsoft_probe_form($PAGE->url, $activitycontext, 'post');
+$configuration = \mod_videolearningtool\local\provider_connection::configuration_status('microsoft');
+$userconfiguration = \mod_videolearningtool\local\provider_connection::user_configuration_status('microsoft');
+$form = new \mod_videolearningtool\form\microsoft_probe_form($PAGE->url, $activitycontext, 'post');
 $result = null;
 $providerlink = null;
 $previewurl = null;
@@ -75,7 +75,7 @@ if ($data = $form->get_data()) {
         if ($data->accountcontext !== 'current_user') {
             throw new invalid_parameter_exception('A personal Microsoft account is required.');
         }
-        $probe = new \mod_videotrack\local\microsoft_user_probe();
+        $probe = new \mod_videolearningtool\local\microsoft_user_probe();
         $linkresult = $probe->video_link($data->driveid, $data->itemid);
         $result = $linkresult->diagnostic();
         $providerlink = $linkresult->url();
@@ -83,14 +83,14 @@ if ($data = $form->get_data()) {
         if ($data->accountcontext !== 'current_user') {
             throw new invalid_parameter_exception('A personal Microsoft account is required.');
         }
-        $probe = new \mod_videotrack\local\microsoft_user_probe();
+        $probe = new \mod_videolearningtool\local\microsoft_user_probe();
         $previewresult = $probe->video_preview($data->driveid, $data->itemid);
         $result = $previewresult->diagnostic();
         $previewurl = $previewresult->url();
     } else if ($data->operation === 'metadata') {
         $probe = match ($data->accountcontext) {
-            'current_user' => new \mod_videotrack\local\microsoft_user_probe(),
-            'system' => new \mod_videotrack\local\microsoft_graph_probe(),
+            'current_user' => new \mod_videolearningtool\local\microsoft_user_probe(),
+            'system' => new \mod_videolearningtool\local\microsoft_graph_probe(),
             default => throw new invalid_parameter_exception('Invalid provider account context.'),
         };
         $result = $probe->run($data->driveid, $data->itemid);
@@ -98,7 +98,7 @@ if ($data = $form->get_data()) {
         throw new invalid_parameter_exception('Invalid Microsoft operation.');
     }
     $result['account_context'] = $data->accountcontext;
-    $reference = \mod_videotrack\local\microsoft_video_reference::for_result(
+    $reference = \mod_videolearningtool\local\microsoft_video_reference::for_result(
         (int)$userconfiguration['issuerid'],
         $data,
         $result
@@ -107,34 +107,34 @@ if ($data = $form->get_data()) {
 }
 
 echo $OUTPUT->header();
-echo $OUTPUT->heading(get_string('providercheck:title', 'mod_videotrack'));
-echo $OUTPUT->notification(get_string('providercheck:notice', 'mod_videotrack'), 'info');
-echo $OUTPUT->notification(get_string('providercheck:usernotice', 'mod_videotrack'), 'info');
-$settingsnode = $PAGE->settingsnav->find('modsettingvideotrack', navigation_node::TYPE_SETTING);
+echo $OUTPUT->heading(get_string('providercheck:title', 'mod_videolearningtool'));
+echo $OUTPUT->notification(get_string('providercheck:notice', 'mod_videolearningtool'), 'info');
+echo $OUTPUT->notification(get_string('providercheck:usernotice', 'mod_videolearningtool'), 'info');
+$settingsnode = $PAGE->settingsnav->find('modsettingvideolearningtool', navigation_node::TYPE_SETTING);
 if ($settingsnode && $settingsnode->action instanceof moodle_url) {
     echo html_writer::link($settingsnode->action, get_string('settings'));
 }
-echo $OUTPUT->heading(get_string('providercheck:configuration', 'mod_videotrack'), 3);
-echo $OUTPUT->heading(get_string('providercheck:systemaccount', 'mod_videotrack'), 4);
+echo $OUTPUT->heading(get_string('providercheck:configuration', 'mod_videolearningtool'), 3);
+echo $OUTPUT->heading(get_string('providercheck:systemaccount', 'mod_videolearningtool'), 4);
 echo html_writer::tag('pre', s(json_encode($configuration, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)));
-echo $OUTPUT->heading(get_string('providercheck:currentuser', 'mod_videotrack'), 4);
+echo $OUTPUT->heading(get_string('providercheck:currentuser', 'mod_videolearningtool'), 4);
 echo html_writer::tag('pre', s(json_encode($userconfiguration, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)));
-echo $OUTPUT->notification(get_string('providercheck:connectnotice', 'mod_videotrack'), 'info');
+echo $OUTPUT->notification(get_string('providercheck:connectnotice', 'mod_videolearningtool'), 'info');
 if ($userconfiguration['status'] === 'configuration_complete') {
     echo $OUTPUT->single_button(
-        new moodle_url('/mod/videotrack/provider_check.php', ['connectpersonal' => 1]),
-        get_string('providercheck:connect', 'mod_videotrack'),
+        new moodle_url('/mod/videolearningtool/provider_check.php', ['connectpersonal' => 1]),
+        get_string('providercheck:connect', 'mod_videolearningtool'),
         'post'
     );
 }
 echo html_writer::link(
-    new moodle_url('/mod/videotrack/provider_search.php'),
-    get_string('providersearch:title', 'mod_videotrack'),
+    new moodle_url('/mod/videolearningtool/provider_search.php'),
+    get_string('providersearch:title', 'mod_videolearningtool'),
     ['class' => 'btn btn-secondary my-3']
 );
 $form->display();
 if ($result !== null) {
-    echo $OUTPUT->heading(get_string('providercheck:result', 'mod_videotrack'), 3);
+    echo $OUTPUT->heading(get_string('providercheck:result', 'mod_videolearningtool'), 3);
     $success = in_array($result['status'], ['drive_accessible', 'video_accessible', 'provider_link_ready', 'preview_ready'], true);
     $messagekey = match ($result['status']) {
         'preview_ready' => 'previewready',
@@ -142,14 +142,14 @@ if ($result !== null) {
         default => $success ? 'success' : 'failure',
     };
     echo $OUTPUT->notification(
-        get_string('providercheck:' . $messagekey, 'mod_videotrack'),
+        get_string('providercheck:' . $messagekey, 'mod_videolearningtool'),
         $success ? 'success' : 'warning'
     );
     echo html_writer::tag('pre', s(json_encode($result, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)));
 }
 if ($providerlink !== null) {
-    echo $OUTPUT->notification(get_string('providercheck:linknotice', 'mod_videotrack'), 'info');
-    echo html_writer::tag('a', get_string('providercheck:open', 'mod_videotrack'), [
+    echo $OUTPUT->notification(get_string('providercheck:linknotice', 'mod_videolearningtool'), 'info');
+    echo html_writer::tag('a', get_string('providercheck:open', 'mod_videolearningtool'), [
         'href' => $providerlink,
         'target' => '_blank',
         'rel' => 'noopener noreferrer',
@@ -158,11 +158,11 @@ if ($providerlink !== null) {
     ]);
 }
 if ($videoreference !== null) {
-    echo $OUTPUT->heading(get_string('providercheck:referencetitle', 'mod_videotrack'), 3);
-    echo $OUTPUT->notification(get_string('providercheck:referencenotice', 'mod_videotrack'), 'info');
+    echo $OUTPUT->heading(get_string('providercheck:referencetitle', 'mod_videolearningtool'), 3);
+    echo $OUTPUT->notification(get_string('providercheck:referencenotice', 'mod_videolearningtool'), 'info');
     echo html_writer::tag('textarea', s($videoreference), [
-        'id' => 'videotrack-microsoft-reference',
-        'aria-label' => get_string('providercheck:referencetitle', 'mod_videotrack'),
+        'id' => 'videolearningtool-microsoft-reference',
+        'aria-label' => get_string('providercheck:referencetitle', 'mod_videolearningtool'),
         'readonly' => 'readonly',
         'rows' => 7,
         'cols' => 60,
@@ -170,15 +170,15 @@ if ($videoreference !== null) {
     ]);
 }
 if ($previewurl !== null) {
-    echo html_writer::tag('p', get_string('providercheck:previewnotice', 'mod_videotrack'), [
-        'id' => 'videotrack-microsoft-preview-notice',
+    echo html_writer::tag('p', get_string('providercheck:previewnotice', 'mod_videolearningtool'), [
+        'id' => 'videolearningtool-microsoft-preview-notice',
         'class' => 'alert alert-info',
     ]);
     echo html_writer::tag('iframe', '', [
-        'id' => 'videotrack-microsoft-preview',
+        'id' => 'videolearningtool-microsoft-preview',
         'src' => $previewurl,
-        'title' => get_string('providercheck:previewtitle', 'mod_videotrack'),
-        'aria-describedby' => 'videotrack-microsoft-preview-notice',
+        'title' => get_string('providercheck:previewtitle', 'mod_videolearningtool'),
+        'aria-describedby' => 'videolearningtool-microsoft-preview-notice',
         'class' => 'w-100 border-0',
         'height' => 480,
         'referrerpolicy' => 'no-referrer',

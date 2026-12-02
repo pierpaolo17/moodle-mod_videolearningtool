@@ -10,13 +10,13 @@ protected POST; ordinary diagnostics GET remains local. Native264/265 are accept
 
 Release 1.7.263 also offers an explicit [original Microsoft page action](34_MICROSOFT_PROVIDER_PAGE.md).
 It requires the personal account and a video id. The provider page opens separately;
-VideoTrack does not credit viewing in that browser tab.
+Video Learning Tool does not credit viewing in that browser tab.
 
-VideoTrack **1.7.270** (`2026112400`).
+Video Learning Tool **1.7.270** (`2026112400`).
 
 ## Choose the identity explicitly
 
-Open **Site administration → Plugins → Activity modules → VideoTrack → Microsoft
+Open **Site administration → Plugins → Activity modules → Video Learning Tool → Microsoft
 connection check**. The page remains restricted to `moodle/site:config` in system
 context. Teachers/learners do not gain a new diagnostic endpoint or playback right.
 
@@ -30,7 +30,7 @@ context. Teachers/learners do not gain a new diagnostic endpoint or playback rig
 System is the explicit default, preserving the existing workflow. The two readiness
 objects shown on GET are local-only; neither checks user login or starts a client.
 The CLI `provider_status.php`/`provider_probe.php` retain their system-account meaning.
-No new CLI option or stored VideoTrack setting is added for the account choice.
+No new CLI option or stored Video Learning Tool setting is added for the account choice.
 
 ## Reuse the existing Moodle connection
 
@@ -38,7 +38,7 @@ Configure the service as in [the Graph guide](30_MICROSOFT_GRAPH.md). In264, the
 explicit [personal connection action](35_MICROSOFT_USER_CONNECTION.md) can use the same
 core issuer directly from this diagnostic. A connection already established by a
 Moodle repository remains reusable. Core owns login/consent, configured scopes and
-tokens; VideoTrack adds no extra scopes, credential store or other-user selector.
+tokens; Video Learning Tool adds no extra scopes, credential store or other-user selector.
 
 Only an explicit valid POST/sesskey invokes the selected probe. Opaque drive/item
 validation is unchanged. The personal path validates configuration and the supported
@@ -56,7 +56,7 @@ expired or denied personal access never authorises a shared-account fallback.
 Results retain `account_context: current_user` (or `system` for the shared web probe),
 configuration/OAuth/Graph phase and existing redacted status/metadata. No names, resource
 ids, tokens, download URLs or raw exception text are returned. Both configuration and
-result JSON are escaped; the page remains non-cacheable. VideoTrack records, demo data,
+result JSON are escaped; the page remains non-cacheable. Video Learning Tool records, demo data,
 content files, grades and watched progress are not changed by either check.
 
 ## What this establishes and what remains open

@@ -13,17 +13,17 @@ These site settings are not part of activity backup data. See [source policy](31
 
 This document records persistent fields and public configuration contracts. Local implementation variables remain documented by source type declarations, DocBlocks and JSDoc.
 
-`db/install.xml` declares 22 stable XMLDB foreign keys for `videotrackid`, `courseid`, `cmid`, `userid` and the main
+`db/install.xml` declares 22 stable XMLDB foreign keys for `videolearningtoolid`, `courseid`, `cmid`, `userid` and the main
 `course` field. Moodle generates an exact backing index for each declaration but no physical referential constraint
 or cascade. `linkedforumid` and `reactionid` remain conditional application references because `0` is valid. The
 exact relationship classification and validator contract are documented in
-[`../VIDEOTRACK_DB_ER_SCHEMA.md`](../VIDEOTRACK_DB_ER_SCHEMA.md).
+[`../VIDEOLEARNINGTOOL_DB_ER_SCHEMA.md`](../VIDEOLEARNINGTOOL_DB_ER_SCHEMA.md).
 
 ## XMLDB tables
 
-### `videotrack`
+### `videolearningtool`
 
-Main table for videotrack instances
+Main table for videolearningtool instances
 
 | Field | Type | Null/default | Comment |
 |---|---|---|---|
@@ -95,14 +95,14 @@ Main table for videotrack instances
 | `timemodified` | `int`(10) | NOT NULL; default `0` |  |
 | `timecreated` | `int`(10) | NOT NULL; default `0` |  |
 
-### `videotrack_seg`
+### `videolearningtool_seg`
 
 Playback requests and server-validated watched segments
 
 | Field | Type | Null/default | Comment |
 |---|---|---|---|
 | `id` | `int`(10) | NOT NULL |  |
-| `videotrackid` | `int`(10) | NOT NULL; default `0` |  |
+| `videolearningtoolid` | `int`(10) | NOT NULL; default `0` |  |
 | `courseid` | `int`(10) | NOT NULL; default `0` |  |
 | `cmid` | `int`(10) | NOT NULL; default `0` |  |
 | `userid` | `int`(10) | NOT NULL; default `0` |  |
@@ -118,14 +118,14 @@ Playback requests and server-validated watched segments
 | `servervalidated` | `int`(1) | NOT NULL; default `0` | Whether the segment passed the server-authoritative playback guard |
 | `timecreated` | `int`(10) | NOT NULL; default `0` |  |
 
-### `videotrack_state`
+### `videolearningtool_state`
 
 Aggregated unique coverage per user and activity
 
 | Field | Type | Null/default | Comment |
 |---|---|---|---|
 | `id` | `int`(10) | NOT NULL |  |
-| `videotrackid` | `int`(10) | NOT NULL; default `0` |  |
+| `videolearningtoolid` | `int`(10) | NOT NULL; default `0` |  |
 | `courseid` | `int`(10) | NOT NULL; default `0` |  |
 | `cmid` | `int`(10) | NOT NULL; default `0` |  |
 | `userid` | `int`(10) | NOT NULL; default `0` |  |
@@ -139,18 +139,18 @@ Aggregated unique coverage per user and activity
 | `uniquecoveredseconds` | `number`(10) | NOT NULL; default `0.000` |  |
 | `completionpercent` | `number`(6) | NOT NULL; default `0.00` |  |
 | `intervaljson` | `text` | nullable |  |
-| `iscompleted` | `int`(1) | NOT NULL; default `0` | Stored result of the custom VideoTrack rule; separate from overall Moodle activity completion |
+| `iscompleted` | `int`(1) | NOT NULL; default `0` | Stored result of the custom Video Learning Tool rule; separate from overall Moodle activity completion |
 | `timemodified` | `int`(10) | NOT NULL; default `0` |  |
 | `timecreated` | `int`(10) | NOT NULL; default `0` |  |
 
-### `videotrack_integrity`
+### `videolearningtool_integrity`
 
 Privacy-safe diagnostic integrity signals
 
 | Field | Type | Null/default | Comment |
 |---|---|---|---|
 | `id` | `int`(10) | NOT NULL |  |
-| `videotrackid` | `int`(10) | NOT NULL; default `0` |  |
+| `videolearningtoolid` | `int`(10) | NOT NULL; default `0` |  |
 | `courseid` | `int`(10) | NOT NULL; default `0` |  |
 | `cmid` | `int`(10) | NOT NULL; default `0` |  |
 | `userid` | `int`(10) | NOT NULL; default `0` |  |
@@ -160,14 +160,14 @@ Privacy-safe diagnostic integrity signals
 | `videotime` | `number`(10) | NOT NULL; default `0.000` |  |
 | `timecreated` | `int`(10) | NOT NULL; default `0` |  |
 
-### `videotrack_react`
+### `videolearningtool_react`
 
 Configured reactions per activity
 
 | Field | Type | Null/default | Comment |
 |---|---|---|---|
 | `id` | `int`(10) | NOT NULL |  |
-| `videotrackid` | `int`(10) | NOT NULL; default `0` |  |
+| `videolearningtoolid` | `int`(10) | NOT NULL; default `0` |  |
 | `reactionkey` | `char`(100) | NOT NULL |  |
 | `label` | `char`(255) | NOT NULL |  |
 | `description` | `text` | nullable |  |
@@ -179,14 +179,14 @@ Configured reactions per activity
 | `timecreated` | `int`(10) | NOT NULL; default `0` |  |
 | `timemodified` | `int`(10) | NOT NULL; default `0` |  |
 
-### `videotrack_reactev`
+### `videolearningtool_reactev`
 
 Reaction click events
 
 | Field | Type | Null/default | Comment |
 |---|---|---|---|
 | `id` | `int`(10) | NOT NULL |  |
-| `videotrackid` | `int`(10) | NOT NULL; default `0` |  |
+| `videolearningtoolid` | `int`(10) | NOT NULL; default `0` |  |
 | `courseid` | `int`(10) | NOT NULL; default `0` |  |
 | `cmid` | `int`(10) | NOT NULL; default `0` |  |
 | `userid` | `int`(10) | NOT NULL; default `0` |  |
@@ -204,14 +204,14 @@ Reaction click events
 | `timecreated` | `int`(10) | NOT NULL; default `0` |  |
 | `timemodified` | `int`(10) | NOT NULL; default `0` |  |
 
-### `videotrack_acknowledge`
+### `videolearningtool_acknowledge`
 
 Explicit learner acknowledgements of versioned activity statements
 
 | Field | Type | Null/default | Comment |
 |---|---|---|---|
 | `id` | `int`(10) | NOT NULL |  |
-| `videotrackid` | `int`(10) | NOT NULL; default `0` |  |
+| `videolearningtoolid` | `int`(10) | NOT NULL; default `0` |  |
 | `courseid` | `int`(10) | NOT NULL; default `0` |  |
 | `cmid` | `int`(10) | NOT NULL; default `0` |  |
 | `userid` | `int`(10) | NOT NULL; default `0` |  |
@@ -228,20 +228,20 @@ indexes are intentionally not duplicated under `<INDEXES>`.
 
 | Table | XMLDB foreign keys | Explicit indexes |
 |---|---|---|
-| `videotrack` | `course → course.id` | `videoid_idx(videoid)` |
-| `videotrack_seg` | `videotrackid → videotrack.id`; `courseid → course.id`; `cmid → course_modules.id`; `userid → user.id` | `vt_user_idx(videotrackid,userid)`; `session_idx(sessionid)`; `cm_user_idx(cmid,userid)`; `vt_user_sess_time_idx(videotrackid,userid,sessionid,timecreated)`; unique `vt_user_request_uix(videotrackid,userid,requestid)` |
-| `videotrack_state` | same four stable child relations | unique `vt_user_uix(videotrackid,userid)`; `cm_user_idx(cmid,userid)` |
-| `videotrack_integrity` | same four stable child relations | `vt_user_idx(videotrackid,userid)`; `cm_user_idx(cmid,userid)`; `event_idx(videotrackid,eventtype)`; `time_idx(timecreated)` |
-| `videotrack_react` | `videotrackid → videotrack.id` | `vt_sort_idx(videotrackid,sortorder)` |
-| `videotrack_reactev` | same four stable child relations | `vt_reaction_idx`; `user_vt_idx`; `vt_user_sess_time_idx`; `vt_user_del_type_time_idx`; `vt_user_reaction_del_time_idx`; `vt_user_note_del_time_idx` (field order is authoritative in `install.xml`) |
-| `videotrack_acknowledge` | same four stable child relations | unique `vt_user_hash_uix(videotrackid,userid,statementhash)`; `cm_user_idx(cmid,userid)`; `time_idx(timeconfirmed)` |
+| `videolearningtool` | `course → course.id` | `videoid_idx(videoid)` |
+| `videolearningtool_seg` | `videolearningtoolid → videolearningtool.id`; `courseid → course.id`; `cmid → course_modules.id`; `userid → user.id` | `vlt_user_idx(videolearningtoolid,userid)`; `session_idx(sessionid)`; `cm_user_idx(cmid,userid)`; `vlt_user_sess_time_idx(videolearningtoolid,userid,sessionid,timecreated)`; unique `vlt_user_request_uix(videolearningtoolid,userid,requestid)` |
+| `videolearningtool_state` | same four stable child relations | unique `vlt_user_uix(videolearningtoolid,userid)`; `cm_user_idx(cmid,userid)` |
+| `videolearningtool_integrity` | same four stable child relations | `vlt_user_idx(videolearningtoolid,userid)`; `cm_user_idx(cmid,userid)`; `event_idx(videolearningtoolid,eventtype)`; `time_idx(timecreated)` |
+| `videolearningtool_react` | `videolearningtoolid → videolearningtool.id` | `vlt_sort_idx(videolearningtoolid,sortorder)` |
+| `videolearningtool_reactev` | same four stable child relations | `vlt_reaction_idx`; `user_vlt_idx`; `vlt_user_sess_time_idx`; `vlt_user_del_type_time_idx`; `vlt_user_reaction_del_time_idx`; `vlt_user_note_del_time_idx` (field order is authoritative in `install.xml`) |
+| `videolearningtool_acknowledge` | same four stable child relations | unique `vlt_user_hash_uix(videolearningtoolid,userid,statementhash)`; `cm_user_idx(cmid,userid)`; `time_idx(timeconfirmed)` |
 
 The installed non-primary total is 44 indexes: 22 explicit indexes plus 22 exact foreign-key backing indexes.
 `cli/validate.php` checks both groups and reports any orphan or semantic context mismatch without writing data.
 
 ## Site settings
 
-All keys are stored under `mod_videotrack`.
+All keys are stored under `mod_videolearningtool`.
 
 - `analyticsminusers`
 - `bookmarkmaxlength`
@@ -303,9 +303,9 @@ All keys are stored under `mod_videotrack`.
 
 ## Course focus-exception group
 
-The strict-focus accessibility exception uses one Moodle core group per course; VideoTrack does not store an accommodation reason or any additional learner attribute.
+The strict-focus accessibility exception uses one Moodle core group per course; Video Learning Tool does not store an accommodation reason or any additional learner attribute.
 
-- Stable `idnumber`: `mod_videotrack_focus_exception`
+- Stable `idnumber`: `mod_videolearningtool_focus_exception`
 - `visibility`: `GROUPS_VISIBILITY_NONE`
 - `participation`: `0`
 - Direct membership changes an effective `strict` window-blur policy to `hiddenonly` for that learner only.
@@ -313,27 +313,27 @@ The strict-focus accessibility exception uses one Moodle core group per course; 
 
 ## Learner participation capability
 
-- `mod/videotrack:participate` — canonical module-context write permission for learner tracking, reactions, notes, bookmarks, integrity indicators, acknowledgements and personal bookmark export. Default permissions are cloned from `moodle/course:isincompletionreports`; report access is independent.
+- `mod/videolearningtool:participate` — canonical module-context write permission for learner tracking, reactions, notes, bookmarks, integrity indicators, acknowledgements and personal bookmark export. Default permissions are cloned from `moodle/course:isincompletionreports`; report access is independent.
 
 ## Activity-report capabilities
 
-- `mod/videotrack:viewreport` — historical backwards-compatible full activity-report grant; it implies all granular report permissions and still gates report maintenance/reset/recalculation. On plugin upgrade, each new granular capability clones existing `viewreport` role assignments before administrators optionally split them.
-- `mod/videotrack:viewaggregatereport` — view cumulative and instance Analytics while retaining `analyticsminusers` masking and without learner filtering.
-- `mod/videotrack:viewindividualreport` — view learner-level report detail; it also makes authorised activity aggregates exact inside the same Moodle learner/group scope.
-- `mod/videotrack:exportaggregatereport` — download aggregate cumulative/Analytics outputs at the same privacy level as the aggregate view.
-- `mod/videotrack:exportindividualreport` — download learner-level/detailed report data when individual viewing is also authorised.
+- `mod/videolearningtool:viewreport` — historical backwards-compatible full activity-report grant; it implies all granular report permissions and still gates report maintenance/reset/recalculation. On plugin upgrade, each new granular capability clones existing `viewreport` role assignments before administrators optionally split them.
+- `mod/videolearningtool:viewaggregatereport` — view cumulative and instance Analytics while retaining `analyticsminusers` masking and without learner filtering.
+- `mod/videolearningtool:viewindividualreport` — view learner-level report detail; it also makes authorised activity aggregates exact inside the same Moodle learner/group scope.
+- `mod/videolearningtool:exportaggregatereport` — download aggregate cumulative/Analytics outputs at the same privacy level as the aggregate view.
+- `mod/videolearningtool:exportindividualreport` — download learner-level/detailed report data when individual viewing is also authorised.
 
 ## AJAX services
 
-- `mod_videotrack_save_integrity_event` — authenticated write service with `mod/videotrack:participate`.
-- `mod_videotrack_start_playback` — opens a zero-credit, idempotent server playback window before segment tracking.
-- `mod_videotrack_save_segment` — authenticated write service with `mod/videotrack:participate`.
-- `mod_videotrack_save_reaction` — authenticated write service with `mod/videotrack:participate`.
-- `mod_videotrack_delete_reaction` — authenticated write service with `mod/videotrack:participate`.
-- `mod_videotrack_delete_note` — authenticated write service with `mod/videotrack:participate`.
-- `mod_videotrack_save_bookmark` — authenticated write service with `mod/videotrack:participate`.
-- `mod_videotrack_delete_bookmark` — authenticated write service with `mod/videotrack:participate`.
-- `mod_videotrack_save_note` — authenticated write service with `mod/videotrack:participate`.
+- `mod_videolearningtool_save_integrity_event` — authenticated write service with `mod/videolearningtool:participate`.
+- `mod_videolearningtool_start_playback` — opens a zero-credit, idempotent server playback window before segment tracking.
+- `mod_videolearningtool_save_segment` — authenticated write service with `mod/videolearningtool:participate`.
+- `mod_videolearningtool_save_reaction` — authenticated write service with `mod/videolearningtool:participate`.
+- `mod_videolearningtool_delete_reaction` — authenticated write service with `mod/videolearningtool:participate`.
+- `mod_videolearningtool_delete_note` — authenticated write service with `mod/videolearningtool:participate`.
+- `mod_videolearningtool_save_bookmark` — authenticated write service with `mod/videolearningtool:participate`.
+- `mod_videolearningtool_delete_bookmark` — authenticated write service with `mod/videolearningtool:participate`.
+- `mod_videolearningtool_save_note` — authenticated write service with `mod/videolearningtool:participate`.
 
 ## Browser player configuration keys
 

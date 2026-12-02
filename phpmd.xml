@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<ruleset name="VideoTrack runtime rules"
+<ruleset name="Video Learning Tool runtime rules"
          xmlns="http://pmd.sf.net/ruleset/1.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://pmd.sf.net/ruleset/1.0.0
                              https://pmd.sourceforge.io/ruleset_xml_schema.xsd">
     <description>
-        Runtime-oriented PHPMD rules for VideoTrack. Moodle naming is enforced by PHPCS, while this ruleset keeps
+        Runtime-oriented PHPMD rules for Video Learning Tool. Moodle naming is enforced by PHPCS, while this ruleset keeps
         complexity, design, boolean-flag and unused-code findings visible for reviewed refactoring.
     </description>
 

@@ -14,23 +14,23 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use core\oauth2\api;
 use core\oauth2\client;
 use core\oauth2\endpoint;
 use core\oauth2\issuer;
 use core\oauth2\system_account;
-use mod_videotrack\form\microsoft_search_form;
-use mod_videotrack\local\microsoft_graph_search;
-use mod_videotrack\local\microsoft_search_result;
-use mod_videotrack\local\microsoft_user_probe;
+use mod_videolearningtool\form\microsoft_search_form;
+use mod_videolearningtool\local\microsoft_graph_search;
+use mod_videolearningtool\local\microsoft_search_result;
+use mod_videolearningtool\local\microsoft_user_probe;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Personal bounded discovery keeps private metadata separate from diagnostic JSON.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -39,7 +39,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(microsoft_search_result::class)]
 #[CoversClass(microsoft_user_probe::class)]
 #[CoversClass(microsoft_search_form::class)]
-#[CoversClass(\mod_videotrack\privacy\provider::class)]
+#[CoversClass(\mod_videolearningtool\privacy\provider::class)]
 final class microsoft_search_test extends \advanced_testcase {
     /** @var string Original runner root. */
     private string $originalroot;
@@ -55,7 +55,7 @@ final class microsoft_search_test extends \advanced_testcase {
         $this->setAdminUser();
         $this->originalroot = $CFG->wwwroot;
         $CFG->wwwroot = 'https://moodle.example.org';
-        set_config('microsoftissuerid', 0, 'mod_videotrack');
+        set_config('microsoftissuerid', 0, 'mod_videolearningtool');
     }
 
     /**
@@ -247,9 +247,9 @@ final class microsoft_search_test extends \advanced_testcase {
 
         $this->create_issuer();
         $course = $this->getDataGenerator()->create_course();
-        $this->getDataGenerator()->create_module('videotrack', ['course' => $course->id]);
-        $tables = ['videotrack', 'videotrack_seg', 'videotrack_state', 'videotrack_react',
-            'videotrack_reactev', 'videotrack_integrity', 'videotrack_acknowledge'];
+        $this->getDataGenerator()->create_module('videolearningtool', ['course' => $course->id]);
+        $tables = ['videolearningtool', 'videolearningtool_seg', 'videolearningtool_state', 'videolearningtool_react',
+            'videolearningtool_reactev', 'videolearningtool_integrity', 'videolearningtool_acknowledge'];
         $before = [];
         foreach ($tables as $table) {
             $before[$table] = $DB->get_records($table);
@@ -366,8 +366,8 @@ final class microsoft_search_test extends \advanced_testcase {
      * Privacy metadata explicitly declares the search text sent to Microsoft.
      */
     public function test_privacy_declares_search_text_transfer(): void {
-        $collection = \mod_videotrack\privacy\provider::get_metadata(
-            new \core_privacy\local\metadata\collection('mod_videotrack')
+        $collection = \mod_videolearningtool\privacy\provider::get_metadata(
+            new \core_privacy\local\metadata\collection('mod_videolearningtool')
         );
         $locations = array_filter($collection->get_collection(), static fn($item) => $item->get_name() === 'microsoft');
         $this->assertCount(1, $locations);
@@ -416,7 +416,7 @@ final class microsoft_search_test extends \advanced_testcase {
      */
     private function create_issuer(): issuer {
         $issuer = new issuer(0, (object)[
-            'name' => 'VideoTrack search fixture', 'image' => '', 'servicetype' => 'microsoft',
+            'name' => 'Video Learning Tool search fixture', 'image' => '', 'servicetype' => 'microsoft',
             'clientid' => 'client-marker', 'clientsecret' => 'secret-marker',
             'enabled' => true, 'showonloginpage' => issuer::SERVICEONLY,
         ]);
@@ -427,7 +427,7 @@ final class microsoft_search_test extends \advanced_testcase {
                 'url' => 'https://login.microsoftonline.com/common/oauth2/v2.0/' . $action,
             ]))->create();
         }
-        set_config('microsoftissuerid', $issuer->get('id'), 'mod_videotrack');
+        set_config('microsoftissuerid', $issuer->get('id'), 'mod_videolearningtool');
         return $issuer;
     }
 

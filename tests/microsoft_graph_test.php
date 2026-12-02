@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use advanced_testcase;
 use core\oauth2\api;
@@ -22,14 +22,14 @@ use core\oauth2\client;
 use core\oauth2\endpoint;
 use core\oauth2\issuer;
 use core\oauth2\system_account;
-use mod_videotrack\local\microsoft_graph;
-use mod_videotrack\local\microsoft_graph_probe;
+use mod_videolearningtool\local\microsoft_graph;
+use mod_videolearningtool\local\microsoft_graph_probe;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Authenticated metadata boundaries without Microsoft credentials or HTTP calls.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -205,7 +205,13 @@ final class microsoft_graph_test extends advanced_testcase {
             $calls++;
             return $client;
         };
-        $tables = ['videotrack', 'videotrack_state', 'videotrack_seg', 'videotrack_reactev', 'videotrack_acknowledge'];
+        $tables = [
+            'videolearningtool',
+            'videolearningtool_state',
+            'videolearningtool_seg',
+            'videolearningtool_reactev',
+            'videolearningtool_acknowledge',
+        ];
         $before = [];
         foreach ($tables as $table) {
             $before[$table] = $DB->count_records($table);
@@ -409,7 +415,7 @@ final class microsoft_graph_test extends advanced_testcase {
      */
     private function create_issuer(array $overrides = []): issuer {
         $issuer = new issuer(0, (object)array_replace([
-            'name' => 'VideoTrack Graph fixture', 'image' => '', 'servicetype' => 'microsoft',
+            'name' => 'Video Learning Tool Graph fixture', 'image' => '', 'servicetype' => 'microsoft',
             'clientid' => 'client-id-marker', 'clientsecret' => 'client-secret-marker',
             'enabled' => true, 'showonloginpage' => issuer::SERVICEONLY,
         ], $overrides));
@@ -427,7 +433,7 @@ final class microsoft_graph_test extends advanced_testcase {
             'email' => 'account@example.org', 'username' => 'fixture-account',
         ]);
         $account->create();
-        set_config('microsoftissuerid', $issuer->get('id'), 'mod_videotrack');
+        set_config('microsoftissuerid', $issuer->get('id'), 'mod_videolearningtool');
         return $issuer;
     }
 }

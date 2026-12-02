@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * VideoTrack plugin file.
+ * Video Learning Tool plugin file.
  *
- * @package   mod_videotrack
+ * @package   mod_videolearningtool
  * @copyright 2026 videotrack contributors
  * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -35,7 +35,7 @@ $course = $DB->get_record('course', ['id' => $id], '*', MUST_EXIST);
 require_login($course);
 
 $context = context_course::instance($course->id);
-$PAGE->set_url('/mod/videotrack/index.php', ['id' => $id]);
+$PAGE->set_url('/mod/videolearningtool/index.php', ['id' => $id]);
 $PAGE->set_context($context);
 $PAGE->set_title(format_string($course->fullname, true, ['context' => $context]));
 $PAGE->set_heading(format_string($course->fullname, true, ['context' => $context]));
@@ -43,16 +43,16 @@ $PAGE->set_heading(format_string($course->fullname, true, ['context' => $context
 $event = \core\event\course_module_instance_list_viewed::create([
     'context' => $context,
     'other' => [
-        'modulename' => 'videotrack',
+        'modulename' => 'videolearningtool',
     ],
 ]);
 $event->add_record_snapshot('course', $course);
 $event->trigger();
 
 echo $OUTPUT->header();
-echo $OUTPUT->heading(get_string('modulenameplural', 'mod_videotrack'));
+echo $OUTPUT->heading(get_string('modulenameplural', 'mod_videolearningtool'));
 
-if (!$instances = get_all_instances_in_course('videotrack', $course)) {
+if (!$instances = get_all_instances_in_course('videolearningtool', $course)) {
     echo $OUTPUT->notification(get_string('nonewmodules', 'moodle'), 'notifyproblem');
     echo $OUTPUT->footer();
     die;
@@ -61,7 +61,7 @@ if (!$instances = get_all_instances_in_course('videotrack', $course)) {
 $usesections = course_format_uses_sections($course->format);
 
 $table = new html_table();
-$table->caption = get_string('modulenameplural', 'mod_videotrack');
+$table->caption = get_string('modulenameplural', 'mod_videolearningtool');
 $table->attributes['class'] = 'generaltable mod_index';
 if ($usesections) {
     $table->head = [get_string('sectionname', 'format_' . $course->format), get_string('name')];
@@ -78,10 +78,10 @@ foreach ($instances as $instance) {
     $linkattributes = [];
     if (!$instance->visible) {
         $linkattributes['class'] = 'dimmed';
-        $linkattributes['aria-label'] = get_string('hiddeninstancelabel', 'mod_videotrack', $instancename);
+        $linkattributes['aria-label'] = get_string('hiddeninstancelabel', 'mod_videolearningtool', $instancename);
     }
     $link = html_writer::link(
-        new moodle_url('/mod/videotrack/view.php', ['id' => $instance->coursemodule]),
+        new moodle_url('/mod/videolearningtool/view.php', ['id' => $instance->coursemodule]),
         $instancename,
         $linkattributes
     );
@@ -90,7 +90,7 @@ foreach ($instances as $instance) {
         $printsection = '';
         if ($instance->section !== $currentsection) {
             if ($instance->section) {
-                $printsection = \mod_videotrack\local\report_support::section_label_html(
+                $printsection = \mod_videolearningtool\local\report_support::section_label_html(
                     get_section_name($course, $instance->section),
                     $context
                 );

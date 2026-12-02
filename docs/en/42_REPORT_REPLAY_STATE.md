@@ -1,6 +1,6 @@
 # Report replay and provider-state ordering
 
-VideoTrack **1.7.272** (`2026112500`) fixes a stale state restoration observed with
+Video Learning Tool **1.7.272** (`2026112500`) fixes a stale state restoration observed with
 YouTube report fragments in 1.7.270. It is a playback correction; the database schema,
 learner records, completion rules, permissions and source availability are unchanged.
 No upgrade data repair or completion recalculation is required for this fix.

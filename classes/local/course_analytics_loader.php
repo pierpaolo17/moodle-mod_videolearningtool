@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 use context_module;
 use stdClass;
@@ -22,7 +22,7 @@ use stdClass;
 /**
  * Selects visible activity scopes and batched records for the course dashboard.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -108,7 +108,7 @@ final class course_analytics_loader {
         $sql = "SELECT vt.id, vt.course, vt.name, vt.videosource, vt.durationseconds,
                        vt.bookmarksenabled, cm.id AS cmid, cm.groupmode, cm.groupingid,
                        c.groupmode AS coursegroupmode, c.groupmodeforce
-                  FROM {videotrack} vt
+                  FROM {videolearningtool} vt
                   JOIN {course_modules} cm ON cm.instance = vt.id
                   JOIN {modules} m ON m.id = cm.module AND m.name = :modname
                   JOIN {course} c ON c.id = vt.course
@@ -116,7 +116,7 @@ final class course_analytics_loader {
                    AND cm.course = :cmcourseid
                    AND cm.deletioninprogress = 0";
         $params = [
-            'modname' => 'videotrack',
+            'modname' => 'videolearningtool',
             'courseid' => (int)$course->id,
             'cmcourseid' => (int)$course->id,
         ];
@@ -130,8 +130,8 @@ final class course_analytics_loader {
     /**
      * Loads aggregate all-time state rows for prepared activity scopes.
      *
-     * @param array $scopes Prepared activity scopes keyed by VideoTrack id.
-     * @return array State records grouped by VideoTrack id.
+     * @param array $scopes Prepared activity scopes keyed by Video Learning Tool id.
+     * @return array State records grouped by Video Learning Tool id.
      */
     public static function load_states_for_scopes(array $scopes): array {
         global $DB;
@@ -140,21 +140,21 @@ final class course_analytics_loader {
         foreach (array_chunk($scopes, self::SCOPE_BATCH_SIZE, true) as $batch) {
             $selects = [];
             $params = [];
-            foreach ($batch as $videotrackid => $scope) {
-                $suffix = (string)(int)$videotrackid;
-                $selects[] = "SELECT id, videotrackid, userid, completionpercent, iscompleted, intervaljson, durationseconds
-                                FROM {videotrack_state}
-                               WHERE videotrackid = :statevideotrackid{$suffix}
+            foreach ($batch as $videolearningtoolid => $scope) {
+                $suffix = (string)(int)$videolearningtoolid;
+                $selects[] = "SELECT id, videolearningtoolid, userid, completionpercent, iscompleted, intervaljson, durationseconds
+                                FROM {videolearningtool_state}
+                               WHERE videolearningtoolid = :statevideolearningtoolid{$suffix}
                                  AND {$scope['learnersql']}";
-                $params += ['statevideotrackid' . $suffix => (int)$videotrackid] + $scope['learnerparams'];
+                $params += ['statevideolearningtoolid' . $suffix => (int)$videolearningtoolid] + $scope['learnerparams'];
             }
             if (!$selects) {
                 continue;
             }
             foreach ($DB->get_records_sql(implode("\nUNION ALL\n", $selects), $params) as $state) {
-                $videotrackid = (int)$state->videotrackid;
-                if (isset($states[$videotrackid])) {
-                    $states[$videotrackid][] = $state;
+                $videolearningtoolid = (int)$state->videolearningtoolid;
+                if (isset($states[$videolearningtoolid])) {
+                    $states[$videolearningtoolid][] = $state;
                 }
             }
         }
@@ -164,10 +164,10 @@ final class course_analytics_loader {
     /**
      * Loads server-validated period segments for prepared activity scopes.
      *
-     * @param array $scopes Prepared activity scopes keyed by VideoTrack id.
+     * @param array $scopes Prepared activity scopes keyed by Video Learning Tool id.
      * @param int $timestart Optional inclusive segment creation start time.
      * @param int $timeend Optional inclusive segment creation end time.
-     * @return array Segment records grouped by VideoTrack id.
+     * @return array Segment records grouped by Video Learning Tool id.
      */
     public static function load_period_segments_for_scopes(
         array $scopes,
@@ -180,9 +180,9 @@ final class course_analytics_loader {
         foreach (array_chunk($scopes, self::SCOPE_BATCH_SIZE, true) as $batch) {
             $selects = [];
             $params = [];
-            foreach ($batch as $videotrackid => $scope) {
-                $suffix = (string)(int)$videotrackid;
-                $branchparams = ['segmentvideotrackid' . $suffix => (int)$videotrackid]
+            foreach ($batch as $videolearningtoolid => $scope) {
+                $suffix = (string)(int)$videolearningtoolid;
+                $branchparams = ['segmentvideolearningtoolid' . $suffix => (int)$videolearningtoolid]
                     + $scope['segmentlearnerparams'];
                 $timecondition = '';
                 if ($timestart > 0) {
@@ -193,13 +193,13 @@ final class course_analytics_loader {
                     $timecondition .= ' AND seg.timecreated <= :segmenttimeend' . $suffix;
                     $branchparams['segmenttimeend' . $suffix] = $timeend;
                 }
-                $selects[] = "SELECT seg.id, seg.videotrackid, seg.userid, seg.videotimestart, seg.videotimeend,
+                $selects[] = "SELECT seg.id, seg.videolearningtoolid, seg.userid, seg.videotimestart, seg.videotimeend,
                                      seg.servervalidated, seg.timecreated, COALESCE(st.iscompleted, 0) AS iscompleted
-                                FROM {videotrack_seg} seg
-                           LEFT JOIN {videotrack_state} st
-                                  ON st.videotrackid = seg.videotrackid
+                                FROM {videolearningtool_seg} seg
+                           LEFT JOIN {videolearningtool_state} st
+                                  ON st.videolearningtoolid = seg.videolearningtoolid
                                  AND st.userid = seg.userid
-                               WHERE seg.videotrackid = :segmentvideotrackid{$suffix}
+                               WHERE seg.videolearningtoolid = :segmentvideolearningtoolid{$suffix}
                                  AND seg.servervalidated = 1
                                  AND {$scope['segmentlearnersql']}{$timecondition}";
                 $params += $branchparams;
@@ -208,9 +208,9 @@ final class course_analytics_loader {
                 continue;
             }
             foreach ($DB->get_records_sql(implode("\nUNION ALL\n", $selects), $params) as $segment) {
-                $videotrackid = (int)$segment->videotrackid;
-                if (isset($segments[$videotrackid])) {
-                    $segments[$videotrackid][] = $segment;
+                $videolearningtoolid = (int)$segment->videolearningtoolid;
+                if (isset($segments[$videolearningtoolid])) {
+                    $segments[$videolearningtoolid][] = $segment;
                 }
             }
         }
@@ -224,11 +224,11 @@ final class course_analytics_loader {
      * batch instead of three event queries for every activity. Each learner subquery has
      * already received a unique parameter prefix while the scopes were prepared.
      *
-     * @param array $scopes Prepared activity scopes keyed by VideoTrack id.
+     * @param array $scopes Prepared activity scopes keyed by Video Learning Tool id.
      * @param int $minusers Privacy threshold.
      * @param int $timestart Optional inclusive event creation start time.
      * @param int $timeend Optional inclusive event creation end time.
-     * @return array Event summaries keyed by VideoTrack id and event type.
+     * @return array Event summaries keyed by Video Learning Tool id and event type.
      */
     public static function load_event_summaries_for_scopes(
         array $scopes,
@@ -239,8 +239,8 @@ final class course_analytics_loader {
         global $DB;
 
         $summaries = [];
-        foreach (array_keys($scopes) as $videotrackid) {
-            $summaries[(int)$videotrackid] = [
+        foreach (array_keys($scopes) as $videolearningtoolid) {
+            $summaries[(int)$videolearningtoolid] = [
                 'reactions' => analytics::count_summary(0, 0, $minusers),
                 'notes' => analytics::count_summary(0, 0, $minusers),
                 'bookmarks' => analytics::count_summary(0, 0, $minusers),
@@ -250,9 +250,9 @@ final class course_analytics_loader {
         foreach (array_chunk($scopes, self::SCOPE_BATCH_SIZE, true) as $batch) {
             $selects = [];
             $params = [];
-            foreach ($batch as $videotrackid => $scope) {
-                $suffix = (string)(int)$videotrackid;
-                $branchparams = ['eventvideotrackid' . $suffix => (int)$videotrackid]
+            foreach ($batch as $videolearningtoolid => $scope) {
+                $suffix = (string)(int)$videolearningtoolid;
+                $branchparams = ['eventvideolearningtoolid' . $suffix => (int)$videolearningtoolid]
                     + $scope['learnerparams'];
                 $timecondition = '';
                 if ($timestart > 0) {
@@ -263,14 +263,14 @@ final class course_analytics_loader {
                     $timecondition .= ' AND timecreated <= :eventtimeend' . $suffix;
                     $branchparams['eventtimeend' . $suffix] = $timeend;
                 }
-                $selects[] = "SELECT MIN(id) AS id, videotrackid, notetype,
+                $selects[] = "SELECT MIN(id) AS id, videolearningtoolid, notetype,
                                      COUNT(id) AS eventcount, COUNT(DISTINCT userid) AS usercount
-                                FROM {videotrack_reactev}
-                               WHERE videotrackid = :eventvideotrackid{$suffix}
+                                FROM {videolearningtool_reactev}
+                               WHERE videolearningtoolid = :eventvideolearningtoolid{$suffix}
                                  AND isdeleted = 0
                                  AND (notetype IS NULL OR notetype = '' OR notetype = 'note' OR notetype = 'bookmark')
                                  AND {$scope['learnersql']}{$timecondition}
-                            GROUP BY videotrackid, notetype";
+                            GROUP BY videolearningtoolid, notetype";
                 $params += $branchparams;
             }
 
@@ -281,8 +281,8 @@ final class course_analytics_loader {
 UNION ALL
 ", $selects), $params);
             foreach ($records as $record) {
-                $videotrackid = (int)$record->videotrackid;
-                if (!isset($summaries[$videotrackid])) {
+                $videolearningtoolid = (int)$record->videolearningtoolid;
+                if (!isset($summaries[$videolearningtoolid])) {
                     continue;
                 }
                 $type = (string)($record->notetype ?? '');
@@ -291,10 +291,10 @@ UNION ALL
                     'bookmark' => 'bookmarks',
                     default => 'reactions',
                 };
-                $summaries[$videotrackid][$key] = analytics::count_summary(
+                $summaries[$videolearningtoolid][$key] = analytics::count_summary(
                     (int)($record->eventcount ?? 0),
                     (int)($record->usercount ?? 0),
-                    (int)($scopes[$videotrackid]['minusers'] ?? $minusers)
+                    (int)($scopes[$videolearningtoolid]['minusers'] ?? $minusers)
                 );
             }
         }

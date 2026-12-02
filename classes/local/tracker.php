@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 /**
- * Tracking and completion helper methods for VideoTrack.
+ * Tracking and completion helper methods for Video Learning Tool.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -41,7 +41,7 @@ class tracker {
     /** Maximum provider-timeline gap tolerated when a validated segment ends naturally. */
     private const NATURAL_END_TOLERANCE_SECONDS = 1.25;
 
-    /** @var array Per-request cache for reaction_counts(). Keyed by "videotrackid:userid". */
+    /** @var array Per-request cache for reaction_counts(). Keyed by "videolearningtoolid:userid". */
     private static $reactioncountscache = [];
 
     /**
@@ -49,20 +49,20 @@ class tracker {
      * state row exists yet. Used by rebuilds and as a non-fatal fallback when the
      * per-user state lock is temporarily contended.
      *
-     * @param \stdClass $videotrack Activity instance.
+     * @param \stdClass $videolearningtool Activity instance.
      * @param \cm_info $cm Course module info.
      * @param int $userid User id.
      * @return \stdClass
      */
-    private static function current_state_snapshot(\stdClass $videotrack, \cm_info $cm, int $userid): \stdClass {
+    private static function current_state_snapshot(\stdClass $videolearningtool, \cm_info $cm, int $userid): \stdClass {
         global $DB;
 
-        $state = $DB->get_record('videotrack_state', ['videotrackid' => $videotrack->id, 'userid' => $userid]);
+        $state = $DB->get_record('videolearningtool_state', ['videolearningtoolid' => $videolearningtool->id, 'userid' => $userid]);
         if ($state) {
             return $state;
         }
 
-        return self::create_default_state($videotrack, $cm, $userid);
+        return self::create_default_state($videolearningtool, $cm, $userid);
     }
 
     /**
@@ -131,7 +131,7 @@ class tracker {
     }
 
     /**
-     * Encodes intervals for persistence in videotrack_state.intervaljson.
+     * Encodes intervals for persistence in videolearningtool_state.intervaljson.
      *
      * @param array $intervals Interval list.
      * @return string Encoded JSON representation.
@@ -278,33 +278,33 @@ class tracker {
     /**
      * Returns cached reaction counters for one user/activity pair.
      *
-     * @param int $videotrackid Activity id.
+     * @param int $videolearningtoolid Activity id.
      * @param int $userid User id.
      * @return array Reaction summary with event count, unique count and ids.
      */
-    public static function reaction_counts(int $videotrackid, int $userid): array {
+    public static function reaction_counts(int $videolearningtoolid, int $userid): array {
         global $DB;
         // O1: per-request cache to avoid repeated identical DB queries within the same
         // HTTP request (e.g. save_reaction calls this once, then refresh_completion
         // calls it again internally). Invalidated via invalidate_reactioncountscache()
-        // after any insert/delete on videotrack_reactev.
+        // after any insert/delete on videolearningtool_reactev.
         // Uses a static class property (not a method-local static) so that
         // invalidate_reactioncountscache() can reliably clear the same variable.
-        $key = $videotrackid . ':' . $userid;
+        $key = $videolearningtoolid . ':' . $userid;
         if (isset(self::$reactioncountscache[$key])) {
             return self::$reactioncountscache[$key];
         }
-        $p = ['vtid' => $videotrackid, 'uid' => $userid];
-        $where = "videotrackid = :vtid AND userid = :uid AND isdeleted = 0
+        $p = ['vtid' => $videolearningtoolid, 'uid' => $userid];
+        $where = "videolearningtoolid = :vtid AND userid = :uid AND isdeleted = 0
                   AND reactionid > 0 AND (notetype = '' OR notetype IS NULL)";
         // Use two separate queries to avoid GROUP_CONCAT truncation on MySQL.
         $row = $DB->get_record_sql(
             "SELECT COUNT(*) AS eventcount, COUNT(DISTINCT reactionid) AS uniquecount
-               FROM {videotrack_reactev} WHERE $where",
+               FROM {videolearningtool_reactev} WHERE $where",
             $p
         );
         $ids = $DB->get_fieldset_sql(
-            "SELECT DISTINCT reactionid FROM {videotrack_reactev} WHERE $where ORDER BY reactionid",
+            "SELECT DISTINCT reactionid FROM {videolearningtool_reactev} WHERE $where ORDER BY reactionid",
             $p
         );
         $result = [
@@ -318,14 +318,14 @@ class tracker {
 
     /**
      * Invalidates the per-request cache for reaction_counts.
-     * Must be called after any insert or soft-delete on videotrack_reactev
+     * Must be called after any insert or soft-delete on videolearningtool_reactev
      * to ensure subsequent calls within the same request see fresh data.
      *
-     * @param int $videotrackid Activity id.
+     * @param int $videolearningtoolid Activity id.
      * @param int $userid User id.
      */
-    public static function invalidate_reactioncountscache(int $videotrackid, int $userid): void {
-        $key = $videotrackid . ':' . $userid;
+    public static function invalidate_reactioncountscache(int $videolearningtoolid, int $userid): void {
+        $key = $videolearningtoolid . ':' . $userid;
         unset(self::$reactioncountscache[$key]);
     }
 
@@ -337,7 +337,7 @@ class tracker {
      * sessions for the same user/activity to avoid false negatives after refreshes;
      * administrators can enable strict same-session validation in plugin settings.
      *
-     * @param int $videotrackid Activity id.
+     * @param int $videolearningtoolid Activity id.
      * @param int $userid User id.
      * @param string $sessionid Browser session id.
      * @param float $videotime Video timestamp in seconds.
@@ -346,7 +346,7 @@ class tracker {
      * @return bool Whether the timestamp is inside a watched segment.
      */
     public static function has_watched_videotime(
-        int $videotrackid,
+        int $videolearningtoolid,
         int $userid,
         string $sessionid,
         float $videotime,
@@ -358,7 +358,7 @@ class tracker {
         $vt = max(0.0, $videotime);
         $tol = max(0.5, $timetolerance);
         $params = [
-            'vtid' => $videotrackid,
+            'vtid' => $videolearningtoolid,
             'uid' => $userid,
             'sid' => $sessionid,
             'vt1' => $vt,
@@ -367,19 +367,19 @@ class tracker {
             'tol2' => $tol,
         ];
 
-        $samesessionselect = 'videotrackid = :vtid AND userid = :uid AND sessionid = :sid AND servervalidated = 1
+        $samesessionselect = 'videolearningtoolid = :vtid AND userid = :uid AND sessionid = :sid AND servervalidated = 1
              AND :vt1 >= (videotimestart - :tol1)
              AND :vt2 <= (videotimeend + :tol2)';
-        if ($DB->record_exists_select('videotrack_seg', $samesessionselect, $params)) {
+        if ($DB->record_exists_select('videolearningtool_seg', $samesessionselect, $params)) {
             return true;
         }
 
-        if ((int) get_config('mod_videotrack', 'strictsessionvalidation')) {
+        if ((int) get_config('mod_videolearningtool', 'strictsessionvalidation')) {
             return false;
         }
 
         return self::has_watched_videotime_any_session(
-            $videotrackid,
+            $videolearningtoolid,
             $userid,
             $videotime,
             $timetolerance,
@@ -394,7 +394,7 @@ class tracker {
      * such as the Forum composer. Raw validated segments are preferred, with the
      * canonical aggregate state used as a fallback after segment compaction.
      *
-     * @param int $videotrackid Activity id.
+     * @param int $videolearningtoolid Activity id.
      * @param int $userid User id.
      * @param float $videotime Video timestamp in seconds.
      * @param float $timetolerance Small tolerance for heartbeat/network delay.
@@ -402,7 +402,7 @@ class tracker {
      * @return bool Whether the timestamp is inside previously watched progress.
      */
     public static function has_watched_videotime_any_session(
-        int $videotrackid,
+        int $videolearningtoolid,
         int $userid,
         float $videotime,
         float $timetolerance = 2.0,
@@ -418,11 +418,11 @@ class tracker {
         // This still rejects unwatched positions because the timestamp must fall
         // inside a recorded segment. A configurable age limit prevents very old
         // playback from authorising new interactions indefinitely.
-        $fallbackselect = 'videotrackid = :vtid AND userid = :uid AND servervalidated = 1
+        $fallbackselect = 'videolearningtoolid = :vtid AND userid = :uid AND servervalidated = 1
              AND :vt1 >= (videotimestart - :tol1)
              AND :vt2 <= (videotimeend + :tol2)';
         $fallbackparams = [
-            'vtid' => $videotrackid,
+            'vtid' => $videolearningtoolid,
             'uid' => $userid,
             'vt1' => $vt,
             'vt2' => $vt,
@@ -434,7 +434,7 @@ class tracker {
             $fallbackparams['fallbacksince'] = time() - $maxageseconds;
         }
 
-        if ($DB->record_exists_select('videotrack_seg', $fallbackselect, $fallbackparams)) {
+        if ($DB->record_exists_select('videolearningtool_seg', $fallbackselect, $fallbackparams)) {
             return true;
         }
 
@@ -443,8 +443,8 @@ class tracker {
         // state as a final, privacy-safe validation source when strict same-session
         // validation is disabled.
         $state = $DB->get_record(
-            'videotrack_state',
-            ['videotrackid' => $videotrackid, 'userid' => $userid],
+            'videolearningtool_state',
+            ['videolearningtoolid' => $videolearningtoolid, 'userid' => $userid],
             'intervaljson, timemodified'
         );
         if (!$state) {
@@ -462,34 +462,34 @@ class tracker {
     }
 
     /**
-     * Evaluates the custom VideoTrack completion rules.
+     * Evaluates the custom Video Learning Tool completion rules.
      *
-     * @param \stdClass $videotrack Activity instance.
+     * @param \stdClass $videolearningtool Activity instance.
      * @param \stdClass|null $state Persisted user state.
      * @param array $reactionsummary Reaction summary.
      * @param array $requiredreactionids Required reaction ids.
      * @return bool Whether custom completion rules are satisfied.
      */
     public static function completion_satisfied(
-        \stdClass $videotrack,
+        \stdClass $videolearningtool,
         ?\stdClass $state,
         array $reactionsummary,
         array $requiredreactionids
     ): bool {
         $checks = [];
-        if (!empty($videotrack->completionpercent)) {
-            $checks[] = !empty($state) && (float)$state->completionpercent >= (float)$videotrack->completionpercent;
+        if (!empty($videolearningtool->completionpercent)) {
+            $checks[] = !empty($state) && (float)$state->completionpercent >= (float)$videolearningtool->completionpercent;
         }
 
-        $reactionchecks = completion_config::reaction_checks($videotrack, $reactionsummary, $requiredreactionids);
-        $completionlogic = $videotrack->completionlogic ?? 'and';
+        $reactionchecks = completion_config::reaction_checks($videolearningtool, $reactionsummary, $requiredreactionids);
+        $completionlogic = $videolearningtool->completionlogic ?? 'and';
         if ($reactionchecks) {
             $checks[] = completion_config::combine_checks($reactionchecks, $completionlogic);
         }
 
-        if (!empty($videotrack->completionacknowledgement) && acknowledgement::is_enabled($videotrack)) {
+        if (!empty($videolearningtool->completionacknowledgement) && acknowledgement::is_enabled($videolearningtool)) {
             $userid = !empty($state->userid) ? (int)$state->userid : 0;
-            $checks[] = $userid > 0 && acknowledgement::current_record($videotrack, $userid) !== null;
+            $checks[] = $userid > 0 && acknowledgement::current_record($videolearningtool, $userid) !== null;
         }
         if (!$checks) {
             // Returning false here is intentional: when no custom completion
@@ -508,7 +508,7 @@ class tracker {
      * authorise an unrelated timestamp. Player clients flush the current segment
      * before an interaction and use the server-returned saved endpoint.
      *
-     * @param \stdClass $videotrack Activity instance.
+     * @param \stdClass $videolearningtool Activity instance.
      * @param int $userid User id.
      * @param string $sessionid Browser session id.
      * @param float $videotime Requested interaction timestamp.
@@ -517,7 +517,7 @@ class tracker {
      * @return bool Whether the interaction timestamp is allowed.
      */
     public static function interaction_timestamp_allowed(
-        \stdClass $videotrack,
+        \stdClass $videolearningtool,
         int $userid,
         string $sessionid,
         float $videotime,
@@ -525,7 +525,7 @@ class tracker {
         int $maxageseconds = 0
     ): bool {
         return self::has_watched_videotime(
-            (int)$videotrack->id,
+            (int)$videolearningtool->id,
             $userid,
             $sessionid,
             $videotime,
@@ -537,20 +537,20 @@ class tracker {
     /**
      * Creates the default aggregate state record for a user/activity pair.
      *
-     * @param \stdClass $videotrack Activity instance.
+     * @param \stdClass $videolearningtool Activity instance.
      * @param \cm_info $cm Course module info.
      * @param int $userid User id.
      * @return \stdClass Unsaved default state record.
      */
-    private static function create_default_state(\stdClass $videotrack, \cm_info $cm, int $userid): \stdClass {
+    private static function create_default_state(\stdClass $videolearningtool, \cm_info $cm, int $userid): \stdClass {
         return (object)[
-            'videotrackid'         => $videotrack->id,
-            'courseid'             => $videotrack->course,
+            'videolearningtoolid'         => $videolearningtool->id,
+            'courseid'             => $videolearningtool->course,
             'cmid'                 => $cm->id,
             'userid'               => $userid,
-            'videoid'              => $videotrack->videoid,
+            'videoid'              => $videolearningtool->videoid,
             'lastposition'         => 0,
-            'durationseconds'      => (float) ($videotrack->durationseconds ?? 0),
+            'durationseconds'      => (float) ($videolearningtool->durationseconds ?? 0),
             'serverlastactivity'    => 0,
             'serverplaybacksessionid' => '',
             'serverbudgetseconds'   => 0.0,
@@ -649,7 +649,7 @@ class tracker {
     /**
      * Establish a playback-credit window without granting watched time.
      *
-     * @param \stdClass $videotrack Activity instance.
+     * @param \stdClass $videolearningtool Activity instance.
      * @param \cm_info $cm Course module.
      * @param int $userid User id.
      * @param string $sessionid Browser session id.
@@ -659,7 +659,7 @@ class tracker {
      * @return array State and retry information.
      */
     public static function begin_playback(
-        \stdClass $videotrack,
+        \stdClass $videolearningtool,
         \cm_info $cm,
         int $userid,
         string $sessionid,
@@ -669,33 +669,33 @@ class tracker {
     ): array {
         global $DB;
 
-        $lockfactory = \core\lock\lock_config::get_lock_factory('mod_videotrack');
-        $lock = $lockfactory->get_lock('state:' . $videotrack->id . ':' . $userid, 10);
+        $lockfactory = \core\lock\lock_config::get_lock_factory('mod_videolearningtool');
+        $lock = $lockfactory->get_lock('state:' . $videolearningtool->id . ':' . $userid, 10);
         if (!$lock) {
             throw new \moodle_exception('locktimeout', 'error');
         }
 
         $transaction = $DB->start_delegated_transaction();
         try {
-            $state = $DB->get_record('videotrack_state', [
-                'videotrackid' => $videotrack->id,
+            $state = $DB->get_record('videolearningtool_state', [
+                'videolearningtoolid' => $videolearningtool->id,
                 'userid' => $userid,
             ]);
             if (!$state) {
-                $state = self::create_default_state($videotrack, $cm, $userid);
+                $state = self::create_default_state($videolearningtool, $cm, $userid);
             }
 
-            $existing = $DB->get_record('videotrack_seg', [
-                'videotrackid' => $videotrack->id,
+            $existing = $DB->get_record('videolearningtool_seg', [
+                'videolearningtoolid' => $videolearningtool->id,
                 'userid' => $userid,
                 'requestid' => $requestid,
             ]);
             $handshake = (object)[
-                'videotrackid' => $videotrack->id,
-                'courseid' => $videotrack->course,
+                'videolearningtoolid' => $videolearningtool->id,
+                'courseid' => $videolearningtool->course,
                 'cmid' => $cm->id,
                 'userid' => $userid,
-                'videoid' => $videotrack->videoid,
+                'videoid' => $videolearningtool->videoid,
                 'sessionid' => $sessionid,
                 'requestid' => $requestid,
                 'wallclockstart' => (int)floor($nowmilliseconds / 1000),
@@ -715,7 +715,7 @@ class tracker {
                 }
                 $requestreplayed = true;
             } else {
-                $DB->insert_record('videotrack_seg', $handshake);
+                $DB->insert_record('videolearningtool_seg', $handshake);
                 $state->serverlastactivity = $nowmilliseconds;
                 $state->serverplaybacksessionid = $sessionid;
                 $state->serverbudgetseconds = min(
@@ -724,9 +724,9 @@ class tracker {
                 );
                 $state->timemodified = time();
                 if (!empty($state->id)) {
-                    $DB->update_record('videotrack_state', $state);
+                    $DB->update_record('videolearningtool_state', $state);
                 } else {
-                    $state->id = $DB->insert_record('videotrack_state', $state);
+                    $state->id = $DB->insert_record('videolearningtool_state', $state);
                 }
             }
 
@@ -774,10 +774,10 @@ class tracker {
     /**
      * Update the aggregated viewing state for one user.
      *
-     * Inserts the raw segment and updates videotrack_state in a single atomic
+     * Inserts the raw segment and updates videolearningtool_state in a single atomic
      * transaction: if anything fails, no orphan segment remains in the database.
      *
-     * @param \stdClass  $videotrack   Activity instance.
+     * @param \stdClass  $videolearningtool   Activity instance.
      * @param \cm_info   $cm           Course module.
      * @param int       $userid       User id.
      * @param array     $interval     Normalised [start, end] interval.
@@ -789,7 +789,7 @@ class tracker {
      * @return \stdClass Updated state.
      */
     public static function update_state(
-        \stdClass $videotrack,
+        \stdClass $videolearningtool,
         \cm_info $cm,
         int $userid,
         array $interval,
@@ -802,28 +802,28 @@ class tracker {
         global $DB;
 
         $requestreplayed = false;
-        $lockfactory = \core\lock\lock_config::get_lock_factory('mod_videotrack');
-        $lock = $lockfactory->get_lock('state:' . $videotrack->id . ':' . $userid, 10);
+        $lockfactory = \core\lock\lock_config::get_lock_factory('mod_videolearningtool');
+        $lock = $lockfactory->get_lock('state:' . $videolearningtool->id . ':' . $userid, 10);
         if (!$lock) {
             if ($segment !== null) {
                 $segmentid = 0;
             }
-            return self::current_state_snapshot($videotrack, $cm, $userid);
+            return self::current_state_snapshot($videolearningtool, $cm, $userid);
         }
 
         $transaction = $DB->start_delegated_transaction();
         try {
-            $state = $DB->get_record('videotrack_state', [
-                'videotrackid' => $videotrack->id,
+            $state = $DB->get_record('videolearningtool_state', [
+                'videolearningtoolid' => $videolearningtool->id,
                 'userid' => $userid,
             ]);
             if (!$state) {
-                $state = self::create_default_state($videotrack, $cm, $userid);
+                $state = self::create_default_state($videolearningtool, $cm, $userid);
             }
 
             if ($segment !== null) {
-                $existing = $DB->get_record('videotrack_seg', [
-                    'videotrackid' => $videotrack->id,
+                $existing = $DB->get_record('videolearningtool_seg', [
+                    'videolearningtoolid' => $videolearningtool->id,
                     'userid' => $userid,
                     'requestid' => (string)$segment->requestid,
                 ]);
@@ -848,7 +848,7 @@ class tracker {
                     // playback window. A stale/cross-tab request is retained for audit but
                     // must not consume, reset, or steal another session's server budget.
                     $segment->servervalidated = 0;
-                    $DB->insert_record('videotrack_seg', $segment);
+                    $DB->insert_record('videolearningtool_seg', $segment);
                     $segmentid = -1;
                     $transaction->allow_commit();
                     $lock->release();
@@ -871,11 +871,11 @@ class tracker {
                     );
                     $state->timemodified = time();
                     $segment->servervalidated = 0;
-                    $segmentid = $DB->insert_record('videotrack_seg', $segment);
+                    $segmentid = $DB->insert_record('videolearningtool_seg', $segment);
                     if (!empty($state->id)) {
-                        $DB->update_record('videotrack_state', $state);
+                        $DB->update_record('videolearningtool_state', $state);
                     } else {
-                        $state->id = $DB->insert_record('videotrack_state', $state);
+                        $state->id = $DB->insert_record('videolearningtool_state', $state);
                     }
                     $segmentid = -1;
                     $transaction->allow_commit();
@@ -899,11 +899,11 @@ class tracker {
                 if (!$budgetstate['accepted']) {
                     $state->timemodified = time();
                     $segment->servervalidated = 0;
-                    $segmentid = $DB->insert_record('videotrack_seg', $segment);
+                    $segmentid = $DB->insert_record('videolearningtool_seg', $segment);
                     if (!empty($state->id)) {
-                        $DB->update_record('videotrack_state', $state);
+                        $DB->update_record('videolearningtool_state', $state);
                     } else {
-                        $state->id = $DB->insert_record('videotrack_state', $state);
+                        $state->id = $DB->insert_record('videolearningtool_state', $state);
                     }
                     $segmentid = -1;
                     $transaction->allow_commit();
@@ -937,10 +937,10 @@ class tracker {
             }
 
             if ($segment !== null) {
-                $segmentid = $DB->insert_record('videotrack_seg', $segment);
+                $segmentid = $DB->insert_record('videolearningtool_seg', $segment);
             }
 
-            $duration = max(0.0, (float)$videotrack->durationseconds);
+            $duration = max(0.0, (float)$videolearningtool->durationseconds);
             $coverageinterval = self::normalise_natural_end(
                 $interval,
                 $duration,
@@ -956,14 +956,14 @@ class tracker {
             $intervals = self::cap_intervals($mergedintervals);
 
             if (count($mergedintervals) > self::MAX_INTERVALS || count($storedintervals) >= self::MAX_INTERVALS) {
-                $segments = $DB->get_recordset('videotrack_seg', [
-                    'videotrackid' => $videotrack->id,
+                $segments = $DB->get_recordset('videolearningtool_seg', [
+                    'videolearningtoolid' => $videolearningtool->id,
                     'userid' => $userid,
                     'servervalidated' => 1,
                 ], 'timecreated ASC, id ASC', 'id, videotimestart, videotimeend, endreason, timecreated');
                 $aggregate = self::aggregate_segments(
                     $segments,
-                    max(0.0, (float)$videotrack->durationseconds)
+                    max(0.0, (float)$videolearningtool->durationseconds)
                 );
                 $segments->close();
                 $intervals = $aggregate['intervals'];
@@ -972,10 +972,10 @@ class tracker {
 
             $covered = max((float)($state->uniquecoveredseconds ?? 0.0), $covered);
             $percent = $duration > 0 ? min(100.0, round(($covered / $duration) * 100, 2)) : 0.0;
-            $requiredreactionids = !empty($videotrack->reactionsenabled)
-                ? completion_config::required_reaction_ids((int)$videotrack->id)
+            $requiredreactionids = !empty($videolearningtool->reactionsenabled)
+                ? completion_config::required_reaction_ids((int)$videolearningtool->id)
                 : [];
-            $reactionsummary = self::reaction_counts($videotrack->id, $userid);
+            $reactionsummary = self::reaction_counts($videolearningtool->id, $userid);
 
             if ($lastposition > 2.0) {
                 $state->lastposition = $lastposition;
@@ -986,7 +986,7 @@ class tracker {
             $state->intervaljson = self::encode_intervals($intervals);
             $wascompleted = !empty($state->id) ? (int)($state->iscompleted ?? 0) : 0;
             $state->iscompleted = self::completion_satisfied(
-                $videotrack,
+                $videolearningtool,
                 $state,
                 $reactionsummary,
                 $requiredreactionids
@@ -994,16 +994,16 @@ class tracker {
             $state->timemodified = time();
 
             if (!empty($state->id)) {
-                $DB->update_record('videotrack_state', $state);
+                $DB->update_record('videolearningtool_state', $state);
             } else {
-                $state->id = $DB->insert_record('videotrack_state', $state);
+                $state->id = $DB->insert_record('videolearningtool_state', $state);
             }
             $transaction->allow_commit();
             $lock->release();
             $lock = null;
 
             if (!$wascompleted && $state->iscompleted) {
-                $event = \mod_videotrack\event\activity_completed::create([
+                $event = \mod_videolearningtool\event\activity_completed::create([
                     'objectid' => $state->id,
                     'context' => \context_module::instance($cm->id),
                     'userid' => $userid,
@@ -1026,12 +1026,12 @@ class tracker {
 
     /**
      * Synchronises Moodle completion only when the persisted completion state
-     * differs from the computed VideoTrack state. This avoids redundant writes
+     * differs from the computed Video Learning Tool state. This avoids redundant writes
      * on every heartbeat/reaction while preserving normal completion semantics.
      *
      * @param \completion_info $completion Course completion helper.
      * @param \cm_info $cm Course module info.
-     * @param bool $iscompleted Computed VideoTrack completion state.
+     * @param bool $iscompleted Computed Video Learning Tool completion state.
      * @param int $userid User id.
      */
     public static function update_moodle_completion_if_changed(
@@ -1098,23 +1098,23 @@ class tracker {
     /**
      * Explicitly repair historical starvation evidence and rebuild under one state lock.
      *
-     * @param \stdClass $videotrack Activity instance.
+     * @param \stdClass $videolearningtool Activity instance.
      * @param \cm_info $cm Canonical module.
      * @param int $userid Learner id.
      * @return \stdClass|null Repaired state, or null when the lock is busy.
      */
-    public static function recover_and_rebuild_state(\stdClass $videotrack, \cm_info $cm, int $userid): ?\stdClass {
+    public static function recover_and_rebuild_state(\stdClass $videolearningtool, \cm_info $cm, int $userid): ?\stdClass {
         global $DB;
 
-        $factory = \core\lock\lock_config::get_lock_factory('mod_videotrack');
-        $lock = $factory->get_lock('state:' . $videotrack->id . ':' . $userid, 10);
+        $factory = \core\lock\lock_config::get_lock_factory('mod_videolearningtool');
+        $lock = $factory->get_lock('state:' . $videolearningtool->id . ':' . $userid, 10);
         if (!$lock) {
             return null;
         }
         $transaction = $DB->start_delegated_transaction();
         try {
-            playback_recovery::recover($videotrack, $cm, $userid);
-            $state = self::rebuild_state_from_segments($videotrack, $cm, $userid, $lock);
+            playback_recovery::recover($videolearningtool, $cm, $userid);
+            $state = self::rebuild_state_from_segments($videolearningtool, $cm, $userid, $lock);
             $transaction->allow_commit();
             return $state;
         } catch (\Throwable $error) {
@@ -1128,14 +1128,14 @@ class tracker {
     /**
      * Rebuilds one user's aggregate state from raw segment rows and reaction events.
      *
-     * @param \stdClass $videotrack Activity instance.
+     * @param \stdClass $videolearningtool Activity instance.
      * @param \cm_info $cm Course module info.
      * @param int $userid User id.
      * @param \core\lock\lock|null $heldlock Canonical state lock already owned by the caller, if any.
      * @return \stdClass|null Rebuilt state, or null when the state lock is busy.
      */
     public static function rebuild_state_from_segments(
-        \stdClass $videotrack,
+        \stdClass $videolearningtool,
         \cm_info $cm,
         int $userid,
         ?\core\lock\lock $heldlock = null
@@ -1145,8 +1145,8 @@ class tracker {
         $ownedlock = $heldlock === null;
         $lock = $heldlock;
         if ($ownedlock) {
-            $lockfactory = \core\lock\lock_config::get_lock_factory('mod_videotrack');
-            $lock = $lockfactory->get_lock('state:' . $videotrack->id . ':' . $userid, 10);
+            $lockfactory = \core\lock\lock_config::get_lock_factory('mod_videolearningtool');
+            $lock = $lockfactory->get_lock('state:' . $videolearningtool->id . ':' . $userid, 10);
             if (!$lock) {
                 return null;
             }
@@ -1154,24 +1154,24 @@ class tracker {
 
         $transaction = $DB->start_delegated_transaction();
         try {
-            $state = self::current_state_snapshot($videotrack, $cm, $userid);
+            $state = self::current_state_snapshot($videolearningtool, $cm, $userid);
 
-            $configuredduration = max(0.0, (float)($videotrack->durationseconds ?? 0));
+            $configuredduration = max(0.0, (float)($videolearningtool->durationseconds ?? 0));
             // Only the teacher-configured activity duration is authoritative for
             // percentages and completion. Historical client/state maxima cannot
             // promote an unknown duration into a trusted completion denominator.
             $duration = $configuredduration;
-            $segments = $DB->get_recordset('videotrack_seg', [
-                'videotrackid' => $videotrack->id,
+            $segments = $DB->get_recordset('videolearningtool_seg', [
+                'videolearningtoolid' => $videolearningtool->id,
                 'userid' => $userid,
                 'servervalidated' => 1,
             ], 'timecreated ASC, id ASC', 'id, videotimestart, videotimeend, endreason, timecreated');
             $aggregate = self::aggregate_segments($segments, $duration);
             $segments->close();
 
-            $state->courseid = $videotrack->course;
+            $state->courseid = $videolearningtool->course;
             $state->cmid = $cm->id;
-            $state->videoid = $videotrack->videoid;
+            $state->videoid = $videolearningtool->videoid;
             $state->lastposition = $aggregate['lastposition'];
             $state->durationseconds = $duration;
             // Recalculation rebuilds progress from trusted raw segments but must not
@@ -1183,21 +1183,21 @@ class tracker {
                 : 0.0;
             $state->intervaljson = self::encode_intervals($aggregate['intervals']);
 
-            $requiredreactionids = !empty($videotrack->reactionsenabled)
-                ? completion_config::required_reaction_ids((int)$videotrack->id)
+            $requiredreactionids = !empty($videolearningtool->reactionsenabled)
+                ? completion_config::required_reaction_ids((int)$videolearningtool->id)
                 : [];
             $state->iscompleted = self::completion_satisfied(
-                $videotrack,
+                $videolearningtool,
                 $state,
-                self::reaction_counts($videotrack->id, $userid),
+                self::reaction_counts($videolearningtool->id, $userid),
                 $requiredreactionids
             ) ? 1 : 0;
             $state->timemodified = time();
 
             if (!empty($state->id)) {
-                $DB->update_record('videotrack_state', $state);
+                $DB->update_record('videolearningtool_state', $state);
             } else {
-                $state->id = $DB->insert_record('videotrack_state', $state);
+                $state->id = $DB->insert_record('videolearningtool_state', $state);
             }
             $transaction->allow_commit();
             return $state;
@@ -1214,7 +1214,7 @@ class tracker {
     /**
      * Recomputes and persists completion state for one user/activity pair.
      *
-     * @param \stdClass $videotrack Activity instance.
+     * @param \stdClass $videolearningtool Activity instance.
      * @param \cm_info $cm Course module info.
      * @param int $userid User id.
      * @param array|null $reactionsummary Optional precomputed reaction summary.
@@ -1222,7 +1222,7 @@ class tracker {
      * @return \stdClass Updated state.
      */
     public static function refresh_completion(
-        \stdClass $videotrack,
+        \stdClass $videolearningtool,
         \cm_info $cm,
         int $userid,
         ?array $reactionsummary = null,
@@ -1232,41 +1232,44 @@ class tracker {
 
         // Use the same lock as update_state(): refresh_completion can be called
         // by endpoints other than save_segment and must avoid concurrent inserts
-        // on the unique videotrack_state record.
-        $lockfactory = \core\lock\lock_config::get_lock_factory('mod_videotrack');
-        $lockkey = 'state:' . $videotrack->id . ':' . $userid;
+        // on the unique videolearningtool_state record.
+        $lockfactory = \core\lock\lock_config::get_lock_factory('mod_videolearningtool');
+        $lockkey = 'state:' . $videolearningtool->id . ':' . $userid;
         $lock = $lockfactory->get_lock($lockkey, 10);
         if (!$lock) {
             // Non-fatal fallback: completion will be refreshed by the next
             // successful state/reaction update. This prevents transient lock
             // contention from becoming a visible AJAX error for students.
-            return self::current_state_snapshot($videotrack, $cm, $userid);
+            return self::current_state_snapshot($videolearningtool, $cm, $userid);
         }
 
         $transaction = $DB->start_delegated_transaction();
         try {
-            $state = $DB->get_record('videotrack_state', ['videotrackid' => $videotrack->id, 'userid' => $userid]);
+            $state = $DB->get_record(
+                'videolearningtool_state',
+                ['videolearningtoolid' => $videolearningtool->id, 'userid' => $userid]
+            );
             if (!$state) {
-                $state = self::create_default_state($videotrack, $cm, $userid);
-                $state->id = $DB->insert_record('videotrack_state', $state);
+                $state = self::create_default_state($videolearningtool, $cm, $userid);
+                $state->id = $DB->insert_record('videolearningtool_state', $state);
             }
 
             if ($requiredreactionids === null) {
-                $requiredreactionids = !empty($videotrack->reactionsenabled)
-                    ? completion_config::required_reaction_ids((int)$videotrack->id)
+                $requiredreactionids = !empty($videolearningtool->reactionsenabled)
+                    ? completion_config::required_reaction_ids((int)$videolearningtool->id)
                     : [];
             }
             if ($reactionsummary === null) {
-                $reactionsummary = self::reaction_counts($videotrack->id, $userid);
+                $reactionsummary = self::reaction_counts($videolearningtool->id, $userid);
             }
             $state->iscompleted = self::completion_satisfied(
-                $videotrack,
+                $videolearningtool,
                 $state,
                 $reactionsummary,
                 $requiredreactionids
             ) ? 1 : 0;
             $state->timemodified = time();
-            $DB->update_record('videotrack_state', $state);
+            $DB->update_record('videolearningtool_state', $state);
 
             $transaction->allow_commit();
             $lock->release();

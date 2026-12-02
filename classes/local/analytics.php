@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 /**
  * Server-side aggregation for instance analytics.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -246,8 +246,8 @@ final class analytics {
             $userid = (int)($event->userid ?? 0);
             $reactionid = (int)($event->reactionid ?? 0);
             $reactionkey = trim((string)($event->reactionkey ?? ''));
-            $videotrackid = (int)($event->videotrackid ?? 0);
-            $clusterkey = self::validated_cluster_key($userid, $reactionid, $reactionkey, $videotrackid);
+            $videolearningtoolid = (int)($event->videolearningtoolid ?? 0);
+            $clusterkey = self::validated_cluster_key($userid, $reactionid, $reactionkey, $videolearningtoolid);
             if ($clusterkey === null) {
                 continue;
             }
@@ -292,21 +292,21 @@ final class analytics {
      * @param int $userid Reaction author id.
      * @param int $reactionid Saved reaction definition id.
      * @param string $reactionkey Stable reaction key, if present.
-     * @param int $videotrackid Activity id for legacy definition identities.
+     * @param int $videolearningtoolid Activity id for legacy definition identities.
      * @return string|null Cluster identity, or null for an invalid event.
      */
     private static function validated_cluster_key(
         int $userid,
         int $reactionid,
         string $reactionkey,
-        int $videotrackid
+        int $videolearningtoolid
     ): ?string {
         if ($userid === 0 || ($reactionid <= 0 && $reactionkey === '')) {
             return null;
         }
         return $reactionkey !== ''
             ? 'key:' . $reactionkey
-            : ($videotrackid > 0 ? 'activity:' . $videotrackid . ':id:' . $reactionid : 'id:' . $reactionid);
+            : ($videolearningtoolid > 0 ? 'activity:' . $videolearningtoolid . ':id:' . $reactionid : 'id:' . $reactionid);
     }
 
     /**

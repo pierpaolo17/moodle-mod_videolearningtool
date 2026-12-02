@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use advanced_testcase;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -22,7 +22,7 @@ use PHPUnit\Framework\Attributes\CoversNothing;
 /**
  * Source contracts for the backup structure.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -44,10 +44,10 @@ final class backup_structure_contract_test extends advanced_testcase {
             '$this->create_activity_element()',
             '$this->create_reaction_elements()',
             '$this->create_user_elements()',
-            '$this->attach_user_elements($videotrack, $userelements)',
-            '$this->configure_sources($videotrack, $reaction, $userelements, $userinfo, $retentioncutoff)',
-            '$this->annotate_files($videotrack, $reaction)',
-            '$this->prepare_activity_structure($videotrack)',
+            '$this->attach_user_elements($videolearningtool, $userelements)',
+            '$this->configure_sources($videolearningtool, $reaction, $userelements, $userinfo, $retentioncutoff)',
+            '$this->annotate_files($videolearningtool, $reaction)',
+            '$this->prepare_activity_structure($videolearningtool)',
         ];
         $position = -1;
         foreach ($stages as $stage) {
@@ -81,19 +81,19 @@ final class backup_structure_contract_test extends advanced_testcase {
         $source = $this->source();
 
         $this->assertStringContainsString(
-            "set_source_table('videotrack', ['id' => backup::VAR_ACTIVITYID])",
+            "set_source_table('videolearningtool', ['id' => backup::VAR_ACTIVITYID])",
             $source
         );
         $this->assertStringContainsString(
-            "set_source_table('videotrack_react', ['videotrackid' => backup::VAR_PARENTID])",
+            "set_source_table('videolearningtool_react', ['videolearningtoolid' => backup::VAR_PARENTID])",
             $source
         );
         $this->assertStringContainsString("annotate_ids('forum', 'linkedforumid')", $source);
         foreach (['intro', 'videocontent', 'subtitles', 'transcripts', 'chapters', 'posterimage'] as $filearea) {
-            $this->assertStringContainsString("annotate_files('mod_videotrack', '$filearea', null)", $source);
+            $this->assertStringContainsString("annotate_files('mod_videolearningtool', '$filearea', null)", $source);
         }
         $this->assertStringContainsString(
-            "annotate_files('mod_videotrack', 'reactionicon', 'id')",
+            "annotate_files('mod_videolearningtool', 'reactionicon', 'id')",
             $source
         );
     }
@@ -104,7 +104,7 @@ final class backup_structure_contract_test extends advanced_testcase {
      * @return string
      */
     private function source(): string {
-        $source = file_get_contents(__DIR__ . '/../backup/moodle2/backup_videotrack_stepslib.php');
+        $source = file_get_contents(__DIR__ . '/../backup/moodle2/backup_videolearningtool_stepslib.php');
         $this->assertIsString($source);
         return $source;
     }

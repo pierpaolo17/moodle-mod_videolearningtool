@@ -15,7 +15,7 @@ assert(!/1\.3\.(?:8|9)\d/.test(read('tests/review_fixes_static_test.js')), 'revi
 
 const status = read('amd/src/core/status.js');
 assert(status.includes('new WeakMap()'), 'status timers must remain scoped per container');
-assert(!/videotrack-status-live-region['"]/.test(status), 'status live region must not use duplicated fixed IDs');
+assert(!/videolearningtool-status-live-region['"]/.test(status), 'status live region must not use duplicated fixed IDs');
 
 const session = read('amd/src/core/session.js');
 assert(!session.includes('Math.random'), 'session fallback must not use Math.random');

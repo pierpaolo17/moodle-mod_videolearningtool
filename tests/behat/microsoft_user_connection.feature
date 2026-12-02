@@ -1,4 +1,4 @@
-@mod @mod_videotrack @mod_videotrack_provider_check @javascript
+@mod @mod_videolearningtool @mod_videolearningtool_provider_check @javascript
 Feature: Personal Microsoft connection is explicit and depends on local readiness
   In order to connect my personal Microsoft account using Moodle
   As a site administrator
@@ -6,9 +6,9 @@ Feature: Personal Microsoft connection is explicit and depends on local readines
 
   Scenario: Missing configuration offers diagnostics without a connection button
     Given the following config values are set as admin:
-      | microsoftissuerid | 0 | mod_videotrack |
+      | microsoftissuerid | 0 | mod_videolearningtool |
     And I log in as "admin"
-    When I navigate to "Plugins > Activity modules > VideoTrack" in site administration
+    When I navigate to "Plugins > Activity modules > Video Learning Tool" in site administration
     And I follow "Microsoft connection check"
     Then "Connect my Microsoft account" "button" should not exist
     And the field "Action" matches value "metadata"

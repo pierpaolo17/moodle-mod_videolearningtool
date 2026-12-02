@@ -14,15 +14,15 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
-use mod_videotrack\local\analytics_table_export;
+use mod_videolearningtool\local\analytics_table_export;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for privacy-safe analytics table exports.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -64,12 +64,12 @@ final class analytics_table_export_test extends \advanced_testcase {
         ], 20, true, true, 5);
 
         $this->assertCount(2, $rows);
-        $this->assertSame(get_string('report:analytics_suppressed_value', 'mod_videotrack', 5), $rows[0][1]);
+        $this->assertSame(get_string('report:analytics_suppressed_value', 'mod_videolearningtool', 5), $rows[0][1]);
         $this->assertSame('', $rows[0][2]);
         $this->assertSame(7, $rows[1][1]);
-        $this->assertSame(get_string('report:analytics_notavailable_privacy', 'mod_videotrack'), $rows[1][2]);
-        $this->assertSame(get_string('report:analytics_suppressed_value', 'mod_videotrack', 5), $rows[1][5]);
-        $this->assertSame(get_string('report:analytics_reactions_cell', 'mod_videotrack', [
+        $this->assertSame(get_string('report:analytics_notavailable_privacy', 'mod_videolearningtool'), $rows[1][2]);
+        $this->assertSame(get_string('report:analytics_suppressed_value', 'mod_videolearningtool', 5), $rows[1][5]);
+        $this->assertSame(get_string('report:analytics_reactions_cell', 'mod_videolearningtool', [
             'clusters' => 2,
             'events' => 9,
         ]), $rows[1][6]);
@@ -89,7 +89,7 @@ final class analytics_table_export_test extends \advanced_testcase {
             'repeatsuppressed' => false,
         ]], 10, false, false, 2);
 
-        $this->assertSame(get_string('report:analytics_repeat_unavailable', 'mod_videotrack'), $rows[0][4]);
+        $this->assertSame(get_string('report:analytics_repeat_unavailable', 'mod_videolearningtool'), $rows[0][4]);
         $this->assertSame('', $rows[0][5]);
         $this->assertCount(6, $rows[0]);
     }
@@ -119,7 +119,7 @@ final class analytics_table_export_test extends \advanced_testcase {
         $this->assertCount(1, $rows);
         $this->assertCount(15, $rows[0]);
         $this->assertSame(
-            get_string('report:analytics_export_row_acknowledgement', 'mod_videotrack'),
+            get_string('report:analytics_export_row_acknowledgement', 'mod_videolearningtool'),
             $rows[0][0]
         );
         $this->assertSame(8, $rows[0][7]);
@@ -136,7 +136,7 @@ final class analytics_table_export_test extends \advanced_testcase {
      * Combined exports include the same privacy-safe event summaries shown on the page.
      */
     public function test_export_rows_include_event_summaries_with_privacy_masking(): void {
-        $integritysummary = \mod_videotrack\local\integrity::summarise([
+        $integritysummary = \mod_videolearningtool\local\integrity::summarise([
             (object)[
                 'eventtype' => 'forwardseek',
                 'eventcount' => 4,
@@ -171,19 +171,19 @@ final class analytics_table_export_test extends \advanced_testcase {
             $integritysummary
         );
 
-        $hidden = get_string('report:analytics_notavailable_privacy', 'mod_videotrack');
+        $hidden = get_string('report:analytics_notavailable_privacy', 'mod_videolearningtool');
         $this->assertCount(10, $columns);
         $this->assertCount(4, $rows);
         foreach ($rows as $row) {
             $this->assertCount(10, $row);
         }
-        $this->assertSame(get_string('report:analytics_export_row_reactions', 'mod_videotrack'), $rows[0][0]);
+        $this->assertSame(get_string('report:analytics_export_row_reactions', 'mod_videolearningtool'), $rows[0][0]);
         $this->assertSame(9, $rows[0][8]);
         $this->assertSame(4, $rows[0][9]);
-        $this->assertSame(get_string('report:analytics_export_row_bookmarks', 'mod_videotrack'), $rows[1][0]);
+        $this->assertSame(get_string('report:analytics_export_row_bookmarks', 'mod_videolearningtool'), $rows[1][0]);
         $this->assertSame($hidden, $rows[1][8]);
         $this->assertSame($hidden, $rows[1][9]);
-        $this->assertSame(get_string('report:analytics_export_row_integrity', 'mod_videotrack'), $rows[2][0]);
+        $this->assertSame(get_string('report:analytics_export_row_integrity', 'mod_videolearningtool'), $rows[2][0]);
         $this->assertSame(4, $rows[2][8]);
         $this->assertSame(4, $rows[2][9]);
         $this->assertSame($hidden, $rows[3][8]);
@@ -235,9 +235,9 @@ final class analytics_table_export_test extends \advanced_testcase {
         foreach ($rows as $row) {
             $this->assertCount(18, $row);
         }
-        $this->assertSame(get_string('report:analytics_export_row_viewing', 'mod_videotrack'), $rows[0][0]);
-        $this->assertSame(get_string('report:analytics_export_row_reactions', 'mod_videotrack'), $rows[1][0]);
-        $this->assertSame(get_string('report:analytics_export_row_acknowledgement', 'mod_videotrack'), $rows[2][0]);
+        $this->assertSame(get_string('report:analytics_export_row_viewing', 'mod_videolearningtool'), $rows[0][0]);
+        $this->assertSame(get_string('report:analytics_export_row_reactions', 'mod_videolearningtool'), $rows[1][0]);
+        $this->assertSame(get_string('report:analytics_export_row_acknowledgement', 'mod_videolearningtool'), $rows[2][0]);
         $this->assertSame(3, $rows[0][2]);
         $this->assertSame(4, $rows[1][8]);
         $this->assertSame(3, $rows[1][9]);

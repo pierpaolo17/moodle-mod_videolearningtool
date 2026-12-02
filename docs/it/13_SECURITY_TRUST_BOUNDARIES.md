@@ -8,7 +8,7 @@ non aggirano la disabilitazione. Le cancellazioni personali restano disponibili 
 i controlli di sessione, partecipazione, contesto e proprietà già previsti.
 Vedere [policy sorgenti](31_SOURCE_POLICY.md).
 
-VideoTrack considera browser e SDK dei provider pubblici client non attendibili. Possono richiedere operazioni e
+Video Learning Tool considera browser e SDK dei provider pubblici client non attendibili. Possono richiedere operazioni e
 comunicare stato, ma soltanto servizi Moodle autenticati ed evidenze lato server avanzano il progresso autorevole.
 
 ## Confine delle richieste
@@ -16,8 +16,8 @@ comunicare stato, ma soltanto servizi Moodle autenticati ed evidenze lato server
 Ogni scrittura AJAX è dichiarata in `db/services.php` e implementata in `classes/external/`. La sequenza comune è:
 
 1. validare i parametri external e normalizzare i valori scalari;
-2. caricare il course module come `videotrack` e il contesto modulo;
-3. richiedere login e `mod/videotrack:participate`;
+2. caricare il course module come `videolearningtool` e il contesto modulo;
+3. richiedere login e `mod/videolearningtool:participate`;
 4. verificare scope attività, corso, utente e proprietà;
 5. acquisire un lock circoscritto quando scritture concorrenti possono collidere;
 6. applicare la validazione di dominio e scrivere con DML Moodle;
@@ -118,7 +118,7 @@ istante non visto. Questa review non introduce scorciatoie di riproduzione live 
 
 ## Autorizzazione reset del singolo studente nel report
 
-Il POST reset richiede accesso completo al report, `mod/videotrack:managereactions`, sesskey valido e studente
+Il POST reset richiede accesso completo al report, `mod/videolearningtool:managereactions`, sesskey valido e studente
 nello scope del lettore prima di cancellare. Corrisponde al gate già usato dal pulsante. Il solo permesso di
 lettura non autorizza il reset. Chiave capability e grant restano invariati; le definizioni delle reazioni
 seguono il distinto permesso Moodle di modifica attività. Report in lettura, voti, ownership, gruppi e altre
@@ -127,9 +127,9 @@ vedere la [review corrente](27_REVISIONE_LINGUE.md).
 
 ## Reset corso standard Moodle
 
-La selezione del reset dati studente VideoTrack entra ora nel callback canonico `videotrack_reset_userdata()`,
-che delega all'implementazione `videotrack_reset_course_userdata()` conservata. L'opzione
-`reset_videotrack_userdata` resta disattivata per default. Cancella dati studente/valori voto nel corso scelto,
+La selezione del reset dati studente Video Learning Tool entra ora nel callback canonico `videolearningtool_reset_userdata()`,
+che delega all'implementazione `videolearningtool_reset_course_userdata()` conservata. L'opzione
+`reset_videolearningtool_userdata` resta disattivata per default. Cancella dati studente/valori voto nel corso scelto,
 conservando configurazione attività, reazioni e file condivisi. Moodle controlla separatamente il reset della
 completion nativa. La pagina core richiede `moodle/course:reset`; il permesso di gestione per il reset dal
 report appartiene a un altro percorso e non cambia. Vedere [le evidenze integrate](28_USCITA_PRODUZIONE.md).

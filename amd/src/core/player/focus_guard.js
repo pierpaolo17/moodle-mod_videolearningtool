@@ -4,11 +4,11 @@
  * Signals are diagnostic only. They are deliberately bounded, contain no free
  * text and must not be treated as automatic proof of misconduct.
  *
- * @module mod_videotrack/core/player/focus_guard
+ * @module mod_videolearningtool/core/player/focus_guard
  */
 define([
-    'mod_videotrack/core/api',
-    'mod_videotrack/core/debug'
+    'mod_videolearningtool/core/api',
+    'mod_videolearningtool/core/debug'
 ], function(Api, Debug) {
     'use strict';
 
@@ -53,8 +53,8 @@ define([
         var lastProgressTime = null;
         var lastActionAt = Date.now();
         var lastEventAt = {};
-        var shell = document.querySelector('.videotrack-player-shell');
-        var playerWrap = document.querySelector('.videotrack-player-wrap');
+        var shell = document.querySelector('.videolearningtool-player-shell');
+        var playerWrap = document.querySelector('.videolearningtool-player-wrap');
 
         /**
          * Resolve current playback time without assuming a synchronous provider API.
@@ -91,7 +91,7 @@ define([
             }
             lastEventAt[eventType] = now;
             return currentTime().then(function(time) {
-                return Api.call('mod_videotrack_save_integrity_event', {
+                return Api.call('mod_videolearningtool_save_integrity_event', {
                     cmid: Number(config.cmid) || 0,
                     sessionid: String(state.sessionid || ''),
                     eventtype: eventType,

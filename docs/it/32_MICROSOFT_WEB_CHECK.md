@@ -10,19 +10,19 @@ il normale GET diagnostico resta locale. Prove native264 e tenant reale da svolg
 
 La 1.7.263 offre anche un’azione esplicita per [la pagina originale Microsoft](34_MICROSOFT_PROVIDER_PAGE.md).
 Richiede account personale e ID video. La pagina provider si apre separatamente;
-VideoTrack non accredita la visione in quella scheda.
+Video Learning Tool non accredita la visione in quella scheda.
 
 La 1.7.262 aggiunge la scelta esplicita tra account di sistema e account Microsoft
 personale collegato dell’amministratore. L’assenza di accesso personale non attiva
 il ripiego sull’account condiviso. [Configurazione e limiti](33_MICROSOFT_USER_ACCESS.md).
 
-VideoTrack **1.7.270** (`2026112400`).
+Video Learning Tool **1.7.270** (`2026112400`).
 
 ## Apertura e configurazione
 
-Da **Amministrazione del sito → Plugin → Moduli attività → VideoTrack**, salvare
+Da **Amministrazione del sito → Plugin → Moduli attività → Video Learning Tool**, salvare
 il **servizio OAuth Microsoft** scelto e seguire **Verifica connessione Microsoft**.
-Il percorso equivalente è `/mod/videotrack/provider_check.php`. Solo chi possiede
+Il percorso equivalente è `/mod/videolearningtool/provider_check.php`. Solo chi possiede
 `moodle/site:config` nel contesto di sistema può aprire o inviare questa pagina.
 Il permesso di modifica del docente nel corso non concede questo accesso.
 
@@ -57,9 +57,9 @@ restano in Moodle core. Non ci sono nuovi segreti o interruttori per player clou
 La pagina riutilizza il servizio esistente: core può aggiornare e memorizzare le
 credenziali OAuth, poi viene eseguito un solo GET limitato ai metadati. Non richiede
 il contenuto del file, non importa video, non esegue streaming tramite Moodle, non
-avvia lavori in background e non modifica dati VideoTrack o demo. Nessun tentativo
+avvia lavori in background e non modifica dati Video Learning Tool o demo. Nessun tentativo
 automatico aggiuntivo. Reinviare il POST dal browser può ripetere esplicitamente
-la verifica. La pagina non è memorizzabile in cache; VideoTrack non salva gli esiti.
+la verifica. La pagina non è memorizzabile in cache; Video Learning Tool non salva gli esiti.
 
 L’output è sottoposto a escape e usa il contratto diagnostico ridotto esistente:
 stato, fase, codice HTTP e MIME/dimensione/durata/tipo drive consentiti, senza nomi

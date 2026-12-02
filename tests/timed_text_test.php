@@ -14,16 +14,16 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use advanced_testcase;
-use mod_videotrack\local\timed_text;
+use mod_videolearningtool\local\timed_text;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for teacher-provided timed-text helpers.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -67,11 +67,11 @@ final class timed_text_test extends advanced_testcase {
     public function test_canonical_lookups_ignore_legacy_subtitle_file(): void {
         $this->resetAfterTest();
         $course = $this->getDataGenerator()->create_course();
-        $activity = $this->getDataGenerator()->create_module('videotrack', ['course' => $course->id]);
+        $activity = $this->getDataGenerator()->create_module('videolearningtool', ['course' => $course->id]);
         $context = \context_module::instance((int)$activity->cmid);
         get_file_storage()->create_file_from_string([
             'contextid' => $context->id,
-            'component' => 'mod_videotrack',
+            'component' => 'mod_videolearningtool',
             'filearea' => 'subtitles',
             'itemid' => 0,
             'filepath' => '/',
@@ -88,11 +88,11 @@ final class timed_text_test extends advanced_testcase {
     public function test_explicit_legacy_fallback_uses_subtitle_file(): void {
         $this->resetAfterTest();
         $course = $this->getDataGenerator()->create_course();
-        $activity = $this->getDataGenerator()->create_module('videotrack', ['course' => $course->id]);
+        $activity = $this->getDataGenerator()->create_module('videolearningtool', ['course' => $course->id]);
         $context = \context_module::instance((int)$activity->cmid);
         get_file_storage()->create_file_from_string([
             'contextid' => $context->id,
-            'component' => 'mod_videotrack',
+            'component' => 'mod_videolearningtool',
             'filearea' => 'subtitles',
             'itemid' => 0,
             'filepath' => '/',
@@ -117,7 +117,7 @@ final class timed_text_test extends advanced_testcase {
     public function test_explicit_legacy_fallback_prefers_canonical_files(): void {
         $this->resetAfterTest();
         $course = $this->getDataGenerator()->create_course();
-        $activity = $this->getDataGenerator()->create_module('videotrack', ['course' => $course->id]);
+        $activity = $this->getDataGenerator()->create_module('videolearningtool', ['course' => $course->id]);
         $context = \context_module::instance((int)$activity->cmid);
         foreach (
             [
@@ -128,7 +128,7 @@ final class timed_text_test extends advanced_testcase {
         ) {
             get_file_storage()->create_file_from_string([
                 'contextid' => $context->id,
-                'component' => 'mod_videotrack',
+                'component' => 'mod_videolearningtool',
                 'filearea' => $filearea,
                 'itemid' => 0,
                 'filepath' => '/',

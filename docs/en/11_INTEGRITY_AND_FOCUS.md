@@ -8,7 +8,7 @@ Per activity, a teacher may enable integrity recording, hidden/focus pause, best
 
 The recommended policy pauses when `document.visibilityState` becomes hidden. A window blur starts a grace timer and may be recorded, but it does not pause unless the administrator enables strict mode. Returning focus or interacting with a provider iframe cancels the pending action. This avoids treating screen readers, password managers, browser controls and operating-system dialogs as automatic misconduct.
 
-When strict mode is required, each course containing VideoTrack receives a hidden, non-participating core group whose stable idnumber is `mod_videotrack_focus_exception`. Membership changes only the effective strict blur policy to `hiddenonly`; it never permits hidden-tab playback or bypasses server validation, seek, rate, completion or interaction rules. VideoTrack stores no reason for membership and reads the Moodle core group relation directly because hidden membership is intentionally not exposed by normal visibility-aware helpers.
+When strict mode is required, each course containing Video Learning Tool receives a hidden, non-participating core group whose stable idnumber is `mod_videolearningtool_focus_exception`. Membership changes only the effective strict blur policy to `hiddenonly`; it never permits hidden-tab playback or bypasses server validation, seek, rate, completion or interaction rules. Video Learning Tool stores no reason for membership and reads the Moodle core group relation directly because hidden membership is intentionally not exposed by normal visibility-aware helpers.
 
 ## Server-authoritative playback credit
 
@@ -37,7 +37,7 @@ landmark identical in every state.
 
 ## Lifecycle
 
-`videotrack_integrity` is included in Privacy API export/erasure, retention, reset, activity deletion and user-data backup/restore.
+`videolearningtool_integrity` is included in Privacy API export/erasure, retention, reset, activity deletion and user-data backup/restore.
 
 ## Teacher attention intervals
 

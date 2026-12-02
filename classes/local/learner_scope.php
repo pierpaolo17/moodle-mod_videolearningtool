@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 use context_module;
 use stdClass;
@@ -22,7 +22,7 @@ use stdClass;
 /**
  * Canonical participant visibility rules for reports and tracking.
  *
- * @package   mod_videotrack
+ * @package   mod_videolearningtool
  * @copyright 2026 videotrack contributors
  * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -92,7 +92,7 @@ final class learner_scope {
 
         [$participantsql, $participantparams] = get_enrolled_sql(
             $context,
-            'mod/videotrack:participate',
+            'mod/videolearningtool:participate',
             $groupids ?? 0,
             true
         );
@@ -144,7 +144,7 @@ final class learner_scope {
      * @return bool Whether the user may participate as a learner.
      */
     public static function can_participate(context_module $context, ?int $userid = null): bool {
-        return has_capability('mod/videotrack:participate', $context, $userid, false);
+        return has_capability('mod/videolearningtool:participate', $context, $userid, false);
     }
 
     /**
@@ -168,7 +168,7 @@ final class learner_scope {
 
         require_once($CFG->libdir . '/enrollib.php');
 
-        if ($learnerid <= 0 || !is_enrolled($context, $learnerid, 'mod/videotrack:participate', true)) {
+        if ($learnerid <= 0 || !is_enrolled($context, $learnerid, 'mod/videolearningtool:participate', true)) {
             return false;
         }
         [$sql, $params] = self::sql($context, $cm, $course, $viewerid, 'u.id');

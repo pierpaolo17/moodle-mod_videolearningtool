@@ -15,14 +15,14 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Forum integration adapter for VideoTrack.
+ * Forum integration adapter for Video Learning Tool.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 use cm_info;
 use context_module;
@@ -30,9 +30,9 @@ use moodle_exception;
 use stdClass;
 
 /**
- * Adapter between VideoTrack and the official Moodle Forum API.
+ * Adapter between Video Learning Tool and the official Moodle Forum API.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -40,35 +40,35 @@ final class forum_bridge {
     /**
      * Resolves and validates the configured forum for the current user.
      *
-     * @param stdClass $videotrack VideoTrack instance.
+     * @param stdClass $videolearningtool Video Learning Tool instance.
      * @param stdClass $course Course record.
      * @return array Forum runtime data.
      */
-    public static function resolve_destination(stdClass $videotrack, stdClass $course): array {
+    public static function resolve_destination(stdClass $videolearningtool, stdClass $course): array {
         global $CFG, $DB, $USER;
 
         require_once($CFG->dirroot . '/mod/forum/lib.php');
-        if (empty($videotrack->forumpostingenabled) || empty($videotrack->linkedforumid)) {
-            throw new moodle_exception('forum:errornotenabled', 'mod_videotrack');
+        if (empty($videolearningtool->forumpostingenabled) || empty($videolearningtool->linkedforumid)) {
+            throw new moodle_exception('forum:errornotenabled', 'mod_videolearningtool');
         }
-        $forum = $DB->get_record('forum', ['id' => (int)$videotrack->linkedforumid], '*', MUST_EXIST);
+        $forum = $DB->get_record('forum', ['id' => (int)$videolearningtool->linkedforumid], '*', MUST_EXIST);
         if (
             (int)$forum->course !== (int)$course->id
-            || !in_array($forum->type, \videotrack_get_compatible_forum_types(), true)
+            || !in_array($forum->type, \videolearningtool_get_compatible_forum_types(), true)
         ) {
-            throw new moodle_exception('forum:errorinvaliddestination', 'mod_videotrack');
+            throw new moodle_exception('forum:errorinvaliddestination', 'mod_videolearningtool');
         }
         $cmrecord = get_coursemodule_from_instance('forum', $forum->id, $course->id, false, MUST_EXIST);
         $modinfo = get_fast_modinfo($course, $USER->id);
         $cm = $modinfo->get_cm((int)$cmrecord->id);
         if (!$cm->uservisible) {
-            throw new moodle_exception('forum:errorunavailable', 'mod_videotrack');
+            throw new moodle_exception('forum:errorunavailable', 'mod_videolearningtool');
         }
         $context = context_module::instance($cm->id);
         require_capability('mod/forum:viewdiscussion', $context);
         $groupoptions = self::get_group_options($forum, $cm, $context);
         if (!$groupoptions) {
-            throw new moodle_exception('forum:errorcannotpost', 'mod_videotrack');
+            throw new moodle_exception('forum:errorcannotpost', 'mod_videolearningtool');
         }
         $thresholdwarning = forum_check_throttling($forum, $cm);
         forum_check_blocking_threshold($thresholdwarning);
@@ -147,25 +147,25 @@ final class forum_bridge {
      * timestamp that is already covered by server-validated watched progress. Pure
      * report viewers such as teachers may bypass this learner-only restriction.
      *
-     * @param stdClass $videotrack VideoTrack instance.
-     * @param context_module $context VideoTrack activity context.
+     * @param stdClass $videolearningtool Video Learning Tool instance.
+     * @param context_module $context Video Learning Tool activity context.
      * @param int $userid User id.
      * @param float $videotime Requested video timestamp.
      * @param string $sessionid Current browser playback session id, when available.
      */
     public static function validate_timestamp_access(
-        stdClass $videotrack,
+        stdClass $videolearningtool,
         context_module $context,
         int $userid,
         float $videotime,
         string $sessionid = ''
     ): void {
         if (learner_scope::can_participate($context, $userid)) {
-            $fallbackdays = \videotrack_get_config_int('validationfallbackdays', 30, 0, 3650);
+            $fallbackdays = \videolearningtool_get_config_int('validationfallbackdays', 30, 0, 3650);
             $maxage = $fallbackdays > 0 ? $fallbackdays * DAYSECS : 0;
             if (
                 tracker::has_watched_videotime_any_session(
-                    (int)$videotrack->id,
+                    (int)$videolearningtool->id,
                     $userid,
                     $videotime,
                     2.0,
@@ -177,7 +177,7 @@ final class forum_bridge {
             if (
                 $sessionid !== ''
                 && tracker::interaction_timestamp_allowed(
-                    $videotrack,
+                    $videolearningtool,
                     $userid,
                     $sessionid,
                     $videotime,
@@ -187,18 +187,18 @@ final class forum_bridge {
             ) {
                 return;
             }
-            throw new moodle_exception('error:playbackpositionnotwatched', 'mod_videotrack');
+            throw new moodle_exception('error:playbackpositionnotwatched', 'mod_videolearningtool');
         }
 
-        if (!has_capability('mod/videotrack:viewreport', $context, $userid)) {
-            throw new moodle_exception('error:learnertrackingstaff', 'mod_videotrack');
+        if (!has_capability('mod/videolearningtool:viewreport', $context, $userid)) {
+            throw new moodle_exception('error:learnertrackingstaff', 'mod_videolearningtool');
         }
     }
 
     /**
      * Creates a new Forum discussion through the official external API.
      *
-     * @param stdClass $videotrack VideoTrack instance.
+     * @param stdClass $videolearningtool Video Learning Tool instance.
      * @param stdClass $course Course record.
      * @param string $subject Discussion subject.
      * @param string $message Discussion HTML.
@@ -207,7 +207,7 @@ final class forum_bridge {
      * @return int New discussion id.
      */
     public static function create_discussion(
-        stdClass $videotrack,
+        stdClass $videolearningtool,
         stdClass $course,
         string $subject,
         string $message,
@@ -216,14 +216,14 @@ final class forum_bridge {
     ): int {
         global $CFG;
 
-        $destination = self::resolve_destination($videotrack, $course);
+        $destination = self::resolve_destination($videolearningtool, $course);
         if (!array_key_exists($groupid, $destination['groupoptions'])) {
-            throw new moodle_exception('forum:errorinvalidgroup', 'mod_videotrack');
+            throw new moodle_exception('forum:errorinvalidgroup', 'mod_videolearningtool');
         }
         $subject = clean_param($subject, PARAM_TEXT);
         $message = clean_text($message, FORMAT_HTML);
         if ($subject === '' || trim(html_to_text($message)) === '') {
-            throw new moodle_exception('forum:errorrequiredcontent', 'mod_videotrack');
+            throw new moodle_exception('forum:errorrequiredcontent', 'mod_videolearningtool');
         }
         require_once($CFG->dirroot . '/mod/forum/externallib.php');
         $subscribevalue = $destination['cansubscribe']

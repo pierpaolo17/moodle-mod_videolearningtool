@@ -1,10 +1,10 @@
 /**
  * Provider-neutral tracker state helpers.
  *
- * @module mod_videotrack/core/tracker/state
+ * @module mod_videolearningtool/core/tracker/state
  */
 define([
-    'mod_videotrack/core/tracker/events'
+    'mod_videolearningtool/core/tracker/events'
 ], function(TrackerEvents) {
     'use strict';
 

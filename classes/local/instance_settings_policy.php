@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 use context_course;
 use moodle_exception;
@@ -23,7 +23,7 @@ use stdClass;
 /**
  * Enforces the activity form's override permissions before persistence or file changes.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -43,10 +43,10 @@ final class instance_settings_policy {
         if ($previous !== null) {
             $data->course = $courseid;
         }
-        if (!has_capability('mod/videotrack:overrideplayersettings', $context)) {
+        if (!has_capability('mod/videolearningtool:overrideplayersettings', $context)) {
             self::restore_player_fields($data, $previous);
         }
-        if (!has_capability('mod/videotrack:overridecompletionsettings', $context)) {
+        if (!has_capability('mod/videolearningtool:overridecompletionsettings', $context)) {
             self::restore_completion_fields($data, $previous);
         }
     }
@@ -123,7 +123,7 @@ final class instance_settings_policy {
             $data->{$field} = $previous->{$field} ?? $default;
         }
         if ((int)$data->completionpercent > 0 && (float)($data->durationseconds ?? 0) <= 0) {
-            throw new moodle_exception('error:lockedcompletionduration', 'mod_videotrack');
+            throw new moodle_exception('error:lockedcompletionduration', 'mod_videolearningtool');
         }
         if (!empty($data->completionacknowledgement)) {
             $data->acknowledgementenabled = 1;
@@ -134,7 +134,7 @@ final class instance_settings_policy {
                 ? (string)($data->acknowledgement_editor['text'] ?? '')
                 : $data->acknowledgementtext;
             if (!acknowledgement::has_visible_text($text)) {
-                throw new moodle_exception('error:lockedcompletionack', 'mod_videotrack');
+                throw new moodle_exception('error:lockedcompletionack', 'mod_videolearningtool');
             }
         }
         self::restore_reaction_requirements($data, $previous);
@@ -149,8 +149,8 @@ final class instance_settings_policy {
     private static function restore_reaction_requirements(stdClass $data, ?stdClass $previous): void {
         global $DB;
 
-        $reactions = $previous === null ? [] : $DB->get_records('videotrack_react', [
-            'videotrackid' => (int)$previous->id,
+        $reactions = $previous === null ? [] : $DB->get_records('videolearningtool_react', [
+            'videolearningtoolid' => (int)$previous->id,
             'isdeleted' => 0,
         ]);
         $required = array_filter($reactions, static fn(stdClass $reaction): bool => !empty($reaction->requiredforcompletion));
@@ -169,7 +169,7 @@ final class instance_settings_policy {
         if ($lockedrules) {
             $data->reactionsenabled = 1;
             if (array_diff_key($reactions, $submittedids)) {
-                throw new moodle_exception('error:lockedcompletionreactions', 'mod_videotrack');
+                throw new moodle_exception('error:lockedcompletionreactions', 'mod_videolearningtool');
             }
         }
     }
@@ -200,7 +200,7 @@ final class instance_settings_policy {
      * @return mixed Configured value, including an explicit zero.
      */
     private static function config(string $key, mixed $fallback): mixed {
-        $value = get_config('mod_videotrack', $key);
+        $value = get_config('mod_videolearningtool', $key);
         return $value === false || $value === '' ? $fallback : $value;
     }
 }

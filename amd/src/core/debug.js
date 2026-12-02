@@ -1,12 +1,12 @@
 /**
- * Localised developer diagnostics for mod_videotrack AMD modules.
+ * Localised developer diagnostics for mod_videolearningtool AMD modules.
  *
  * Debug messages are not normally shown in the UI, but Moodle strict reviews
  * still expect diagnostic text to be centralised in language packs when it can
  * reach browser logs or developer consoles. This helper resolves diagnostic
  * strings lazily so gameplay code does not block on language loading.
  *
- * @module mod_videotrack/core/debug
+ * @module mod_videolearningtool/core/debug
  */
 define(['core/log', 'core/str'], function(Log, Str) {
     'use strict';
@@ -22,7 +22,7 @@ define(['core/log', 'core/str'], function(Log, Str) {
         if (!Log || typeof Log.debug !== 'function') {
             return;
         }
-        Str.get_string('debug:' + key, 'mod_videotrack', data || {}).then(function(message) {
+        Str.get_string('debug:' + key, 'mod_videolearningtool', data || {}).then(function(message) {
             Log.debug(message);
             return message;
         }).catch(function() {

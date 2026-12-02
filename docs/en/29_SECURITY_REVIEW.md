@@ -1,6 +1,6 @@
 # Security follow-up
 
-VideoTrack **1.7.270** (`2026112400`).
+Video Learning Tool **1.7.270** (`2026112400`).
 
 ## Accepted 1.7.258 baseline
 
@@ -67,7 +67,7 @@ This release adds an explicit authenticated Microsoft Graph metadata probe throu
 Moodle's existing Microsoft OAuth system account. It does not add a selectable source
 or player adapter. The existing local status command stays inert. Only the new probe
 can refresh core OAuth credentials and issue a fixed-host metadata GET; it never
-downloads video content or writes VideoTrack/demo records.
+downloads video content or writes Video Learning Tool/demo records.
 
 Native PHP/Moodle execution and real tenant access are pending for this candidate.
 The new mocked regressions require no credentials or network. See

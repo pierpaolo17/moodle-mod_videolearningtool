@@ -1,14 +1,9 @@
-# Inventario dei file distribuiti
+# Video Learning Tool 1.0.0 file inventory
 
-Questo inventario è generato sull'albero repository VideoTrack 1.8.0. Elenca
-sorgenti, asset, test e guide di release selezionate, inclusi nove file CI/tooling
-solo repository. Il JavaScript canonico è in `amd/src`; `amd/build` è generato.
+Current component: **1.0.0** (`2026120100`). 539 repository files; 210 PHP files. Counts include native build files only when present.
 
-Voci: **444** — 435 file distribuiti e nove solo repository. L'albero completo ha
-536 file repository / 507 distribuiti, includendo tutta la documentazione.
-
-| File | Responsabilità |
-|---|---|
+| File | Purpose |
+| --- | --- |
 | `.gitattributes` | Attributi testuali/binari del repository. |
 | `.github/capture_native_amd.py` | Raccolta CI dell’output Grunt Moodle nativo, con controlli su sorgenti/commit e mappe. |
 | `.github/lifecycle/run.sh` | Runner solo repository: installazioni storiche reali, upgrade/ripetizione e uninstall popolato sul sito CI temporaneo. |
@@ -19,103 +14,109 @@ Voci: **444** — 435 file distribuiti e nove solo repository. L'albero completo
 | `.github/workflows/ci.yml` | Matrice GitHub Actions del repository, esclusa dagli archivi Moodle tramite `export-ignore`. |
 | `.gitignore` | Impedisce il commit degli artifact CI e dei report server generati; è escluso dagli archivi di release. |
 | `.moodleignore` | File esclusi dal pacchetto Moodle, inclusa l'evidenza CI/server generata. |
-| `amd/build/completion_requirements.min.js` | Build AMD minificata generata per la presentazione raggruppata dei requisiti di completamento tramite Grunt Moodle. |
-| `amd/build/completion_requirements.min.js.map` | Source map generata per la build AMD `completion_requirements`; non modificare manualmente. |
-| `amd/build/core/adapter.min.js` | Build AMD minificata generata per `core/adapter` tramite Grunt Moodle. |
-| `amd/build/core/adapter.min.js.map` | Source map generata per la build AMD `core/adapter`; non modificare manualmente. |
-| `amd/build/core/api.min.js` | Build AMD minificata generata per `core/api` tramite Grunt Moodle. |
-| `amd/build/core/api.min.js.map` | Source map generata per la build AMD `core/api`; non modificare manualmente. |
-| `amd/build/core/api/error.min.js` | Build AMD minificata generata per `core/api/error` tramite Grunt Moodle. |
-| `amd/build/core/api/error.min.js.map` | Source map generata per la build AMD `core/api/error`; non modificare manualmente. |
-| `amd/build/core/api/retry.min.js` | Build AMD minificata generata per `core/api/retry` tramite Grunt Moodle. |
-| `amd/build/core/api/retry.min.js.map` | Source map generata per la build AMD `core/api/retry`; non modificare manualmente. |
-| `amd/build/core/api/scope.min.js` | Build AMD minificata generata per `core/api/scope` tramite Grunt Moodle. |
-| `amd/build/core/api/scope.min.js.map` | Source map generata per la build AMD `core/api/scope`; non modificare manualmente. |
-| `amd/build/core/api/transport.min.js` | Build AMD minificata generata per `core/api/transport` tramite Grunt Moodle. |
-| `amd/build/core/api/transport.min.js.map` | Source map generata per la build AMD `core/api/transport`; non modificare manualmente. |
-| `amd/build/core/api/validator.min.js` | Build AMD minificata generata per `core/api/validator` tramite Grunt Moodle. |
-| `amd/build/core/api/validator.min.js.map` | Source map generata per la build AMD `core/api/validator`; non modificare manualmente. |
-| `amd/build/core/beacon.min.js` | Build AMD minificata generata per `core/beacon` tramite Grunt Moodle. |
-| `amd/build/core/beacon.min.js.map` | Source map generata per la build AMD `core/beacon`; non modificare manualmente. |
-| `amd/build/core/confirm.min.js` | Build AMD minificata generata per `core/confirm` tramite Grunt Moodle. |
-| `amd/build/core/confirm.min.js.map` | Source map generata per la build AMD `core/confirm`; non modificare manualmente. |
-| `amd/build/core/debug.min.js` | Build AMD minificata generata per `core/debug` tramite Grunt Moodle. |
-| `amd/build/core/debug.min.js.map` | Source map generata per la build AMD `core/debug`; non modificare manualmente. |
-| `amd/build/core/events.min.js` | Build AMD minificata generata per `core/events` tramite Grunt Moodle. |
-| `amd/build/core/events.min.js.map` | Source map generata per la build AMD `core/events`; non modificare manualmente. |
-| `amd/build/core/player.min.js` | Build AMD minificata generata per `core/player` tramite Grunt Moodle. |
-| `amd/build/core/player.min.js.map` | Source map generata per la build AMD `core/player`; non modificare manualmente. |
-| `amd/build/core/player/acknowledgement.min.js` | Build AMD minificata generata per `core/player/acknowledgement` tramite Grunt Moodle. |
-| `amd/build/core/player/acknowledgement.min.js.map` | Source map generata per la build AMD `core/player/acknowledgement`; non modificare manualmente. |
-| `amd/build/core/player/bookmarks.min.js` | Build AMD minificata generata per `core/player/bookmarks` tramite Grunt Moodle. |
-| `amd/build/core/player/bookmarks.min.js.map` | Source map generata per la build AMD `core/player/bookmarks`; non modificare manualmente. |
-| `amd/build/core/player/focus_guard.min.js` | Build AMD minificata generata per `core/player/focus_guard` tramite Grunt Moodle. |
-| `amd/build/core/player/focus_guard.min.js.map` | Source map generata per la build AMD `core/player/focus_guard`; non modificare manualmente. |
-| `amd/build/core/player/forum.min.js` | Build AMD minificata generata per `core/player/forum` tramite Grunt Moodle. |
-| `amd/build/core/player/forum.min.js.map` | Source map generata per la build AMD `core/player/forum`; non modificare manualmente. |
-| `amd/build/core/player/intervalbar.min.js` | Build AMD minificata generata per `core/player/intervalbar` tramite Grunt Moodle. |
-| `amd/build/core/player/intervalbar.min.js.map` | Source map generata per la build AMD `core/player/intervalbar`; non modificare manualmente. |
-| `amd/build/core/player/notes.min.js` | Build AMD minificata generata per `core/player/notes` tramite Grunt Moodle. |
-| `amd/build/core/player/notes.min.js.map` | Source map generata per la build AMD `core/player/notes`; non modificare manualmente. |
-| `amd/build/core/player/notes/row.min.js` | Build AMD minificata generata per `core/player/notes/row` tramite Grunt Moodle. |
-| `amd/build/core/player/notes/row.min.js.map` | Source map generata per la build AMD `core/player/notes/row`; non modificare manualmente. |
-| `amd/build/core/player/notes/toggle.min.js` | Build AMD minificata generata per `core/player/notes/toggle` tramite Grunt Moodle. |
-| `amd/build/core/player/notes/toggle.min.js.map` | Source map generata per la build AMD `core/player/notes/toggle`; non modificare manualmente. |
-| `amd/build/core/player/poster.min.js` | Build AMD minificata generata per `core/player/poster` tramite Grunt Moodle. |
-| `amd/build/core/player/poster.min.js.map` | Source map generata per la build AMD `core/player/poster`; non modificare manualmente. |
-| `amd/build/core/player/progress.min.js` | Build AMD minificata generata per `core/player/progress` tramite Grunt Moodle. |
-| `amd/build/core/player/progress.min.js.map` | Source map generata per la build AMD `core/player/progress`; non modificare manualmente. |
-| `amd/build/core/player/reactions.min.js` | Build AMD minificata generata per `core/player/reactions` tramite Grunt Moodle. |
-| `amd/build/core/player/reactions.min.js.map` | Source map generata per la build AMD `core/player/reactions`; non modificare manualmente. |
-| `amd/build/core/player/resume.min.js` | Build AMD minificata generata per `core/player/resume` tramite Grunt Moodle. |
-| `amd/build/core/player/resume.min.js.map` | Source map generata per la build AMD `core/player/resume`; non modificare manualmente. |
-| `amd/build/core/player/status.min.js` | Build AMD minificata generata per `core/player/status` tramite Grunt Moodle. |
-| `amd/build/core/player/status.min.js.map` | Source map generata per la build AMD `core/player/status`; non modificare manualmente. |
-| `amd/build/core/player/timed_text.min.js` | Build AMD minificata generata per `core/player/timed_text` tramite Grunt Moodle. |
-| `amd/build/core/player/timed_text.min.js.map` | Source map generata per la build AMD `core/player/timed_text`; non modificare manualmente. |
-| `amd/build/core/progress.min.js` | Build AMD minificata generata per `core/progress` tramite Grunt Moodle. |
-| `amd/build/core/progress.min.js.map` | Source map generata per la build AMD `core/progress`; non modificare manualmente. |
-| `amd/build/core/reactions.min.js` | Build AMD minificata generata per `core/reactions` tramite Grunt Moodle. |
-| `amd/build/core/reactions.min.js.map` | Source map generata per la build AMD `core/reactions`; non modificare manualmente. |
-| `amd/build/core/segment.min.js` | Build AMD minificata generata per `core/segment` tramite Grunt Moodle. |
-| `amd/build/core/segment.min.js.map` | Source map generata per la build AMD `core/segment`; non modificare manualmente. |
-| `amd/build/core/session.min.js` | Build AMD minificata generata per `core/session` tramite Grunt Moodle. |
-| `amd/build/core/session.min.js.map` | Source map generata per la build AMD `core/session`; non modificare manualmente. |
-| `amd/build/core/state.min.js` | Build AMD minificata generata per `core/state` tramite Grunt Moodle. |
-| `amd/build/core/state.min.js.map` | Source map generata per la build AMD `core/state`; non modificare manualmente. |
-| `amd/build/core/status.min.js` | Build AMD minificata generata per `core/status` tramite Grunt Moodle. |
-| `amd/build/core/status.min.js.map` | Source map generata per la build AMD `core/status`; non modificare manualmente. |
-| `amd/build/core/tracker.min.js` | Build AMD minificata generata per `core/tracker` tramite Grunt Moodle. |
-| `amd/build/core/tracker.min.js.map` | Source map generata per la build AMD `core/tracker`; non modificare manualmente. |
-| `amd/build/core/tracker/events.min.js` | Build AMD minificata generata per `core/tracker/events` tramite Grunt Moodle. |
-| `amd/build/core/tracker/events.min.js.map` | Source map generata per la build AMD `core/tracker/events`; non modificare manualmente. |
-| `amd/build/core/tracker/heartbeat.min.js` | Build AMD minificata generata per `core/tracker/heartbeat` tramite Grunt Moodle. |
-| `amd/build/core/tracker/heartbeat.min.js.map` | Source map generata per la build AMD `core/tracker/heartbeat`; non modificare manualmente. |
-| `amd/build/core/tracker/lifecycle.min.js` | Build AMD minificata generata per `core/tracker/lifecycle` tramite Grunt Moodle. |
-| `amd/build/core/tracker/lifecycle.min.js.map` | Source map generata per la build AMD `core/tracker/lifecycle`; non modificare manualmente. |
-| `amd/build/core/tracker/segment.min.js` | Build AMD minificata generata per `core/tracker/segment` tramite Grunt Moodle. |
-| `amd/build/core/tracker/segment.min.js.map` | Source map generata per la build AMD `core/tracker/segment`; non modificare manualmente. |
-| `amd/build/core/tracker/state.min.js` | Build AMD minificata generata per `core/tracker/state` tramite Grunt Moodle. |
-| `amd/build/core/tracker/state.min.js.map` | Source map generata per la build AMD `core/tracker/state`; non modificare manualmente. |
-| `amd/build/core/tracker/time.min.js` | Build AMD minificata generata per `core/tracker/time` tramite Grunt Moodle. |
-| `amd/build/core/tracker/time.min.js.map` | Source map generata per la build AMD `core/tracker/time`; non modificare manualmente. |
-| `amd/build/core/ui.min.js` | Build AMD minificata generata per `core/ui` tramite Grunt Moodle. |
-| `amd/build/core/ui.min.js.map` | Source map generata per la build AMD `core/ui`; non modificare manualmente. |
-| `amd/build/core/utils.min.js` | Build AMD minificata generata per `core/utils` tramite Grunt Moodle. |
-| `amd/build/core/utils.min.js.map` | Source map generata per la build AMD `core/utils`; non modificare manualmente. |
-| `amd/build/form/duration.min.js` | Build AMD minificata generata per `form/duration` tramite Grunt Moodle. |
-| `amd/build/form/duration.min.js.map` | Source map generata per la build AMD `form/duration`; non modificare manualmente. |
-| `amd/build/html5_player.min.js` | Build AMD minificata generata per `html5_player` tramite Grunt Moodle. |
-| `amd/build/html5_player.min.js.map` | Source map generata per la build AMD `html5_player`; non modificare manualmente. |
-| `amd/build/player.min.js` | Build AMD minificata generata per `player` tramite Grunt Moodle. |
-| `amd/build/player.min.js.map` | Source map generata per la build AMD `player`; non modificare manualmente. |
-| `amd/build/presets.min.js` | Build AMD minificata generata per `presets` tramite Grunt Moodle. |
-| `amd/build/presets.min.js.map` | Source map generata per la build AMD `presets`; non modificare manualmente. |
-| `amd/build/report.min.js` | Build AMD minificata generata per `report` tramite Grunt Moodle. |
-| `amd/build/report.min.js.map` | Source map generata per la build AMD `report`; non modificare manualmente. |
-| `amd/build/vimeo_player.min.js` | Build AMD minificata generata per `vimeo_player` tramite Grunt Moodle. |
-| `amd/build/vimeo_player.min.js.map` | Source map generata per la build AMD `vimeo_player`; non modificare manualmente. |
-| `amd/src/completion_requirements.js` | Sorgente AMD canonica che colloca l’etichetta AND/OR VideoTrack prima di un elenco Moodle con più requisiti, senza cambiare stato o semantica del completamento. |
+| `CHANGELOG.md` | Independent-component source, fixture, configuration or documentation. |
+| `PRIVACY.md` | Independent-component source, fixture, configuration or documentation. |
+| `PRIVACY_IT.md` | Independent-component source, fixture, configuration or documentation. |
+| `PROVENANCE.md` | Independent-component source, fixture, configuration or documentation. |
+| `README.md` | Independent-component source, fixture, configuration or documentation. |
+| `README_IT.md` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/completion_requirements.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/completion_requirements.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/adapter.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/adapter.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/api.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/api.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/api/error.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/api/error.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/api/retry.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/api/retry.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/api/scope.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/api/scope.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/api/transport.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/api/transport.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/api/validator.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/api/validator.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/beacon.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/beacon.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/confirm.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/confirm.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/debug.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/debug.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/events.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/events.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/player.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/player.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/player/acknowledgement.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/player/acknowledgement.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/player/bookmarks.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/player/bookmarks.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/player/focus_guard.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/player/focus_guard.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/player/forum.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/player/forum.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/player/intervalbar.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/player/intervalbar.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/player/notes.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/player/notes.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/player/notes/row.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/player/notes/row.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/player/notes/toggle.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/player/notes/toggle.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/player/poster.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/player/poster.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/player/progress.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/player/progress.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/player/reactions.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/player/reactions.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/player/resume.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/player/resume.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/player/status.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/player/status.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/player/timed_text.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/player/timed_text.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/progress.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/progress.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/reactions.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/reactions.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/segment.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/segment.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/session.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/session.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/state.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/state.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/status.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/status.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/tracker.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/tracker.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/tracker/events.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/tracker/events.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/tracker/heartbeat.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/tracker/heartbeat.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/tracker/lifecycle.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/tracker/lifecycle.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/tracker/segment.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/tracker/segment.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/tracker/state.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/tracker/state.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/tracker/time.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/tracker/time.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/ui.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/ui.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/utils.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/core/utils.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/form/duration.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/form/duration.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/html5_player.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/html5_player.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/player.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/player.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/presets.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/presets.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/report.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/report.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/vimeo_player.min.js` | Independent-component source, fixture, configuration or documentation. |
+| `amd/build/vimeo_player.min.js.map` | Independent-component source, fixture, configuration or documentation. |
+| `amd/src/completion_requirements.js` | Sorgente AMD canonica che colloca l’etichetta AND/OR Video Learning Tool prima di un elenco Moodle con più requisiti, senza cambiare stato o semantica del completamento. |
 | `amd/src/core/adapter.js` | Sorgente AMD canonica modificabile per `core/adapter`. |
 | `amd/src/core/api.js` | Sorgente AMD canonica modificabile per `core/api`. |
 | `amd/src/core/api/error.js` | Sorgente AMD canonica modificabile per `core/api/error`. |
@@ -157,16 +158,16 @@ Voci: **444** — 435 file distribuiti e nove solo repository. L'albero completo
 | `amd/src/core/tracker/time.js` | Sorgente AMD canonica modificabile per `core/tracker/time`. |
 | `amd/src/core/ui.js` | Sorgente AMD canonica modificabile per `core/ui`. |
 | `amd/src/core/utils.js` | Sorgente AMD canonica modificabile per `core/utils`. |
-| `amd/src/form/duration.js` | Sorgente AMD canonica del form che legge la configurazione localizzata e propone la durata da metadati YouTube, Vimeo o file locale; il probe YouTube attende i metadati ritardati senza scrivere dati di tracciamento VideoTrack. |
+| `amd/src/form/duration.js` | Sorgente AMD canonica del form che legge la configurazione localizzata e propone la durata da metadati YouTube, Vimeo o file locale; il probe YouTube attende i metadati ritardati senza scrivere dati di tracciamento Video Learning Tool. |
 | `amd/src/html5_player.js` | Sorgente AMD canonica modificabile per `html5_player`. |
 | `amd/src/player.js` | Sorgente AMD canonica modificabile per `player`. |
 | `amd/src/presets.js` | Sorgente AMD canonica modificabile per `presets`. |
 | `amd/src/report.js` | Sorgente AMD canonica modificabile per `report`. |
 | `amd/src/vimeo_player.js` | Sorgente AMD canonica modificabile per `vimeo_player`. |
-| `backup/moodle2/backup_videotrack_activity_task.class.php` | Componente Moodle backup/restore `backup_videotrack_activity_task.class.php`. |
-| `backup/moodle2/backup_videotrack_stepslib.php` | Componente Moodle backup/restore `backup_videotrack_stepslib.php`. |
-| `backup/moodle2/restore_videotrack_activity_task.class.php` | Componente Moodle backup/restore `restore_videotrack_activity_task.class.php`. |
-| `backup/moodle2/restore_videotrack_stepslib.php` | Componente Moodle backup/restore `restore_videotrack_stepslib.php`. |
+| `backup/moodle2/backup_videolearningtool_activity_task.class.php` | Componente Moodle backup/restore `backup_videolearningtool_activity_task.class.php`. |
+| `backup/moodle2/backup_videolearningtool_stepslib.php` | Componente Moodle backup/restore `backup_videolearningtool_stepslib.php`. |
+| `backup/moodle2/restore_videolearningtool_activity_task.class.php` | Componente Moodle backup/restore `restore_videolearningtool_activity_task.class.php`. |
+| `backup/moodle2/restore_videolearningtool_stepslib.php` | Componente Moodle backup/restore `restore_videolearningtool_stepslib.php`. |
 | `bookmarks.php` | Pagina ed esportazione CSV dei segnalibri, accessibili soltanto al proprietario. |
 | `classes/admin/setting_int_range.php` | Classe di impostazione amministrativa `setting_int_range`. |
 | `classes/admin/setting_nonnegative_int.php` | Classe di impostazione amministrativa `setting_nonnegative_int`. |
@@ -276,7 +277,38 @@ Voci: **444** — 435 file distribuiti e nove solo repository. L'albero completo
 | `db/tasks.php` | Dichiarazione del task pianificato. |
 | `db/uninstall.php` | Hook uninstall anticipato: conserva la pulizia Grade API ed elimina solo la completion nativa propria prima che il core perda lo scope. |
 | `db/upgrade.php` | Upgrade XMLDB incrementali e savepoint. |
-| `db/upgradelib.php` | Recupero XMLDB riservato all’upgrade. |
+| `docs/VIDEOLEARNINGTOOL_DB_ER_SCHEMA.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/VIDEOLEARNINGTOOL_DB_ER_SCHEMA.mmd` | Independent-component source, fixture, configuration or documentation. |
+| `docs/VIDEOLEARNINGTOOL_DB_ER_SCHEMA.svg` | Independent-component source, fixture, configuration or documentation. |
+| `docs/en/00_INDEX.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/en/01_DEVELOPER_GUIDE.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/en/02_ARCHITECTURE.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/en/03_FILE_INVENTORY.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/en/04_FUNCTION_INVENTORY.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/en/05_VARIABLE_INVENTORY.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/en/06_RUNTIME_FLOWS.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/en/07_BUILD_TEST_RELEASE.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/en/08_MAINTENANCE_RULES.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/en/09_DOCUMENTATION_AUDIT.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/en/10_BOOKMARKS_AND_ANALYTICS.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/en/11_INTEGRITY_AND_FOCUS.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/en/12_ACKNOWLEDGEMENT.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/en/13_SECURITY_TRUST_BOUNDARIES.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/en/14_INSTALL_UPGRADE_BACKUP_RESTORE.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/en/15_MEDIA_PROVIDERS_DURATION.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/en/16_ROLES_CAPABILITIES.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/en/17_TRACKING_COMPLETION_GRADEBOOK.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/en/18_PRIVACY_RETENTION.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/en/19_ACCESSIBILITY.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/en/20_TROUBLESHOOTING.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/en/21_CLI_DIAGNOSTICS.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/en/22_BEHAT_BROWSER_TESTS.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/en/23_GITHUB_ACTIONS_CI.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/en/24_STATIC_ANALYSIS.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/en/25_MAINTAINABILITY_EXIT.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/en/26_BROWSER_EXIT_AUDIT.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/en/27_LANGUAGE_REVIEW.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/en/28_PRODUCTION_EXIT_AUDIT.md` | Independent-component source, fixture, configuration or documentation. |
 | `docs/en/29_SECURITY_REVIEW.md` | Segnalazioni di sicurezza, ambito implementato e validazione nativa richiesta. |
 | `docs/en/30_MICROSOFT_GRAPH.md` | Protocollo inglese OAuth/Graph e gate su tenant reale. |
 | `docs/en/31_SOURCE_POLICY.md` | Guida inglese alla policy sorgenti e valutazione del repository Zoom opzionale. |
@@ -294,7 +326,41 @@ Voci: **444** — 435 file distribuiti e nove solo repository. L'albero completo
 | `docs/en/43_SOURCE_DURATION_VALIDATION.md` | Validazione durata sorgente o relativa copertura di regressione. |
 | `docs/en/44_ACTIVITY_COPY_CSV_MAINTENANCE.md` | Regole e regressioni copie attività, accesso CSV e ritiro casella di riparazione. |
 | `docs/en/45_MICROSOFT_ACTIVITY_CHECK.md` | Saved Microsoft activity check workflow, evidence, permission boundaries and real-provider gates. |
-| `docs/en/46_RELEASE_1_8_0.md` | Ambito della release 1.8.0, aggiornamento e provenienza delle verifiche. |
+| `docs/en/46_RELEASE_1_0_0.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/en/47_REPOSITORY_RELEASE_WORKFLOW.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/en/README.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/en/funzionalita.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/en/struttura_tecnica.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/history/INTERNAL_VIDEOTRACK_CHANGELOG_1_8_0.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/it/00_INDEX.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/it/01_DEVELOPER_GUIDE.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/it/02_ARCHITECTURE.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/it/03_FILE_INVENTORY.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/it/04_FUNCTION_INVENTORY.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/it/05_VARIABLE_INVENTORY.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/it/06_RUNTIME_FLOWS.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/it/07_BUILD_TEST_RELEASE.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/it/08_MAINTENANCE_RULES.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/it/09_DOCUMENTATION_AUDIT.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/it/10_BOOKMARKS_AND_ANALYTICS.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/it/11_INTEGRITY_AND_FOCUS.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/it/12_ACKNOWLEDGEMENT.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/it/13_SECURITY_TRUST_BOUNDARIES.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/it/14_INSTALL_UPGRADE_BACKUP_RESTORE.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/it/15_MEDIA_PROVIDERS_DURATION.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/it/16_ROLES_CAPABILITIES.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/it/17_TRACKING_COMPLETION_GRADEBOOK.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/it/18_PRIVACY_RETENTION.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/it/19_ACCESSIBILITY.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/it/20_TROUBLESHOOTING.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/it/21_CLI_DIAGNOSTICS.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/it/22_TEST_BROWSER_BEHAT.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/it/23_GITHUB_ACTIONS_CI.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/it/24_ANALISI_STATICA.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/it/25_USCITA_MANUTENIBILITA.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/it/26_USCITA_BROWSER.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/it/27_REVISIONE_LINGUE.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/it/28_USCITA_PRODUZIONE.md` | Independent-component source, fixture, configuration or documentation. |
 | `docs/it/29_REVISIONE_SICUREZZA.md` | Implementazione delle revisioni di sicurezza e lavoro residuo in italiano. |
 | `docs/it/30_MICROSOFT_GRAPH.md` | Protocollo italiano OAuth/Graph e gate su tenant reale. |
 | `docs/it/31_SOURCE_POLICY.md` | Guida italiana alla policy sorgenti e valutazione del repository Zoom opzionale. |
@@ -312,22 +378,26 @@ Voci: **444** — 435 file distribuiti e nove solo repository. L'albero completo
 | `docs/it/43_SOURCE_DURATION_VALIDATION.md` | Validazione durata sorgente o relativa copertura di regressione. |
 | `docs/it/44_ACTIVITY_COPY_CSV_MAINTENANCE.md` | Regole e regressioni copie attività, accesso CSV e ritiro casella di riparazione. |
 | `docs/it/45_MICROSOFT_ACTIVITY_CHECK.md` | Procedura italiana della verifica Microsoft salvata, permessi, evidenze e gate reali. |
-| `docs/it/46_RELEASE_1_8_0.md` | Ambito della release 1.8.0, aggiornamento e provenienza delle verifiche. |
+| `docs/it/46_RELEASE_1_0_0.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/it/47_REPOSITORY_RELEASE_WORKFLOW.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/it/README.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/it/funzionalita.md` | Independent-component source, fixture, configuration or documentation. |
+| `docs/it/struttura_tecnica.md` | Independent-component source, fixture, configuration or documentation. |
 | `environment.xml` | Requisiti di ambiente verificati da Moodle. |
 | `forum_post.php` | Composer Forum temporizzato; la memorizzazione finale è delegata a mod_forum. |
 | `index.php` | Indice delle attività del corso. |
-| `lang/de/videotrack.php` | Language pack `de`; chiavi e placeholder devono corrispondere all’inglese. |
-| `lang/en/videotrack.php` | Language pack `en`; chiavi e placeholder devono corrispondere all’inglese. |
-| `lang/es/videotrack.php` | Language pack `es`; chiavi e placeholder devono corrispondere all’inglese. |
-| `lang/fr/videotrack.php` | Language pack `fr`; chiavi e placeholder devono corrispondere all’inglese. |
-| `lang/hi/videotrack.php` | Language pack `hi`; chiavi e placeholder devono corrispondere all’inglese. |
-| `lang/it/videotrack.php` | Language pack `it`; chiavi e placeholder devono corrispondere all’inglese. |
-| `lang/pl/videotrack.php` | Language pack `pl`; chiavi e placeholder devono corrispondere all’inglese. |
-| `lang/pt/videotrack.php` | Language pack `pt`; chiavi e placeholder devono corrispondere all’inglese. |
+| `lang/de/videolearningtool.php` | Language pack `de`; chiavi e placeholder devono corrispondere all’inglese. |
+| `lang/en/videolearningtool.php` | Language pack `en`; chiavi e placeholder devono corrispondere all’inglese. |
+| `lang/es/videolearningtool.php` | Language pack `es`; chiavi e placeholder devono corrispondere all’inglese. |
+| `lang/fr/videolearningtool.php` | Language pack `fr`; chiavi e placeholder devono corrispondere all’inglese. |
+| `lang/hi/videolearningtool.php` | Language pack `hi`; chiavi e placeholder devono corrispondere all’inglese. |
+| `lang/it/videolearningtool.php` | Language pack `it`; chiavi e placeholder devono corrispondere all’inglese. |
+| `lang/pl/videolearningtool.php` | Language pack `pl`; chiavi e placeholder devono corrispondere all’inglese. |
+| `lang/pt/videolearningtool.php` | Language pack `pt`; chiavi e placeholder devono corrispondere all’inglese. |
 | `lib.php` | Lifecycle Moodle, feature support, gradebook, completamento, File API e callback di reset. |
 | `locallib.php` | Helper procedurali condivisi per URL, timestamp, stato, report, file area e configurazione. |
 | `mod_form.php` | Form impostazioni attività, validazione, file manager e completamento personalizzato. |
-| `phpcs.xml.dist` | Configurazione canonica del gate PHPCS basata sul ruleset Moodle Extra completo, senza esclusioni specifiche VideoTrack. |
+| `phpcs.xml.dist` | Configurazione canonica del gate PHPCS basata sul ruleset Moodle Extra completo, senza esclusioni specifiche Video Learning Tool. |
 | `phpmd.xml` | Ruleset PHPMD di produzione revisionato; il naming Moodle resta governato da PHPCS. |
 | `phpstan.neon.dist` | Perimetro PHPStan Moodle-aware sul codice di produzione e livello iniziale. |
 | `pix/icon.png` | Icona attività Moodle a colori fornita per questa release. |
@@ -337,22 +407,24 @@ Voci: **444** — 435 file distribuiti e nove solo repository. L'albero completo
 | `provider_search.php` | Ricerca metadati Microsoft protetta, validazione o relative regressioni. |
 | `psalm.xml` | Perimetro Psalm Moodle-aware sul codice di produzione e livello iniziale. |
 | `report.php` | Report docente di istanza e pagina Analytics esatta per viewer autorizzati, con export CSV/Excel/ODS. |
-| `reports_course.php` | Dashboard docente delle attività VideoTrack del corso. |
+| `reports_course.php` | Dashboard docente delle attività Video Learning Tool del corso. |
 | `reports_teacher.php` | Dashboard centrata sul docente tra corsi e attività accessibili. |
 | `settings.php` | Impostazioni sito, default, privacy, prestazioni e politiche di accessibilità. |
 | `styles.css` | Stili responsivi e accessibili per player, report, trascrizione, Analytics e controlli. |
 | `tests/accessibility_contract_test.php` | Contratti statici di accessibilità per i controlli capitolo del timed text. |
 | `tests/acknowledgement_test.php` | Copertura PHPUnit per acknowledgement test. |
 | `tests/activity_settings_restore_test.php` | Regole e regressioni copie attività, accesso CSV e ritiro casella di riparazione. |
+| `tests/adapter_test.js` | Independent-component source, fixture, configuration or documentation. |
 | `tests/admin_settings_test.php` | Copertura PHPUnit per admin settings test. |
 | `tests/ajax_contract_test.php` | Copertura PHPUnit per i contratti AJAX browser e degli endpoint di mutazione. |
 | `tests/analytics_performance_contract_test.php` | Test PHPUnit/di contratto corrente distribuito con il plugin. |
 | `tests/analytics_scope_test.php` | Copertura PHPUnit per analytics scope test. |
 | `tests/analytics_table_export_test.php` | Copertura PHPUnit per analytics table export test. |
 | `tests/analytics_test.php` | Copertura PHPUnit per analytics test. |
+| `tests/backup_restore_static_test.js` | Independent-component source, fixture, configuration or documentation. |
 | `tests/backup_structure_contract_test.php` | Contratti sorgente per ordine delle fasi di backup, filtri privacy, identificatori e aree file. |
 | `tests/behat/activity_settings_copy.feature` | Regole e regressioni copie attività, accesso CSV e ritiro casella di riparazione. |
-| `tests/behat/behat_mod_videotrack.php` | Step Behat deterministici per readiness, controlli, timestamp, rollback e watched evidence dei player HTML5 e provider. |
+| `tests/behat/behat_mod_videolearningtool.php` | Step Behat deterministici per readiness, controlli, timestamp, rollback e watched evidence dei player HTML5 e provider. |
 | `tests/behat/browser_allowed_seek_tracking.feature` | Casi browser di seek consentito senza seed: intervalli validati separati e nessun completamento dai gap saltati. |
 | `tests/behat/browser_ended_replay_rate.feature` | Fine naturale, replay già visto, 2x autorizzato e riserva oltre tetto senza seed su HTML5/YouTube/Vimeo. |
 | `tests/behat/browser_report_groups.feature` | Evidenze ottenute dal browser, scelte studente esatte e confini gruppi separati sulle richieste dirette dei report. |
@@ -360,7 +432,7 @@ Voci: **444** — 435 file distribuiti e nove solo repository. L'albero completo
 | `tests/behat/browser_role_tracking.feature` | Esclusione tracking anteprima docente e completamento con doppio ruolo senza seed su HTML5/YouTube/Vimeo. |
 | `tests/behat/browser_rollback_interactions.feature` | Completamento da visione browser senza seed seguito da rollback in pausa, interazioni persistite e timestamp composer Forum sicuro. |
 | `tests/behat/browser_tracking_completion.feature` | Scenari browser HTML5/YouTube/Vimeo senza progresso predisposto: pause accettate e completamento nativo da visione. |
-| `tests/behat/completion_requirements_layout.feature` | Regressione browser per il raggruppamento dell’etichetta logica composita VideoTrack sopra l’elenco condiviso dei requisiti Moodle. |
+| `tests/behat/completion_requirements_layout.feature` | Regressione browser per il raggruppamento dell’etichetta logica composita Video Learning Tool sopra l’elenco condiviso dei requisiti Moodle. |
 | `tests/behat/focus_exception_policy.feature` | Contratto browser per la policy focus rigida con e senza membership nel gruppo eccezioni nascosto. |
 | `tests/behat/html5_acknowledgement_contract.feature` | Regressione browser deterministica per presa visione immediata, gate al video-end e conferma persistita. |
 | `tests/behat/html5_completion_contract.feature` | Regressione browser deterministica per la persistenza della completion Moodle dopo visione validata e presa visione. |
@@ -382,12 +454,17 @@ Voci: **444** — 435 file distribuiti e nove solo repository. L'albero completo
 | `tests/behat/vimeo_provider_contract.feature` | Contratto browser senza rete pubblica per l’adapter Vimeo di produzione invariato. |
 | `tests/behat/youtube_provider_contract.feature` | Contratto browser senza rete pubblica per l’adapter YouTube di produzione invariato. |
 | `tests/behat/youtube_report_replay.feature` | Regressione dell’ordine degli eventi nel replay o relativa guida tecnica. |
+| `tests/bug_report_1391_static_test.js` | Independent-component source, fixture, configuration or documentation. |
+| `tests/bug_report_1392_static_test.js` | Independent-component source, fixture, configuration or documentation. |
+| `tests/bug_report_1393_static_test.js` | Independent-component source, fixture, configuration or documentation. |
 | `tests/cli_contract_test.php` | Contratti statici che mantengono i CLI distribuiti in sola lettura, documentati e legati ai percorsi Analytics reali. |
 | `tests/completion_contract_test.php` | Test PHPUnit/di contratto corrente distribuito con il plugin. |
 | `tests/course_analytics_test.php` | Copertura PHPUnit per course analytics test. |
 | `tests/csv_event_writer_test.php` | Copertura PHPUnit per la scrittura delle righe evento CSV personalizzate. |
 | `tests/csv_export_test.php` | Copertura PHPUnit per csv export test. |
 | `tests/csv_field_access_test.php` | Regole e regressioni copie attività, accesso CSV e ritiro casella di riparazione. |
+| `tests/deprecation_static_test.js` | Independent-component source, fixture, configuration or documentation. |
+| `tests/final_static_test.js` | Independent-component source, fixture, configuration or documentation. |
 | `tests/fixtures/behat-video.mp4.b64` | Fixture video locale di 60 secondi codificata Base64 e decodificata esclusivamente dai test browser HTML5. |
 | `tests/fixtures/behat-vimeo-player.js` | Doppio deterministico test-only dell’SDK Vimeo caricato esclusivamente dal fixture Behat riservato. |
 | `tests/fixtures/behat-youtube-player.js` | Doppio deterministico test-only dell’SDK YouTube caricato esclusivamente dal fixture Behat riservato. |
@@ -401,13 +478,14 @@ Voci: **444** — 435 file distribuiti e nove solo repository. L'albero completo
 | `tests/form_validation_test.php` | Copertura comportamentale e di delega per la validazione autonoma del form attività. |
 | `tests/forum_bridge_test.php` | Copertura PHPUnit per forum bridge test. |
 | `tests/generator/lib.php` | Generator del modulo Moodle usato dalle fixture PHPUnit e Behat. |
-| `tests/generator_test.php` | Copertura PHPUnit del generator del modulo VideoTrack. |
+| `tests/generator_test.php` | Copertura PHPUnit del generator del modulo Video Learning Tool. |
 | `tests/gradebook_restore_contract_test.php` | Regressioni riparazione gradebook, pulizia voti uninstall e completion nativa circoscritta con e senza grade item. |
 | `tests/integrity_test.php` | Copertura PHPUnit per integrity test. |
 | `tests/learner_scope_test.php` | Test PHPUnit/di contratto corrente distribuito con il plugin. |
 | `tests/lib_test.php` | Copertura PHPUnit per lib test. |
 | `tests/lifecycle_integration_test.php` | Integrazioni reali framework backup/restore/privacy, task retention registrato, reset corso standard e cancellazione sincrona attività. |
 | `tests/locallib_test.php` | Copertura PHPUnit per locallib test. |
+| `tests/maintenance_static_test.js` | Independent-component source, fixture, configuration or documentation. |
 | `tests/microsoft_activity_probe_test.php` | Native saved-reference diagnostic permissions, form, CSRF, identity, freshness and transport regressions. |
 | `tests/microsoft_activity_reference_test.php` | Persistenza Microsoft facoltativa, backup portabile e relative guide/verifiche. |
 | `tests/microsoft_graph_test.php` | Diciannove regressioni native simulate per i confini dei metadati autenticati. |
@@ -420,31 +498,43 @@ Voci: **444** — 435 file distribuiti e nove solo repository. L'albero completo
 | `tests/microsoft_video_link_test.php` | Regressioni native URL/Graph/personali/modulo/controller senza rete provider. |
 | `tests/microsoft_video_reference_test.php` | Regressioni native su identità, form/CSRF e risoluzione personale nuova a ogni richiesta. |
 | `tests/mod_form_validation_test.php` | Copertura PHPUnit per sorgenti non valide, file VTT mancanti e requisiti delle icone delle reazioni. |
+| `tests/performance_static_test.js` | Independent-component source, fixture, configuration or documentation. |
 | `tests/playback_recovery_test.php` | Recupero storico esplicito e relativo contratto di conservazione dati. |
 | `tests/player_resume_completion_alert_contract_test.php` | Contratti cross-provider per resume, completion e avvisi; le asserzioni completion seguono il proprietario corrente della mutazione, incluso il servizio post-scrittura reazioni. |
+| `tests/postrelease_static_test.js` | Independent-component source, fixture, configuration or documentation. |
 | `tests/privacy_exporter_test.php` | Verifica PHPUnit dei percorsi export, filtro utente e limite dei blocchi da 500. |
 | `tests/privacy_manager_test.php` | Copertura PHPUnit per retention GDPR basata sulla cancellazione, ricostruzione dello stato e cancellazione utente. |
+| `tests/privacy_static_test.js` | Independent-component source, fixture, configuration or documentation. |
 | `tests/provider_connection_test.php` | Test Moodle con fixture OAuth per servizi assenti/disabilitati/non compatibili, HTTPS, omissione segreti e stato in sola lettura. |
 | `tests/provider_loader_contract_test.php` | Test PHPUnit/di contratto corrente distribuito con il plugin. |
 | `tests/provider_seek_snapshot_contract_test.php` | Test PHPUnit/di contratto corrente distribuito con il plugin. |
 | `tests/random_pause_policy_test.php` | Test comportamentali policy/form/salvataggio e duplicazione Moodle reale delle impostazioni di attenzione. |
+| `tests/rc2_freeze_static_test.js` | Independent-component source, fixture, configuration or documentation. |
+| `tests/rc3_freeze_static_test.js` | Independent-component source, fixture, configuration or documentation. |
+| `tests/rc_freeze_static_test.js` | Independent-component source, fixture, configuration or documentation. |
+| `tests/release_candidate_static_test.js` | Independent-component source, fixture, configuration or documentation. |
 | `tests/release_hygiene_contract_test.php` | Test PHPUnit/di contratto corrente distribuito con il plugin. |
 | `tests/report_access_test.php` | Copertura PHPUnit comportamentale della separazione tra vista/export aggregati e individuali dei report. |
 | `tests/report_contract_test.php` | Test PHPUnit/di contratto corrente distribuito con il plugin. |
 | `tests/report_support_test.php` | Copertura PHPUnit comportamentale per helper di supporto e query del report docente. |
 | `tests/report_time_filter_test.php` | Copertura PHPUnit dei contratti data, durata strutturata e controlli accessibili del report docente. |
 | `tests/report_view_test.php` | Copertura PHPUnit comportamentale per i quattro helper focalizzati di presentazione Analytics docente. |
+| `tests/review_fixes_static_test.js` | Independent-component source, fixture, configuration or documentation. |
 | `tests/save_bookmark_test.php` | Copertura PHPUnit per save bookmark test. |
 | `tests/save_integrity_event_test.php` | Copertura PHPUnit per save integrity event test. |
 | `tests/save_note_test.php` | Copertura PHPUnit di parametri nota, limiti timestamp, ordine dei guard e rate limit tra sessioni. |
 | `tests/save_reaction_test.php` | Contratti sorgente per finestre duplicati, limite tra sessioni, lock, delega al collaboratore, mapping stabile della risposta e ordine pre/post-insert. |
 | `tests/security_followup_test.php` | Regressioni native su accessi, cancellazione, ripresa, POST, completamento e HTML. |
 | `tests/security_hardening_test.php` | Regressioni native su permessi, privacy delle coorti, voti, HTML, lifecycle e rollback. |
+| `tests/smoke_amd.js` | Independent-component source, fixture, configuration or documentation. |
+| `tests/stable_release_static_test.js` | Independent-component source, fixture, configuration or documentation. |
 | `tests/student_view_contract_test.php` | Contratto statico della vista learner per le sezioni personali native. |
 | `tests/teacher_analytics_test.php` | Copertura PHPUnit per teacher analytics test. |
 | `tests/timed_text_test.php` | Copertura PHPUnit per validazione VTT, aree File API canoniche e precedenza del fallback legacy. |
+| `tests/tracker_segment_test.js` | Independent-component source, fixture, configuration or documentation. |
 | `tests/tracker_test.php` | Copertura PHPUnit per tracker test. |
 | `tests/tracking_effects_test.php` | Test sugli effetti persistiti: retry rifiutati per budget/seek, ricostruzione al limite intervalli e idempotenza completamento/eventi autenticati. |
+| `tests/tracking_lifecycle_test.js` | Independent-component source, fixture, configuration or documentation. |
 | `tests/upgrade_contract_test.php` | Test PHPUnit/di contratto corrente distribuito con il plugin. |
 | `tests/video_source_policy_test.php` | Regressioni native per sorgenti predefinite, scritture alterate, tracciamento residuo, conservazione file/stati e cancellazioni personali. |
 | `tests/vimeo_seek_contract_test.php` | Test PHPUnit/di contratto corrente distribuito con il plugin. |

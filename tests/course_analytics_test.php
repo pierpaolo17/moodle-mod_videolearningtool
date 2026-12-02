@@ -14,19 +14,19 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use advanced_testcase;
-use mod_videotrack\local\analytics;
-use mod_videotrack\local\course_analytics;
-use mod_videotrack\local\course_analytics_loader;
-use mod_videotrack\local\learner_scope;
+use mod_videolearningtool\local\analytics;
+use mod_videolearningtool\local\course_analytics;
+use mod_videolearningtool\local\course_analytics_loader;
+use mod_videolearningtool\local\learner_scope;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * PHPUnit coverage for privacy-safe course dashboard calculations.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -44,8 +44,8 @@ final class course_analytics_test extends advanced_testcase {
         $this->resetAfterTest();
         $this->setAdminUser();
         $course = $this->getDataGenerator()->create_course();
-        $first = $this->getDataGenerator()->create_module('videotrack', ['course' => $course->id]);
-        $second = $this->getDataGenerator()->create_module('videotrack', ['course' => $course->id]);
+        $first = $this->getDataGenerator()->create_module('videolearningtool', ['course' => $course->id]);
+        $second = $this->getDataGenerator()->create_module('videolearningtool', ['course' => $course->id]);
         $viewerid = (int)$USER->id;
 
         $rows = course_analytics::get_course_rows($course, $viewerid, 2, (int)$second->id);
@@ -340,8 +340,8 @@ final class course_analytics_test extends advanced_testcase {
         $cm = get_coursemodule_from_id('forum', $forum->cmid, 0, false, MUST_EXIST);
         $context = \context_module::instance($cm->id);
 
-        $this->assertTrue(has_capability('mod/videotrack:viewreport', $context, $user->id));
-        $this->assertTrue(has_capability('mod/videotrack:participate', $context, $user->id, false));
+        $this->assertTrue(has_capability('mod/videolearningtool:viewreport', $context, $user->id));
+        $this->assertTrue(has_capability('mod/videolearningtool:participate', $context, $user->id, false));
         $this->assertTrue(learner_scope::user_is_visible(
             $context,
             $cm,
@@ -352,7 +352,7 @@ final class course_analytics_test extends advanced_testcase {
 
         $teacher = $generator->create_user();
         $generator->enrol_user($teacher->id, $course->id, $teacherroleid);
-        $this->assertFalse(has_capability('mod/videotrack:participate', $context, $teacher->id, false));
+        $this->assertFalse(has_capability('mod/videolearningtool:participate', $context, $teacher->id, false));
     }
 
     /**
@@ -423,8 +423,8 @@ final class course_analytics_test extends advanced_testcase {
     public function test_course_report_controller_uses_privacy_aware_counts(): void {
         $source = file_get_contents(__DIR__ . '/../reports_course.php');
         $this->assertIsString($source);
-        $this->assertStringContainsString("require_capability('mod/videotrack:viewcoursereport'", $source);
-        $this->assertStringContainsString('function videotrack_course_report_percentage_bar_cell(', $source);
+        $this->assertStringContainsString("require_capability('mod/videolearningtool:viewcoursereport'", $source);
+        $this->assertStringContainsString('function videolearningtool_course_report_percentage_bar_cell(', $source);
         $this->assertStringContainsString('report_support::dashboard_count_cell(', $source);
         $this->assertStringContainsString("\$instance->summary['minusers']", $source);
     }

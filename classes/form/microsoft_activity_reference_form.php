@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\form;
+namespace mod_videolearningtool\form;
 
-use mod_videotrack\local\microsoft_activity_reference;
+use mod_videolearningtool\local\microsoft_activity_reference;
 
 /**
  * Optional resource preparation kept separate from the active video source.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -33,26 +33,26 @@ final class microsoft_activity_reference_form {
      * @param int $cmid Existing course-module id, or zero when creating an activity.
      */
     public static function add_elements(\MoodleQuickForm $form, int $cmid = 0): void {
-        $form->addElement('header', 'microsoftreferenceheader', get_string('microsoftreferenceheader', 'mod_videotrack'));
-        $form->addElement('textarea', 'microsoftreference', get_string('microsoftreference', 'mod_videotrack'), [
+        $form->addElement('header', 'microsoftreferenceheader', get_string('microsoftreferenceheader', 'mod_videolearningtool'));
+        $form->addElement('textarea', 'microsoftreference', get_string('microsoftreference', 'mod_videolearningtool'), [
             'rows' => 5, 'cols' => 70, 'maxlength' => 4096,
         ]);
         $form->setType('microsoftreference', PARAM_RAW_TRIMMED);
         $form->setDefault('microsoftreference', '');
-        $form->addHelpButton('microsoftreference', 'microsoftreference', 'mod_videotrack');
-        $form->addElement('advcheckbox', 'microsoftreferencebind', get_string('microsoftreferencebind', 'mod_videotrack'));
+        $form->addHelpButton('microsoftreference', 'microsoftreference', 'mod_videolearningtool');
+        $form->addElement('advcheckbox', 'microsoftreferencebind', get_string('microsoftreferencebind', 'mod_videolearningtool'));
         $form->setType('microsoftreferencebind', PARAM_BOOL);
         $form->setDefault('microsoftreferencebind', 0);
-        $form->addHelpButton('microsoftreferencebind', 'microsoftreferencebind', 'mod_videotrack');
+        $form->addHelpButton('microsoftreferencebind', 'microsoftreferencebind', 'mod_videolearningtool');
         if ($cmid > 0 && has_capability('moodle/site:config', \context_system::instance())) {
-            $url = new \moodle_url('/mod/videotrack/provider_check.php', ['activitycmid' => $cmid]);
+            $url = new \moodle_url('/mod/videolearningtool/provider_check.php', ['activitycmid' => $cmid]);
             $form->addElement(
                 'static',
                 'microsoftreferencecheck',
                 '',
                 \html_writer::link(
                     $url,
-                    get_string('providercheck:activityopen', 'mod_videotrack'),
+                    get_string('providercheck:activityopen', 'mod_videolearningtool'),
                     ['target' => '_blank', 'rel' => 'noopener noreferrer', 'referrerpolicy' => 'no-referrer']
                 )
             );
@@ -60,7 +60,7 @@ final class microsoft_activity_reference_form {
                 'static',
                 'microsoftreferencechecknotice',
                 '',
-                get_string('providercheck:activitynotice', 'mod_videotrack')
+                get_string('providercheck:activitynotice', 'mod_videolearningtool')
             );
         }
         $form->setExpanded('microsoftreferenceheader', false);
@@ -77,7 +77,7 @@ final class microsoft_activity_reference_form {
         try {
             microsoft_activity_reference::process_form_fields((object)$data, $previous);
         } catch (\invalid_parameter_exception $error) {
-            return ['microsoftreference' => get_string('microsoftreference:invalid', 'mod_videotrack')];
+            return ['microsoftreference' => get_string('microsoftreference:invalid', 'mod_videolearningtool')];
         }
         return [];
     }

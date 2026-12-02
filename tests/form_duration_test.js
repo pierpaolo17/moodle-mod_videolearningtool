@@ -7,7 +7,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const root = process.env.VT_DURATION_PLUGIN_ROOT || path.resolve(__dirname, '..');
+const root = process.env.VLT_DURATION_PLUGIN_ROOT || path.resolve(__dirname, '..');
 const built = process.argv.includes('--build');
 const flush = async() => { for (let i = 0; i < 6; i++) await new Promise(setImmediate); };
 
@@ -126,10 +126,10 @@ function harness(provider = 'youtube', manual = '180', seconds = 120) {
     vm.runInContext(fs.readFileSync(filename, 'utf8'), context, {filename});
     const config = Object.fromEntries(Object.entries(fields).map(([key, value]) => [key + 'id', value.id]));
     config.maximum = 86400;
-    config.messages = {idle: 'idle', detecting: 'checking', manual: 'detected __VIDEOTRACK_DURATION__',
-        success: 'detected __VIDEOTRACK_DURATION__', unavailable: 'verify manually before saving',
-        exceeds: 'configured __VIDEOTRACK_CONFIGURED_DURATION__ exceeds __VIDEOTRACK_DURATION__',
-        human: '__VIDEOTRACK_DURATION_HUMAN__', title: 'Duration', close: 'Close', save: 'Save changes',
+    config.messages = {idle: 'idle', detecting: 'checking', manual: 'detected __VIDEOLEARNINGTOOL_DURATION__',
+        success: 'detected __VIDEOLEARNINGTOOL_DURATION__', unavailable: 'verify manually before saving',
+        exceeds: 'configured __VIDEOLEARNINGTOOL_CONFIGURED_DURATION__ exceeds __VIDEOLEARNINGTOOL_DURATION__',
+        human: '__VIDEOLEARNINGTOOL_DURATION_HUMAN__', title: 'Duration', close: 'Close', save: 'Save changes',
         cancelnotice: 'Changes will be discarded without saving.'};
     module.init(config);
     return Object.assign(h, {fields, module, form, window, timers, intervals, save,

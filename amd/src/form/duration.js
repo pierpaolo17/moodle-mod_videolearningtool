@@ -19,7 +19,7 @@
  * Metadata supplies an upper bound, including a fresh check before each save.
  * Shorter manual values remain valid; unavailable metadata permits a manual save.
  *
- * @module     mod_videotrack/form/duration
+ * @module     mod_videolearningtool/form/duration
  * @copyright  2026 VideoTrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -30,9 +30,9 @@ define(['core/log', 'core/notification', 'core/modal_events'], function(Log, Not
     var youtubeApiPromise = null;
     var vimeoApiPromise = null;
     var probeSequence = 0;
-    var DURATION_TOKEN = '__VIDEOTRACK_DURATION__';
-    var HUMAN_DURATION_TOKEN = '__VIDEOTRACK_DURATION_HUMAN__';
-    var CONFIGURED_DURATION_TOKEN = '__VIDEOTRACK_CONFIGURED_DURATION__';
+    var DURATION_TOKEN = '__VIDEOLEARNINGTOOL_DURATION__';
+    var HUMAN_DURATION_TOKEN = '__VIDEOLEARNINGTOOL_DURATION_HUMAN__';
+    var CONFIGURED_DURATION_TOKEN = '__VIDEOLEARNINGTOOL_CONFIGURED_DURATION__';
 
     function normaliseDuration(value, maximum) {
         value = Number(value);
@@ -143,12 +143,12 @@ define(['core/log', 'core/notification', 'core/modal_events'], function(Log, Not
     }
 
     function getProbeHost() {
-        var host = document.getElementById('videotrack-duration-probes');
+        var host = document.getElementById('videolearningtool-duration-probes');
         if (host) {
             return host;
         }
         host = document.createElement('div');
-        host.id = 'videotrack-duration-probes';
+        host.id = 'videolearningtool-duration-probes';
         host.setAttribute('aria-hidden', 'true');
         host.style.position = 'fixed';
         host.style.left = '-10000px';
@@ -238,7 +238,7 @@ define(['core/log', 'core/notification', 'core/modal_events'], function(Log, Not
             return new Promise(function(resolve, reject) {
                 var host = getProbeHost();
                 var node = document.createElement('div');
-                var nodeId = 'videotrack-youtube-duration-' + (++probeSequence);
+                var nodeId = 'videolearningtool-youtube-duration-' + (++probeSequence);
                 var player = null;
                 var metadataPoll = null;
                 var settled = false;
@@ -252,7 +252,7 @@ define(['core/log', 'core/notification', 'core/modal_events'], function(Log, Not
                         try {
                             player.destroy();
                         } catch (error) {
-                            Log.debug('VideoTrack could not destroy the YouTube duration probe.');
+                            Log.debug('Video Learning Tool could not destroy the YouTube duration probe.');
                         }
                     }
                     if (node.parentNode) {
@@ -297,7 +297,7 @@ define(['core/log', 'core/notification', 'core/modal_events'], function(Log, Not
                                 event.target.mute();
                                 event.target.playVideo();
                             } catch (error) {
-                                Log.debug('VideoTrack could not start the muted YouTube duration probe.');
+                                Log.debug('Video Learning Tool could not start the muted YouTube duration probe.');
                             }
                         },
                         onError: function() {
@@ -622,7 +622,7 @@ define(['core/log', 'core/notification', 'core/modal_events'], function(Log, Not
                 }
                 clearProbe();
                 setStatus(elements.note, config.messages.unavailable, 'error');
-                Log.debug('VideoTrack duration detection: ' + error.message);
+                Log.debug('Video Learning Tool duration detection: ' + error.message);
                 return {value: 0, error: ''};
             });
         };
@@ -716,7 +716,7 @@ define(['core/log', 'core/notification', 'core/modal_events'], function(Log, Not
             }).catch(function(error) {
                 release();
                 setStatus(elements.note, config.messages.unavailable, 'error');
-                Log.debug('VideoTrack duration save check: ' + error.message);
+                Log.debug('Video Learning Tool duration save check: ' + error.message);
                 if (cancelling) {
                     resume(submitter, source, revision, elements.duration.value, true);
                     return;
@@ -788,13 +788,13 @@ define(['core/log', 'core/notification', 'core/modal_events'], function(Log, Not
             if (config.configid) {
                 var node = document.getElementById(config.configid);
                 if (!node) {
-                    Log.debug('VideoTrack duration configuration node was not found.');
+                    Log.debug('Video Learning Tool duration configuration node was not found.');
                     return;
                 }
                 try {
                     config = JSON.parse(node.textContent || '{}');
                 } catch (error) {
-                    Log.debug('VideoTrack duration configuration could not be parsed.');
+                    Log.debug('Video Learning Tool duration configuration could not be parsed.');
                     return;
                 }
             }

@@ -1,10 +1,10 @@
 /**
- * Shared private-bookmark helpers for mod_videotrack player modules.
+ * Shared private-bookmark helpers for mod_videolearningtool player modules.
  *
- * @module mod_videotrack/core/player/bookmarks
+ * @module mod_videolearningtool/core/player/bookmarks
  */
 /* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-param-type, jsdoc/check-param-names, max-len, promise/always-return, promise/no-nesting, promise/catch-or-return, complexity */
-define(['mod_videotrack/core/debug'], function(Debug) {
+define(['mod_videolearningtool/core/debug'], function(Debug) {
     'use strict';
 
     function resolveBookmarkTime(progressResponse, fallbackTime) {
@@ -17,32 +17,32 @@ define(['mod_videotrack/core/debug'], function(Debug) {
     }
 
     function appendRow(bookmarkid, videotime, label, config, Utils) {
-        var list = document.getElementById('videotrack-bookmarks-list');
+        var list = document.getElementById('videolearningtool-bookmarks-list');
         if (!list) {
             return false;
         }
-        var placeholder = list.querySelector('.videotrack-no-bookmarks-placeholder');
+        var placeholder = list.querySelector('.videolearningtool-no-bookmarks-placeholder');
         if (placeholder) {
             placeholder.remove();
         }
         var li = document.createElement('li');
-        li.className = 'videotrack-bookmark-item d-flex flex-wrap align-items-center gap-1';
+        li.className = 'videolearningtool-bookmark-item d-flex flex-wrap align-items-center gap-1';
         li.dataset.bookmarkid = bookmarkid;
         li.dataset.videotime = videotime;
 
         var timeSpan = document.createElement('span');
-        timeSpan.className = 'videotrack-bookmark-time text-muted small';
+        timeSpan.className = 'videolearningtool-bookmark-time text-muted small';
         timeSpan.textContent = Utils.formatSeconds(videotime);
         li.appendChild(timeSpan);
 
         var labelSpan = document.createElement('span');
-        labelSpan.className = 'videotrack-bookmark-label flex-grow-1';
+        labelSpan.className = 'videolearningtool-bookmark-label flex-grow-1';
         labelSpan.textContent = label;
         li.appendChild(labelSpan);
 
         var replay = document.createElement('button');
         replay.type = 'button';
-        replay.className = 'btn btn-secondary btn-sm videotrack-replay';
+        replay.className = 'btn btn-secondary btn-sm videolearningtool-replay';
         replay.dataset.time = videotime;
         replay.dataset.start = videotime;
         replay.textContent = config.bookmarkreplaylabel;
@@ -51,14 +51,14 @@ define(['mod_videotrack/core/debug'], function(Debug) {
 
         var remove = document.createElement('button');
         remove.type = 'button';
-        remove.className = 'btn btn-link btn-sm videotrack-delete-bookmark';
+        remove.className = 'btn btn-link btn-sm videolearningtool-delete-bookmark';
         remove.dataset.bookmarkid = bookmarkid;
         remove.textContent = config.removebookmarklabel;
         remove.setAttribute('aria-label', config.removebookmarklabel + ' — ' + label + ' — ' + Utils.formatSeconds(videotime));
         li.appendChild(remove);
 
         var inserted = false;
-        Array.from(list.querySelectorAll('.videotrack-bookmark-item')).some(function(existing) {
+        Array.from(list.querySelectorAll('.videolearningtool-bookmark-item')).some(function(existing) {
             if (Number(existing.dataset.videotime) > Number(videotime)) {
                 list.insertBefore(li, existing);
                 inserted = true;
@@ -71,7 +71,7 @@ define(['mod_videotrack/core/debug'], function(Debug) {
         }
 
         var maxRendered = Utils.safeInt(config.bookmarksmaxrendered, 200);
-        return list.querySelectorAll('.videotrack-bookmark-item').length > maxRendered;
+        return list.querySelectorAll('.videolearningtool-bookmark-item').length > maxRendered;
     }
 
     function installHandler(deps, statusMessage, errorStatusMessage) {
@@ -89,9 +89,9 @@ define(['mod_videotrack/core/debug'], function(Debug) {
             return;
         }
 
-        var input = document.getElementById('videotrack-bookmark-input');
-        var save = document.getElementById('videotrack-bookmark-save');
-        var list = document.getElementById('videotrack-bookmarks-list');
+        var input = document.getElementById('videolearningtool-bookmark-input');
+        var save = document.getElementById('videolearningtool-bookmark-save');
+        var list = document.getElementById('videolearningtool-bookmarks-list');
         if (!input || !save || !list) {
             return;
         }
@@ -142,7 +142,7 @@ define(['mod_videotrack/core/debug'], function(Debug) {
                     currentTime = resolveBookmarkTime(progressResponse, time);
                 });
             }).then(function() {
-                return ajax('mod_videotrack_save_bookmark', {
+                return ajax('mod_videolearningtool_save_bookmark', {
                     cmid: config.cmid,
                     sessionid: state.sessionid,
                     videotime: currentTime,
@@ -170,7 +170,7 @@ define(['mod_videotrack/core/debug'], function(Debug) {
         };
 
         var listHandler = function(event) {
-            var button = event.target.closest('.videotrack-delete-bookmark');
+            var button = event.target.closest('.videolearningtool-delete-bookmark');
             if (!button || !list.contains(button)) {
                 return;
             }
@@ -184,18 +184,18 @@ define(['mod_videotrack/core/debug'], function(Debug) {
             }
             button.disabled = true;
             button.setAttribute('aria-busy', 'true');
-            ajax('mod_videotrack_delete_bookmark', {
+            ajax('mod_videolearningtool_delete_bookmark', {
                 cmid: config.cmid,
                 bookmarkeventid: bookmarkid
             }).then(function(response) {
                 if (response && response.deleted) {
-                    var row = button.closest('.videotrack-bookmark-item');
+                    var row = button.closest('.videolearningtool-bookmark-item');
                     if (row) {
                         row.remove();
                     }
-                    if (!list.querySelector('.videotrack-bookmark-item')) {
+                    if (!list.querySelector('.videolearningtool-bookmark-item')) {
                         var placeholder = document.createElement('li');
-                        placeholder.className = 'videotrack-no-bookmarks-placeholder small text-muted';
+                        placeholder.className = 'videolearningtool-no-bookmarks-placeholder small text-muted';
                         placeholder.textContent = config.bookmarksnonelabel;
                         list.appendChild(placeholder);
                     }

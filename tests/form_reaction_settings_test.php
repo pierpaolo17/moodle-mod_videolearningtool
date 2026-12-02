@@ -14,15 +14,15 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
-use mod_videotrack\local\form_reaction_settings;
+use mod_videolearningtool\local\form_reaction_settings;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Behavioural checks for reaction fields, repeated icon controls, presets and completion locks.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -46,15 +46,15 @@ final class form_reaction_settings_test extends \advanced_testcase {
     public function test_defaults_dependencies_and_notice_editor_context_are_preserved(): void {
         $this->resetAfterTest();
         $this->setAdminUser();
-        set_config('default_clusterwindow', 15, 'mod_videotrack');
-        set_config('reaction_presets', '[]', 'mod_videotrack');
+        set_config('default_clusterwindow', 15, 'mod_videolearningtool');
+        set_config('reaction_presets', '[]', 'mod_videolearningtool');
         $generator = $this->getDataGenerator();
         $course = $generator->create_course();
         $forum = $generator->create_module('forum', ['course' => $course->id]);
         $coursecontext = \context_course::instance($course->id);
         $contexts = [$coursecontext, \context_module::instance($forum->cmid)];
         foreach ($contexts as $context) {
-            $form = new \MoodleQuickForm('videotrack_reaction_general_' . $context->id, 'post', '');
+            $form = new \MoodleQuickForm('videolearningtool_reaction_general_' . $context->id, 'post', '');
 
             form_reaction_settings::add_elements($form, $context, $coursecontext);
 
@@ -101,23 +101,23 @@ final class form_reaction_settings_test extends \advanced_testcase {
     public function test_preset_selector_keeps_configuration_guard_and_saved_values(): void {
         $this->resetAfterTest();
         $this->setAdminUser();
-        unset_config('default_clusterwindow', 'mod_videotrack');
-        unset_config('reaction_presets', 'mod_videotrack');
+        unset_config('default_clusterwindow', 'mod_videolearningtool');
+        unset_config('reaction_presets', 'mod_videolearningtool');
         $course = $this->getDataGenerator()->create_course();
         $context = \context_course::instance($course->id);
-        $empty = new \MoodleQuickForm('videotrack_reaction_no_presets', 'post', '');
+        $empty = new \MoodleQuickForm('videolearningtool_reaction_no_presets', 'post', '');
 
         form_reaction_settings::add_elements($empty, $context, $context);
 
         $this->assertFalse($empty->elementExists('reactionpreset'));
         $this->assertFalse($empty->elementExists('reactionpreset_json'));
         $this->assertSame([30], array_map('intval', $empty->getElement('clusterwindow')->getSelected()));
-        videotrack_save_presets([
+        videolearningtool_save_presets([
             ['key' => 'alpha', 'name' => 'Alpha', 'reactions' => []],
             ['key' => 'beta', 'name' => 'Beta', 'reactions' => []],
             ['key' => 'nameless', 'name' => '', 'reactions' => []],
         ]);
-        $form = new \MoodleQuickForm('videotrack_reaction_presets', 'post', '');
+        $form = new \MoodleQuickForm('videolearningtool_reaction_presets', 'post', '');
 
         form_reaction_settings::add_elements($form, $context, $context);
 
@@ -138,28 +138,28 @@ final class form_reaction_settings_test extends \advanced_testcase {
      */
     public function test_completion_lock_respects_course_permission_and_row_count(): void {
         $this->resetAfterTest();
-        set_config('default_clusterwindow', 30, 'mod_videotrack');
-        set_config('reaction_presets', '[]', 'mod_videotrack');
+        set_config('default_clusterwindow', 30, 'mod_videolearningtool');
+        set_config('reaction_presets', '[]', 'mod_videolearningtool');
         $generator = $this->getDataGenerator();
         $course = $generator->create_course();
         $othercourse = $generator->create_course();
         $context = \context_course::instance($course->id);
         $othercontext = \context_course::instance($othercourse->id);
         $user = $generator->create_user();
-        $roleid = create_role('VideoTrack completion settings editor', 'videotrackcompletionsettingseditor', '');
+        $roleid = create_role('Video Learning Tool completion settings editor', 'videolearningtoolcompletionsettingseditor', '');
         role_assign($roleid, $user->id, $context->id);
         role_assign($roleid, $user->id, $othercontext->id);
-        assign_capability('mod/videotrack:overridecompletionsettings', CAP_ALLOW, $roleid, $context->id);
-        assign_capability('mod/videotrack:overrideplayersettings', CAP_ALLOW, $roleid, $othercontext->id);
+        assign_capability('mod/videolearningtool:overridecompletionsettings', CAP_ALLOW, $roleid, $context->id);
+        assign_capability('mod/videolearningtool:overrideplayersettings', CAP_ALLOW, $roleid, $othercontext->id);
         $this->setUser($user);
 
-        $this->assertTrue(has_capability('mod/videotrack:overridecompletionsettings', $context));
-        $this->assertFalse(has_capability('mod/videotrack:overridecompletionsettings', $othercontext));
-        $this->assertFalse(has_capability('mod/videotrack:overrideplayersettings', $context));
-        $this->assertTrue(has_capability('mod/videotrack:overrideplayersettings', $othercontext));
+        $this->assertTrue(has_capability('mod/videolearningtool:overridecompletionsettings', $context));
+        $this->assertFalse(has_capability('mod/videolearningtool:overridecompletionsettings', $othercontext));
+        $this->assertFalse(has_capability('mod/videolearningtool:overrideplayersettings', $context));
+        $this->assertTrue(has_capability('mod/videolearningtool:overrideplayersettings', $othercontext));
         foreach ([$context, $othercontext] as $scope) {
             foreach ([0, 2] as $repeatcount) {
-                $form = new \MoodleQuickForm('videotrack_reaction_lock_' . $scope->id . '_' . $repeatcount, 'post', '');
+                $form = new \MoodleQuickForm('videolearningtool_reaction_lock_' . $scope->id . '_' . $repeatcount, 'post', '');
                 form_reaction_settings::add_elements($form, $scope, $scope);
                 for ($i = 0; $i < 3; $i++) {
                     $field = 'reactionrequired[' . $i . ']';
@@ -199,7 +199,7 @@ final class form_reaction_settings_test extends \advanced_testcase {
         $PAGE = new \moodle_page();
         $PAGE->set_course($course);
         $PAGE->set_context(\context_course::instance($course->id));
-        $form = new \MoodleQuickForm('videotrack_reaction_row_contract', 'post', '');
+        $form = new \MoodleQuickForm('videolearningtool_reaction_row_contract', 'post', '');
         $options = [
             'subdirs' => 0, 'maxfiles' => 1, 'accepted_types' => ['.jpg', '.jpeg', '.png', '.webp', '.gif'],
             'maxbytes' => 0, 'return_types' => FILE_INTERNAL,
@@ -211,8 +211,8 @@ final class form_reaction_settings_test extends \advanced_testcase {
             $row = array_slice($elements, -10);
             $this->assertCount(10, $row);
             $this->assertSame('html', $row[0]->getType());
-            $this->assertStringContainsString(get_string('reactionx', 'mod_videotrack', $i + 1), $row[0]->toHtml());
-            $this->assertStringContainsString('videotrack-reaction-config-heading', $row[0]->toHtml());
+            $this->assertStringContainsString(get_string('reactionx', 'mod_videolearningtool', $i + 1), $row[0]->toHtml());
+            $this->assertStringContainsString('videolearningtool-reaction-config-heading', $row[0]->toHtml());
             $expected = [
                 'reactionid[' . $i . ']' => 'hidden',
                 'reactionlabel[' . $i . ']' => 'text',
@@ -239,17 +239,20 @@ final class form_reaction_settings_test extends \advanced_testcase {
                 $this->assertSame($type, $types[$field . '[' . $i . ']']);
             }
             $iconvalue = $form->getElement('reactioniconvalue[' . $i . ']');
-            $listid = 'videotrack-reactioniconvalue-suggestions-' . $i;
+            $listid = 'videolearningtool-reactioniconvalue-suggestions-' . $i;
             $this->assertSame($listid, $iconvalue->getAttribute('list'));
-            $this->assertSame('videotrack-icon-value-input', $iconvalue->getAttribute('class'));
+            $this->assertSame('videolearningtool-icon-value-input', $iconvalue->getAttribute('class'));
             $this->assertSame(24, (int)$iconvalue->getAttribute('size'));
             $suggestions = $form->getElement('reactioniconvalue_suggestions_' . $i)->toHtml();
             $this->assertStringContainsString('<datalist id="' . $listid . '">', $suggestions);
-            $this->assertStringContainsString('data-videotrack-icon-target="reactioniconvalue[' . $i . ']"', $suggestions);
-            $this->assertStringContainsString('data-videotrack-icon-type-target="reactionicontype[' . $i . ']"', $suggestions);
+            $this->assertStringContainsString('data-videolearningtool-icon-target="reactioniconvalue[' . $i . ']"', $suggestions);
+            $this->assertStringContainsString(
+                'data-videolearningtool-icon-type-target="reactionicontype[' . $i . ']"',
+                $suggestions
+            );
             $this->assertStringContainsString('aria-haspopup="dialog"', $suggestions);
             $notice = $form->getElement('reactioniconfile_notice_' . $i)->toHtml();
-            $this->assertStringContainsString(get_string('reactioniconfile_notice', 'mod_videotrack'), $notice);
+            $this->assertStringContainsString(get_string('reactioniconfile_notice', 'mod_videolearningtool'), $notice);
             $file = $form->getElement('reactioniconfile_' . $i);
             $actualoptions = (new \ReflectionProperty($file, '_options'))->getValue($file);
             foreach ($options as $key => $value) {
@@ -273,7 +276,7 @@ final class form_reaction_settings_test extends \advanced_testcase {
     public function test_row_visibility_is_isolated_and_saved_icon_values_are_preserved(): void {
         $this->resetAfterTest();
         $this->setAdminUser();
-        $form = new \MoodleQuickForm('videotrack_reaction_row_visibility', 'post', '');
+        $form = new \MoodleQuickForm('videolearningtool_reaction_row_visibility', 'post', '');
         $expecteddependencies = [];
         $expectedhideifs = [];
         $defaults = [];
@@ -325,7 +328,7 @@ final class form_reaction_settings_test extends \advanced_testcase {
 
         $this->resetAfterTest();
         $this->setAdminUser();
-        require_once($CFG->dirroot . '/mod/videotrack/mod_form.php');
+        require_once($CFG->dirroot . '/mod/videolearningtool/mod_form.php');
         $course = $this->getDataGenerator()->create_course();
         $PAGE = new \moodle_page();
         $PAGE->set_course($course);
@@ -338,8 +341,8 @@ final class form_reaction_settings_test extends \advanced_testcase {
                 unset($_GET['reaction_repeats'], $_GET['reaction_add_fields']);
                 $_POST['reaction_repeats'] = $requested;
                 $_POST['reaction_add_fields'] = $add;
-                $quickform = new \MoodleQuickForm('videotrack_reaction_repeat_' . $expected, 'post', '');
-                $form = (new \ReflectionClass(\mod_videotrack_mod_form::class))->newInstanceWithoutConstructor();
+                $quickform = new \MoodleQuickForm('videolearningtool_reaction_repeat_' . $expected, 'post', '');
+                $form = (new \ReflectionClass(\mod_videolearningtool_mod_form::class))->newInstanceWithoutConstructor();
                 (new \ReflectionProperty($form, '_form'))->setValue($form, $quickform);
                 (new \ReflectionProperty($form, '_instance'))->setValue($form, 0);
 

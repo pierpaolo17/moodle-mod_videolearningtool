@@ -1,7 +1,7 @@
 /**
- * Personal notes panel toggle helpers for mod_videotrack player modules.
+ * Personal notes panel toggle helpers for mod_videolearningtool player modules.
  *
- * @module mod_videotrack/core/player/notes/toggle
+ * @module mod_videolearningtool/core/player/notes/toggle
  */
 define([], function() {
     'use strict';
@@ -17,13 +17,13 @@ define([], function() {
      * @param {string} contextLabel Log context used by sessionStorage helpers.
      */
     function install(config, Utils, contextLabel) {
-        var btn = document.getElementById('videotrack-notes-toggle');
-        var body = document.getElementById('videotrack-notes-body');
+        var btn = document.getElementById('videolearningtool-notes-toggle');
+        var body = document.getElementById('videolearningtool-notes-body');
         if (!btn || !body) {
             return;
         }
 
-        var key = 'videotrack_notes_collapsed_' + (config.cmid ? String(config.cmid) : 'x');
+        var key = 'videolearningtool_notes_collapsed_' + (config.cmid ? String(config.cmid) : 'x');
         var labelContext = contextLabel || 'notes panel state';
 
         /**

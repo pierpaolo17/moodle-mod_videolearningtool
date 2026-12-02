@@ -14,18 +14,18 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 use context;
 
 /**
- * Privacy and retention helpers for VideoTrack.
+ * Privacy and retention helpers for Video Learning Tool.
  *
  * User erasure and automated retention both delete expired personal rows. The
  * aggregate state is derived data and is rebuilt only from retained,
  * server-validated segments and retained completion inputs.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -45,7 +45,7 @@ class privacy_manager {
      * @return int
      */
     public static function retention_period_seconds(): int {
-        $configured = get_config('mod_videotrack', 'retentionperioddays');
+        $configured = get_config('mod_videolearningtool', 'retentionperioddays');
         if ($configured === false || $configured === null || $configured === '') {
             $days = 730;
         } else {
@@ -101,11 +101,11 @@ class privacy_manager {
         $cmid = (int)$context->instanceid;
         $transaction = $DB->start_delegated_transaction();
         try {
-            $DB->delete_records('videotrack_reactev', ['cmid' => $cmid, 'userid' => $userid]);
-            $DB->delete_records('videotrack_integrity', ['cmid' => $cmid, 'userid' => $userid]);
-            $DB->delete_records('videotrack_seg', ['cmid' => $cmid, 'userid' => $userid]);
-            $DB->delete_records('videotrack_state', ['cmid' => $cmid, 'userid' => $userid]);
-            $DB->delete_records('videotrack_acknowledge', ['cmid' => $cmid, 'userid' => $userid]);
+            $DB->delete_records('videolearningtool_reactev', ['cmid' => $cmid, 'userid' => $userid]);
+            $DB->delete_records('videolearningtool_integrity', ['cmid' => $cmid, 'userid' => $userid]);
+            $DB->delete_records('videolearningtool_seg', ['cmid' => $cmid, 'userid' => $userid]);
+            $DB->delete_records('videolearningtool_state', ['cmid' => $cmid, 'userid' => $userid]);
+            $DB->delete_records('videolearningtool_acknowledge', ['cmid' => $cmid, 'userid' => $userid]);
             $transaction->allow_commit();
         } catch (\Throwable $e) {
             $transaction->rollback($e);
@@ -128,11 +128,11 @@ class privacy_manager {
         $cmid = (int)$context->instanceid;
         $transaction = $DB->start_delegated_transaction();
         try {
-            $DB->delete_records('videotrack_reactev', ['cmid' => $cmid]);
-            $DB->delete_records('videotrack_integrity', ['cmid' => $cmid]);
-            $DB->delete_records('videotrack_seg', ['cmid' => $cmid]);
-            $DB->delete_records('videotrack_state', ['cmid' => $cmid]);
-            $DB->delete_records('videotrack_acknowledge', ['cmid' => $cmid]);
+            $DB->delete_records('videolearningtool_reactev', ['cmid' => $cmid]);
+            $DB->delete_records('videolearningtool_integrity', ['cmid' => $cmid]);
+            $DB->delete_records('videolearningtool_seg', ['cmid' => $cmid]);
+            $DB->delete_records('videolearningtool_state', ['cmid' => $cmid]);
+            $DB->delete_records('videolearningtool_acknowledge', ['cmid' => $cmid]);
             $transaction->allow_commit();
         } catch (\Throwable $e) {
             $transaction->rollback($e);
@@ -178,24 +178,24 @@ class privacy_manager {
             return $counts;
         }
 
-        $sql = "SELECT DISTINCT userid, cmid, videotrackid
-                  FROM {videotrack_seg}
+        $sql = "SELECT DISTINCT userid, cmid, videolearningtoolid
+                  FROM {videolearningtool_seg}
                  WHERE userid > 0 AND timecreated < :segcutoff
                  UNION
-                SELECT DISTINCT userid, cmid, videotrackid
-                  FROM {videotrack_reactev}
+                SELECT DISTINCT userid, cmid, videolearningtoolid
+                  FROM {videolearningtool_reactev}
                  WHERE userid > 0 AND timecreated < :eventcutoff
                  UNION
-                SELECT DISTINCT userid, cmid, videotrackid
-                  FROM {videotrack_state}
+                SELECT DISTINCT userid, cmid, videolearningtoolid
+                  FROM {videolearningtool_state}
                  WHERE userid > 0 AND timecreated < :statecutoff
                  UNION
-                SELECT DISTINCT userid, cmid, videotrackid
-                  FROM {videotrack_integrity}
+                SELECT DISTINCT userid, cmid, videolearningtoolid
+                  FROM {videolearningtool_integrity}
                  WHERE userid > 0 AND timecreated < :integritycutoff
                  UNION
-                SELECT DISTINCT userid, cmid, videotrackid
-                  FROM {videotrack_acknowledge}
+                SELECT DISTINCT userid, cmid, videolearningtoolid
+                  FROM {videolearningtool_acknowledge}
                  WHERE userid > 0 AND timeconfirmed < :ackcutoff";
         $params = [
             'segcutoff' => $cutoff,
@@ -213,20 +213,20 @@ class privacy_manager {
                 break;
             }
             $key = implode(':', [
-                (int)$record->videotrackid,
+                (int)$record->videolearningtoolid,
                 (int)$record->userid,
                 (int)$record->cmid,
             ]);
             $pairs[$key] = [
-                (int)$record->videotrackid,
+                (int)$record->videolearningtoolid,
                 (int)$record->userid,
                 (int)$record->cmid,
             ];
         }
         $records->close();
 
-        foreach ($pairs as [$videotrackid, $userid, $cmid]) {
-            if (privacy_retention_pair::delete_expired_pair($videotrackid, $userid, $cmid, $cutoff, $now, $counts)) {
+        foreach ($pairs as [$videolearningtoolid, $userid, $cmid]) {
+            if (privacy_retention_pair::delete_expired_pair($videolearningtoolid, $userid, $cmid, $cutoff, $now, $counts)) {
                 $counts['processed']++;
             } else {
                 $counts['remaining'] = 1;
@@ -249,11 +249,11 @@ class privacy_manager {
         try {
             foreach (
                 [
-                    'videotrack_seg',
-                    'videotrack_state',
-                    'videotrack_reactev',
-                    'videotrack_integrity',
-                    'videotrack_acknowledge',
+                    'videolearningtool_seg',
+                    'videolearningtool_state',
+                    'videolearningtool_reactev',
+                    'videolearningtool_integrity',
+                    'videolearningtool_acknowledge',
                 ] as $table
             ) {
                 $count += $DB->count_records_select($table, 'userid < 0');
@@ -265,7 +265,7 @@ class privacy_manager {
             throw $e;
         }
 
-        unset_config(self::LEGACY_ANONYMISATION_SALT_CONFIG, 'mod_videotrack');
+        unset_config(self::LEGACY_ANONYMISATION_SALT_CONFIG, 'mod_videolearningtool');
         return $count;
     }
 }

@@ -14,18 +14,18 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use core\oauth2\client;
 use core\oauth2\endpoint;
 use core\oauth2\issuer;
-use mod_videotrack\local\microsoft_user_connection;
+use mod_videolearningtool\local\microsoft_user_connection;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Personal core OAuth connection boundaries without a live provider.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -62,7 +62,7 @@ final class microsoft_user_connection_test extends \advanced_testcase {
         $_SERVER['REQUEST_METHOD'] = 'POST';
         $_GET = [];
         $_POST = ['sesskey' => sesskey()];
-        unset($SESSION->mod_videotrack_msconnect);
+        unset($SESSION->mod_videolearningtool_msconnect);
     }
 
     /**
@@ -79,7 +79,7 @@ final class microsoft_user_connection_test extends \advanced_testcase {
         } else {
             $_SERVER['REQUEST_METHOD'] = $this->originalmethod;
         }
-        unset($SESSION->mod_videotrack_msconnect);
+        unset($SESSION->mod_videolearningtool_msconnect);
         parent::tearDown();
     }
 
@@ -94,7 +94,7 @@ final class microsoft_user_connection_test extends \advanced_testcase {
         $url = $service->begin();
         $this->assertInstanceOf(\moodle_url::class, $url);
         $this->assertSame('connection_started', $service->status());
-        $pending = $SESSION->mod_videotrack_msconnect;
+        $pending = $SESSION->mod_videolearningtool_msconnect;
         $this->assertSame(['userid', 'issuerid', 'expires', 'nonce'], array_keys($pending));
         $this->assertSame((int)$USER->id, $pending['userid']);
         $this->assertSame((int)$issuer->get('id'), $pending['issuerid']);
@@ -102,7 +102,7 @@ final class microsoft_user_connection_test extends \advanced_testcase {
         $this->assertGreaterThanOrEqual(time() + 595, $pending['expires']);
         $this->assertLessThanOrEqual(time() + 600, $pending['expires']);
         $state = new \moodle_url($url->get_param('state'));
-        $this->assertSame('/mod/videotrack/provider_check.php', $state->get_path());
+        $this->assertSame('/mod/videolearningtool/provider_check.php', $state->get_path());
         $this->assertSame('1', (string)$state->get_param('oauthreturn'));
         $this->assertSame($pending['nonce'], $state->get_param('connectnonce'));
         $this->assertSame(sesskey(), $state->get_param('sesskey'));
@@ -165,7 +165,7 @@ final class microsoft_user_connection_test extends \advanced_testcase {
      */
     public function test_missing_and_deleted_configuration_is_inert(): void {
         foreach ([0 => 'not_configured', 999999 => 'issuer_missing'] as $id => $status) {
-            set_config('microsoftissuerid', $id, 'mod_videotrack');
+            set_config('microsoftissuerid', $id, 'mod_videolearningtool');
             $service = $this->inert_service();
             $this->assertNull($service->begin());
             $this->assertSame($status, $service->status());
@@ -218,7 +218,7 @@ final class microsoft_user_connection_test extends \advanced_testcase {
         $service = $this->connected_service();
         $this->assertNull($service->begin());
         $this->assertSame('already_connected', $service->status());
-        $this->assertFalse(isset($SESSION->mod_videotrack_msconnect));
+        $this->assertFalse(isset($SESSION->mod_videolearningtool_msconnect));
     }
 
     /**
@@ -228,15 +228,15 @@ final class microsoft_user_connection_test extends \advanced_testcase {
         global $SESSION, $DB;
 
         $this->start();
-        $pending = $SESSION->mod_videotrack_msconnect;
+        $pending = $SESSION->mod_videolearningtool_msconnect;
         $counts = [];
-        $tables = ['videotrack', 'videotrack_seg', 'videotrack_state', 'videotrack_reactev',
-            'videotrack_integrity', 'videotrack_acknowledge'];
+        $tables = ['videolearningtool', 'videolearningtool_seg', 'videolearningtool_state', 'videolearningtool_reactev',
+            'videolearningtool_integrity', 'videolearningtool_acknowledge'];
         foreach ($tables as $table) {
             $counts[$table] = $DB->count_records($table);
         }
         $this->assertSame('connected', $this->connected_service()->complete($pending['nonce']));
-        $this->assertFalse(isset($SESSION->mod_videotrack_msconnect));
+        $this->assertFalse(isset($SESSION->mod_videolearningtool_msconnect));
         foreach ($counts as $table => $count) {
             $this->assertSame($count, $DB->count_records($table));
         }
@@ -249,7 +249,7 @@ final class microsoft_user_connection_test extends \advanced_testcase {
         global $SESSION;
 
         $this->start();
-        $nonce = $SESSION->mod_videotrack_msconnect['nonce'];
+        $nonce = $SESSION->mod_videolearningtool_msconnect['nonce'];
         $this->assertSame('connected', $this->connected_service()->complete($nonce));
         $this->assertSame('connection_expired', $this->inert_service()->complete($nonce));
     }
@@ -261,7 +261,7 @@ final class microsoft_user_connection_test extends \advanced_testcase {
         global $SESSION;
 
         $this->start();
-        $nonce = $SESSION->mod_videotrack_msconnect['nonce'];
+        $nonce = $SESSION->mod_videolearningtool_msconnect['nonce'];
         $_POST['sesskey'] = 'wrong-session-marker';
         $this->expectException(\moodle_exception::class);
         $this->inert_service()->complete($nonce);
@@ -274,9 +274,9 @@ final class microsoft_user_connection_test extends \advanced_testcase {
         global $SESSION;
 
         $this->start();
-        $pending = $SESSION->mod_videotrack_msconnect;
+        $pending = $SESSION->mod_videolearningtool_msconnect;
         $this->assertSame('connection_expired', $this->inert_service()->complete('wrong'));
-        $this->assertSame($pending, $SESSION->mod_videotrack_msconnect);
+        $this->assertSame($pending, $SESSION->mod_videolearningtool_msconnect);
         $this->assertSame('connected', $this->connected_service()->complete($pending['nonce']));
     }
 
@@ -287,11 +287,11 @@ final class microsoft_user_connection_test extends \advanced_testcase {
         global $SESSION;
 
         $this->start();
-        $pending = $SESSION->mod_videotrack_msconnect;
+        $pending = $SESSION->mod_videolearningtool_msconnect;
         $cases = [['expires' => time() - 1], ['userid' => $pending['userid'] + 1],
             ['expires' => 'invalid'], ['nonce' => []], ['issuerid' => 0], ['issuerid' => 'invalid']];
         foreach ($cases as $overrides) {
-            $SESSION->mod_videotrack_msconnect = array_replace($pending, $overrides);
+            $SESSION->mod_videolearningtool_msconnect = array_replace($pending, $overrides);
             $this->assertSame('connection_expired', $this->inert_service()->complete($pending['nonce']));
         }
     }
@@ -303,10 +303,10 @@ final class microsoft_user_connection_test extends \advanced_testcase {
         global $SESSION;
 
         $this->start();
-        $nonce = $SESSION->mod_videotrack_msconnect['nonce'];
+        $nonce = $SESSION->mod_videolearningtool_msconnect['nonce'];
         $_GET['error'] = 'private-provider-error-marker';
         $this->assertSame('connection_cancelled', $this->inert_service()->complete($nonce));
-        $this->assertFalse(isset($SESSION->mod_videotrack_msconnect));
+        $this->assertFalse(isset($SESSION->mod_videolearningtool_msconnect));
         $this->assertSame('connection_expired', $this->inert_service()->complete($nonce));
     }
 
@@ -317,10 +317,10 @@ final class microsoft_user_connection_test extends \advanced_testcase {
         global $SESSION;
 
         $this->start();
-        $nonce = $SESSION->mod_videotrack_msconnect['nonce'];
+        $nonce = $SESSION->mod_videolearningtool_msconnect['nonce'];
         $this->create_issuer();
         $this->assertSame('configuration_changed', $this->inert_service()->complete($nonce));
-        $this->assertFalse(isset($SESSION->mod_videotrack_msconnect));
+        $this->assertFalse(isset($SESSION->mod_videolearningtool_msconnect));
     }
 
     /**
@@ -330,10 +330,10 @@ final class microsoft_user_connection_test extends \advanced_testcase {
         global $SESSION, $DB;
 
         $issuer = $this->start();
-        $nonce = $SESSION->mod_videotrack_msconnect['nonce'];
+        $nonce = $SESSION->mod_videolearningtool_msconnect['nonce'];
         $DB->set_field('oauth2_issuer', 'enabled', 0, ['id' => $issuer->get('id')]);
         $this->assertSame('configuration_incomplete', $this->inert_service()->complete($nonce));
-        $this->assertFalse(isset($SESSION->mod_videotrack_msconnect));
+        $this->assertFalse(isset($SESSION->mod_videolearningtool_msconnect));
     }
 
     /**
@@ -348,11 +348,11 @@ final class microsoft_user_connection_test extends \advanced_testcase {
         });
         $this->assertNull($service->begin());
         $this->assertSame('oauth_failed', $service->status());
-        $this->assertFalse(isset($SESSION->mod_videotrack_msconnect));
+        $this->assertFalse(isset($SESSION->mod_videolearningtool_msconnect));
         $this->start();
-        $nonce = $SESSION->mod_videotrack_msconnect['nonce'];
+        $nonce = $SESSION->mod_videolearningtool_msconnect['nonce'];
         $this->assertSame('oauth_failed', $service->complete($nonce));
-        $this->assertFalse(isset($SESSION->mod_videotrack_msconnect));
+        $this->assertFalse(isset($SESSION->mod_videolearningtool_msconnect));
     }
 
     /**
@@ -376,7 +376,7 @@ final class microsoft_user_connection_test extends \advanced_testcase {
             });
             $this->assertNull($service->begin());
             $this->assertSame('oauth_login_unsupported', $service->status());
-            $this->assertFalse(isset($SESSION->mod_videotrack_msconnect));
+            $this->assertFalse(isset($SESSION->mod_videolearningtool_msconnect));
         }
     }
 
@@ -387,12 +387,12 @@ final class microsoft_user_connection_test extends \advanced_testcase {
         global $SESSION;
 
         $this->start();
-        $first = $SESSION->mod_videotrack_msconnect;
+        $first = $SESSION->mod_videolearningtool_msconnect;
         $this->assertNotNull((new microsoft_user_connection())->begin());
-        $second = $SESSION->mod_videotrack_msconnect;
+        $second = $SESSION->mod_videolearningtool_msconnect;
         $this->assertNotSame($first['nonce'], $second['nonce']);
         $this->assertSame('connection_expired', $this->inert_service()->complete($first['nonce']));
-        $this->assertSame($second, $SESSION->mod_videotrack_msconnect);
+        $this->assertSame($second, $SESSION->mod_videolearningtool_msconnect);
     }
 
     /**
@@ -402,10 +402,10 @@ final class microsoft_user_connection_test extends \advanced_testcase {
         global $SESSION;
 
         $this->start();
-        $nonce = $SESSION->mod_videotrack_msconnect['nonce'];
+        $nonce = $SESSION->mod_videolearningtool_msconnect['nonce'];
         $service = new microsoft_user_connection(fn(issuer $issuer, \moodle_url $url): client => $this->response_client(false));
         $this->assertSame('oauth_failed', $service->complete($nonce));
-        $this->assertFalse(isset($SESSION->mod_videotrack_msconnect));
+        $this->assertFalse(isset($SESSION->mod_videolearningtool_msconnect));
     }
 
     /**
@@ -462,7 +462,7 @@ final class microsoft_user_connection_test extends \advanced_testcase {
      */
     private function create_issuer(array $overrides = []): issuer {
         $issuer = new issuer(0, (object)array_replace([
-            'name' => 'VideoTrack connect fixture', 'image' => '', 'servicetype' => 'microsoft',
+            'name' => 'Video Learning Tool connect fixture', 'image' => '', 'servicetype' => 'microsoft',
             'clientid' => 'client-id-marker', 'clientsecret' => 'client-secret-marker',
             'enabled' => true, 'showonloginpage' => issuer::SERVICEONLY,
             'loginscopesoffline' => 'Files.Read offline_access',
@@ -474,7 +474,7 @@ final class microsoft_user_connection_test extends \advanced_testcase {
                 'url' => 'https://login.microsoftonline.com/common/oauth2/v2.0/' . $action,
             ]))->create();
         }
-        set_config('microsoftissuerid', $issuer->get('id'), 'mod_videotrack');
+        set_config('microsoftissuerid', $issuer->get('id'), 'mod_videolearningtool');
         return $issuer;
     }
 }

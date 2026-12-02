@@ -1,7 +1,7 @@
-@mod @mod_videotrack @mod_videotrack_completion @javascript
-Feature: VideoTrack conditions synchronise Moodle completion in the browser
-  In order to trust activity completion outside the VideoTrack page
-  As a VideoTrack learner
+@mod @mod_videolearningtool @mod_videolearningtool_completion @javascript
+Feature: Video Learning Tool conditions synchronise Moodle completion in the browser
+  In order to trust activity completion outside the Video Learning Tool page
+  As a Video Learning Tool learner
   I need server-validated viewing evidence and browser acknowledgements to update Moodle completion end to end
 
   Background:
@@ -16,21 +16,21 @@ Feature: VideoTrack conditions synchronise Moodle completion in the browser
       | student1 | C1 | student |
     And the following "activities" exist:
       | activity   | course | name                         | behathtml5fixture | completion | completionpercent | acknowledgementenabled | acknowledgementtext          | acknowledgementtiming | completionacknowledgement | completionlogic |
-      | videotrack | C1     | Completion by viewing        | 1                 | 2          | 50                | 0                      |                              | 0                     | 0                         | and             |
-      | videotrack | C1     | Completion by acknowledgement | 1                 | 2          | 0                 | 1                      | I acknowledge this statement | 0                     | 1                         | and             |
-      | videotrack | C1     | Completion by viewing and acknowledgement | 1       | 2          | 50                | 1                      | I acknowledge this statement | 0                     | 1                         | and             |
+      | videolearningtool | C1     | Completion by viewing        | 1                 | 2          | 50                | 0                      |                              | 0                     | 0                         | and             |
+      | videolearningtool | C1     | Completion by acknowledgement | 1                 | 2          | 0                 | 1                      | I acknowledge this statement | 0                     | 1                         | and             |
+      | videolearningtool | C1     | Completion by viewing and acknowledgement | 1       | 2          | 50                | 1                      | I acknowledge this statement | 0                     | 1                         | and             |
 
   Scenario: Seeded viewing evidence is reflected in Moodle completion
     Given "student1" watched "Completion by viewing" through "10" seconds
     And I log in as "student1"
     And I am on "Course 1" course homepage
     When I click on "Completion by viewing" "link"
-    Then the VideoTrack HTML5 media is ready
+    Then the Video Learning Tool HTML5 media is ready
     And Moodle completion for "student1" in "Completion by viewing" is "incomplete"
     When "student1" watched "Completion by viewing" through "30" seconds
     And I am on "Course 1" course homepage
     And I click on "Completion by viewing" "link"
-    Then the VideoTrack HTML5 media is ready
+    Then the Video Learning Tool HTML5 media is ready
     And Moodle completion for "student1" in "Completion by viewing" is "complete"
 
   Scenario: Acknowledgement-only completion is persisted by Moodle after confirmation
@@ -48,7 +48,7 @@ Feature: VideoTrack conditions synchronise Moodle completion in the browser
     And I log in as "student1"
     And I am on "Course 1" course homepage
     When I click on "Completion by viewing and acknowledgement" "link"
-    Then the VideoTrack HTML5 media is ready
+    Then the Video Learning Tool HTML5 media is ready
     And Moodle completion for "student1" in "Completion by viewing and acknowledgement" is "incomplete"
     When I click on "#id_ackconfirm" "css_element"
     And I press "Confirm acknowledgement"

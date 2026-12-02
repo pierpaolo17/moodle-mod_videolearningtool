@@ -14,17 +14,17 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use advanced_testcase;
-use mod_videotrack\local\focus_policy;
-use mod_videotrack\local\integrity;
+use mod_videolearningtool\local\focus_policy;
+use mod_videolearningtool\local\integrity;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for the course-local strict-focus accessibility exception.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -126,16 +126,16 @@ final class focus_policy_test extends advanced_testcase {
         $this->resetAfterTest();
         $this->setAdminUser();
         $course = $this->getDataGenerator()->create_course();
-        $this->getDataGenerator()->create_module('videotrack', ['course' => $course->id]);
+        $this->getDataGenerator()->create_module('videolearningtool', ['course' => $course->id]);
         $this->assertTrue($DB->record_exists('groups', [
             'courseid' => $course->id,
             'idnumber' => focus_policy::EXCEPTION_GROUP_IDNUMBER,
         ]));
 
-        $lib = file_get_contents($CFG->dirroot . '/mod/videotrack/lib.php');
-        $view = file_get_contents($CFG->dirroot . '/mod/videotrack/view.php');
+        $lib = file_get_contents($CFG->dirroot . '/mod/videolearningtool/lib.php');
+        $view = file_get_contents($CFG->dirroot . '/mod/videolearningtool/view.php');
         $restore = file_get_contents(
-            $CFG->dirroot . '/mod/videotrack/backup/moodle2/restore_videotrack_activity_task.class.php'
+            $CFG->dirroot . '/mod/videolearningtool/backup/moodle2/restore_videolearningtool_activity_task.class.php'
         );
         $this->assertIsString($lib);
         $this->assertIsString($view);

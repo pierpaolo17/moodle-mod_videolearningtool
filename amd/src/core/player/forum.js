@@ -1,7 +1,7 @@
 /**
- * Shared Forum-composer launcher for VideoTrack players.
+ * Shared Forum-composer launcher for Video Learning Tool players.
  *
- * @module mod_videotrack/core/player/forum
+ * @module mod_videolearningtool/core/player/forum
  */
 define([], function() {
     'use strict';
@@ -36,8 +36,8 @@ define([], function() {
         if (!button || typeof options.getCurrentTime !== 'function' || !options.composerUrl) {
             return function() {};
         }
-        if (typeof button._videotrackForumCleanup === 'function') {
-            button._videotrackForumCleanup();
+        if (typeof button._videolearningtoolForumCleanup === 'function') {
+            button._videolearningtoolForumCleanup();
         }
         var status = options.statusId ? document.getElementById(options.statusId) : null;
         var setBusy = function(busy) {
@@ -86,12 +86,12 @@ define([], function() {
         };
         var cleanup = function() {
             button.removeEventListener('click', handler);
-            if (button._videotrackForumCleanup === cleanup) {
-                delete button._videotrackForumCleanup;
+            if (button._videolearningtoolForumCleanup === cleanup) {
+                delete button._videolearningtoolForumCleanup;
             }
         };
         button.addEventListener('click', handler);
-        button._videotrackForumCleanup = cleanup;
+        button._videolearningtoolForumCleanup = cleanup;
         return cleanup;
     }
 

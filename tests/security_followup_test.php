@@ -14,19 +14,19 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
-use mod_videotrack\external\delete_bookmark;
-use mod_videotrack\external\delete_note;
-use mod_videotrack\local\personal_item;
-use mod_videotrack\local\report_view;
-use mod_videotrack\local\resume_storage;
+use mod_videolearningtool\external\delete_bookmark;
+use mod_videolearningtool\external\delete_note;
+use mod_videolearningtool\local\personal_item;
+use mod_videolearningtool\local\report_view;
+use mod_videolearningtool\local\resume_storage;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Native regressions for permanent deletion and browser/request isolation.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -35,7 +35,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(delete_note::class)]
 #[CoversClass(delete_bookmark::class)]
 #[CoversClass(report_view::class)]
-#[CoversClass(\mod_videotrack\local\report_support::class)]
+#[CoversClass(\mod_videolearningtool\local\report_support::class)]
 #[CoversClass(resume_storage::class)]
 final class security_followup_test extends \advanced_testcase {
     /** @var \stdClass Current participating learner. */
@@ -55,7 +55,7 @@ final class security_followup_test extends \advanced_testcase {
         $this->setAdminUser();
         $generator = $this->getDataGenerator();
         $course = $generator->create_course();
-        $this->activity = $generator->create_module('videotrack', [
+        $this->activity = $generator->create_module('videolearningtool', [
             'course' => $course->id, 'studentnotesenabled' => 1, 'bookmarksenabled' => 1,
         ]);
         $this->learner = $generator->create_user();
@@ -83,10 +83,10 @@ final class security_followup_test extends \advanced_testcase {
         $second = delete_note::execute((int)$this->activity->cmid, $id);
         $this->assertSame($first, $second);
         $this->assertTrue($first['deleted']);
-        $this->assertFalse($DB->record_exists('videotrack_reactev', ['id' => $id]));
+        $this->assertFalse($DB->record_exists('videolearningtool_reactev', ['id' => $id]));
         $events = $sink->get_events();
         $this->assertCount(1, $events);
-        $this->assertInstanceOf(\mod_videotrack\event\note_deleted::class, $events[0]);
+        $this->assertInstanceOf(\mod_videolearningtool\event\note_deleted::class, $events[0]);
         $this->assertStringNotContainsString('private-content', json_encode($events[0]->get_data()));
     }
 
@@ -100,9 +100,9 @@ final class security_followup_test extends \advanced_testcase {
         $first = delete_bookmark::execute((int)$this->activity->cmid, $id);
         $this->assertSame($first, delete_bookmark::execute((int)$this->activity->cmid, $id));
         $this->assertTrue($first['deleted']);
-        $this->assertFalse($DB->record_exists('videotrack_reactev', ['id' => $id]));
+        $this->assertFalse($DB->record_exists('videolearningtool_reactev', ['id' => $id]));
         $this->assertCount(1, $sink->get_events());
-        $this->assertInstanceOf(\mod_videotrack\event\bookmark_deleted::class, $sink->get_events()[0]);
+        $this->assertInstanceOf(\mod_videolearningtool\event\bookmark_deleted::class, $sink->get_events()[0]);
     }
 
     /**
@@ -115,8 +115,8 @@ final class security_followup_test extends \advanced_testcase {
         $sink = $this->redirectEvents();
         delete_note::execute((int)$this->activity->cmid, $noteid);
         delete_bookmark::execute((int)$this->activity->cmid, $bookmarkid);
-        $this->assertFalse($DB->record_exists('videotrack_reactev', ['id' => $noteid]));
-        $this->assertFalse($DB->record_exists('videotrack_reactev', ['id' => $bookmarkid]));
+        $this->assertFalse($DB->record_exists('videolearningtool_reactev', ['id' => $noteid]));
+        $this->assertFalse($DB->record_exists('videolearningtool_reactev', ['id' => $bookmarkid]));
         $this->assertCount(0, $sink->get_events());
     }
 
@@ -131,7 +131,7 @@ final class security_followup_test extends \advanced_testcase {
             delete_note::execute((int)$this->activity->cmid, $id);
             $this->fail('Foreign note deletion was accepted.');
         } catch (\dml_missing_record_exception $error) {
-            $this->assertTrue($DB->record_exists('videotrack_reactev', ['id' => $id, 'userid' => $other->id]));
+            $this->assertTrue($DB->record_exists('videolearningtool_reactev', ['id' => $id, 'userid' => $other->id]));
         }
     }
 
@@ -145,7 +145,7 @@ final class security_followup_test extends \advanced_testcase {
             delete_note::execute((int)$this->activity->cmid, $id);
             $this->fail('A bookmark was accepted as a note.');
         } catch (\dml_missing_record_exception $error) {
-            $this->assertTrue($DB->record_exists('videotrack_reactev', ['id' => $id, 'notetype' => 'bookmark']));
+            $this->assertTrue($DB->record_exists('videolearningtool_reactev', ['id' => $id, 'notetype' => 'bookmark']));
         }
     }
 
@@ -155,12 +155,12 @@ final class security_followup_test extends \advanced_testcase {
     public function test_foreign_activity_item_is_not_erased(): void {
         global $DB;
         $id = $this->insert_item('note');
-        $other = $this->getDataGenerator()->create_module('videotrack', ['course' => $this->activity->course]);
+        $other = $this->getDataGenerator()->create_module('videolearningtool', ['course' => $this->activity->course]);
         try {
             delete_note::execute((int)$other->cmid, $id);
             $this->fail('A note from another activity was accepted.');
         } catch (\dml_missing_record_exception $error) {
-            $this->assertTrue($DB->record_exists('videotrack_reactev', ['id' => $id]));
+            $this->assertTrue($DB->record_exists('videolearningtool_reactev', ['id' => $id]));
         }
     }
 
@@ -190,7 +190,7 @@ final class security_followup_test extends \advanced_testcase {
      */
     public function test_uninstall_completion_api_preserves_neighbouring_activity(): void {
         global $CFG, $DB;
-        require_once($CFG->dirroot . '/mod/videotrack/db/uninstall.php');
+        require_once($CFG->dirroot . '/mod/videolearningtool/db/uninstall.php');
         $forum = $this->getDataGenerator()->create_module('forum', ['course' => $this->activity->course]);
         foreach ([$this->activity->cmid, $forum->cmid] as $cmid) {
             $DB->insert_record('course_modules_completion', (object)[
@@ -198,9 +198,9 @@ final class security_followup_test extends \advanced_testcase {
                 'completionstate' => 1, 'timemodified' => time(),
             ]);
         }
-        $moduleid = (int)$DB->get_field('modules', 'id', ['name' => 'videotrack'], MUST_EXIST);
-        \videotrack_uninstall_delete_completion($moduleid);
-        \videotrack_uninstall_delete_completion($moduleid);
+        $moduleid = (int)$DB->get_field('modules', 'id', ['name' => 'videolearningtool'], MUST_EXIST);
+        \videolearningtool_uninstall_delete_completion($moduleid);
+        \videolearningtool_uninstall_delete_completion($moduleid);
         $this->assertFalse($DB->record_exists('course_modules_completion', ['coursemoduleid' => $this->activity->cmid]));
         $this->assertTrue($DB->record_exists('course_modules_completion', ['coursemoduleid' => $forum->cmid]));
     }
@@ -210,14 +210,14 @@ final class security_followup_test extends \advanced_testcase {
      */
     public function test_orphan_completion_fallback_remains_bounded(): void {
         global $CFG, $DB;
-        require_once($CFG->dirroot . '/mod/videotrack/db/uninstall.php');
+        require_once($CFG->dirroot . '/mod/videolearningtool/db/uninstall.php');
         $DB->insert_record('course_modules_completion', (object)[
             'coursemoduleid' => $this->activity->cmid, 'userid' => $this->learner->id,
             'completionstate' => 1, 'timemodified' => time(),
         ]);
         $DB->set_field('course_modules', 'course', PHP_INT_MAX, ['id' => $this->activity->cmid]);
-        $moduleid = (int)$DB->get_field('modules', 'id', ['name' => 'videotrack'], MUST_EXIST);
-        \videotrack_uninstall_delete_completion($moduleid);
+        $moduleid = (int)$DB->get_field('modules', 'id', ['name' => 'videolearningtool'], MUST_EXIST);
+        \videolearningtool_uninstall_delete_completion($moduleid);
         $this->assertFalse($DB->record_exists('course_modules_completion', ['coursemoduleid' => $this->activity->cmid]));
         $this->assertTrue($DB->record_exists('course', ['id' => $this->activity->course]));
     }
@@ -228,7 +228,7 @@ final class security_followup_test extends \advanced_testcase {
     public function test_resume_storage_keys_isolate_all_identity_components(): void {
         global $CFG;
         $key = resume_storage::key(11, 47, 'youtube', 'one');
-        $this->assertMatchesRegularExpression('/^videotrack:lastposition:v2:[a-f0-9]{64}$/', $key);
+        $this->assertMatchesRegularExpression('/^videolearningtool:lastposition:v2:[a-f0-9]{64}$/', $key);
         $this->assertSame($key, resume_storage::key(11, 47, 'youtube', 'one'));
         $identities = [
             [12, 47, 'youtube', 'one'], [11, 48, 'youtube', 'one'],
@@ -273,7 +273,7 @@ final class security_followup_test extends \advanced_testcase {
     public function test_course_format_section_labels_are_cleaned_at_output(): void {
         $label = '<strong>Section A &amp; B</strong><img src="x" onerror="alert(1)"><script>alert(2)</script>';
         $context = \context_course::instance($this->activity->course);
-        $html = \mod_videotrack\local\report_support::section_label_html($label, $context);
+        $html = \mod_videolearningtool\local\report_support::section_label_html($label, $context);
         $this->assertStringContainsString('<strong>Section A &amp; B</strong>', $html);
         $this->assertStringNotContainsString('onerror', $html);
         $this->assertStringNotContainsString('<script', $html);
@@ -290,8 +290,8 @@ final class security_followup_test extends \advanced_testcase {
      */
     private function insert_item(string $type, int $deleted = 0, int $userid = 0): int {
         global $DB;
-        return (int)$DB->insert_record('videotrack_reactev', (object)[
-            'videotrackid' => $this->activity->id, 'courseid' => $this->activity->course,
+        return (int)$DB->insert_record('videolearningtool_reactev', (object)[
+            'videolearningtoolid' => $this->activity->id, 'courseid' => $this->activity->course,
             'cmid' => $this->activity->cmid, 'userid' => $userid ?: $this->learner->id,
             'videoid' => 'testvideo', 'sessionid' => 'test-session', 'reactionid' => 0,
             'reactionkey' => '', 'reactionlabel' => '', 'reactiondesc' => '',

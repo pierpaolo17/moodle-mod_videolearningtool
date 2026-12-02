@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
-use mod_videotrack\event\reaction_saved;
+use mod_videolearningtool\event\reaction_saved;
 
 // Keep an explicit direct-access guard on this write-side service.
 // phpcs:ignore moodle.Files.MoodleInternal.MoodleInternalNotNeeded
@@ -28,7 +28,7 @@ defined('MOODLE_INTERNAL') || die();
  * Event and completion failures become bounded response warnings because the
  * canonical reaction row has already been committed when this service runs.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -52,35 +52,35 @@ final class reaction_write_service {
     ): array {
         global $DB;
         $course = $loaded['course'];
-        $videotrack = $loaded['videotrack'];
+        $videolearningtool = $loaded['videolearningtool'];
         $cm = $loaded['cm'];
         $context = $loaded['context'];
 
         // O1: invalidate per-request cache so subsequent reaction_counts() calls
         // within this request see the newly inserted record.
-        tracker::invalidate_reactioncountscache($videotrack->id, $userid);
+        tracker::invalidate_reactioncountscache($videolearningtool->id, $userid);
         $warnings = self::trigger_event($context, $reaction, $eventid, $videotime);
 
         // Read reaction counts once after insert, then pass the same summary to
         // refresh_completion() so this request does not repeat the aggregate query.
-        $summary = tracker::reaction_counts($videotrack->id, $userid);
-        $state = $DB->get_record('videotrack_state', ['videotrackid' => $videotrack->id, 'userid' => $userid]);
+        $summary = tracker::reaction_counts($videolearningtool->id, $userid);
+        $state = $DB->get_record('videolearningtool_state', ['videolearningtoolid' => $videolearningtool->id, 'userid' => $userid]);
         try {
-            $requiredreactionids = array_keys(array_filter((array)$DB->get_records_menu('videotrack_react', [
-                'videotrackid' => $videotrack->id,
+            $requiredreactionids = array_keys(array_filter((array)$DB->get_records_menu('videolearningtool_react', [
+                'videolearningtoolid' => $videolearningtool->id,
                 'requiredforcompletion' => 1,
                 'isdeleted' => 0,
             ], '', 'id,id')));
-            $state = tracker::refresh_completion($videotrack, $cm, $userid, $summary, $requiredreactionids);
+            $state = tracker::refresh_completion($videolearningtool, $cm, $userid, $summary, $requiredreactionids);
             $completion = new \completion_info($course);
             tracker::update_moodle_completion_if_changed($completion, $cm, (bool)$state->iscompleted, $userid);
         } catch (\Throwable $e) {
-            debugging('VideoTrack reaction completion refresh failed: ' . $e->getMessage(), DEBUG_DEVELOPER);
+            debugging('Video Learning Tool reaction completion refresh failed: ' . $e->getMessage(), DEBUG_DEVELOPER);
             $warnings[] = [
                 'item' => 'reaction',
                 'itemid' => (int)$eventid,
                 'warningcode' => 'completionrefreshfailed',
-                'message' => get_string('warning:reactioncompletionrefreshfailed', 'mod_videotrack'),
+                'message' => get_string('warning:reactioncompletionrefreshfailed', 'mod_videolearningtool'),
             ];
         }
 
@@ -118,12 +118,12 @@ final class reaction_write_service {
             $event->trigger();
             return [];
         } catch (\Throwable $e) {
-            debugging('VideoTrack reaction event trigger failed: ' . $e->getMessage(), DEBUG_DEVELOPER);
+            debugging('Video Learning Tool reaction event trigger failed: ' . $e->getMessage(), DEBUG_DEVELOPER);
             return [[
                 'item' => 'reaction',
                 'itemid' => (int)$eventid,
                 'warningcode' => 'eventtriggerfailed',
-                'message' => get_string('warning:reactioneventtriggerfailed', 'mod_videotrack'),
+                'message' => get_string('warning:reactioneventtriggerfailed', 'mod_videolearningtool'),
             ]];
         }
     }

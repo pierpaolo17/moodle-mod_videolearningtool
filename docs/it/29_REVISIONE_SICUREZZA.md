@@ -1,6 +1,6 @@
 # Completamento delle correzioni di sicurezza
 
-VideoTrack **1.7.270** (`2026112400`).
+Video Learning Tool **1.7.270** (`2026112400`).
 
 ## Baseline 1.7.258 accettata
 
@@ -68,7 +68,7 @@ La release aggiunge una verifica esplicita dei metadati Microsoft Graph mediante
 l'account OAuth Microsoft di sistema già gestito da Moodle. Non aggiunge una sorgente
 selezionabile o un adapter del player. Il comando di stato locale resta inerte. Solo
 il nuovo probe può rinnovare credenziali OAuth del core ed effettuare un GET dei
-metadati verso host fisso; non scarica il video e non scrive record VideoTrack/demo.
+metadati verso host fisso; non scarica il video e non scrive record Video Learning Tool/demo.
 
 L'esecuzione nativa PHP/Moodle e l'accesso a un tenant reale restano da verificare
 per questa candidata. I nuovi test simulati non richiedono credenziali né rete.

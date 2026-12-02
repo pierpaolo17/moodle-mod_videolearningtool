@@ -15,13 +15,13 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Moodle App extension declarations for mod_videotrack.
+ * Moodle App extension declarations for mod_videolearningtool.
  *
  * Native App support is intentionally not declared until the dedicated App
  * validation phase provides a real CoreCourseModuleDelegate implementation.
  * Moodle can still open the normal activity URL through standard links.
  *
- * @package   mod_videotrack
+ * @package   mod_videolearningtool
  * @copyright 2026 videotrack contributors
  * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

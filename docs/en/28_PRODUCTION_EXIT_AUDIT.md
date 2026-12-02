@@ -6,7 +6,7 @@ This release adds an explicit authenticated Microsoft Graph metadata probe throu
 Moodle's existing Microsoft OAuth system account. It does not add a selectable source
 or player adapter. The existing local status command stays inert. Only the new probe
 can refresh core OAuth credentials and issue a fixed-host metadata GET; it never
-downloads video content or writes VideoTrack/demo records.
+downloads video content or writes Video Learning Tool/demo records.
 
 Native PHP/Moodle execution and real tenant access are pending for this candidate.
 The new mocked regressions require no credentials or network. See
@@ -96,7 +96,7 @@ The maintainer now prioritises authenticated sources: OneDrive/SharePoint, Zoom 
 
 Candidate256 native validation remains pending. Expected inventories:442 repository/418 distributed files,170 distributed PHP plus1 repository helper,1141 named PHP callables (1134 distributed+7 repository-only),654 AMD callables and8 packs of1001 keys. Schema, AMD, AJAX/player/tracking and CI are unchanged. New11 PHPUnit methods need native execution; no App or remote-provider pass is claimed. Older candidate-pending sections below are historical checkpoints.
 
-Current candidate: VideoTrack **1.7.256** (`2026111301`). Audit recorded 2026-11-13.
+Current candidate: Video Learning Tool **1.7.256** (`2026111301`). Audit recorded 2026-11-13.
 
 ## Candidate 1.7.256: benchmark viewer context
 
@@ -147,12 +147,12 @@ lineages, have not run. Those remaining checks are not declared passed.
 The normal full Moodle uninstall calls the plugin hook before `core\plugininfo\mod::uninstall_cleanup()`.
 On both inspected branches, that cleanup directly removes course modules and contexts without clearing
 their native completion rows. This differs from synchronous activity deletion. Add scoped completion
-cleanup to VideoTrack's early uninstall hook, after grade cleanup and also on its no-grade early return.
+cleanup to Video Learning Tool's early uninstall hook, after grade cleanup and also on its no-grade early return.
 The dedicated helper requires a positive registered module id and deletes only completion rows whose
-course module still belongs to VideoTrack. It does not guess ownership after a missing module registry,
+course module still belongs to Video Learning Tool. It does not guess ownership after a missing module registry,
 repair unattributed historical orphans, or touch another module's completion.
 
-A new hook regression uses two VideoTrack activities in two courses and a neighbouring Forum. It checks
+A new hook regression uses two Video Learning Tool activities in two courses and a neighbouring Forum. It checks
 graded and no-grade paths, repeated execution, unchanged foreign completion and the zero-identity guard.
 The pre-existing grade-repair and malformed-grade fallback code stays intact. No schema, version code,
 language, AMD, tracking/player, role or CI-rule change is made in this same-254 correction.
@@ -189,7 +189,7 @@ and an inline docblock without a variable type annotation. Earlier CI PHPCS chec
 distributed files and skipped this hidden repository-only helper. Actual253 remains the accepted baseline.
 
 Correct within the same release: complete the boilerplate, retain the exact environment/path guard in
-`videotrack_ci_root()` called by the first config.php inclusion, and replace the inline docblock with
+`videolearningtool_ci_root()` called by the first config.php inclusion, and replace the inline docblock with
 a normal comment. Keep guard rejection before bootstrap. The quality job explicitly lints this helper
 and checks it with the project canonical `moodle-extra` ruleset; retain `phplint-lifecycle.txt` and
 `phpcs-lifecycle.txt` in the existing artifact. No rule suppression or production PHP change is added.
@@ -198,7 +198,7 @@ and checks it with the project canonical `moodle-extra` ruleset; retain `phplint
 
 After successful PHPUnit and Behat, the Moodle 5.0/MariaDB and 5.3/MariaDB jobs reuse their disposable
 standard validator databases. The helper checks the Actions workspace, dataroot, site identity and database
-prefix. It refuses ordinary machines, PHPUnit/Behat databases and a populated initial VideoTrack site.
+prefix. It refuses ordinary machines, PHPUnit/Behat databases and a populated initial Video Learning Tool site.
 The normal installer makes a copy of the checkout. The runner also detaches a possible plugin-directory
 symlink before replacing code; neither the checkout nor database versions are rewritten to fake an upgrade.
 
@@ -211,13 +211,13 @@ symlink before replacing code; neither the checkout nor database versions are re
 For each lineage, the runner:
 
 1. Installs the exact old source using Moodle's real `admin/cli/upgrade.php`, then verifies the actual version.
-2. Creates a course, learner, neighbouring Forum, configured VideoTrack, all seven populated plugin families,
+2. Creates a course, learner, neighbouring Forum, configured Video Learning Tool, all seven populated plugin families,
    reaction/note/bookmark events, shared files, an active grade and native completion. Fixture rows are synthetic.
 3. Records a canonical baseline snapshot, including actual shared-file content hashes and explicit site settings.
 4. Deploys the current committed source, runs real Moodle upgrade and strict, and compares preserved data.
    Only the two legitimately added zero-default columns may extend the historical activity row.
 5. Repeats the upgrade; both complete snapshots must have the same SHA-256. Failure stops before uninstall.
-6. Calls Moodle's full `admin/cli/uninstall_plugins.php --plugins=mod_videotrack --run`.
+6. Calls Moodle's full `admin/cli/uninstall_plugins.php --plugins=mod_videolearningtool --run`.
 7. Checks absence of plugin tables, module/course-module/context rows, active grades/completion, shared file
    metadata, plugin configuration, capabilities/grants, external methods/service bindings and registered tasks.
    The neighbouring Forum/files, course identity and learner must survive exactly within the asserted scope.

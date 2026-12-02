@@ -8,8 +8,8 @@ tests/adapter_test.js
 
 # Generated CI and server-test evidence must never enter a plugin package.
 reports-*/
-videotrack-ci-*.zip
-report_completo_videotrack_*.zip
+videolearningtool-ci-*.zip
+report_completo_videolearningtool_*.zip
 
 # Maintainer-only history/roadmap artifacts are kept outside distributed plugin packages.
-VIDEOTRACK_CHANGELOG_LESSONS_ROADMAP_*.md
+VIDEOLEARNINGTOOL_CHANGELOG_LESSONS_ROADMAP_*.md

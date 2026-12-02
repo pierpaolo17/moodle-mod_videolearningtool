@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 /**
  * Pure validation policy helpers for the activity settings form.
  *
  * File, database and course-context validation remains in mod_form.php.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -34,18 +34,18 @@ final class form_validation {
      */
     public static function source_availability_errors(string $source): array {
         if ($source === '') {
-            return ['videosource' => get_string('source:noneenabled', 'mod_videotrack')];
+            return ['videosource' => get_string('source:noneenabled', 'mod_videolearningtool')];
         }
         if (!in_array($source, video_source_policy::SOURCES, true)) {
-            return ['videosource' => get_string('invalidvideosource', 'mod_videotrack')];
+            return ['videosource' => get_string('invalidvideosource', 'mod_videolearningtool')];
         }
         if (video_source_policy::is_enabled($source)) {
             return [];
         }
         return ['videosource' => get_string(
             'error:videosourcedisabled',
-            'mod_videotrack',
-            get_string('source:' . $source, 'mod_videotrack')
+            'mod_videolearningtool',
+            get_string('source:' . $source, 'mod_videolearningtool')
         )];
     }
 
@@ -98,7 +98,7 @@ final class form_validation {
         }
 
         return [
-            'completionpercentgroup' . $suffix => get_string('err:completionpercentrange', 'mod_videotrack'),
+            'completionpercentgroup' . $suffix => get_string('err:completionpercentrange', 'mod_videolearningtool'),
         ];
     }
 
@@ -128,7 +128,7 @@ final class form_validation {
             return [];
         }
 
-        return [$fieldname => get_string($errorstring, 'mod_videotrack')];
+        return [$fieldname => get_string($errorstring, 'mod_videolearningtool')];
     }
 
     /**
@@ -146,7 +146,7 @@ final class form_validation {
             return [];
         }
 
-        return ['minreactions' => get_string('err:minreactionsrequired', 'mod_videotrack')];
+        return ['minreactions' => get_string('err:minreactionsrequired', 'mod_videolearningtool')];
     }
 
     /**
@@ -170,7 +170,7 @@ final class form_validation {
             return [];
         }
 
-        return ['reactionpreset' => get_string('err:reactionpresetjson', 'mod_videotrack')];
+        return ['reactionpreset' => get_string('err:reactionpresetjson', 'mod_videolearningtool')];
     }
 
     /**
@@ -195,7 +195,7 @@ final class form_validation {
         ) {
             $errors['acknowledgementtiming'] = get_string(
                 'acknowledgement:errortiming',
-                'mod_videotrack'
+                'mod_videolearningtool'
             );
         }
 
@@ -206,7 +206,7 @@ final class form_validation {
         if (!acknowledgement::has_visible_text($acknowledgementtext)) {
             $errors['acknowledgement_editor'] = get_string(
                 'acknowledgement:errorstatementrequired',
-                'mod_videotrack'
+                'mod_videolearningtool'
             );
         }
 
@@ -283,18 +283,18 @@ final class form_validation {
         $errors = [];
         $durationseconds = isset($data['durationseconds']) ? (float)$data['durationseconds'] : 0.0;
         if (!is_finite($durationseconds) || $durationseconds < 0 || $durationseconds > 86400) {
-            $errors['durationseconds'] = get_string('durationseconds_invalid', 'mod_videotrack');
+            $errors['durationseconds'] = get_string('durationseconds_invalid', 'mod_videolearningtool');
         }
 
         $requiresduration = !empty($data['acknowledgementenabled'])
             && (int)($data['acknowledgementtiming'] ?? 0) === acknowledgement::TIMING_VIDEO_END;
         if ($requiresduration && $durationseconds <= 0) {
-            $errors['durationseconds'] = get_string('durationseconds_required', 'mod_videotrack');
+            $errors['durationseconds'] = get_string('durationseconds_required', 'mod_videolearningtool');
         }
 
         $detected = self::detected_duration($data);
         if (!$errors && $detected > 0 && round($durationseconds * 1000) > round($detected * 1000)) {
-            $errors['durationseconds'] = get_string('durationseconds_exceeds_source', 'mod_videotrack', (object)[
+            $errors['durationseconds'] = get_string('durationseconds_exceeds_source', 'mod_videolearningtool', (object)[
                 'configured' => (string)round($durationseconds, 3),
                 'detected' => (string)round($detected, 3),
             ]);

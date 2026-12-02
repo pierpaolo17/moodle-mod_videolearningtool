@@ -2,7 +2,7 @@
 
 ## Registro di riproduzione
 
-`videotrack_seg` è un registro append-oriented delle richieste playback e del loro esito di validazione server.
+`videolearningtool_seg` è un registro append-oriented delle richieste playback e del loro esito di validazione server.
 Un `requestid` stabile rende i retry idempotenti per attività/utente. `sessionid` lega ogni richiesta a una finestra
 di playback autorizzata. `servervalidated=1` indica che la riga può contribuire alle evidenze viste; le altre righe
 restano soltanto diagnostiche.
@@ -12,14 +12,14 @@ ai confini validi e non consumano più credito del disponibile. Le cause termina
 
 ## Stato derivato
 
-`videotrack_state` conserva una riga per attività/utente con intervalli uniti in JSON, secondi unici, ultima
+`videolearningtool_state` conserva una riga per attività/utente con intervalli uniti in JSON, secondi unici, ultima
 posizione attendibile, percentuale e cache completion. È derivato e ricostruibile dai segmenti validati conservati
 e dalle regole correnti di interazione/presa visione.
 
 La copertura è monotona nelle evidenze conservate: il replay non conta due volte e i salti avanti non riempiono
 gap. Cambiare durata richiede ricalcolo perché la percentuale dipende dal denominatore salvato dal docente.
 
-## Completion composita VideoTrack
+## Completion composita Video Learning Tool
 
 I criteri abilitati possono includere percentuale vista, reazioni e presa visione corrente. `completionlogic` li
 combina con `and` o `or`. Il plugin li espone come un'unica regola personalizzata perché una OR interna non venga
@@ -46,7 +46,7 @@ Moodle sui voti restano autorevoli.
 
 Creazione/modifica/cancellazione e restore usano le API grade. La riparazione normalizza item legacy duplicati e
 sposta i voti utente nell'item canonico conservato quando necessario. Un item canonico deve avere `itemnumber` uguale
-a `0`, appartenere allo stesso corso dell'istanza VideoTrack e risolvere un solo course module VideoTrack.
+a `0`, appartenere allo stesso corso dell'istanza Video Learning Tool e risolvere un solo course module Video Learning Tool.
 
 La disinstallazione completa del plugin non richiama il normale callback di cancellazione per ogni istanza. L'hook
 anticipato elimina quindi tramite Grade API i grade item validi prima che il core rimuova i contesti modulo. Solo i

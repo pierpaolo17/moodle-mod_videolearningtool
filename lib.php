@@ -15,17 +15,17 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * VideoTrack plugin file.
+ * Video Learning Tool plugin file.
  *
- * @package   mod_videotrack
+ * @package   mod_videolearningtool
  * @copyright 2026 videotrack contributors
  * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later.
  */
 
 defined('MOODLE_INTERNAL') || die();
 
-use mod_videotrack\local\completion_config;
-use mod_videotrack\local\tracker;
+use mod_videolearningtool\local\completion_config;
+use mod_videolearningtool\local\tracker;
 
 require_once(__DIR__ . '/locallib.php');
 
@@ -35,7 +35,7 @@ require_once(__DIR__ . '/locallib.php');
  * @param string $feature Feature constant requested by Moodle.
  * @return mixed Supported value, false or null when not supported.
  */
-function videotrack_supports($feature) {
+function videolearningtool_supports($feature) {
     $featuremap = [
         FEATURE_MOD_INTRO => true,
         FEATURE_SHOW_DESCRIPTION => true,
@@ -53,7 +53,7 @@ function videotrack_supports($feature) {
 }
 
 /**
- * Returns an object containing only fields from the {videotrack} table.
+ * Returns an object containing only fields from the {videolearningtool} table.
  * Prevents raw form data (including extra fields such as videofile, posterimage,
  * reactionlabel_, etc.) from being passed directly to insert/update_record,
  * which would otherwise trigger DB exceptions for non-existent columns.
@@ -61,12 +61,12 @@ function videotrack_supports($feature) {
  * @param stdClass $data Raw form data.
  * @return stdClass Object containing table fields only.
  */
-function videotrack_whitelist_record(stdClass $data): stdClass {
+function videolearningtool_whitelist_record(stdClass $data): stdClass {
     global $DB;
 
     static $columns = null;
     if ($columns === null) {
-        $columns = array_keys($DB->get_columns('videotrack'));
+        $columns = array_keys($DB->get_columns('videolearningtool'));
     }
     $record = new stdClass();
     foreach ($columns as $col) {
@@ -78,16 +78,16 @@ function videotrack_whitelist_record(stdClass $data): stdClass {
 }
 
 /**
- * Adds a new VideoTrack activity instance.
+ * Adds a new Video Learning Tool activity instance.
  *
  * @param stdClass $data Submitted activity data.
  * @param moodleform|null $mform Submitted Moodle form.
  * @return int New activity id.
  */
-function videotrack_add_instance($data, $mform = null) {
+function videolearningtool_add_instance($data, $mform = null) {
     global $DB;
-    \mod_videotrack\local\instance_settings_policy::enforce($data);
-    \mod_videotrack\local\microsoft_activity_reference::process_form_fields($data);
+    \mod_videolearningtool\local\instance_settings_policy::enforce($data);
+    \mod_videolearningtool\local\microsoft_activity_reference::process_form_fields($data);
     $data->durationseconds = max(0.0, min(86400.0, (float)($data->durationseconds ?? 0)));
     if ($data->durationseconds <= 0.0) {
         // A zero verified duration means that watched percentage is intentionally unused.
@@ -97,15 +97,15 @@ function videotrack_add_instance($data, $mform = null) {
     $data->timemodified    = $data->timecreated;
     $data->videosource     = $data->videosource ?? 'youtube';
 
-    videotrack_process_video_fields($data, $mform);
-    videotrack_process_grade_fields($data);
-    videotrack_process_playbackspeeds_field($data);
-    videotrack_process_player_behavior_fields($data);
-    videotrack_process_html5controls_field($data);
-    videotrack_process_captions_fields($data);
-    videotrack_process_forum_fields($data);
-    videotrack_process_acknowledgement_fields($data);
-    \mod_videotrack\local\csv_export::process_form_fields(
+    videolearningtool_process_video_fields($data, $mform);
+    videolearningtool_process_grade_fields($data);
+    videolearningtool_process_playbackspeeds_field($data);
+    videolearningtool_process_player_behavior_fields($data);
+    videolearningtool_process_html5controls_field($data);
+    videolearningtool_process_captions_fields($data);
+    videolearningtool_process_forum_fields($data);
+    videolearningtool_process_acknowledgement_fields($data);
+    \mod_videolearningtool\local\csv_export::process_form_fields(
         $data,
         context_course::instance((int)$data->course)
     );
@@ -114,33 +114,33 @@ function videotrack_add_instance($data, $mform = null) {
         $data->reactionnotice       = $data->reactionnotice_editor['text'] ?? '';
         $data->reactionnoticeformat = $data->reactionnotice_editor['format'] ?? FORMAT_HTML;
     }
-    $id     = $DB->insert_record('videotrack', videotrack_whitelist_record($data));
+    $id     = $DB->insert_record('videolearningtool', videolearningtool_whitelist_record($data));
     $data->id = $id;
-    \mod_videotrack\local\focus_policy::ensure_exception_group((int)$data->course);
+    \mod_videolearningtool\local\focus_policy::ensure_exception_group((int)$data->course);
 
     // Save uploaded video file (if any).
     if ($data->videosource === 'upload') {
-        videotrack_save_uploaded_video($id, $data);
+        videolearningtool_save_uploaded_video($id, $data);
     }
     // Save poster image and optional timed-text files for all sources.
-    videotrack_save_poster_image($id, $data);
-    \mod_videotrack\local\timed_text::save_files($data);
+    videolearningtool_save_poster_image($id, $data);
+    \mod_videolearningtool\local\timed_text::save_files($data);
 
-    videotrack_save_reaction_definitions($id, $data);
-    videotrack_grade_item_update($data);
+    videolearningtool_save_reaction_definitions($id, $data);
+    videolearningtool_grade_item_update($data);
     return $id;
 }
 
 /**
- * Updates an existing videotrack activity instance.
+ * Updates an existing videolearningtool activity instance.
  *
  * @param  stdClass       $data   Form data from mod_form.
  * @param  moodleform|null $mform  The form object (unused).
  * @return bool                    True on success.
  */
-function videotrack_update_instance($data, $mform = null) {
+function videolearningtool_update_instance($data, $mform = null) {
     global $DB;
-    $previous = $DB->get_record('videotrack', ['id' => $data->instance], '*', MUST_EXIST);
+    $previous = $DB->get_record('videolearningtool', ['id' => $data->instance], '*', MUST_EXIST);
     // These stored settings are represented by separate checkboxes in the edit form.
     // Preserve their scalar values when trusted callers submit a stored record instead.
     foreach (['playbackspeeds', 'html5controls'] as $field) {
@@ -148,8 +148,8 @@ function videotrack_update_instance($data, $mform = null) {
             $data->{$field} = $previous->{$field};
         }
     }
-    \mod_videotrack\local\instance_settings_policy::enforce($data, $previous);
-    \mod_videotrack\local\microsoft_activity_reference::process_form_fields($data, $previous);
+    \mod_videolearningtool\local\instance_settings_policy::enforce($data, $previous);
+    \mod_videolearningtool\local\microsoft_activity_reference::process_form_fields($data, $previous);
     $previouscompletionsignature = completion_config::signature($previous);
     $data->id          = $data->instance;
     $data->timemodified = time();
@@ -160,53 +160,53 @@ function videotrack_update_instance($data, $mform = null) {
         $data->completionpercent = 0;
     }
 
-    videotrack_process_video_fields($data, $mform);
-    videotrack_process_grade_fields($data);
-    videotrack_process_playbackspeeds_field($data);
-    videotrack_process_player_behavior_fields($data);
-    videotrack_process_html5controls_field($data);
-    videotrack_process_captions_fields($data);
-    videotrack_process_forum_fields($data);
-    videotrack_process_acknowledgement_fields($data);
+    videolearningtool_process_video_fields($data, $mform);
+    videolearningtool_process_grade_fields($data);
+    videolearningtool_process_playbackspeeds_field($data);
+    videolearningtool_process_player_behavior_fields($data);
+    videolearningtool_process_html5controls_field($data);
+    videolearningtool_process_captions_fields($data);
+    videolearningtool_process_forum_fields($data);
+    videolearningtool_process_acknowledgement_fields($data);
     $csvcontext = !empty($data->coursemodule)
         ? context_module::instance((int)$data->coursemodule)
         : context_course::instance((int)$data->course);
-    \mod_videotrack\local\csv_export::process_form_fields($data, $csvcontext, $previous);
+    \mod_videolearningtool\local\csv_export::process_form_fields($data, $csvcontext, $previous);
 
     if (!empty($data->reactionnotice_editor) && is_array($data->reactionnotice_editor)) {
         $data->reactionnotice       = $data->reactionnotice_editor['text'] ?? '';
         $data->reactionnoticeformat = $data->reactionnotice_editor['format'] ?? FORMAT_HTML;
     }
-    $result = $DB->update_record('videotrack', videotrack_whitelist_record($data));
-    \mod_videotrack\local\focus_policy::ensure_exception_group((int)$data->course);
+    $result = $DB->update_record('videolearningtool', videolearningtool_whitelist_record($data));
+    \mod_videolearningtool\local\focus_policy::ensure_exception_group((int)$data->course);
 
     if ($data->videosource === 'upload') {
-        videotrack_save_uploaded_video($data->id, $data);
+        videolearningtool_save_uploaded_video($data->id, $data);
     } else {
-        videotrack_delete_upload_source_files($data->id, $data);
+        videolearningtool_delete_upload_source_files($data->id, $data);
     }
     // Save poster image and optional timed-text files for all sources.
-    videotrack_save_poster_image($data->id, $data);
-    \mod_videotrack\local\timed_text::save_files($data);
+    videolearningtool_save_poster_image($data->id, $data);
+    \mod_videolearningtool\local\timed_text::save_files($data);
 
-    videotrack_save_reaction_definitions($data->id, $data);
+    videolearningtool_save_reaction_definitions($data->id, $data);
 
-    $updated = $DB->get_record('videotrack', ['id' => $data->id], '*', MUST_EXIST);
+    $updated = $DB->get_record('videolearningtool', ['id' => $data->id], '*', MUST_EXIST);
     if (
         !empty($data->coursemodule)
         && $previouscompletionsignature !== completion_config::signature($updated)
     ) {
         // Invalidate modinfo so the state rebuild uses the updated activity record.
         // During the normal module-edit flow Moodle resets native completion after
-        // update_instance(), using a freshly rebuilt cm_info. Rebuild VideoTrack's
+        // update_instance(), using a freshly rebuilt cm_info. Rebuild Video Learning Tool's
         // persisted state first, but avoid writing course_modules_completion twice.
         get_fast_modinfo((int)$data->course, 0, true);
         $cm = get_fast_modinfo((int)$data->course)->get_cm((int)$data->coursemodule);
         $synchronisemoodle = empty($data->completionunlocked);
-        videotrack_recalculate_all_states((int)$data->id, $cm, 0, $synchronisemoodle);
+        videolearningtool_recalculate_all_states((int)$data->id, $cm, 0, $synchronisemoodle);
     }
 
-    videotrack_grade_item_update($data);
+    videolearningtool_grade_item_update($data);
     return $result;
 }
 
@@ -215,7 +215,7 @@ function videotrack_update_instance($data, $mform = null) {
  *
  * @param stdClass $data Activity record being saved.
  */
-function videotrack_process_forum_fields(stdClass $data): void {
+function videolearningtool_process_forum_fields(stdClass $data): void {
     $data->forumpostingenabled = empty($data->forumpostingenabled) ? 0 : 1;
     $data->linkedforumid = isset($data->linkedforumid) ? (int)$data->linkedforumid : 0;
     $template = clean_param(trim((string)($data->forumsubjecttemplate ?? '')), PARAM_TEXT);
@@ -224,8 +224,8 @@ function videotrack_process_forum_fields(stdClass $data): void {
         $data->linkedforumid = 0;
         return;
     }
-    if (!videotrack_is_compatible_forum((int)$data->course, $data->linkedforumid)) {
-        throw new moodle_exception('forum:errorinvaliddestination', 'mod_videotrack');
+    if (!videolearningtool_is_compatible_forum((int)$data->course, $data->linkedforumid)) {
+        throw new moodle_exception('forum:errorinvaliddestination', 'mod_videolearningtool');
     }
 }
 
@@ -234,14 +234,14 @@ function videotrack_process_forum_fields(stdClass $data): void {
  *
  * @param stdClass $data Activity record being saved.
  */
-function videotrack_process_acknowledgement_fields(stdClass $data): void {
+function videolearningtool_process_acknowledgement_fields(stdClass $data): void {
     $data->acknowledgementenabled = empty($data->acknowledgementenabled) ? 0 : 1;
     $data->completionacknowledgement = empty($data->completionacknowledgement) ? 0 : 1;
-    $timing = (int)($data->acknowledgementtiming ?? \mod_videotrack\local\acknowledgement::TIMING_ANYTIME);
+    $timing = (int)($data->acknowledgementtiming ?? \mod_videolearningtool\local\acknowledgement::TIMING_ANYTIME);
     $data->acknowledgementtiming = in_array($timing, [
-        \mod_videotrack\local\acknowledgement::TIMING_ANYTIME,
-        \mod_videotrack\local\acknowledgement::TIMING_VIDEO_END,
-    ], true) ? $timing : \mod_videotrack\local\acknowledgement::TIMING_ANYTIME;
+        \mod_videolearningtool\local\acknowledgement::TIMING_ANYTIME,
+        \mod_videolearningtool\local\acknowledgement::TIMING_VIDEO_END,
+    ], true) ? $timing : \mod_videolearningtool\local\acknowledgement::TIMING_ANYTIME;
     if (!empty($data->acknowledgement_editor) && is_array($data->acknowledgement_editor)) {
         $data->acknowledgementtext = (string)($data->acknowledgement_editor['text'] ?? '');
         $data->acknowledgementformat = (int)($data->acknowledgement_editor['format'] ?? FORMAT_HTML);
@@ -261,26 +261,26 @@ function videotrack_process_acknowledgement_fields(stdClass $data): void {
  * @param stdClass      $data
  * @param moodleform|null $mform
  */
-function videotrack_process_video_fields(stdClass $data, $mform = null): void {
+function videolearningtool_process_video_fields(stdClass $data, $mform = null): void {
     if ($mform !== null && !($mform instanceof moodleform)) {
-        throw new coding_exception('VideoTrack video fields require a Moodle form instance or null.');
+        throw new coding_exception('Video Learning Tool video fields require a Moodle form instance or null.');
     }
     $source = $data->videosource ?? 'youtube';
-    \mod_videotrack\local\video_source_policy::require_enabled((string)$source);
+    \mod_videolearningtool\local\video_source_policy::require_enabled((string)$source);
 
     if ($source === 'youtube') {
         $url = trim((string)($data->youtubeurl ?? ''));
-        $id  = videotrack_extract_videoid($url);
+        $id  = videolearningtool_extract_videoid($url);
         if (!$id) {
-            throw new moodle_exception('invalidyoutubeurl', 'mod_videotrack');
+            throw new moodle_exception('invalidyoutubeurl', 'mod_videolearningtool');
         }
         $data->videoid  = $id;
         $data->videourl = $url;
     } else if ($source === 'vimeo') {
         $url = trim((string)($data->vimeourl ?? ''));
-        $id  = videotrack_extract_vimeo_id($url);
+        $id  = videolearningtool_extract_vimeo_id($url);
         if (!$id) {
-            throw new moodle_exception('invalidvimeourl', 'mod_videotrack');
+            throw new moodle_exception('invalidvimeourl', 'mod_videolearningtool');
         }
         $data->videoid  = $id;
         $data->videourl = $url;
@@ -303,13 +303,13 @@ function videotrack_process_video_fields(stdClass $data, $mform = null): void {
  *
  * @param stdClass $data  Form data, modified in place.
  */
-function videotrack_process_playbackspeeds_field(stdClass $data): void {
+function videolearningtool_process_playbackspeeds_field(stdClass $data): void {
     // Collect individual playbackspeed_N checkbox values.
     $allpossible = ['0.25', '0.5', '0.75', '1', '1.25', '1.5', '1.75', '2', '3', '4'];
     $selected = [];
     $submitted = false;
     foreach ($allpossible as $v) {
-        $key = videotrack_playback_speed_field_name($v);
+        $key = videolearningtool_playback_speed_field_name($v);
         $legacykey = 'playbackspeed_' . $v;
         $submitted = $submitted || property_exists($data, $key) || property_exists($data, $legacykey);
         // Advcheckbox returns the unchecked value (0) or the checked value ($v).
@@ -324,7 +324,7 @@ function videotrack_process_playbackspeeds_field(stdClass $data): void {
         return;
     }
     if (isset($data->playbackspeeds) && $data->playbackspeeds === '') {
-        $defaults = videotrack_get_site_playback_speeds();
+        $defaults = videolearningtool_get_site_playback_speeds();
         if (!array_diff($selected, $defaults) && !array_diff($defaults, $selected)) {
             return;
         }
@@ -340,19 +340,19 @@ function videotrack_process_playbackspeeds_field(stdClass $data): void {
 }
 
 /**
- * Saves the uploaded video file into the mod_videotrack filearea.
+ * Saves the uploaded video file into the mod_videolearningtool filearea.
  *
  * @param int      $instanceid
  * @param stdClass $data
  */
-function videotrack_save_uploaded_video(int $instanceid, stdClass $data): void {
-    $context = videotrack_get_module_context_from_data($data, $instanceid);
+function videolearningtool_save_uploaded_video(int $instanceid, stdClass $data): void {
+    $context = videolearningtool_get_module_context_from_data($data, $instanceid);
     if (!$context) {
         return;
     }
     $draftitemid = (int)($data->videofile ?? 0);
     if ($draftitemid > 0) {
-        file_save_draft_area_files($draftitemid, $context->id, 'mod_videotrack', 'videocontent', 0, [
+        file_save_draft_area_files($draftitemid, $context->id, 'mod_videolearningtool', 'videocontent', 0, [
             'subdirs'        => false,
             'maxfiles'       => 1,
             'accepted_types' => ['.mp4', '.webm', '.mp3', '.m4v', '.mov', '.aac', '.m4a'],
@@ -363,17 +363,17 @@ function videotrack_save_uploaded_video(int $instanceid, stdClass $data): void {
 /**
  * Deletes upload-only files when an activity is no longer using the upload source.
  *
- * @param int $instanceid Videotrack instance id.
+ * @param int $instanceid Video Learning Tool instance id.
  * @param stdClass $data Form data.
  */
-function videotrack_delete_upload_source_files(int $instanceid, stdClass $data): void {
-    $context = videotrack_get_module_context_from_data($data, $instanceid);
+function videolearningtool_delete_upload_source_files(int $instanceid, stdClass $data): void {
+    $context = videolearningtool_get_module_context_from_data($data, $instanceid);
     if (!$context) {
         return;
     }
     $fs = get_file_storage();
-    $fs->delete_area_files($context->id, 'mod_videotrack', 'videocontent', 0);
-    $fs->delete_area_files($context->id, 'mod_videotrack', 'subtitles', 0);
+    $fs->delete_area_files($context->id, 'mod_videolearningtool', 'videocontent', 0);
+    $fs->delete_area_files($context->id, 'mod_videolearningtool', 'subtitles', 0);
 }
 
 /**
@@ -383,21 +383,21 @@ function videotrack_delete_upload_source_files(int $instanceid, stdClass $data):
  * @param  int     $cmid
  * @return moodle_url|null
  */
-function videotrack_get_upload_url(int $instanceid, int $cmid): ?moodle_url {
-    $cm = get_coursemodule_from_id('videotrack', $cmid, 0, false, IGNORE_MISSING);
+function videolearningtool_get_upload_url(int $instanceid, int $cmid): ?moodle_url {
+    $cm = get_coursemodule_from_id('videolearningtool', $cmid, 0, false, IGNORE_MISSING);
     if (!$cm || (int)$cm->instance !== $instanceid) {
         return null;
     }
     $context = context_module::instance($cmid);
     $fs      = get_file_storage();
-    $files   = $fs->get_area_files($context->id, 'mod_videotrack', 'videocontent', 0, 'id', false);
+    $files   = $fs->get_area_files($context->id, 'mod_videolearningtool', 'videocontent', 0, 'id', false);
     if (empty($files)) {
         return null;
     }
     $file = reset($files);
     return moodle_url::make_pluginfile_url(
         $context->id,
-        'mod_videotrack',
+        'mod_videolearningtool',
         'videocontent',
         0,
         $file->get_filepath(),
@@ -412,10 +412,10 @@ function videotrack_get_upload_url(int $instanceid, int $cmid): ?moodle_url {
  * Checks coursemodule, cmid and falls back to get_coursemodule_from_instance.
  *
  * @param  stdClass  $data        Form data.
- * @param  int       $instanceid  Videotrack instance ID (used for fallback lookup).
+ * @param  int       $instanceid  Video Learning Tool instance ID (used for fallback lookup).
  * @return context_module|null
  */
-function videotrack_get_module_context_from_data(stdClass $data, int $instanceid = 0): ?context_module {
+function videolearningtool_get_module_context_from_data(stdClass $data, int $instanceid = 0): ?context_module {
     if (!empty($data->coursemodule)) {
         return context_module::instance((int)$data->coursemodule);
     }
@@ -423,7 +423,7 @@ function videotrack_get_module_context_from_data(stdClass $data, int $instanceid
         return context_module::instance((int)$data->cmid);
     }
     if ($instanceid > 0 && !empty($data->course)) {
-        $cm = get_coursemodule_from_instance('videotrack', $instanceid, (int)$data->course, false, IGNORE_MISSING);
+        $cm = get_coursemodule_from_instance('videolearningtool', $instanceid, (int)$data->course, false, IGNORE_MISSING);
         if ($cm) {
             return context_module::instance((int)$cm->id);
         }
@@ -438,8 +438,8 @@ function videotrack_get_module_context_from_data(stdClass $data, int $instanceid
  * @param int      $instanceid
  * @param stdClass $data        Form data with context identifiers and the posterimage draft item id.
  */
-function videotrack_save_poster_image(int $instanceid, stdClass $data): void {
-    $context = videotrack_get_module_context_from_data($data, $instanceid);
+function videolearningtool_save_poster_image(int $instanceid, stdClass $data): void {
+    $context = videolearningtool_get_module_context_from_data($data, $instanceid);
     if (!$context) {
         return;
     }
@@ -454,7 +454,7 @@ function videotrack_save_poster_image(int $instanceid, stdClass $data): void {
         return;
     }
 
-    file_save_draft_area_files($draftitemid, $context->id, 'mod_videotrack', 'posterimage', 0, [
+    file_save_draft_area_files($draftitemid, $context->id, 'mod_videolearningtool', 'posterimage', 0, [
         'subdirs'        => false,
         'maxfiles'       => 1,
         'accepted_types' => ['.jpg', '.jpeg', '.png', '.webp', '.gif'],
@@ -471,7 +471,7 @@ function videotrack_save_poster_image(int $instanceid, stdClass $data): void {
  * @param string $value Candidate class list.
  * @return bool True when the class list is a safe Font Awesome subset.
  */
-function videotrack_is_valid_reaction_icon_class(string $value): bool {
+function videolearningtool_is_valid_reaction_icon_class(string $value): bool {
     $value = trim($value);
     if ($value === '' || core_text::strlen($value) > 160) {
         return false;
@@ -496,7 +496,7 @@ function videotrack_is_valid_reaction_icon_class(string $value): bool {
 /**
  * Builds one reaction definition from the submitted form values.
  *
- * @param int $videotrackid VideoTrack instance id.
+ * @param int $videolearningtoolid Video Learning Tool instance id.
  * @param stdClass $data Submitted form data.
  * @param int|string $idx Reaction row index in the form.
  * @param string $label Non-empty trimmed label.
@@ -504,8 +504,8 @@ function videotrack_is_valid_reaction_icon_class(string $value): bool {
  * @param int $now Modification timestamp.
  * @return stdClass Record ready for insertion or update.
  */
-function videotrack_build_reaction_definition_record(
-    int $videotrackid,
+function videolearningtool_build_reaction_definition_record(
+    int $videolearningtoolid,
     stdClass $data,
     int|string $idx,
     string $label,
@@ -527,7 +527,7 @@ function videotrack_build_reaction_definition_record(
     $reactionkey = core_text::substr($basekey, 0, 80) . '_' . $sort . '_' . substr(hash('sha256', $label . ':' . $sort), 0, 8);
 
     $record = (object)[
-        'videotrackid' => $videotrackid,
+        'videolearningtoolid' => $videolearningtoolid,
         'reactionkey' => $reactionkey,
         'label' => $label,
         'description' => trim((string)($descriptions[$idx] ?? '')),
@@ -544,7 +544,7 @@ function videotrack_build_reaction_definition_record(
         $record->iconvalue = clean_param($record->iconvalue, PARAM_TEXT);
     } else if ($icontype === 'fa') {
         $record->iconvalue = clean_param($record->iconvalue, PARAM_NOTAGS);
-        if (!videotrack_is_valid_reaction_icon_class($record->iconvalue)) {
+        if (!videolearningtool_is_valid_reaction_icon_class($record->iconvalue)) {
             $record->iconvalue = 'fa-regular fa-circle';
         }
     }
@@ -557,16 +557,16 @@ function videotrack_build_reaction_definition_record(
  *
  * @param array $fileops File operations collected while saving reaction rows.
  */
-function videotrack_apply_reaction_icon_file_operations(array $fileops): void {
+function videolearningtool_apply_reaction_icon_file_operations(array $fileops): void {
     if ($fileops) {
         $fs = get_file_storage();
         foreach ($fileops as $op) {
-            $fs->delete_area_files($op['context']->id, 'mod_videotrack', 'reactionicon', $op['reactionid']);
+            $fs->delete_area_files($op['context']->id, 'mod_videolearningtool', 'reactionicon', $op['reactionid']);
             if ($op['draftitemid'] > 0) {
                 file_save_draft_area_files(
                     $op['draftitemid'],
                     $op['context']->id,
-                    'mod_videotrack',
+                    'mod_videolearningtool',
                     'reactionicon',
                     $op['reactionid'],
                     [
@@ -576,7 +576,7 @@ function videotrack_apply_reaction_icon_file_operations(array $fileops): void {
                     ]
                 );
                 // Resize to 64x64px with a centred crop after saving.
-                videotrack_resize_reaction_icon($op['context'], $op['reactionid'], $fs);
+                videolearningtool_resize_reaction_icon($op['context'], $op['reactionid'], $fs);
             }
         }
     }
@@ -595,7 +595,7 @@ function videotrack_apply_reaction_icon_file_operations(array $fileops): void {
  * @param context_module $context Activity context.
  * @param array $fileops Deferred operations, updated in place.
  */
-function videotrack_queue_reaction_icon_file_operation(
+function videolearningtool_queue_reaction_icon_file_operation(
     stdClass $data,
     int|string $idx,
     int $reactionid,
@@ -619,20 +619,20 @@ function videotrack_queue_reaction_icon_file_operation(
 }
 
 /**
- * Saves the configured reaction definitions for a VideoTrack activity.
+ * Saves the configured reaction definitions for a Video Learning Tool activity.
  *
- * @param int $videotrackid VideoTrack instance id.
+ * @param int $videolearningtoolid Video Learning Tool instance id.
  * @param stdClass $data Submitted form data.
  */
-function videotrack_save_reaction_definitions(int $videotrackid, stdClass $data): void {
+function videolearningtool_save_reaction_definitions(int $videolearningtoolid, stdClass $data): void {
     global $DB;
 
-    $context = videotrack_get_module_context_from_data($data, $videotrackid);
+    $context = videolearningtool_get_module_context_from_data($data, $videolearningtoolid);
     if (!$context) {
-        debugging('Unable to resolve module context while saving VideoTrack reaction definitions.', DEBUG_DEVELOPER);
+        debugging('Unable to resolve module context while saving Video Learning Tool reaction definitions.', DEBUG_DEVELOPER);
         return;
     }
-    $existing = $DB->get_records('videotrack_react', ['videotrackid' => $videotrackid], '', 'id, sortorder');
+    $existing = $DB->get_records('videolearningtool_react', ['videolearningtoolid' => $videolearningtoolid], '', 'id, sortorder');
     $labels = $data->reactionlabel ?? [];
     $reactionids = $data->reactionid ?? [];
 
@@ -655,21 +655,21 @@ function videotrack_save_reaction_definitions(int $videotrackid, stdClass $data)
         }
 
         $reactionid = (int)($reactionids[$idx] ?? 0);
-        $record = videotrack_build_reaction_definition_record($videotrackid, $data, $idx, $label, $sort, $now);
+        $record = videolearningtool_build_reaction_definition_record($videolearningtoolid, $data, $idx, $label, $sort, $now);
 
         if ($reactionid > 0 && isset($existing[$reactionid])) {
             $record->id = $reactionid;
-            $DB->update_record('videotrack_react', $record);
+            $DB->update_record('videolearningtool_react', $record);
         } else {
             $record->timecreated = $now;
-            $reactionid = $DB->insert_record('videotrack_react', $record);
+            $reactionid = $DB->insert_record('videolearningtool_react', $record);
         }
 
         $keptids[$reactionid] = true;
 
         // O1 fix: collect file operations — defer until after DB commit.
         // File_get_draft_area_info() is called only for 'file' icontype.
-        videotrack_queue_reaction_icon_file_operation($data, $idx, $reactionid, $record->icontype, $context, $fileops);
+        videolearningtool_queue_reaction_icon_file_operation($data, $idx, $reactionid, $record->icontype, $context, $fileops);
 
         $sort++;
     }
@@ -679,7 +679,7 @@ function videotrack_save_reaction_definitions(int $videotrackid, stdClass $data)
             // Soft-delete: keep the definition and its file area intact.
             // Historical reports/events may still reference this reaction and should.
             // Keep rendering the original icon when available.
-            $DB->set_field('videotrack_react', 'isdeleted', 1, ['id' => $oldreactionid]);
+            $DB->set_field('videolearningtool_react', 'isdeleted', 1, ['id' => $oldreactionid]);
         }
     }
 
@@ -689,7 +689,7 @@ function videotrack_save_reaction_definitions(int $videotrackid, stdClass $data)
     completion_config::reset_required_reaction_cache((int)$data->course);
 
     // Execute file-area operations after the DB commit.
-    videotrack_apply_reaction_icon_file_operations($fileops);
+    videolearningtool_apply_reaction_icon_file_operations($fileops);
 }
 
 /**
@@ -699,22 +699,22 @@ function videotrack_save_reaction_definitions(int $videotrackid, stdClass $data)
  * @param stdClass $course
  * @param stdClass $user
  * @param stdClass $mod
- * @param stdClass $videotrack
+ * @param stdClass $videolearningtool
  * @return stdClass
  */
-function videotrack_user_outline($course, $user, $mod, $videotrack) {
+function videolearningtool_user_outline($course, $user, $mod, $videolearningtool) {
     global $DB;
     $return       = new stdClass();
     $return->time = 0;
     $return->info = '';
-    $state = $DB->get_record('videotrack_state', [
-        'videotrackid' => $videotrack->id,
+    $state = $DB->get_record('videolearningtool_state', [
+        'videolearningtoolid' => $videolearningtool->id,
         'userid'       => $user->id,
     ]);
     if ($state) {
         $return->info = get_string(
             'outline:percent',
-            'mod_videotrack',
+            'mod_videolearningtool',
             format_float((float)$state->completionpercent, 1)
         );
         $return->time = (int)$state->timemodified;
@@ -729,38 +729,38 @@ function videotrack_user_outline($course, $user, $mod, $videotrack) {
  * @param stdClass $course
  * @param stdClass $user
  * @param stdClass $mod
- * @param stdClass $videotrack
+ * @param stdClass $videolearningtool
  */
-function videotrack_user_complete($course, $user, $mod, $videotrack) {
+function videolearningtool_user_complete($course, $user, $mod, $videolearningtool) {
     global $DB;
-    $state = $DB->get_record('videotrack_state', [
-        'videotrackid' => $videotrack->id,
+    $state = $DB->get_record('videolearningtool_state', [
+        'videolearningtoolid' => $videolearningtool->id,
         'userid'       => $user->id,
     ]);
     if (!$state) {
         echo html_writer::tag(
             'p',
-            get_string('outline:nodata', 'mod_videotrack'),
+            get_string('outline:nodata', 'mod_videolearningtool'),
             ['class' => 'text-muted']
         );
         return;
     }
     $table            = new html_table();
-    $table->caption = get_string('report:perstudent', 'mod_videotrack');
+    $table->caption = get_string('report:perstudent', 'mod_videolearningtool');
     $table->attributes['class'] = 'generaltable';
     $table->data = [
-        [get_string('report:uniquecoveredseconds', 'mod_videotrack'),
-         videotrack_format_seconds((float)$state->uniquecoveredseconds)],
-        [get_string('report:completionpercent', 'mod_videotrack'),
+        [get_string('report:uniquecoveredseconds', 'mod_videolearningtool'),
+         videolearningtool_format_seconds((float)$state->uniquecoveredseconds)],
+        [get_string('report:completionpercent', 'mod_videolearningtool'),
          format_float((float)$state->completionpercent, 1) . '%'],
-        [get_string('report:lastposition', 'mod_videotrack'),
-         videotrack_format_seconds((float)$state->lastposition)],
-        [get_string('report:iscompleted', 'mod_videotrack'),
+        [get_string('report:lastposition', 'mod_videolearningtool'),
+         videolearningtool_format_seconds((float)$state->lastposition)],
+        [get_string('report:iscompleted', 'mod_videolearningtool'),
          $state->iscompleted
-             ? get_string('yes', 'mod_videotrack')
+             ? get_string('yes', 'mod_videolearningtool')
              : get_string(
                  'no',
-                 'mod_videotrack'
+                 'mod_videolearningtool'
              )],
     ];
     echo html_writer::table($table);
@@ -770,11 +770,11 @@ function videotrack_user_complete($course, $user, $mod, $videotrack) {
  * Adds a "Report" link to the activity's settings navigation (secondary nav).
  *
  * @param settings_navigation $settings
- * @param navigation_node     $videotracknode
+ * @param navigation_node     $videolearningtoolnode
  */
-function videotrack_extend_settings_navigation($settings, $videotracknode) {
+function videolearningtool_extend_settings_navigation($settings, $videolearningtoolnode) {
     global $PAGE;
-    $keys      = $videotracknode->get_children_key_list();
+    $keys      = $videolearningtoolnode->get_children_key_list();
     $beforekey = null;
     $i = array_search('modedit', $keys);
     if ($i === false && array_key_exists(0, $keys)) {
@@ -782,16 +782,16 @@ function videotrack_extend_settings_navigation($settings, $videotracknode) {
     } else if (array_key_exists($i + 1, $keys)) {
         $beforekey = $keys[$i + 1];
     }
-    if (\mod_videotrack\local\report_access::can_view_aggregate($PAGE->cm->context)) {
+    if (\mod_videolearningtool\local\report_access::can_view_aggregate($PAGE->cm->context)) {
         $node = navigation_node::create(
-            get_string('reportteacher', 'mod_videotrack'),
-            new moodle_url('/mod/videotrack/report.php', ['id' => $PAGE->cm->id]),
+            get_string('reportteacher', 'mod_videolearningtool'),
+            new moodle_url('/mod/videolearningtool/report.php', ['id' => $PAGE->cm->id]),
             navigation_node::TYPE_SETTING,
             null,
-            'mod_videotrack_report',
+            'mod_videolearningtool_report',
             new pix_icon('i/report', '')
         );
-        $videotracknode->add_node($node, $beforekey);
+        $videolearningtoolnode->add_node($node, $beforekey);
     }
 }
 
@@ -802,15 +802,15 @@ function videotrack_extend_settings_navigation($settings, $videotracknode) {
  * @param stdClass        $course
  * @param context         $context
  */
-function videotrack_extend_navigation_course($navigation, $course, $context) {
+function videolearningtool_extend_navigation_course($navigation, $course, $context) {
     $node = $navigation->get('coursereports');
-    if (!$node || !has_capability('mod/videotrack:viewcoursereport', $context)) {
+    if (!$node || !has_capability('mod/videolearningtool:viewcoursereport', $context)) {
         return;
     }
 
-    $url = new moodle_url('/mod/videotrack/reports_course.php', ['course' => $course->id]);
+    $url = new moodle_url('/mod/videolearningtool/reports_course.php', ['course' => $course->id]);
     $node->add(
-        get_string('coursereport:navlink', 'mod_videotrack'),
+        get_string('coursereport:navlink', 'mod_videolearningtool'),
         $url,
         navigation_node::TYPE_SETTING,
         null,
@@ -818,8 +818,8 @@ function videotrack_extend_navigation_course($navigation, $course, $context) {
         new pix_icon('i/report', '')
     );
     $node->add(
-        get_string('teacherdashboard:navlink', 'mod_videotrack'),
-        new moodle_url('/mod/videotrack/reports_teacher.php'),
+        get_string('teacherdashboard:navlink', 'mod_videolearningtool'),
+        new moodle_url('/mod/videolearningtool/reports_teacher.php'),
         navigation_node::TYPE_SETTING,
         null,
         null,
@@ -832,13 +832,13 @@ function videotrack_extend_navigation_course($navigation, $course, $context) {
  * Returns the effective list of HTML5 player controls for an activity.
  * Instance setting overrides site default when present.
  *
- * @param  stdClass  $videotrack
+ * @param  stdClass  $videolearningtool
  * @return string[]   Array of control identifiers.
  */
-function videotrack_get_html5controls(stdClass $videotrack): array {
-    $raw = !empty($videotrack->html5controls)
-        ? $videotrack->html5controls
-        : (string)get_config('mod_videotrack', 'html5controls');
+function videolearningtool_get_html5controls(stdClass $videolearningtool): array {
+    $raw = !empty($videolearningtool->html5controls)
+        ? $videolearningtool->html5controls
+        : (string)get_config('mod_videolearningtool', 'html5controls');
     if (empty($raw)) {
         $raw = 'play,progress,current,duration,mute,volume,speed,fullscreen';
     }
@@ -851,7 +851,7 @@ function videotrack_get_html5controls(stdClass $videotrack): array {
  *
  * @param stdClass $data
  */
-function videotrack_process_html5controls_field(stdClass $data): void {
+function videolearningtool_process_html5controls_field(stdClass $data): void {
     $allpossible = [
         'play',
         'rewind',
@@ -880,7 +880,7 @@ function videotrack_process_html5controls_field(stdClass $data): void {
         return;
     }
     if (isset($data->html5controls) && $data->html5controls === '') {
-        $defaults = videotrack_get_html5controls((object)['html5controls' => '']);
+        $defaults = videolearningtool_get_html5controls((object)['html5controls' => '']);
         if (!array_diff($selected, $defaults) && !array_diff($defaults, $selected)) {
             return;
         }
@@ -893,7 +893,7 @@ function videotrack_process_html5controls_field(stdClass $data): void {
  *
  * @param stdClass $data
  */
-function videotrack_process_player_behavior_fields(stdClass $data): void {
+function videolearningtool_process_player_behavior_fields(stdClass $data): void {
     $behaviourfields = [
         'autoplay',
         'loopenabled',
@@ -914,7 +914,7 @@ function videotrack_process_player_behavior_fields(stdClass $data): void {
     foreach ($behaviourfields as $field) {
         $data->{$field} = empty($data->{$field}) ? 0 : 1;
     }
-    \mod_videotrack\local\random_pause_policy::normalise_overrides($data);
+    \mod_videolearningtool\local\random_pause_policy::normalise_overrides($data);
     // Playback rates are stored as integers in hundredths (50=0.5x, 100=1x).
     $data->maxplaybackrate = (int)($data->maxplaybackrate ?? 0);
     $blockedseekrate = (int)($data->blockedseekplaybackrate ?? 50);
@@ -928,31 +928,31 @@ function videotrack_process_player_behavior_fields(stdClass $data): void {
  * Instance value 0 means "use the site default". The site setting is now
  * validated as 1..4096, so invalid legacy values fall back to 960 in one place.
  *
- * @param  stdClass  $videotrack
+ * @param  stdClass  $videolearningtool
  * @return int  Width in px.
  */
-function videotrack_get_player_width(stdClass $videotrack): int {
-    $w = (int)($videotrack->playerwidth ?? 0);
+function videolearningtool_get_player_width(stdClass $videolearningtool): int {
+    $w = (int)($videolearningtool->playerwidth ?? 0);
     if ($w > 0) {
         return max(1, min(4096, $w));
     }
 
-    return videotrack_get_config_int('playerwidth', 960, 1, 4096);
+    return videolearningtool_get_config_int('playerwidth', 960, 1, 4096);
 }
 
 /**
  * Returns effective rewind step in seconds (instance override → site default → 10).
  *
- * @param  stdClass  $videotrack
+ * @param  stdClass  $videolearningtool
  * @return int
  */
-function videotrack_get_rewind_step(stdClass $videotrack): int {
-    $v = (int)($videotrack->rewindstep ?? 0);
+function videolearningtool_get_rewind_step(stdClass $videolearningtool): int {
+    $v = (int)($videolearningtool->rewindstep ?? 0);
     if ($v > 0) {
         return min(300, $v);
     }
 
-    $site = get_config('mod_videotrack', 'rewindstep');
+    $site = get_config('mod_videolearningtool', 'rewindstep');
     if ($site === false || $site === null || $site === '') {
         return 10;
     }
@@ -964,16 +964,16 @@ function videotrack_get_rewind_step(stdClass $videotrack): int {
 /**
  * Returns effective fast-forward step in seconds (instance override → site default → 10).
  *
- * @param  stdClass  $videotrack
+ * @param  stdClass  $videolearningtool
  * @return int
  */
-function videotrack_get_fastforward_step(stdClass $videotrack): int {
-    $v = (int)($videotrack->fastforwardstep ?? 0);
+function videolearningtool_get_fastforward_step(stdClass $videolearningtool): int {
+    $v = (int)($videolearningtool->fastforwardstep ?? 0);
     if ($v > 0) {
         return min(300, $v);
     }
 
-    $site = get_config('mod_videotrack', 'fastforwardstep');
+    $site = get_config('mod_videolearningtool', 'fastforwardstep');
     if ($site === false || $site === null || $site === '') {
         return 10;
     }
@@ -988,17 +988,17 @@ function videotrack_get_fastforward_step(stdClass $videotrack): int {
  * @param  int  $cmid
  * @return moodle_url|null
  */
-function videotrack_get_vtt_url(int $cmid): ?moodle_url {
+function videolearningtool_get_vtt_url(int $cmid): ?moodle_url {
     $context = context_module::instance($cmid);
     $fs      = get_file_storage();
-    $files   = $fs->get_area_files($context->id, 'mod_videotrack', 'subtitles', 0, 'id', false);
+    $files   = $fs->get_area_files($context->id, 'mod_videolearningtool', 'subtitles', 0, 'id', false);
     if (empty($files)) {
         return null;
     }
     $file = reset($files);
     return moodle_url::make_pluginfile_url(
         $context->id,
-        'mod_videotrack',
+        'mod_videolearningtool',
         'subtitles',
         0,
         $file->get_filepath(),
@@ -1011,7 +1011,7 @@ function videotrack_get_vtt_url(int $cmid): ?moodle_url {
  *
  * @param stdClass $data
  */
-function videotrack_process_captions_fields(stdClass $data): void {
+function videolearningtool_process_captions_fields(stdClass $data): void {
     $data->captions     = empty($data->captions) ? 0 : 1;
     $data->captionslang = trim((string)($data->captionslang ?? ''));
 
@@ -1019,9 +1019,9 @@ function videotrack_process_captions_fields(stdClass $data): void {
     if (!$isupload || empty($data->captions)) {
         // The legacy subtitles area belongs only to captions for uploaded media.
         // Dedicated transcript and chapter files remain valid for every source.
-        $context = videotrack_get_module_context_from_data($data, (int)($data->id ?? 0));
+        $context = videolearningtool_get_module_context_from_data($data, (int)($data->id ?? 0));
         if ($context) {
-            get_file_storage()->delete_area_files($context->id, 'mod_videotrack', 'subtitles', 0);
+            get_file_storage()->delete_area_files($context->id, 'mod_videolearningtool', 'subtitles', 0);
         }
         unset($data->vttfile);
         return;
@@ -1033,8 +1033,8 @@ function videotrack_process_captions_fields(stdClass $data): void {
         $draftitemid = (int)$data->vttfile;
         if ($draftitemid > 0) {
             $fs = get_file_storage();
-            $fs->delete_area_files($context->id, 'mod_videotrack', 'subtitles', 0);
-            file_save_draft_area_files($draftitemid, $context->id, 'mod_videotrack', 'subtitles', 0, [
+            $fs->delete_area_files($context->id, 'mod_videolearningtool', 'subtitles', 0);
+            file_save_draft_area_files($draftitemid, $context->id, 'mod_videolearningtool', 'subtitles', 0, [
                 'subdirs'        => false,
                 'maxfiles'       => 1,
                 'accepted_types' => ['.vtt'],
@@ -1054,7 +1054,7 @@ function videotrack_process_captions_fields(stdClass $data): void {
  *
  * @param stdClass $data  Form data, modified in place.
  */
-function videotrack_process_grade_fields(stdClass $data): void {
+function videolearningtool_process_grade_fields(stdClass $data): void {
     // Ensure grade is always a clean integer.
     $data->grade = (int)($data->grade ?? 0);
 
@@ -1072,36 +1072,36 @@ function videotrack_process_grade_fields(stdClass $data): void {
 /**
  * Creates or updates the grade item in the Moodle gradebook for this activity.
  *
- * Called by add_instance, update_instance and videotrack_grade_item_update.
- * The $videotrack->grade field encodes the grading type:
+ * Called by add_instance, update_instance and videolearningtool_grade_item_update.
+ * The $videolearningtool->grade field encodes the grading type:
  *   0  = no grade
  *  >0  = numeric, max points = grade
  *  <0  = scale, scale id = abs(grade)
  *
- * @param  stdClass   $videotrack  Instance record (must have ->grade and ->gradepass).
+ * @param  stdClass   $videolearningtool  Instance record (must have ->grade and ->gradepass).
  * @param  mixed      $grades      Optional: specific grades array to push, or 'reset'.
  * @return int                     Result of grade_update().
  */
-function videotrack_grade_item_update(stdClass $videotrack, $grades = null): int {
+function videolearningtool_grade_item_update(stdClass $videolearningtool, $grades = null): int {
     global $CFG;
     require_once($CFG->libdir . '/gradelib.php');
 
     $params = [
-        'itemname'  => $videotrack->name,
-        'idnumber'  => $videotrack->cmidnumber ?? '',
+        'itemname'  => $videolearningtool->name,
+        'idnumber'  => $videolearningtool->cmidnumber ?? '',
     ];
 
-    if (!isset($videotrack->grade) || $videotrack->grade == 0) {
+    if (!isset($videolearningtool->grade) || $videolearningtool->grade == 0) {
         // No grading: delete the grade item if it exists.
         $params['gradetype'] = GRADE_TYPE_NONE;
-    } else if ($videotrack->grade > 0) {
+    } else if ($videolearningtool->grade > 0) {
         $params['gradetype'] = GRADE_TYPE_VALUE;
-        $params['grademax']  = (float)$videotrack->grade;
+        $params['grademax']  = (float)$videolearningtool->grade;
         $params['grademin']  = 0;
     } else {
         // Negative value encodes a scale id.
         $params['gradetype'] = GRADE_TYPE_SCALE;
-        $params['scaleid']   = -(int)$videotrack->grade;
+        $params['scaleid']   = -(int)$videolearningtool->grade;
     }
 
     if ($grades === 'reset') {
@@ -1110,11 +1110,11 @@ function videotrack_grade_item_update(stdClass $videotrack, $grades = null): int
     }
 
     $result = grade_update(
-        'mod/videotrack',
-        $videotrack->course,
+        'mod/videolearningtool',
+        $videolearningtool->course,
         'mod',
-        'videotrack',
-        $videotrack->id,
+        'videolearningtool',
+        $videolearningtool->id,
         0,
         $grades,
         $params
@@ -1122,19 +1122,19 @@ function videotrack_grade_item_update(stdClass $videotrack, $grades = null): int
 
     // The grade_update() function does not accept gradepass in its itemdetails allowlist.
     // Keep the canonical itemnumber-0 grade item aligned explicitly.
-    if ($result === GRADE_UPDATE_OK && !empty($videotrack->grade)) {
+    if ($result === GRADE_UPDATE_OK && !empty($videolearningtool->grade)) {
         $gradeitem = grade_item::fetch([
-            'courseid' => (int)$videotrack->course,
+            'courseid' => (int)$videolearningtool->course,
             'itemtype' => 'mod',
-            'itemmodule' => 'videotrack',
-            'iteminstance' => (int)$videotrack->id,
+            'itemmodule' => 'videolearningtool',
+            'iteminstance' => (int)$videolearningtool->id,
             'itemnumber' => 0,
         ]);
         if ($gradeitem) {
-            $gradepass = max(0.0, (float)($videotrack->gradepass ?? 0));
+            $gradepass = max(0.0, (float)($videolearningtool->gradepass ?? 0));
             if (grade_floats_different((float)$gradeitem->gradepass, $gradepass)) {
                 $gradeitem->gradepass = $gradepass;
-                $gradeitem->update('mod/videotrack');
+                $gradeitem->update('mod/videolearningtool');
             }
         }
     }
@@ -1147,53 +1147,53 @@ function videotrack_grade_item_update(stdClass $videotrack, $grades = null): int
  * Updates all grades for this activity in the Moodle gradebook.
  *
  * Moodle expects activity modules that implement grade item updates to also
- * expose an update_grades callback. Videotrack does not keep a separate grade
+ * expose an update_grades callback. Video Learning Tool does not keep a separate grade
  * table to recalculate from, so this callback keeps the grade item definition in
  * sync and leaves per-user grade updates to the tracker workflow.
  *
- * @param stdClass $videotrack Activity instance record.
+ * @param stdClass $videolearningtool Activity instance record.
  * @param int $userid Optional user id, unused because grades are pushed when calculated.
  * @param bool $nullifnone Whether missing grades should be nulled, unused by this module.
  * @return int Result of grade item update.
  */
-function videotrack_update_grades(stdClass $videotrack, int $userid = 0, bool $nullifnone = true): int {
-    return videotrack_grade_item_update($videotrack);
+function videolearningtool_update_grades(stdClass $videolearningtool, int $userid = 0, bool $nullifnone = true): int {
+    return videolearningtool_grade_item_update($videolearningtool);
 }
 
 /**
  * Pushes a single user grade to the Moodle gradebook.
  *
- * @param stdClass  $videotrack  Instance record.
+ * @param stdClass  $videolearningtool  Instance record.
  * @param int       $userid      User being graded.
  * @param float|null $gradevalue Raw grade value, or null to clear the grade.
  * @return int                   Result of grade_update().
  */
-function videotrack_set_user_grade(stdClass $videotrack, int $userid, ?float $gradevalue): int {
+function videolearningtool_set_user_grade(stdClass $videolearningtool, int $userid, ?float $gradevalue): int {
     $grades = [
         $userid => (object)[
             'userid'   => $userid,
             'rawgrade' => $gradevalue,
         ],
     ];
-    return videotrack_grade_item_update($videotrack, $grades);
+    return videolearningtool_grade_item_update($videolearningtool, $grades);
 }
 
 /**
  * Returns a user's current raw grade for this activity, or null if not graded.
  *
- * @param  stdClass  $videotrack  Instance record.
+ * @param  stdClass  $videolearningtool  Instance record.
  * @param  int       $userid
  * @return float|null
  */
-function videotrack_get_user_grade(stdClass $videotrack, int $userid): ?float {
+function videolearningtool_get_user_grade(stdClass $videolearningtool, int $userid): ?float {
     global $CFG;
     require_once($CFG->libdir . '/gradelib.php');
 
     $grades = grade_get_grades(
-        $videotrack->course,
+        $videolearningtool->course,
         'mod',
-        'videotrack',
-        $videotrack->id,
+        'videolearningtool',
+        $videolearningtool->id,
         $userid
     );
 
@@ -1211,10 +1211,10 @@ function videotrack_get_user_grade(stdClass $videotrack, int $userid): ?float {
  * @param  int  $cmid
  * @return moodle_url|null
  */
-function videotrack_get_poster_url(int $cmid): ?moodle_url {
+function videolearningtool_get_poster_url(int $cmid): ?moodle_url {
     $context = context_module::instance($cmid);
     $fs      = get_file_storage();
-    $files   = $fs->get_area_files($context->id, 'mod_videotrack', 'posterimage', 0, 'filename', false);
+    $files   = $fs->get_area_files($context->id, 'mod_videolearningtool', 'posterimage', 0, 'filename', false);
     if (empty($files)) {
         return null;
     }
@@ -1233,7 +1233,7 @@ function videotrack_get_poster_url(int $cmid): ?moodle_url {
 
     return moodle_url::make_pluginfile_url(
         $context->id,
-        'mod_videotrack',
+        'mod_videolearningtool',
         'posterimage',
         0,
         '/',
@@ -1242,37 +1242,37 @@ function videotrack_get_poster_url(int $cmid): ?moodle_url {
 }
 
 /**
- * Deletes all plugin-owned VideoTrack data for one user in an activity.
+ * Deletes all plugin-owned Video Learning Tool data for one user in an activity.
  *
  * The teacher reset removes viewing state and segments, reactions, notes,
  * bookmarks, integrity indicators and acknowledgement records.
  *
- * @param  stdClass  $videotrack  Instance record.
+ * @param  stdClass  $videolearningtool  Instance record.
  * @param  int       $userid      The user whose progress to reset.
  * @return void
  */
-function videotrack_delete_user_progress(stdClass $videotrack, int $userid): void {
+function videolearningtool_delete_user_progress(stdClass $videolearningtool, int $userid): void {
     global $DB;
-    $DB->delete_records('videotrack_state', [
-        'videotrackid' => $videotrack->id,
+    $DB->delete_records('videolearningtool_state', [
+        'videolearningtoolid' => $videolearningtool->id,
         'userid'       => $userid,
     ]);
-    $DB->delete_records('videotrack_seg', [
-        'videotrackid' => $videotrack->id,
+    $DB->delete_records('videolearningtool_seg', [
+        'videolearningtoolid' => $videolearningtool->id,
         'userid'       => $userid,
     ]);
     // Delete reactions, notes and bookmarks so the reset is complete.
     // Otherwise they survive the reset, remain visible and may affect completion.
-    $DB->delete_records('videotrack_reactev', [
-        'videotrackid' => $videotrack->id,
+    $DB->delete_records('videolearningtool_reactev', [
+        'videolearningtoolid' => $videolearningtool->id,
         'userid'       => $userid,
     ]);
-    $DB->delete_records('videotrack_integrity', [
-        'videotrackid' => $videotrack->id,
+    $DB->delete_records('videolearningtool_integrity', [
+        'videolearningtoolid' => $videolearningtool->id,
         'userid'       => $userid,
     ]);
-    $DB->delete_records('videotrack_acknowledge', [
-        'videotrackid' => $videotrack->id,
+    $DB->delete_records('videolearningtool_acknowledge', [
+        'videolearningtoolid' => $videolearningtool->id,
         'userid' => $userid,
     ]);
 }
@@ -1280,18 +1280,18 @@ function videotrack_delete_user_progress(stdClass $videotrack, int $userid): voi
 /**
  * Removes the grade item from the gradebook when the activity is deleted.
  *
- * @param  stdClass  $videotrack  Instance record.
+ * @param  stdClass  $videolearningtool  Instance record.
  * @return int                    Result of grade_update().
  */
-function videotrack_grade_item_delete(stdClass $videotrack): int {
+function videolearningtool_grade_item_delete(stdClass $videolearningtool): int {
     global $CFG;
     require_once($CFG->libdir . '/gradelib.php');
     return grade_update(
-        'mod/videotrack',
-        $videotrack->course,
+        'mod/videolearningtool',
+        $videolearningtool->course,
         'mod',
-        'videotrack',
-        $videotrack->id,
+        'videolearningtool',
+        $videolearningtool->id,
         0,
         null,
         ['deleted' => 1]
@@ -1299,15 +1299,15 @@ function videotrack_grade_item_delete(stdClass $videotrack): int {
 }
 
 /**
- * Deletes a VideoTrack activity instance and related records.
+ * Deletes a Video Learning Tool activity instance and related records.
  *
  * @param int $id Activity instance id.
  * @return bool True when the instance is deleted, false when it does not exist.
  */
-function videotrack_delete_instance($id) {
+function videolearningtool_delete_instance($id) {
     global $DB;
 
-    if (!$videotrack = $DB->get_record('videotrack', ['id' => $id])) {
+    if (!$videolearningtool = $DB->get_record('videolearningtool', ['id' => $id])) {
         return false;
     }
 
@@ -1316,26 +1316,26 @@ function videotrack_delete_instance($id) {
         // Remove the gradebook item while the activity record still exists so
         // gradebook callbacks can resolve module metadata. Keeping this inside
         // the delegated transaction prevents deletion if cleanup throws an exception.
-        videotrack_grade_item_delete($videotrack);
+        videolearningtool_grade_item_delete($videolearningtool);
 
         $DB->delete_records(
-            'videotrack_seg',
-            ['videotrackid' => $videotrack->id]
+            'videolearningtool_seg',
+            ['videolearningtoolid' => $videolearningtool->id]
         );
         $DB->delete_records(
-            'videotrack_state',
-            ['videotrackid' => $videotrack->id]
+            'videolearningtool_state',
+            ['videolearningtoolid' => $videolearningtool->id]
         );
-        $DB->delete_records('videotrack_reactev', ['videotrackid' => $videotrack->id]);
-        $DB->delete_records('videotrack_integrity', ['videotrackid' => $videotrack->id]);
-        $DB->delete_records('videotrack_acknowledge', ['videotrackid' => $videotrack->id]);
+        $DB->delete_records('videolearningtool_reactev', ['videolearningtoolid' => $videolearningtool->id]);
+        $DB->delete_records('videolearningtool_integrity', ['videolearningtoolid' => $videolearningtool->id]);
+        $DB->delete_records('videolearningtool_acknowledge', ['videolearningtoolid' => $videolearningtool->id]);
         $DB->delete_records(
-            'videotrack_react',
-            ['videotrackid' => $videotrack->id]
+            'videolearningtool_react',
+            ['videolearningtoolid' => $videolearningtool->id]
         );
         $DB->delete_records(
-            'videotrack',
-            ['id'           => $videotrack->id]
+            'videolearningtool',
+            ['id'           => $videolearningtool->id]
         );
         $transaction->allow_commit();
     } catch (Throwable $e) {
@@ -1343,12 +1343,12 @@ function videotrack_delete_instance($id) {
         throw $e;
     }
 
-    $cm = get_coursemodule_from_instance('videotrack', $id, $videotrack->course, false, IGNORE_MISSING);
+    $cm = get_coursemodule_from_instance('videolearningtool', $id, $videolearningtool->course, false, IGNORE_MISSING);
     if ($cm) {
         $context = context_module::instance($cm->id);
         // Delete all plugin file areas after the DB transaction because Moodle
         // delegated transactions do not cover file storage.
-        get_file_storage()->delete_area_files($context->id, 'mod_videotrack');
+        get_file_storage()->delete_area_files($context->id, 'mod_videolearningtool');
     }
 
     return true;
@@ -1360,21 +1360,21 @@ function videotrack_delete_instance($id) {
  * @param stdClass $coursemodule Course module record.
  * @return cached_cm_info|null Cached information or null when the instance is missing.
  */
-function videotrack_get_coursemodule_info($coursemodule) {
+function videolearningtool_get_coursemodule_info($coursemodule) {
     global $DB;
-    if (!$videotrack = $DB->get_record('videotrack', ['id' => $coursemodule->instance], '*', IGNORE_MISSING)) {
+    if (!$videolearningtool = $DB->get_record('videolearningtool', ['id' => $coursemodule->instance], '*', IGNORE_MISSING)) {
         return null;
     }
     $info = new cached_cm_info();
-    $info->name = $videotrack->name;
+    $info->name = $videolearningtool->name;
     if ($coursemodule->showdescription) {
-        $info->content = format_module_intro('videotrack', $videotrack, $coursemodule->id, false);
+        $info->content = format_module_intro('videolearningtool', $videolearningtool, $coursemodule->id, false);
     }
     if ($coursemodule->completion == COMPLETION_TRACKING_AUTOMATIC) {
-        $requiredreactionset = completion_config::required_reaction_activity_set((int)$videotrack->course);
-        $hasrequiredreactions = isset($requiredreactionset[(int)$videotrack->id]);
-        $info->customdata['customcompletionrules'][\mod_videotrack\completion\custom_completion::RULE] =
-            completion_config::has_custom_rules($videotrack, $hasrequiredreactions);
+        $requiredreactionset = completion_config::required_reaction_activity_set((int)$videolearningtool->course);
+        $hasrequiredreactions = isset($requiredreactionset[(int)$videolearningtool->id]);
+        $info->customdata['customcompletionrules'][\mod_videolearningtool\completion\custom_completion::RULE] =
+            completion_config::has_custom_rules($videolearningtool, $hasrequiredreactions);
     }
     return $info;
 }
@@ -1382,26 +1382,26 @@ function videotrack_get_coursemodule_info($coursemodule) {
 /**
  * Registers an activity view and updates view-based completion.
  *
- * @param stdClass $videotrack Activity instance.
+ * @param stdClass $videolearningtool Activity instance.
  * @param stdClass $course Course record.
  * @param cm_info $cm Course module information.
  * @param context_module $context Module context.
  */
-function videotrack_view($videotrack, $course, $cm, $context) {
-    $event = \mod_videotrack\event\course_module_viewed::create([
-        'objectid' => $videotrack->id,
+function videolearningtool_view($videolearningtool, $course, $cm, $context) {
+    $event = \mod_videolearningtool\event\course_module_viewed::create([
+        'objectid' => $videolearningtool->id,
         'context' => $context,
     ]);
     $event->add_record_snapshot('course', $course);
     $event->add_record_snapshot('course_modules', $cm);
-    $event->add_record_snapshot('videotrack', $videotrack);
+    $event->add_record_snapshot('videolearningtool', $videolearningtool);
     $event->trigger();
     $completion = new completion_info($course);
     $completion->set_module_viewed($cm);
 }
 
 /**
- * Returns the automatic completion state using the canonical VideoTrack rules.
+ * Returns the automatic completion state using the canonical Video Learning Tool rules.
  *
  * This legacy callback remains useful to Moodle code paths that still ask the
  * module directly for completion state. The modern custom_completion class uses
@@ -1413,18 +1413,18 @@ function videotrack_view($videotrack, $course, $cm, $context) {
  * @param bool $type Core aggregation fallback when no custom rule is enabled.
  * @return bool Completion state, or the supplied fallback when no custom rule is active.
  */
-function videotrack_get_completion_state($course, $cm, $userid, $type) {
+function videolearningtool_get_completion_state($course, $cm, $userid, $type) {
     global $DB;
 
-    $videotrack = $DB->get_record('videotrack', ['id' => $cm->instance], '*', MUST_EXIST);
-    $requiredreactionids = !empty($videotrack->reactionsenabled)
-        ? completion_config::required_reaction_ids((int)$videotrack->id)
+    $videolearningtool = $DB->get_record('videolearningtool', ['id' => $cm->instance], '*', MUST_EXIST);
+    $requiredreactionids = !empty($videolearningtool->reactionsenabled)
+        ? completion_config::required_reaction_ids((int)$videolearningtool->id)
         : [];
-    if (!completion_config::has_custom_rules($videotrack, !empty($requiredreactionids))) {
+    if (!completion_config::has_custom_rules($videolearningtool, !empty($requiredreactionids))) {
         return $type;
     }
-    $state = $DB->get_record('videotrack_state', [
-        'videotrackid' => $videotrack->id,
+    $state = $DB->get_record('videolearningtool_state', [
+        'videolearningtoolid' => $videolearningtool->id,
         'userid' => $userid,
     ]);
     if (!$state) {
@@ -1433,12 +1433,12 @@ function videotrack_get_completion_state($course, $cm, $userid, $type) {
             'completionpercent' => 0,
         ];
     }
-    $reactionsummary = !empty($videotrack->reactionsenabled)
-        ? tracker::reaction_counts((int)$videotrack->id, (int)$userid)
+    $reactionsummary = !empty($videolearningtool->reactionsenabled)
+        ? tracker::reaction_counts((int)$videolearningtool->id, (int)$userid)
         : ['uniquecount' => 0, 'uniqueids' => []];
 
     return tracker::completion_satisfied(
-        $videotrack,
+        $videolearningtool,
         $state,
         $reactionsummary,
         $requiredreactionids
@@ -1451,26 +1451,26 @@ function videotrack_get_completion_state($course, $cm, $userid, $type) {
  * @param cm_info $cm Course module information.
  * @return string[] Completion rule descriptions.
  */
-function videotrack_get_completion_active_rule_descriptions($cm) {
+function videolearningtool_get_completion_active_rule_descriptions($cm) {
     global $DB;
 
     if (
-        empty($cm->customdata['customcompletionrules'][\mod_videotrack\completion\custom_completion::RULE])
+        empty($cm->customdata['customcompletionrules'][\mod_videolearningtool\completion\custom_completion::RULE])
         || $cm->completion != COMPLETION_TRACKING_AUTOMATIC
     ) {
         return [];
     }
-    $videotrack = $DB->get_record('videotrack', ['id' => $cm->instance], '*', MUST_EXIST);
-    if (!completion_config::has_custom_rules($videotrack)) {
+    $videolearningtool = $DB->get_record('videolearningtool', ['id' => $cm->instance], '*', MUST_EXIST);
+    if (!completion_config::has_custom_rules($videolearningtool)) {
         return [];
     }
     $context = context_module::instance($cm->id);
-    $conditions = completion_config::active_condition_descriptions($videotrack, $context);
+    $conditions = completion_config::active_condition_descriptions($videolearningtool, $context);
     if (!$conditions) {
         return [];
     }
-    $logic = get_string('completiondetail:logicand', 'mod_videotrack');
-    return [get_string('completiondetail:videotrackconditions', 'mod_videotrack', (object)[
+    $logic = get_string('completiondetail:logicand', 'mod_videolearningtool');
+    return [get_string('completiondetail:videolearningtoolconditions', 'mod_videolearningtool', (object)[
         'logic' => $logic,
         'conditions' => implode('; ', $conditions),
     ])];
@@ -1479,13 +1479,13 @@ function videotrack_get_completion_active_rule_descriptions($cm) {
 /**
  * Recalculates completion for a specific user.
  *
- * @param stdClass $videotrack Activity instance.
+ * @param stdClass $videolearningtool Activity instance.
  * @param cm_info $cm Course module information.
  * @param int $userid User id.
  */
-function videotrack_update_completion_for_user(stdClass $videotrack, cm_info $cm, int $userid): void {
-    $state = tracker::refresh_completion($videotrack, $cm, $userid);
-    $completion = new completion_info(get_course($videotrack->course));
+function videolearningtool_update_completion_for_user(stdClass $videolearningtool, cm_info $cm, int $userid): void {
+    $state = tracker::refresh_completion($videolearningtool, $cm, $userid);
+    $completion = new completion_info(get_course($videolearningtool->course));
     if ($state->iscompleted) {
         $completion->update_state($cm, COMPLETION_COMPLETE, $userid);
     } else {
@@ -1502,43 +1502,43 @@ function videotrack_update_completion_for_user(stdClass $videotrack, cm_info $cm
  * @param stdClass $data Course reset options populated by Moodle.
  * @return array Reset status entries.
  */
-function videotrack_reset_userdata(stdClass $data): array {
-    return videotrack_reset_course_userdata($data);
+function videolearningtool_reset_userdata(stdClass $data): array {
+    return videolearningtool_reset_course_userdata($data);
 }
 
 /**
- * Implements the existing VideoTrack course reset for direct and framework callers.
+ * Implements the existing Video Learning Tool course reset for direct and framework callers.
  *
  * @param stdClass $data Course reset settings.
  * @return array Reset status entries.
  */
-function videotrack_reset_course_userdata($data) {
+function videolearningtool_reset_course_userdata($data) {
     global $DB, $CFG;
     $status = [];
-    $componentstr = get_string('modulename', 'mod_videotrack');
+    $componentstr = get_string('modulename', 'mod_videolearningtool');
 
-    if (!empty($data->reset_videotrack_userdata)) {
-        $instances = $DB->get_records('videotrack', ['course' => $data->courseid], '', 'id,grade,course,name');
+    if (!empty($data->reset_videolearningtool_userdata)) {
+        $instances = $DB->get_records('videolearningtool', ['course' => $data->courseid], '', 'id,grade,course,name');
         require_once($CFG->libdir . '/gradelib.php');
         foreach ($instances as $instance) {
             $DB->delete_records(
-                'videotrack_seg',
-                ['videotrackid' => $instance->id]
+                'videolearningtool_seg',
+                ['videolearningtoolid' => $instance->id]
             );
             $DB->delete_records(
-                'videotrack_state',
-                ['videotrackid' => $instance->id]
+                'videolearningtool_state',
+                ['videolearningtoolid' => $instance->id]
             );
-            $DB->delete_records('videotrack_reactev', ['videotrackid' => $instance->id]);
-            $DB->delete_records('videotrack_integrity', ['videotrackid' => $instance->id]);
-            $DB->delete_records('videotrack_acknowledge', ['videotrackid' => $instance->id]);
+            $DB->delete_records('videolearningtool_reactev', ['videolearningtoolid' => $instance->id]);
+            $DB->delete_records('videolearningtool_integrity', ['videolearningtoolid' => $instance->id]);
+            $DB->delete_records('videolearningtool_acknowledge', ['videolearningtoolid' => $instance->id]);
             // Azzera anche i voti nel gradebook per questa istanza.
             if (!empty($instance->grade)) {
                 grade_update(
-                    'mod/videotrack',
+                    'mod/videolearningtool',
                     $data->courseid,
                     'mod',
-                    'videotrack',
+                    'videolearningtool',
                     $instance->id,
                     0,
                     null,
@@ -1548,7 +1548,7 @@ function videotrack_reset_course_userdata($data) {
         }
         $status[] = [
             'component' => $componentstr,
-            'item'      => get_string('reset:userdata', 'mod_videotrack'),
+            'item'      => get_string('reset:userdata', 'mod_videolearningtool'),
             'error'     => false,
         ];
     }
@@ -1556,33 +1556,33 @@ function videotrack_reset_course_userdata($data) {
 }
 
 /**
- * Populates the course reset form with videotrack-specific options.
+ * Populates the course reset form with videolearningtool-specific options.
  * Moodle HQ hook: called when building the course reset form.
  *
  * @param object $mform  The course reset form (MoodleQuickForm).
  */
-function videotrack_reset_course_form_definition($mform) {
+function videolearningtool_reset_course_form_definition($mform) {
     $mform->addElement(
         'header',
-        'videotrackheader',
-        get_string('modulename', 'mod_videotrack')
+        'videolearningtoolheader',
+        get_string('modulename', 'mod_videolearningtool')
     );
     $mform->addElement(
         'checkbox',
-        'reset_videotrack_userdata',
-        get_string('modulename', 'mod_videotrack'),
-        get_string('reset:userdata', 'mod_videotrack')
+        'reset_videolearningtool_userdata',
+        get_string('modulename', 'mod_videolearningtool'),
+        get_string('reset:userdata', 'mod_videolearningtool')
     );
 }
 
 /**
- * Returns default values for the VideoTrack course reset form options.
+ * Returns default values for the Video Learning Tool course reset form options.
  *
  * @param stdClass $course Course record.
  * @return array Default reset options.
  */
-function videotrack_reset_course_form_defaults($course) {
-    return ['reset_videotrack_userdata' => 0];
+function videolearningtool_reset_course_form_defaults($course) {
+    return ['reset_videolearningtool_userdata' => 0];
 }
 
 /**
@@ -1597,13 +1597,13 @@ function videotrack_reset_course_form_defaults($course) {
  * @param int               $reactionid Reaction ID (filearea itemid).
  * @param file_storage      $fs         Moodle file storage instance.
  */
-function videotrack_resize_reaction_icon(context_module $context, int $reactionid, file_storage $fs): void {
+function videolearningtool_resize_reaction_icon(context_module $context, int $reactionid, file_storage $fs): void {
     if (!function_exists('imagecreatefromstring')) {
         // GD is not available: resizing is skipped.
         // The admin warning is already visible on the settings page (settings.php).
         // And in the environment.xml check. Do not block saving.
         debugging(
-            'mod_videotrack: GD PHP extension is not available. ' .
+            'mod_videolearningtool: GD PHP extension is not available. ' .
                 'Reaction icon for reactionid=' . $reactionid . ' was NOT resized to 64x64px. ' .
                 'Install php-gd to enable automatic icon resizing.',
             DEBUG_NORMAL
@@ -1611,7 +1611,7 @@ function videotrack_resize_reaction_icon(context_module $context, int $reactioni
         return;
     }
 
-    $files = $fs->get_area_files($context->id, 'mod_videotrack', 'reactionicon', $reactionid, '', false);
+    $files = $fs->get_area_files($context->id, 'mod_videolearningtool', 'reactionicon', $reactionid, '', false);
     if (empty($files)) {
         return;
     }
@@ -1668,7 +1668,7 @@ function videotrack_resize_reaction_icon(context_module $context, int $reactioni
 
     $filerecord = [
         'contextid' => $context->id,
-        'component' => 'mod_videotrack',
+        'component' => 'mod_videolearningtool',
         'filearea'  => 'reactionicon',
         'itemid'    => $reactionid,
         'filepath'  => $filepath,
@@ -1687,14 +1687,14 @@ function videotrack_resize_reaction_icon(context_module $context, int $reactioni
  * @param string $filearea Requested file area.
  * @return bool True when the activity settings permit serving the area.
  */
-function videotrack_pluginfile_area_available($cm, string $filearea): bool {
+function videolearningtool_pluginfile_area_available($cm, string $filearea): bool {
     global $DB;
 
     if (in_array($filearea, ['videocontent', 'subtitles'], true)) {
-        $instance = $DB->get_record('videotrack', ['id' => $cm->instance], 'id, videosource, captions', MUST_EXIST);
+        $instance = $DB->get_record('videolearningtool', ['id' => $cm->instance], 'id, videosource, captions', MUST_EXIST);
         if (
             (string)$instance->videosource !== 'upload'
-            || !\mod_videotrack\local\video_source_policy::is_enabled('upload')
+            || !\mod_videolearningtool\local\video_source_policy::is_enabled('upload')
         ) {
             return false;
         }
@@ -1702,7 +1702,7 @@ function videotrack_pluginfile_area_available($cm, string $filearea): bool {
             return false;
         }
     }
-    return videotrack_pluginfile_timed_text_available($cm, $filearea);
+    return videolearningtool_pluginfile_timed_text_available($cm, $filearea);
 }
 
 /**
@@ -1712,12 +1712,12 @@ function videotrack_pluginfile_area_available($cm, string $filearea): bool {
  * @param string $filearea Requested file area.
  * @return bool True when this timed-text area is enabled or not requested.
  */
-function videotrack_pluginfile_timed_text_available($cm, string $filearea): bool {
+function videolearningtool_pluginfile_timed_text_available($cm, string $filearea): bool {
     global $DB;
 
     if (in_array($filearea, ['transcripts', 'chapters'], true)) {
         $fields = 'id, showtranscript, showchapters';
-        $instance = $DB->get_record('videotrack', ['id' => $cm->instance], $fields, MUST_EXIST);
+        $instance = $DB->get_record('videolearningtool', ['id' => $cm->instance], $fields, MUST_EXIST);
         if ($filearea === 'transcripts' && empty($instance->showtranscript)) {
             return false;
         }
@@ -1736,7 +1736,7 @@ function videotrack_pluginfile_timed_text_available($cm, string $filearea): bool
  * @param array $args File path components.
  * @return stored_file|false The requested file, or false for an invalid path.
  */
-function videotrack_pluginfile_find_file(context $context, string $filearea, array $args) {
+function videolearningtool_pluginfile_find_file(context $context, string $filearea, array $args) {
     $itemid   = (int)array_shift($args);
     $filepath = count($args) > 1 ? ('/' . implode('/', array_slice($args, 0, -1)) . '/') : '/';
     $filename = end($args);
@@ -1744,7 +1744,7 @@ function videotrack_pluginfile_find_file(context $context, string $filearea, arr
         return false;
     }
     $fs = get_file_storage();
-    $file = $fs->get_file($context->id, 'mod_videotrack', $filearea, $itemid, $filepath, $filename);
+    $file = $fs->get_file($context->id, 'mod_videolearningtool', $filearea, $itemid, $filepath, $filename);
     if (!$file || $file->is_directory()) {
         return false;
     }
@@ -1752,13 +1752,13 @@ function videotrack_pluginfile_find_file(context $context, string $filearea, arr
 }
 
 /**
- * Validate the extension and content of a VideoTrack-specific upload.
+ * Validate the extension and content of a Video Learning Tool-specific upload.
  *
  * @param string $filearea Requested file area.
  * @param stored_file $file Stored upload.
  * @return bool True when the file meets the area's extension and content rules.
  */
-function videotrack_pluginfile_content_allowed(string $filearea, stored_file $file): bool {
+function videolearningtool_pluginfile_content_allowed(string $filearea, stored_file $file): bool {
     $allowedextensions = [
         'reactionicon' => ['jpg', 'jpeg', 'png', 'gif', 'webp'],
         'posterimage' => ['jpg', 'jpeg', 'png', 'gif', 'webp'],
@@ -1782,8 +1782,8 @@ function videotrack_pluginfile_content_allowed(string $filearea, stored_file $fi
             return false;
         }
         if (
-            $file->get_filesize() > \mod_videotrack\local\timed_text::MAX_FILE_SIZE
-            || !\mod_videotrack\local\timed_text::is_valid_vtt_content($file->get_content())
+            $file->get_filesize() > \mod_videolearningtool\local\timed_text::MAX_FILE_SIZE
+            || !\mod_videolearningtool\local\timed_text::is_valid_vtt_content($file->get_content())
         ) {
             return false;
         }
@@ -1801,11 +1801,11 @@ function videotrack_pluginfile_content_allowed(string $filearea, stored_file $fi
  * @param array $options Additional Moodle file-serving options.
  * @return bool|void False when downloads are forbidden, otherwise sends the file.
  */
-function videotrack_pluginfile_send_media($cm, stored_file $file, string $filearea, $forcedownload, array $options) {
+function videolearningtool_pluginfile_send_media($cm, stored_file $file, string $filearea, $forcedownload, array $options) {
     global $DB;
 
     if ($filearea === 'videocontent') {
-        $allowdownload = (int)$DB->get_field('videotrack', 'allowdownload', ['id' => $cm->instance], MUST_EXIST);
+        $allowdownload = (int)$DB->get_field('videolearningtool', 'allowdownload', ['id' => $cm->instance], MUST_EXIST);
         if (empty($allowdownload) && $forcedownload) {
             return false;
         }
@@ -1828,7 +1828,7 @@ function videotrack_pluginfile_send_media($cm, stored_file $file, string $filear
  * @param array         $options
  * @return bool|void    False if file not found, otherwise sends the file.
  */
-function videotrack_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []) {
+function videolearningtool_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []) {
     if ($context->contextlevel !== CONTEXT_MODULE) {
         return false;
     }
@@ -1845,54 +1845,64 @@ function videotrack_pluginfile($course, $cm, $context, $filearea, $args, $forced
         return false;
     }
     require_login($course, true, $cm);
-    if (!has_capability('mod/videotrack:view', $context)) {
+    if (!has_capability('mod/videolearningtool:view', $context)) {
         return false;
     }
-    if (!videotrack_pluginfile_area_available($cm, $filearea)) {
+    if (!videolearningtool_pluginfile_area_available($cm, $filearea)) {
         return false;
     }
-    $file = videotrack_pluginfile_find_file($context, $filearea, $args);
+    $file = videolearningtool_pluginfile_find_file($context, $filearea, $args);
     if (!$file) {
         return false;
     }
     if ($filearea === 'intro') {
         // Intro files are managed by Moodle core editor/filepicker controls.
         // They intentionally follow the standard module intro serving path.
-        // The stricter checks below apply only to VideoTrack-specific uploads.
+        // The stricter checks below apply only to Video Learning Tool-specific uploads.
         return send_stored_file($file, 0, 0, $forcedownload, $options);
     }
-    if (!videotrack_pluginfile_content_allowed($filearea, $file)) {
+    if (!videolearningtool_pluginfile_content_allowed($filearea, $file)) {
         return false;
     }
-    return videotrack_pluginfile_send_media($cm, $file, $filearea, $forcedownload, $options);
+    return videolearningtool_pluginfile_send_media($cm, $file, $filearea, $forcedownload, $options);
 }
 
 /**
  * Collects the learners with persisted state, segments, reactions or acknowledgements.
  *
- * @param int $videotrackid VideoTrack instance id.
+ * @param int $videolearningtoolid Video Learning Tool instance id.
  * @param int $userid Optional user id; zero includes all tracked users.
  * @return array<int, bool> Set of learner ids to recalculate.
  */
-function videotrack_recalculation_userids(int $videotrackid, int $userid = 0): array {
+function videolearningtool_recalculation_userids(int $videolearningtoolid, int $userid = 0): array {
     global $DB;
 
     $userids = [];
     if ($userid > 0) {
-        foreach (['videotrack_state', 'videotrack_seg', 'videotrack_reactev', 'videotrack_acknowledge'] as $table) {
-            if ($DB->record_exists($table, ['videotrackid' => $videotrackid, 'userid' => $userid])) {
+        foreach ([
+            'videolearningtool_state',
+            'videolearningtool_seg',
+            'videolearningtool_reactev',
+            'videolearningtool_acknowledge',
+        ] as $table) {
+            if ($DB->record_exists($table, ['videolearningtoolid' => $videolearningtoolid, 'userid' => $userid])) {
                 $userids[$userid] = true;
                 break;
             }
         }
     } else {
-        foreach (['videotrack_state', 'videotrack_seg', 'videotrack_reactev', 'videotrack_acknowledge'] as $table) {
+        foreach ([
+            'videolearningtool_state',
+            'videolearningtool_seg',
+            'videolearningtool_reactev',
+            'videolearningtool_acknowledge',
+        ] as $table) {
             foreach (
                 $DB->get_fieldset_select(
                     $table,
                     'DISTINCT userid',
-                    'videotrackid = :vtid',
-                    ['vtid' => $videotrackid]
+                    'videolearningtoolid = :vtid',
+                    ['vtid' => $videolearningtoolid]
                 ) as $trackeduserid
             ) {
                 if ((int)$trackeduserid > 0) {
@@ -1907,18 +1917,18 @@ function videotrack_recalculation_userids(int $videotrackid, int $userid = 0): a
 
 /**
  * Recalculate the aggregate state (completionpercent, iscompleted) for all users
- * in a single VideoTrack instance from raw segments.
+ * in a single Video Learning Tool instance from raw segments.
  * Useful after changing the video duration or completion criteria.
  *
- * @param  int      $videotrackid   VideoTrack instance id.
+ * @param  int      $videolearningtoolid   Video Learning Tool instance id.
  * @param  cm_info  $cm             Course module info.
  * @param  int      $userid          Optional user id; zero recalculates every tracked user.
  * @param  bool     $synchronisemoodle Whether to ask Moodle to re-evaluate native completion too.
  * @param  bool     $recoverplayback Legacy internal repair opt-in; never read from the browser report request.
  * @return int                      Number of updated state records.
  */
-function videotrack_recalculate_all_states(
-    int $videotrackid,
+function videolearningtool_recalculate_all_states(
+    int $videolearningtoolid,
     cm_info $cm,
     int $userid = 0,
     bool $synchronisemoodle = true,
@@ -1926,16 +1936,16 @@ function videotrack_recalculate_all_states(
 ): int {
     global $DB;
 
-    $videotrack = $DB->get_record('videotrack', ['id' => $videotrackid], '*', MUST_EXIST);
-    $completion = $synchronisemoodle ? new completion_info(get_course($videotrack->course)) : null;
-    $hascustomcompletion = $synchronisemoodle && completion_config::has_custom_rules($videotrack);
-    $userids = videotrack_recalculation_userids($videotrackid, $userid);
+    $videolearningtool = $DB->get_record('videolearningtool', ['id' => $videolearningtoolid], '*', MUST_EXIST);
+    $completion = $synchronisemoodle ? new completion_info(get_course($videolearningtool->course)) : null;
+    $hascustomcompletion = $synchronisemoodle && completion_config::has_custom_rules($videolearningtool);
+    $userids = videolearningtool_recalculation_userids($videolearningtoolid, $userid);
 
     $updated = 0;
     foreach (array_keys($userids) as $userid) {
         $state = $recoverplayback
-            ? tracker::recover_and_rebuild_state($videotrack, $cm, $userid)
-            : tracker::rebuild_state_from_segments($videotrack, $cm, $userid);
+            ? tracker::recover_and_rebuild_state($videolearningtool, $cm, $userid)
+            : tracker::rebuild_state_from_segments($videolearningtool, $cm, $userid);
         if ($state === null) {
             continue;
         }

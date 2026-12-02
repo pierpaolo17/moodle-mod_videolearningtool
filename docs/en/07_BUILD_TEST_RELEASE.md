@@ -15,19 +15,19 @@ or version change requires a new package identity and a proportionate gate.
 From the Moodle root, the maintainer wrapper may run:
 
 ```bash
-videotrack-update
-moodle-test -p mod_videotrack -m 50,51,52,53 -c canon,lint,phpunit,behat
+videolearningtool-update
+moodle-test -p mod_videolearningtool -m 50,51,52,53 -c canon,lint,phpunit,behat
 ```
 
 Add `grunt` whenever `amd/src` changes. The repository `phpcs.xml.dist` is the canonical full
-`moodle-extra` gate and has no VideoTrack-specific exclusions. Any PHPCS error or warning is blocking.
+`moodle-extra` gate and has no Video Learning Tool-specific exclusions. Any PHPCS error or warning is blocking.
 
 Minimum direct checks when wrappers are unavailable:
 
 ```bash
-find mod/videotrack -name '*.php' -print0 | xargs -0 -n1 php -l
+find mod/videolearningtool -name '*.php' -print0 | xargs -0 -n1 php -l
 php admin/tool/phpunit/cli/util.php --buildcomponentconfigs
-vendor/bin/phpunit --testsuite mod_videotrack_testsuite
+vendor/bin/phpunit --testsuite mod_videolearningtool_testsuite
 ```
 
 For AMD changes, run Moodle's real Grunt task from the Moodle tree and distribute every changed `.min.js`
@@ -37,7 +37,7 @@ PHPDoc Checker is a blocking repository-CI gate with `--max-warnings 0`. The ver
 production PHP with reviewed clean-code, size, design and unused-code rules; naming is left to Moodle PHPCS. PHPMD
 findings remain advisory during staged remediation, but an analyser/configuration failure is blocking.
 
-`phpstan.neon.dist` (initial level 1) and `psalm.xml` (initial level 8) limit analysis to production VideoTrack code.
+`phpstan.neon.dist` (initial level 1) and `psalm.xml` (initial level 8) limit analysis to production Video Learning Tool code.
 Both load `tools/static-analysis/bootstrap.php`, which prefers `MOODLE_ROOT`, recognises the classic and `public/`
 plugin layouts, and bootstraps an installed Moodle site so core symbols resolve without analysing unrelated code. The repository
 workflow pins PHPStan 2.2.13 and Psalm 6.16.1 in `.github/static-analysis/composer.json`; its first Moodle 5.0/5.3
@@ -49,7 +49,7 @@ Behat or Grunt.
 With the current maintainer runner, execute the complete static tranche from the Moodle root:
 
 ```bash
-moodle-test -p mod_videotrack -m 50,53 -c phpstan,phpdoc,phpmd,psalm
+moodle-test -p mod_videolearningtool -m 50,53 -c phpstan,phpdoc,phpmd,psalm
 ```
 
 The runner progressively tests PHPStan levels `1` through `8` and Psalm levels `8` through `1`, stopping at the
@@ -60,7 +60,7 @@ Psalm level copies; it must not modify the plugin tree. For a direct run outside
 ## Behavioural gates
 
 - PHPUnit: all component tests, no failure, error, warning, notice or unexpected deprecation.
-- Behat: `@mod_videotrack` across Moodle 5.0–5.3 for changes affecting browser-visible contracts.
+- Behat: `@mod_videolearningtool` across Moodle 5.0–5.3 for changes affecting browser-visible contracts.
 - Manual provider smoke: public HTML5, YouTube and Vimeo when provider/network behaviour is relevant.
 - Manual accessibility: keyboard, focus, reflow, forced colours and screen reader for UI changes.
 - Lifecycle: fresh install, upgrade, backup/restore, reset, populated-gradebook uninstall and Privacy API when
@@ -84,7 +84,7 @@ restores the installed copy. Its exit status and retained `grunt.txt` are theref
 not a later Git diff against the untouched repository checkout. The workflow resolves the plugin deterministically
 from the known Moodle root, prefers the Moodle 5.1+ `public/` layout, falls back to the classic layout and rejects
 generated `.types` mirrors. The retained `paths.txt` records the exact plugin and installer selected before the
-ordinary database and strict VideoTrack validator are run.
+ordinary database and strict Video Learning Tool validator are run.
 
 ## Schema and data checks
 
@@ -100,16 +100,16 @@ ordinary database and strict VideoTrack validator are run.
 Patch files are generated from the plugin root with relative paths:
 
 ```bash
-git apply --check videotrack-x.y.z.patch
-patch -p1 --dry-run < videotrack-x.y.z.patch
+git apply --check videolearningtool-x.y.z.patch
+patch -p1 --dry-run < videolearningtool-x.y.z.patch
 ```
 
 GNU `patch` cannot apply Git binary-diff records. When a delta adds or changes a binary asset, `git apply` is the
 authoritative patch path and the GNU dry run is expected to stop at that record; use the complete release ZIP when
 Git is unavailable. Also verify application, rollback, reapplication rejection and byte/mode identity with the candidate. A release
-ZIP must contain one top-level `videotrack/` directory, no unsafe/duplicate paths and no development-only files.
-Generated evidence directories and archives (`reports-*`, `videotrack-ci-*.zip` and
-`report_completo_videotrack_*.zip`) must remain outside both the repository and the release package. Repository
+ZIP must contain one top-level `videolearningtool/` directory, no unsafe/duplicate paths and no development-only files.
+Generated evidence directories and archives (`reports-*`, `videolearningtool-ci-*.zip` and
+`report_completo_videolearningtool_*.zip`) must remain outside both the repository and the release package. Repository
 `.gitignore` prevents accidental staging, while the distributed `.gitattributes` and `.moodleignore` protect Git
 archives and Moodle package validation respectively. Rebuild twice and require identical SHA-256 when
 reproducible packaging is part of the gate.

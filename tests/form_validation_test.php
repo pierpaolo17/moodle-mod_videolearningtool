@@ -14,16 +14,16 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
-use mod_videotrack\local\acknowledgement;
-use mod_videotrack\local\form_validation;
+use mod_videolearningtool\local\acknowledgement;
+use mod_videolearningtool\local\form_validation;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Behavioural coverage for autonomous activity-form validation policy.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -167,7 +167,7 @@ final class form_validation_test extends \advanced_testcase {
         $this->assertStringNotContainsString("array_filter(array_map('intval', (array)(\$data['reactionrequired']", $source);
         $this->assertStringNotContainsString("json_decode((string)\$data['reactionpreset_json']", $source);
         $this->assertStringContainsString('file_get_draft_area_info(', $source);
-        $this->assertStringContainsString('videotrack_is_compatible_forum(', $source);
+        $this->assertStringContainsString('videolearningtool_is_compatible_forum(', $source);
         $this->assertStringContainsString('form_reaction_settings::add_elements(', $source);
         $this->assertStringContainsString("setDefault('reactionsenabled', 0)", $reactionsettings);
         $this->assertStringContainsString(

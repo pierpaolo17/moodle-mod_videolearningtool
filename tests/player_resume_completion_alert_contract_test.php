@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use advanced_testcase;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -25,7 +25,7 @@ use PHPUnit\Framework\Attributes\CoversNothing;
  * These contracts protect provider parity between the full browser/Behat
  * compatibility runs used for milestone and runtime-sensitive releases.
  *
- * @package   mod_videotrack
+ * @package   mod_videolearningtool
  * @copyright 2026 videotrack contributors
  * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -115,7 +115,7 @@ final class player_resume_completion_alert_contract_test extends advanced_testca
     }
 
     /**
-     * VideoTrack completion events and Moodle writes must be transition-aware rather than heartbeat-noisy.
+     * Video Learning Tool completion events and Moodle writes must be transition-aware rather than heartbeat-noisy.
      */
     public function test_completion_transitions_avoid_redundant_events_and_writes(): void {
         $tracker = file_get_contents(__DIR__ . '/../classes/local/tracker.php');
@@ -144,18 +144,18 @@ final class player_resume_completion_alert_contract_test extends advanced_testca
         $this->assertNotFalse($clearstart);
         $this->assertNotFalse($policystart);
         $clearsection = substr($status, $clearstart, $policystart - $clearstart);
-        $this->assertStringContainsString("remove(target.querySelector('.videotrack-status-message'))", $clearsection);
-        $this->assertStringNotContainsString('videotrack-seek-policy-notice', $clearsection);
-        $this->assertStringNotContainsString('videotrack-resume-notice', $clearsection);
+        $this->assertStringContainsString("remove(target.querySelector('.videolearningtool-status-message'))", $clearsection);
+        $this->assertStringNotContainsString('videolearningtool-seek-policy-notice', $clearsection);
+        $this->assertStringNotContainsString('videolearningtool-resume-notice', $clearsection);
 
         $policyend = strpos($status, "\n    function show(", $policystart);
         $this->assertNotFalse($policyend);
         $policysection = substr($status, $policystart, $policyend - $policystart);
-        $this->assertStringContainsString('videotrack-seek-policy-notice videotrack-inline-notice', $policysection);
+        $this->assertStringContainsString('videolearningtool-seek-policy-notice videolearningtool-inline-notice', $policysection);
         $this->assertStringNotContainsString('clear(container);', $policysection);
 
-        $this->assertStringContainsString("notice.id = 'videotrack-resume-notice';", $resume);
+        $this->assertStringContainsString("notice.id = 'videolearningtool-resume-notice';", $resume);
         $this->assertStringContainsString("notice.setAttribute('role', 'status');", $resume);
-        $this->assertStringContainsString('videotrack-inline-notice-close', $resume);
+        $this->assertStringContainsString('videolearningtool-inline-notice-close', $resume);
     }
 }

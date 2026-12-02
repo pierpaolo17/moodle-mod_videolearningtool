@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\privacy;
+namespace mod_videolearningtool\privacy;
 
 use context;
 use core_privacy\local\metadata\collection;
@@ -22,12 +22,12 @@ use core_privacy\local\request\approved_contextlist;
 use core_privacy\local\request\approved_userlist;
 use core_privacy\local\request\contextlist;
 use core_privacy\local\request\userlist;
-use mod_videotrack\local\privacy_manager;
+use mod_videolearningtool\local\privacy_manager;
 
 /**
  * Privacy provider for tracking, reactions, notes, bookmarks, integrity signals and acknowledgements.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later.
  */
@@ -42,91 +42,91 @@ class provider implements
      * @return collection Updated metadata collection.
      */
     public static function get_metadata(collection $collection): collection {
-        $collection->add_database_table('videotrack', [
-            'microsoftreference' => 'privacy:metadata:videotrack:microsoftreference',
-        ], 'privacy:metadata:videotrack');
+        $collection->add_database_table('videolearningtool', [
+            'microsoftreference' => 'privacy:metadata:videolearningtool:microsoftreference',
+        ], 'privacy:metadata:videolearningtool');
 
-        $collection->add_database_table('videotrack_seg', [
-            'videotrackid' => 'privacy:metadata:common:videotrackid',
+        $collection->add_database_table('videolearningtool_seg', [
+            'videolearningtoolid' => 'privacy:metadata:common:videolearningtoolid',
             'courseid' => 'privacy:metadata:common:courseid',
             'cmid' => 'privacy:metadata:common:cmid',
-            'userid' => 'privacy:metadata:videotrack_seg:userid',
+            'userid' => 'privacy:metadata:videolearningtool_seg:userid',
             'videoid' => 'privacy:metadata:common:videoid',
-            'sessionid' => 'privacy:metadata:videotrack_seg:sessionid',
-            'requestid' => 'privacy:metadata:videotrack_seg:requestid',
-            'wallclockstart' => 'privacy:metadata:videotrack_seg:wallclockstart',
-            'wallclockend' => 'privacy:metadata:videotrack_seg:wallclockend',
-            'videotimestart' => 'privacy:metadata:videotrack_seg:videotimestart',
-            'videotimeend' => 'privacy:metadata:videotrack_seg:videotimeend',
-            'playbackrate' => 'privacy:metadata:videotrack_seg:playbackrate',
-            'endreason' => 'privacy:metadata:videotrack_seg:endreason',
-            'servervalidated' => 'privacy:metadata:videotrack_seg:servervalidated',
+            'sessionid' => 'privacy:metadata:videolearningtool_seg:sessionid',
+            'requestid' => 'privacy:metadata:videolearningtool_seg:requestid',
+            'wallclockstart' => 'privacy:metadata:videolearningtool_seg:wallclockstart',
+            'wallclockend' => 'privacy:metadata:videolearningtool_seg:wallclockend',
+            'videotimestart' => 'privacy:metadata:videolearningtool_seg:videotimestart',
+            'videotimeend' => 'privacy:metadata:videolearningtool_seg:videotimeend',
+            'playbackrate' => 'privacy:metadata:videolearningtool_seg:playbackrate',
+            'endreason' => 'privacy:metadata:videolearningtool_seg:endreason',
+            'servervalidated' => 'privacy:metadata:videolearningtool_seg:servervalidated',
             'timecreated' => 'privacy:metadata:common:timecreated',
-        ], 'privacy:metadata:videotrack_seg');
+        ], 'privacy:metadata:videolearningtool_seg');
 
-        $collection->add_database_table('videotrack_state', [
-            'videotrackid' => 'privacy:metadata:common:videotrackid',
+        $collection->add_database_table('videolearningtool_state', [
+            'videolearningtoolid' => 'privacy:metadata:common:videolearningtoolid',
             'courseid' => 'privacy:metadata:common:courseid',
             'cmid' => 'privacy:metadata:common:cmid',
-            'userid' => 'privacy:metadata:videotrack_state:userid',
+            'userid' => 'privacy:metadata:videolearningtool_state:userid',
             'videoid' => 'privacy:metadata:common:videoid',
-            'lastposition' => 'privacy:metadata:videotrack_state:lastposition',
-            'durationseconds' => 'privacy:metadata:videotrack_state:durationseconds',
-            'serverlastactivity' => 'privacy:metadata:videotrack_state:serverlastactivity',
-            'serverplaybacksessionid' => 'privacy:metadata:videotrack_state:serverplaybacksessionid',
-            'serverbudgetseconds' => 'privacy:metadata:videotrack_state:serverbudgetseconds',
-            'servercreditedseconds' => 'privacy:metadata:videotrack_state:servercreditedseconds',
-            'uniquecoveredseconds' => 'privacy:metadata:videotrack_state:uniquecoveredseconds',
-            'completionpercent' => 'privacy:metadata:videotrack_state:completionpercent',
-            'intervaljson' => 'privacy:metadata:videotrack_state:intervaljson',
-            'iscompleted' => 'privacy:metadata:videotrack_state:iscompleted',
+            'lastposition' => 'privacy:metadata:videolearningtool_state:lastposition',
+            'durationseconds' => 'privacy:metadata:videolearningtool_state:durationseconds',
+            'serverlastactivity' => 'privacy:metadata:videolearningtool_state:serverlastactivity',
+            'serverplaybacksessionid' => 'privacy:metadata:videolearningtool_state:serverplaybacksessionid',
+            'serverbudgetseconds' => 'privacy:metadata:videolearningtool_state:serverbudgetseconds',
+            'servercreditedseconds' => 'privacy:metadata:videolearningtool_state:servercreditedseconds',
+            'uniquecoveredseconds' => 'privacy:metadata:videolearningtool_state:uniquecoveredseconds',
+            'completionpercent' => 'privacy:metadata:videolearningtool_state:completionpercent',
+            'intervaljson' => 'privacy:metadata:videolearningtool_state:intervaljson',
+            'iscompleted' => 'privacy:metadata:videolearningtool_state:iscompleted',
             'timemodified' => 'privacy:metadata:common:timemodified',
             'timecreated' => 'privacy:metadata:common:timecreated',
-        ], 'privacy:metadata:videotrack_state');
+        ], 'privacy:metadata:videolearningtool_state');
 
-        $collection->add_database_table('videotrack_integrity', [
-            'videotrackid' => 'privacy:metadata:common:videotrackid',
+        $collection->add_database_table('videolearningtool_integrity', [
+            'videolearningtoolid' => 'privacy:metadata:common:videolearningtoolid',
             'courseid' => 'privacy:metadata:common:courseid',
             'cmid' => 'privacy:metadata:common:cmid',
-            'userid' => 'privacy:metadata:videotrack_integrity:userid',
+            'userid' => 'privacy:metadata:videolearningtool_integrity:userid',
             'videoid' => 'privacy:metadata:common:videoid',
-            'sessionid' => 'privacy:metadata:videotrack_integrity:sessionid',
-            'eventtype' => 'privacy:metadata:videotrack_integrity:eventtype',
-            'videotime' => 'privacy:metadata:videotrack_integrity:videotime',
+            'sessionid' => 'privacy:metadata:videolearningtool_integrity:sessionid',
+            'eventtype' => 'privacy:metadata:videolearningtool_integrity:eventtype',
+            'videotime' => 'privacy:metadata:videolearningtool_integrity:videotime',
             'timecreated' => 'privacy:metadata:common:timecreated',
-        ], 'privacy:metadata:videotrack_integrity');
+        ], 'privacy:metadata:videolearningtool_integrity');
 
-        $collection->add_database_table('videotrack_acknowledge', [
-            'videotrackid' => 'privacy:metadata:common:videotrackid',
+        $collection->add_database_table('videolearningtool_acknowledge', [
+            'videolearningtoolid' => 'privacy:metadata:common:videolearningtoolid',
             'courseid' => 'privacy:metadata:common:courseid',
             'cmid' => 'privacy:metadata:common:cmid',
-            'userid' => 'privacy:metadata:videotrack_acknowledge:userid',
-            'statementhash' => 'privacy:metadata:videotrack_acknowledge:statementhash',
-            'instanceversion' => 'privacy:metadata:videotrack_acknowledge:instanceversion',
-            'viewedseconds' => 'privacy:metadata:videotrack_acknowledge:viewedseconds',
-            'viewedpercent' => 'privacy:metadata:videotrack_acknowledge:viewedpercent',
-            'timeconfirmed' => 'privacy:metadata:videotrack_acknowledge:timeconfirmed',
-        ], 'privacy:metadata:videotrack_acknowledge');
+            'userid' => 'privacy:metadata:videolearningtool_acknowledge:userid',
+            'statementhash' => 'privacy:metadata:videolearningtool_acknowledge:statementhash',
+            'instanceversion' => 'privacy:metadata:videolearningtool_acknowledge:instanceversion',
+            'viewedseconds' => 'privacy:metadata:videolearningtool_acknowledge:viewedseconds',
+            'viewedpercent' => 'privacy:metadata:videolearningtool_acknowledge:viewedpercent',
+            'timeconfirmed' => 'privacy:metadata:videolearningtool_acknowledge:timeconfirmed',
+        ], 'privacy:metadata:videolearningtool_acknowledge');
 
-        $collection->add_database_table('videotrack_reactev', [
-            'videotrackid'   => 'privacy:metadata:common:videotrackid',
+        $collection->add_database_table('videolearningtool_reactev', [
+            'videolearningtoolid'   => 'privacy:metadata:common:videolearningtoolid',
             'courseid'       => 'privacy:metadata:common:courseid',
             'cmid'           => 'privacy:metadata:common:cmid',
-            'userid'        => 'privacy:metadata:videotrack_reactev:userid',
+            'userid'        => 'privacy:metadata:videolearningtool_reactev:userid',
             'videoid'        => 'privacy:metadata:common:videoid',
-            'reactionid'     => 'privacy:metadata:videotrack_reactev:reactionid',
-            'sessionid'     => 'privacy:metadata:videotrack_reactev:sessionid',
-            'reactionkey'   => 'privacy:metadata:videotrack_reactev:reactionkey',
-            'reactionlabel' => 'privacy:metadata:videotrack_reactev:reactionlabel',
-            'reactiondesc'  => 'privacy:metadata:videotrack_reactev:reactiondesc',
-            'notetext'      => 'privacy:metadata:videotrack_reactev:notetext',
-            'notetype'      => 'privacy:metadata:videotrack_reactev:notetype',
-            'videotime'     => 'privacy:metadata:videotrack_reactev:videotime',
-            'playbackrate'  => 'privacy:metadata:videotrack_reactev:playbackrate',
-            'isdeleted'     => 'privacy:metadata:videotrack_reactev:isdeleted',
+            'reactionid'     => 'privacy:metadata:videolearningtool_reactev:reactionid',
+            'sessionid'     => 'privacy:metadata:videolearningtool_reactev:sessionid',
+            'reactionkey'   => 'privacy:metadata:videolearningtool_reactev:reactionkey',
+            'reactionlabel' => 'privacy:metadata:videolearningtool_reactev:reactionlabel',
+            'reactiondesc'  => 'privacy:metadata:videolearningtool_reactev:reactiondesc',
+            'notetext'      => 'privacy:metadata:videolearningtool_reactev:notetext',
+            'notetype'      => 'privacy:metadata:videolearningtool_reactev:notetype',
+            'videotime'     => 'privacy:metadata:videolearningtool_reactev:videotime',
+            'playbackrate'  => 'privacy:metadata:videolearningtool_reactev:playbackrate',
+            'isdeleted'     => 'privacy:metadata:videolearningtool_reactev:isdeleted',
             'timemodified'  => 'privacy:metadata:common:timemodified',
             'timecreated'   => 'privacy:metadata:common:timecreated',
-        ], 'privacy:metadata:videotrack_reactev');
+        ], 'privacy:metadata:videolearningtool_reactev');
 
         self::add_external_location_metadata($collection);
 
@@ -187,15 +187,15 @@ class provider implements
         $sql = "SELECT DISTINCT c.id
                   FROM {context} c
                   JOIN (
-                        SELECT cmid FROM {videotrack_state} WHERE userid = :userid1
+                        SELECT cmid FROM {videolearningtool_state} WHERE userid = :userid1
                         UNION
-                        SELECT cmid FROM {videotrack_seg} WHERE userid = :userid2
+                        SELECT cmid FROM {videolearningtool_seg} WHERE userid = :userid2
                         UNION
-                        SELECT cmid FROM {videotrack_reactev} WHERE userid = :userid3
+                        SELECT cmid FROM {videolearningtool_reactev} WHERE userid = :userid3
                         UNION
-                        SELECT cmid FROM {videotrack_integrity} WHERE userid = :userid4
+                        SELECT cmid FROM {videolearningtool_integrity} WHERE userid = :userid4
                         UNION
-                        SELECT cmid FROM {videotrack_acknowledge} WHERE userid = :userid5
+                        SELECT cmid FROM {videolearningtool_acknowledge} WHERE userid = :userid5
                        ) tracked ON tracked.cmid = c.instanceid
                  WHERE c.contextlevel = :contextmodule";
 
@@ -224,15 +224,15 @@ class provider implements
         ];
         $sql = "SELECT userid
                   FROM (
-                        SELECT userid FROM {videotrack_state} WHERE cmid = :cmid1 AND userid > 0
+                        SELECT userid FROM {videolearningtool_state} WHERE cmid = :cmid1 AND userid > 0
                         UNION
-                        SELECT userid FROM {videotrack_seg} WHERE cmid = :cmid2 AND userid > 0
+                        SELECT userid FROM {videolearningtool_seg} WHERE cmid = :cmid2 AND userid > 0
                         UNION
-                        SELECT userid FROM {videotrack_reactev} WHERE cmid = :cmid3 AND userid > 0
+                        SELECT userid FROM {videolearningtool_reactev} WHERE cmid = :cmid3 AND userid > 0
                         UNION
-                        SELECT userid FROM {videotrack_integrity} WHERE cmid = :cmid4 AND userid > 0
+                        SELECT userid FROM {videolearningtool_integrity} WHERE cmid = :cmid4 AND userid > 0
                         UNION
-                        SELECT userid FROM {videotrack_acknowledge} WHERE cmid = :cmid5 AND userid > 0
+                        SELECT userid FROM {videolearningtool_acknowledge} WHERE cmid = :cmid5 AND userid > 0
                        ) u";
         $userlist->add_from_sql('userid', $sql, $params);
     }

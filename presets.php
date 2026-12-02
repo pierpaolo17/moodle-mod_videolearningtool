@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * VideoTrack plugin file.
+ * Video Learning Tool plugin file.
  *
- * @package   mod_videotrack
+ * @package   mod_videolearningtool
  * @copyright 2026 videotrack contributors
  * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -39,9 +39,9 @@ require_login();
 require_capability('moodle/site:config', context_system::instance());
 
 $PAGE->set_context(context_system::instance());
-$PAGE->set_url(new moodle_url('/mod/videotrack/presets.php'));
-$PAGE->set_title(get_string('presets:pagetitle', 'mod_videotrack'));
-$PAGE->set_heading(get_string('presets:pagetitle', 'mod_videotrack'));
+$PAGE->set_url(new moodle_url('/mod/videolearningtool/presets.php'));
+$PAGE->set_title(get_string('presets:pagetitle', 'mod_videolearningtool'));
+$PAGE->set_heading(get_string('presets:pagetitle', 'mod_videolearningtool'));
 $PAGE->set_pagelayout('admin');
 
 // Actions.
@@ -51,12 +51,12 @@ $deleteaction = optional_param('deleteaction', '', PARAM_ALPHA);
 
 if ($deleteaction === 'delete' && !empty($presetkey) && data_submitted()) {
     require_sesskey();
-    $presets = videotrack_get_all_presets();
+    $presets = videolearningtool_get_all_presets();
     $presets = array_filter($presets, fn($p) => ($p['key'] ?? '') !== $presetkey);
-    videotrack_save_presets(array_values($presets));
+    videolearningtool_save_presets(array_values($presets));
     redirect(
         $PAGE->url,
-        get_string('presets:deleted', 'mod_videotrack'),
+        get_string('presets:deleted', 'mod_videolearningtool'),
         null,
         \core\output\notification::NOTIFY_SUCCESS
     );
@@ -67,7 +67,7 @@ $editkey  = optional_param('editkey', '', PARAM_ALPHANUMEXT);
 $isediting = ($action === 'edit' && !empty($editkey)) || ($action === 'add');
 
 $formdata  = null;
-$presets   = videotrack_get_all_presets();
+$presets   = videolearningtool_get_all_presets();
 
 if ($isediting && data_submitted()) {
     require_sesskey();
@@ -110,10 +110,10 @@ if ($isediting && data_submitted()) {
     if (!$found) {
         $presets[] = ['key' => $key, 'name' => $name, 'reactions' => $reactions];
     }
-    videotrack_save_presets($presets);
+    videolearningtool_save_presets($presets);
     redirect(
         $PAGE->url,
-        get_string('presets:saved', 'mod_videotrack'),
+        get_string('presets:saved', 'mod_videolearningtool'),
         null,
         \core\output\notification::NOTIFY_SUCCESS
     );
@@ -131,7 +131,7 @@ if ($action === 'edit' && !empty($editkey)) {
     if (!$editpreset) {
         redirect(
             $PAGE->url,
-            get_string('presets:notfound', 'mod_videotrack'),
+            get_string('presets:notfound', 'mod_videolearningtool'),
             null,
             \core\output\notification::NOTIFY_WARNING
         );
@@ -140,14 +140,14 @@ if ($action === 'edit' && !empty($editkey)) {
 
 // Output.
 echo $OUTPUT->header();
-echo $OUTPUT->heading(get_string('presets:pagetitle', 'mod_videotrack'));
-echo html_writer::tag('p', get_string('presets:intro', 'mod_videotrack'));
+echo $OUTPUT->heading(get_string('presets:pagetitle', 'mod_videolearningtool'));
+echo html_writer::tag('p', get_string('presets:intro', 'mod_videolearningtool'));
 
 // Back link when editing.
 if ($isediting) {
     echo html_writer::tag(
         'p',
-        html_writer::link($PAGE->url, '← ' . get_string('presets:backtolist', 'mod_videotrack'))
+        html_writer::link($PAGE->url, '← ' . get_string('presets:backtolist', 'mod_videolearningtool'))
     );
 }
 
@@ -155,12 +155,12 @@ if ($isediting) {
 if (!$isediting) {
     if (!empty($presets)) {
         $table           = new html_table();
-        $table->caption  = get_string('presets:reactionstablecaption', 'mod_videotrack');
+        $table->caption  = get_string('presets:reactionstablecaption', 'mod_videolearningtool');
         $table->head     = [
-            get_string('presets:col_name', 'mod_videotrack'),
-            get_string('presets:col_key', 'mod_videotrack'),
-            get_string('presets:col_reactions', 'mod_videotrack'),
-            get_string('presets:col_actions', 'mod_videotrack'),
+            get_string('presets:col_name', 'mod_videolearningtool'),
+            get_string('presets:col_key', 'mod_videolearningtool'),
+            get_string('presets:col_reactions', 'mod_videolearningtool'),
+            get_string('presets:col_actions', 'mod_videolearningtool'),
         ];
         $table->attributes['class'] = 'generaltable';
 
@@ -169,7 +169,7 @@ if (!$isediting) {
             $deleteform = html_writer::start_tag('form', [
                 'method' => 'post',
                 'action' => $PAGE->url->out(false),
-                'class' => 'd-inline videotrack-delete-preset-form',
+                'class' => 'd-inline videolearningtool-delete-preset-form',
             ]);
             $deleteform .= html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'sesskey', 'value' => sesskey()]);
             $deleteform .= html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'deleteaction', 'value' => 'delete']);
@@ -177,8 +177,8 @@ if (!$isediting) {
             $deleteform .= html_writer::tag('button', get_string('delete'), [
                 'type' => 'submit',
                 'class' => 'btn btn-link p-0 align-baseline text-danger',
-                'data-confirm' => get_string('presets:confirmdelete', 'mod_videotrack'),
-                'aria-label' => get_string('presets:deletearia', 'mod_videotrack', $p['name']),
+                'data-confirm' => get_string('presets:confirmdelete', 'mod_videolearningtool'),
+                'aria-label' => get_string('presets:deletearia', 'mod_videolearningtool', $p['name']),
             ]);
             $deleteform .= html_writer::end_tag('form');
             $actions = html_writer::link($editurl, get_string('edit')) . ' | ' . $deleteform;
@@ -195,7 +195,7 @@ if (!$isediting) {
     } else {
         echo html_writer::tag(
             'p',
-            get_string('presets:noneyet', 'mod_videotrack'),
+            get_string('presets:noneyet', 'mod_videolearningtool'),
             ['class' => 'alert alert-info']
         );
     }
@@ -203,7 +203,7 @@ if (!$isediting) {
     $addurl = new moodle_url($PAGE->url, ['action' => 'add']);
     echo html_writer::tag(
         'p',
-        $OUTPUT->single_button($addurl, get_string('presets:addpreset', 'mod_videotrack'), 'get')
+        $OUTPUT->single_button($addurl, get_string('presets:addpreset', 'mod_videolearningtool'), 'get')
     );
 }
 
@@ -228,13 +228,13 @@ if ($isediting) {
     echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'sesskey', 'value' => sesskey()]);
 
     echo html_writer::start_tag('fieldset');
-    echo html_writer::tag('legend', get_string('presets:presetdetails', 'mod_videotrack'));
+    echo html_writer::tag('legend', get_string('presets:presetdetails', 'mod_videolearningtool'));
 
     // Preset name.
     echo html_writer::start_div('form-group row');
     echo html_writer::tag(
         'label',
-        get_string('presets:name', 'mod_videotrack'),
+        get_string('presets:name', 'mod_videolearningtool'),
         ['for' => 'preset_name', 'class' => 'col-sm-3 col-form-label']
     );
     echo html_writer::start_div('col-sm-9');
@@ -254,7 +254,7 @@ if ($isediting) {
     echo html_writer::start_div('form-group row');
     echo html_writer::tag(
         'label',
-        get_string('presets:key', 'mod_videotrack'),
+        get_string('presets:key', 'mod_videolearningtool'),
         ['for' => 'preset_key', 'class' => 'col-sm-3 col-form-label']
     );
     echo html_writer::start_div('col-sm-9');
@@ -269,7 +269,7 @@ if ($isediting) {
     ], $keyreadonly));
     echo html_writer::tag(
         'small',
-        get_string('presets:key_help', 'mod_videotrack'),
+        get_string('presets:key_help', 'mod_videolearningtool'),
         ['class' => 'form-text text-muted']
     );
     echo html_writer::end_div();
@@ -278,21 +278,21 @@ if ($isediting) {
     echo html_writer::end_tag('fieldset');
 
     // Reactions table.
-    echo html_writer::tag('h4', get_string('presets:reactions', 'mod_videotrack'));
+    echo html_writer::tag('h4', get_string('presets:reactions', 'mod_videolearningtool'));
     echo html_writer::start_tag('table', ['class' => 'generaltable w-100']);
     echo html_writer::tag(
         'caption',
-        get_string('presets:reactionstablecaption', 'mod_videotrack'),
+        get_string('presets:reactionstablecaption', 'mod_videolearningtool'),
         ['class' => 'visually-hidden']
     );
     echo html_writer::start_tag('thead');
     echo html_writer::start_tag('tr');
     $reactiontableheadings = [
-        get_string('reactionlabel', 'mod_videotrack'),
-        get_string('reactiondescription', 'mod_videotrack'),
-        get_string('reactionicontype', 'mod_videotrack'),
-        get_string('reactioniconvalue', 'mod_videotrack'),
-        get_string('reactionrequired', 'mod_videotrack'),
+        get_string('reactionlabel', 'mod_videolearningtool'),
+        get_string('reactiondescription', 'mod_videolearningtool'),
+        get_string('reactionicontype', 'mod_videolearningtool'),
+        get_string('reactioniconvalue', 'mod_videolearningtool'),
+        get_string('reactionrequired', 'mod_videolearningtool'),
     ];
     foreach ($reactiontableheadings as $th) {
         echo html_writer::tag('th', $th, ['scope' => 'col']);
@@ -311,7 +311,7 @@ if ($isediting) {
                 'name' => 'rlabel[' . $i . ']',
                 'class' => 'form-control form-control-sm',
                 'value' => s($r['label']),
-                'aria-label' => get_string('presets:reactionlabelaria', 'mod_videotrack', $rownum),
+                'aria-label' => get_string('presets:reactionlabelaria', 'mod_videolearningtool', $rownum),
             ])
         );
         echo html_writer::tag(
@@ -321,19 +321,19 @@ if ($isediting) {
                 'name' => 'rdesc[' . $i . ']',
                 'class' => 'form-control form-control-sm',
                 'value' => s($r['description'] ?? ''),
-                'aria-label' => get_string('presets:reactiondescriptionaria', 'mod_videotrack', $rownum),
+                'aria-label' => get_string('presets:reactiondescriptionaria', 'mod_videolearningtool', $rownum),
             ])
         );
         // Icon type select.
         $selecthtml = html_writer::start_tag('select', [
             'name' => 'ricontype[' . $i . ']',
             'class' => 'form-control form-control-sm',
-            'aria-label' => get_string('presets:reactionicontypearia', 'mod_videotrack', $rownum),
+            'aria-label' => get_string('presets:reactionicontypearia', 'mod_videolearningtool', $rownum),
         ]);
         foreach (
             [
-                'emoji' => get_string('icontype:emoji', 'mod_videotrack'),
-                'fa' => get_string('icontype:fa', 'mod_videotrack'),
+                'emoji' => get_string('icontype:emoji', 'mod_videolearningtool'),
+                'fa' => get_string('icontype:fa', 'mod_videolearningtool'),
             ] as $val => $label
         ) {
             $attrs = ['value' => $val];
@@ -344,19 +344,19 @@ if ($isediting) {
         }
         $selecthtml .= html_writer::end_tag('select');
         echo html_writer::tag('td', $selecthtml);
-        $iconlistid = 'videotrack-preset-iconvalue-suggestions-' . $i;
+        $iconlistid = 'videolearningtool-preset-iconvalue-suggestions-' . $i;
         echo html_writer::tag(
             'td',
             html_writer::empty_tag('input', [
                 'type' => 'text',
                 'name' => 'riconval[' . $i . ']',
-                'class' => 'form-control form-control-sm videotrack-icon-value-input',
+                'class' => 'form-control form-control-sm videolearningtool-icon-value-input',
                 'value' => s($r['iconvalue'] ?? ''),
                 'list' => $iconlistid,
-                'aria-label' => get_string('presets:reactioniconvaluearia', 'mod_videotrack', $rownum),
+                'aria-label' => get_string('presets:reactioniconvaluearia', 'mod_videolearningtool', $rownum),
             ])
-            . videotrack_reaction_icon_datalist($iconlistid)
-            . videotrack_reaction_icon_picker('riconval[' . $i . ']', 'ricontype[' . $i . ']')
+            . videolearningtool_reaction_icon_datalist($iconlistid)
+            . videolearningtool_reaction_icon_picker('riconval[' . $i . ']', 'ricontype[' . $i . ']')
         );
         $checkedattr = !empty($r['requiredforcompletion']) ? ['checked' => 'checked'] : [];
         echo html_writer::tag(
@@ -368,7 +368,7 @@ if ($isediting) {
                         'type' => 'checkbox',
                         'name' => 'rrequired[' . $i . ']',
                         'value' => '1',
-                        'aria-label' => get_string('presets:reactionrequiredaria', 'mod_videotrack', $rownum),
+                        'aria-label' => get_string('presets:reactionrequiredaria', 'mod_videolearningtool', $rownum),
                     ],
                     $checkedattr
                 )
@@ -382,7 +382,7 @@ if ($isediting) {
 
     echo html_writer::tag(
         'p',
-        get_string('presets:reactions_help', 'mod_videotrack'),
+        get_string('presets:reactions_help', 'mod_videolearningtool'),
         ['class' => 'text-muted small']
     );
 
@@ -399,8 +399,8 @@ if ($isediting) {
     echo html_writer::end_tag('form');
 }
 
-$PAGE->requires->js_call_amd('mod_videotrack/presets', 'init', [[
-    'confirmdelete' => get_string('presets:confirmdelete', 'mod_videotrack'),
+$PAGE->requires->js_call_amd('mod_videolearningtool/presets', 'init', [[
+    'confirmdelete' => get_string('presets:confirmdelete', 'mod_videolearningtool'),
     'confirmtitle' => get_string('confirm', 'moodle'),
     'deletelabel' => get_string('delete', 'moodle'),
     'cancellabel' => get_string('cancel', 'moodle'),

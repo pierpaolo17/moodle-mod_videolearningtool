@@ -14,17 +14,17 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use advanced_testcase;
-use mod_videotrack\local\privacy_manager;
-use mod_videotrack\local\tracker;
+use mod_videolearningtool\local\privacy_manager;
+use mod_videolearningtool\local\tracker;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Tests for deletion-based GDPR retention and derived-state rebuilding.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -38,28 +38,28 @@ final class privacy_manager_test extends advanced_testcase {
         global $DB;
 
         $this->resetAfterTest();
-        [$course, $videotrack, $cm] = $this->create_test_activity(100.0);
+        [$course, $videolearningtool, $cm] = $this->create_test_activity(100.0);
         $user = $this->getDataGenerator()->create_user();
         $now = 2_000_000_000;
         $old = $now - (20 * DAYSECS);
         $recent = $now - (2 * DAYSECS);
-        set_config('retentionperioddays', 10, 'mod_videotrack');
+        set_config('retentionperioddays', 10, 'mod_videolearningtool');
 
-        $this->insert_segment($videotrack, $cm, $user->id, 'oldsegment', 0.0, 60.0, $old);
-        $this->insert_segment($videotrack, $cm, $user->id, 'recentsegment', 20.0, 40.0, $recent);
-        $this->insert_interaction($videotrack, $cm, $user->id, 'Old note', $old);
-        $this->insert_interaction($videotrack, $cm, $user->id, 'Recent note', $recent + 10);
-        $this->insert_integrity($videotrack, $cm, $user->id, 'tabhidden', $old);
-        $this->insert_integrity($videotrack, $cm, $user->id, 'tabhidden', $recent + 20);
-        $this->insert_acknowledgement($videotrack, $cm, $user->id, str_repeat('a', 64), $old);
-        $this->insert_acknowledgement($videotrack, $cm, $user->id, str_repeat('b', 64), $recent + 30);
+        $this->insert_segment($videolearningtool, $cm, $user->id, 'oldsegment', 0.0, 60.0, $old);
+        $this->insert_segment($videolearningtool, $cm, $user->id, 'recentsegment', 20.0, 40.0, $recent);
+        $this->insert_interaction($videolearningtool, $cm, $user->id, 'Old note', $old);
+        $this->insert_interaction($videolearningtool, $cm, $user->id, 'Recent note', $recent + 10);
+        $this->insert_integrity($videolearningtool, $cm, $user->id, 'tabhidden', $old);
+        $this->insert_integrity($videolearningtool, $cm, $user->id, 'tabhidden', $recent + 20);
+        $this->insert_acknowledgement($videolearningtool, $cm, $user->id, str_repeat('a', 64), $old);
+        $this->insert_acknowledgement($videolearningtool, $cm, $user->id, str_repeat('b', 64), $recent + 30);
 
-        $DB->insert_record('videotrack_state', (object)[
-            'videotrackid' => $videotrack->id,
+        $DB->insert_record('videolearningtool_state', (object)[
+            'videolearningtoolid' => $videolearningtool->id,
             'courseid' => $course->id,
             'cmid' => $cm->id,
             'userid' => $user->id,
-            'videoid' => $videotrack->videoid,
+            'videoid' => $videolearningtool->videoid,
             'lastposition' => 60.0,
             'durationseconds' => 100.0,
             'serverlastactivity' => 123456,
@@ -86,38 +86,38 @@ final class privacy_manager_test extends advanced_testcase {
         $this->assertSame(0, $counts['remaining']);
         $this->assertSame(0, $counts['completionerrors']);
 
-        $this->assertFalse($DB->record_exists('videotrack_seg', ['requestid' => 'oldsegment']));
-        $this->assertTrue($DB->record_exists('videotrack_seg', ['requestid' => 'recentsegment']));
+        $this->assertFalse($DB->record_exists('videolearningtool_seg', ['requestid' => 'oldsegment']));
+        $this->assertTrue($DB->record_exists('videolearningtool_seg', ['requestid' => 'recentsegment']));
         $notetextsql = $DB->sql_compare_text('notetext') . ' = ' . $DB->sql_compare_text(':notetext');
         $this->assertFalse($DB->record_exists_select(
-            'videotrack_reactev',
-            'videotrackid = :videotrackid AND userid = :userid AND ' . $notetextsql,
+            'videolearningtool_reactev',
+            'videolearningtoolid = :videolearningtoolid AND userid = :userid AND ' . $notetextsql,
             [
-                'videotrackid' => $videotrack->id,
+                'videolearningtoolid' => $videolearningtool->id,
                 'userid' => $user->id,
                 'notetext' => 'Old note',
             ]
         ));
         $this->assertTrue($DB->record_exists_select(
-            'videotrack_reactev',
-            'videotrackid = :videotrackid AND userid = :userid AND ' . $notetextsql,
+            'videolearningtool_reactev',
+            'videolearningtoolid = :videolearningtoolid AND userid = :userid AND ' . $notetextsql,
             [
-                'videotrackid' => $videotrack->id,
+                'videolearningtoolid' => $videolearningtool->id,
                 'userid' => $user->id,
                 'notetext' => 'Recent note',
             ]
         ));
-        $this->assertSame(1, $DB->count_records('videotrack_integrity', [
-            'videotrackid' => $videotrack->id,
+        $this->assertSame(1, $DB->count_records('videolearningtool_integrity', [
+            'videolearningtoolid' => $videolearningtool->id,
             'userid' => $user->id,
         ]));
-        $this->assertSame(1, $DB->count_records('videotrack_acknowledge', [
-            'videotrackid' => $videotrack->id,
+        $this->assertSame(1, $DB->count_records('videolearningtool_acknowledge', [
+            'videolearningtoolid' => $videolearningtool->id,
             'userid' => $user->id,
         ]));
 
-        $state = $DB->get_record('videotrack_state', [
-            'videotrackid' => $videotrack->id,
+        $state = $DB->get_record('videolearningtool_state', [
+            'videolearningtoolid' => $videolearningtool->id,
             'userid' => $user->id,
         ], '*', MUST_EXIST);
         $this->assertEqualsWithDelta(20.0, (float)$state->uniquecoveredseconds, 0.001);
@@ -139,19 +139,19 @@ final class privacy_manager_test extends advanced_testcase {
         global $DB;
 
         $this->resetAfterTest();
-        [$course, $videotrack, $cm] = $this->create_test_activity(60.0);
+        [$course, $videolearningtool, $cm] = $this->create_test_activity(60.0);
         $user = $this->getDataGenerator()->create_user();
         $now = 2_000_000_000;
         $old = $now - (20 * DAYSECS);
-        set_config('retentionperioddays', 10, 'mod_videotrack');
+        set_config('retentionperioddays', 10, 'mod_videolearningtool');
 
-        $this->insert_segment($videotrack, $cm, $user->id, 'expiredonly', 0.0, 60.0, $old);
-        $DB->insert_record('videotrack_state', (object)[
-            'videotrackid' => $videotrack->id,
+        $this->insert_segment($videolearningtool, $cm, $user->id, 'expiredonly', 0.0, 60.0, $old);
+        $DB->insert_record('videolearningtool_state', (object)[
+            'videolearningtoolid' => $videolearningtool->id,
             'courseid' => $course->id,
             'cmid' => $cm->id,
             'userid' => $user->id,
-            'videoid' => $videotrack->videoid,
+            'videoid' => $videolearningtool->videoid,
             'lastposition' => 60.0,
             'durationseconds' => 60.0,
             'uniquecoveredseconds' => 60.0,
@@ -166,8 +166,8 @@ final class privacy_manager_test extends advanced_testcase {
 
         $this->assertSame(1, $counts['segments']);
         $this->assertSame(1, $counts['statesdeleted']);
-        $this->assertFalse($DB->record_exists('videotrack_state', [
-            'videotrackid' => $videotrack->id,
+        $this->assertFalse($DB->record_exists('videolearningtool_state', [
+            'videolearningtoolid' => $videolearningtool->id,
             'userid' => $user->id,
         ]));
     }
@@ -179,23 +179,23 @@ final class privacy_manager_test extends advanced_testcase {
         global $DB;
 
         $this->resetAfterTest();
-        [$course, $videotrack, $cm] = $this->create_test_activity(100.0);
+        [$course, $videolearningtool, $cm] = $this->create_test_activity(100.0);
         $user = $this->getDataGenerator()->create_user();
         $now = 2_000_000_000;
         $old = $now - (20 * DAYSECS);
         $recent = $now - (2 * DAYSECS);
-        set_config('retentionperioddays', 10, 'mod_videotrack');
-        set_config('heartbeatinterval', 30, 'mod_videotrack');
+        set_config('retentionperioddays', 10, 'mod_videolearningtool');
+        set_config('heartbeatinterval', 30, 'mod_videolearningtool');
 
-        $this->insert_segment($videotrack, $cm, $user->id, 'oldguardsegment', 0.0, 10.0, $old);
-        $this->insert_segment($videotrack, $cm, $user->id, 'recentguardsegment', 10.0, 20.0, $recent);
+        $this->insert_segment($videolearningtool, $cm, $user->id, 'oldguardsegment', 0.0, 10.0, $old);
+        $this->insert_segment($videolearningtool, $cm, $user->id, 'recentguardsegment', 10.0, 20.0, $recent);
         $lastactivity = ($now * 1000) - 1000;
-        $DB->insert_record('videotrack_state', (object)[
-            'videotrackid' => $videotrack->id,
+        $DB->insert_record('videolearningtool_state', (object)[
+            'videolearningtoolid' => $videolearningtool->id,
             'courseid' => $course->id,
             'cmid' => $cm->id,
             'userid' => $user->id,
-            'videoid' => $videotrack->videoid,
+            'videoid' => $videolearningtool->videoid,
             'lastposition' => 20.0,
             'durationseconds' => 100.0,
             'serverlastactivity' => $lastactivity,
@@ -211,8 +211,8 @@ final class privacy_manager_test extends advanced_testcase {
         ]);
 
         $counts = privacy_manager::delete_expired_records($now);
-        $state = $DB->get_record('videotrack_state', [
-            'videotrackid' => $videotrack->id,
+        $state = $DB->get_record('videolearningtool_state', [
+            'videolearningtoolid' => $videolearningtool->id,
             'userid' => $user->id,
         ], '*', MUST_EXIST);
 
@@ -232,23 +232,23 @@ final class privacy_manager_test extends advanced_testcase {
         global $DB;
 
         $this->resetAfterTest();
-        [$course, $videotrack, $cm] = $this->create_test_activity(100.0);
+        [$course, $videolearningtool, $cm] = $this->create_test_activity(100.0);
         $user = $this->getDataGenerator()->create_user();
         $now = 2_000_000_000;
         $old = $now - (20 * DAYSECS);
         $recent = $now - (2 * DAYSECS);
-        set_config('retentionperioddays', 10, 'mod_videotrack');
+        set_config('retentionperioddays', 10, 'mod_videolearningtool');
 
-        $this->insert_segment($videotrack, $cm, $user->id, 'eraseold', 0.0, 10.0, $old);
-        $this->insert_segment($videotrack, $cm, $user->id, 'eraserecent', 10.0, 20.0, $recent);
-        $this->insert_interaction($videotrack, $cm, $user->id, 'Recent private note', $recent);
-        $this->insert_integrity($videotrack, $cm, $user->id, 'tabhidden', $recent);
-        $this->insert_acknowledgement($videotrack, $cm, $user->id, str_repeat('d', 64), $recent);
+        $this->insert_segment($videolearningtool, $cm, $user->id, 'eraseold', 0.0, 10.0, $old);
+        $this->insert_segment($videolearningtool, $cm, $user->id, 'eraserecent', 10.0, 20.0, $recent);
+        $this->insert_interaction($videolearningtool, $cm, $user->id, 'Recent private note', $recent);
+        $this->insert_integrity($videolearningtool, $cm, $user->id, 'tabhidden', $recent);
+        $this->insert_acknowledgement($videolearningtool, $cm, $user->id, str_repeat('d', 64), $recent);
 
         $context = \context_module::instance($cm->id);
         $file = get_file_storage()->create_file_from_string([
             'contextid' => $context->id,
-            'component' => 'mod_videotrack',
+            'component' => 'mod_videolearningtool',
             'filearea' => 'posterimage',
             'itemid' => 0,
             'filepath' => '/',
@@ -260,11 +260,11 @@ final class privacy_manager_test extends advanced_testcase {
 
         foreach (
             [
-                'videotrack_seg',
-                'videotrack_state',
-                'videotrack_reactev',
-                'videotrack_integrity',
-                'videotrack_acknowledge',
+                'videolearningtool_seg',
+                'videolearningtool_state',
+                'videolearningtool_reactev',
+                'videolearningtool_integrity',
+                'videolearningtool_acknowledge',
             ] as $table
         ) {
             $this->assertFalse($DB->record_exists($table, [
@@ -275,7 +275,7 @@ final class privacy_manager_test extends advanced_testcase {
         $this->assertTrue($file->get_contenthash() !== '');
         $this->assertTrue(get_file_storage()->file_exists(
             $context->id,
-            'mod_videotrack',
+            'mod_videolearningtool',
             'posterimage',
             0,
             '/',
@@ -290,23 +290,23 @@ final class privacy_manager_test extends advanced_testcase {
         global $DB;
 
         $this->resetAfterTest();
-        [$course, $videotrack, $cm] = $this->create_test_activity(100.0);
+        [$course, $videolearningtool, $cm] = $this->create_test_activity(100.0);
         $user = $this->getDataGenerator()->create_user();
         $old = 1_000_000_000;
-        set_config('retentionperioddays', 0, 'mod_videotrack');
-        set_config('anonymisationsalt', 'legacy-secret', 'mod_videotrack');
+        set_config('retentionperioddays', 0, 'mod_videolearningtool');
+        set_config('anonymisationsalt', 'legacy-secret', 'mod_videolearningtool');
 
-        $this->insert_segment($videotrack, $cm, $user->id, 'realrow', 0.0, 10.0, $old);
-        $this->insert_segment($videotrack, $cm, -123456, 'legacyrow', 0.0, 10.0, $old);
-        $this->insert_interaction($videotrack, $cm, -123456, 'Legacy note', $old);
-        $this->insert_integrity($videotrack, $cm, -123456, 'tabhidden', $old);
-        $this->insert_acknowledgement($videotrack, $cm, -123456, str_repeat('c', 64), $old);
-        $DB->insert_record('videotrack_state', (object)[
-            'videotrackid' => $videotrack->id,
+        $this->insert_segment($videolearningtool, $cm, $user->id, 'realrow', 0.0, 10.0, $old);
+        $this->insert_segment($videolearningtool, $cm, -123456, 'legacyrow', 0.0, 10.0, $old);
+        $this->insert_interaction($videolearningtool, $cm, -123456, 'Legacy note', $old);
+        $this->insert_integrity($videolearningtool, $cm, -123456, 'tabhidden', $old);
+        $this->insert_acknowledgement($videolearningtool, $cm, -123456, str_repeat('c', 64), $old);
+        $DB->insert_record('videolearningtool_state', (object)[
+            'videolearningtoolid' => $videolearningtool->id,
             'courseid' => $course->id,
             'cmid' => $cm->id,
             'userid' => -123456,
-            'videoid' => $videotrack->videoid,
+            'videoid' => $videolearningtool->videoid,
             'intervaljson' => '[[0,10]]',
             'timecreated' => $old,
             'timemodified' => $old,
@@ -316,17 +316,17 @@ final class privacy_manager_test extends advanced_testcase {
 
         $this->assertSame(5, $counts['legacy']);
         $this->assertSame(1, $counts['skipped']);
-        $this->assertTrue($DB->record_exists('videotrack_seg', ['requestid' => 'realrow']));
-        $this->assertFalse($DB->record_exists_select('videotrack_seg', 'userid < 0'));
-        $this->assertFalse($DB->record_exists_select('videotrack_state', 'userid < 0'));
-        $this->assertFalse($DB->record_exists_select('videotrack_reactev', 'userid < 0'));
-        $this->assertFalse($DB->record_exists_select('videotrack_integrity', 'userid < 0'));
-        $this->assertFalse($DB->record_exists_select('videotrack_acknowledge', 'userid < 0'));
-        $this->assertFalse(get_config('mod_videotrack', 'anonymisationsalt'));
+        $this->assertTrue($DB->record_exists('videolearningtool_seg', ['requestid' => 'realrow']));
+        $this->assertFalse($DB->record_exists_select('videolearningtool_seg', 'userid < 0'));
+        $this->assertFalse($DB->record_exists_select('videolearningtool_state', 'userid < 0'));
+        $this->assertFalse($DB->record_exists_select('videolearningtool_reactev', 'userid < 0'));
+        $this->assertFalse($DB->record_exists_select('videolearningtool_integrity', 'userid < 0'));
+        $this->assertFalse($DB->record_exists_select('videolearningtool_acknowledge', 'userid < 0'));
+        $this->assertFalse(get_config('mod_videolearningtool', 'anonymisationsalt'));
     }
 
     /**
-     * Create a valid VideoTrack course module without depending on a plugin generator.
+     * Create a valid Video Learning Tool course module without depending on a plugin generator.
      *
      * @param float $duration Verified duration.
      * @return array [course, activity, cm_info]
@@ -337,7 +337,7 @@ final class privacy_manager_test extends advanced_testcase {
         $course = $this->getDataGenerator()->create_course(['enablecompletion' => 1]);
         $forum = $this->getDataGenerator()->create_module('forum', ['course' => $course->id]);
         $now = time();
-        $videotrackid = $DB->insert_record('videotrack', (object)[
+        $videolearningtoolid = $DB->insert_record('videolearningtool', (object)[
             'course' => $course->id,
             'name' => 'Retention test activity',
             'videoid' => 'retentiontest',
@@ -347,23 +347,23 @@ final class privacy_manager_test extends advanced_testcase {
             'timecreated' => $now,
             'timemodified' => $now,
         ]);
-        $moduleid = $DB->get_field('modules', 'id', ['name' => 'videotrack'], MUST_EXIST);
+        $moduleid = $DB->get_field('modules', 'id', ['name' => 'videolearningtool'], MUST_EXIST);
         $DB->update_record('course_modules', (object)[
             'id' => $forum->cmid,
             'module' => $moduleid,
-            'instance' => $videotrackid,
+            'instance' => $videolearningtoolid,
             'completion' => COMPLETION_TRACKING_NONE,
         ]);
         rebuild_course_cache($course->id, true);
-        $videotrack = $DB->get_record('videotrack', ['id' => $videotrackid], '*', MUST_EXIST);
+        $videolearningtool = $DB->get_record('videolearningtool', ['id' => $videolearningtoolid], '*', MUST_EXIST);
         $cm = get_fast_modinfo($course)->get_cm($forum->cmid);
-        return [$course, $videotrack, $cm];
+        return [$course, $videolearningtool, $cm];
     }
 
     /**
      * Insert one server-validated playback segment.
      *
-     * @param \stdClass $videotrack Activity record.
+     * @param \stdClass $videolearningtool Activity record.
      * @param \cm_info $cm Course module.
      * @param int $userid User id.
      * @param string $requestid Idempotency identifier.
@@ -372,7 +372,7 @@ final class privacy_manager_test extends advanced_testcase {
      * @param int $timecreated Creation timestamp.
      */
     private function insert_segment(
-        \stdClass $videotrack,
+        \stdClass $videolearningtool,
         \cm_info $cm,
         int $userid,
         string $requestid,
@@ -382,12 +382,12 @@ final class privacy_manager_test extends advanced_testcase {
     ): void {
         global $DB;
 
-        $DB->insert_record('videotrack_seg', (object)[
-            'videotrackid' => $videotrack->id,
-            'courseid' => $videotrack->course,
+        $DB->insert_record('videolearningtool_seg', (object)[
+            'videolearningtoolid' => $videolearningtool->id,
+            'courseid' => $videolearningtool->course,
             'cmid' => $cm->id,
             'userid' => $userid,
-            'videoid' => $videotrack->videoid,
+            'videoid' => $videolearningtool->videoid,
             'sessionid' => 'retention-session',
             'requestid' => $requestid,
             'wallclockstart' => $timecreated,
@@ -404,14 +404,14 @@ final class privacy_manager_test extends advanced_testcase {
     /**
      * Insert one personal note event.
      *
-     * @param \stdClass $videotrack Activity record.
+     * @param \stdClass $videolearningtool Activity record.
      * @param \cm_info $cm Course module.
      * @param int $userid User id.
      * @param string $text Note text.
      * @param int $timecreated Creation timestamp.
      */
     private function insert_interaction(
-        \stdClass $videotrack,
+        \stdClass $videolearningtool,
         \cm_info $cm,
         int $userid,
         string $text,
@@ -419,12 +419,12 @@ final class privacy_manager_test extends advanced_testcase {
     ): void {
         global $DB;
 
-        $DB->insert_record('videotrack_reactev', (object)[
-            'videotrackid' => $videotrack->id,
-            'courseid' => $videotrack->course,
+        $DB->insert_record('videolearningtool_reactev', (object)[
+            'videolearningtoolid' => $videolearningtool->id,
+            'courseid' => $videolearningtool->course,
             'cmid' => $cm->id,
             'userid' => $userid,
-            'videoid' => $videotrack->videoid,
+            'videoid' => $videolearningtool->videoid,
             'sessionid' => 'retention-session',
             'reactionid' => 0,
             'reactionkey' => '',
@@ -443,14 +443,14 @@ final class privacy_manager_test extends advanced_testcase {
     /**
      * Insert one integrity event.
      *
-     * @param \stdClass $videotrack Activity record.
+     * @param \stdClass $videolearningtool Activity record.
      * @param \cm_info $cm Course module.
      * @param int $userid User id.
      * @param string $eventtype Integrity event type.
      * @param int $timecreated Creation timestamp.
      */
     private function insert_integrity(
-        \stdClass $videotrack,
+        \stdClass $videolearningtool,
         \cm_info $cm,
         int $userid,
         string $eventtype,
@@ -458,12 +458,12 @@ final class privacy_manager_test extends advanced_testcase {
     ): void {
         global $DB;
 
-        $DB->insert_record('videotrack_integrity', (object)[
-            'videotrackid' => $videotrack->id,
-            'courseid' => $videotrack->course,
+        $DB->insert_record('videolearningtool_integrity', (object)[
+            'videolearningtoolid' => $videolearningtool->id,
+            'courseid' => $videolearningtool->course,
             'cmid' => $cm->id,
             'userid' => $userid,
-            'videoid' => $videotrack->videoid,
+            'videoid' => $videolearningtool->videoid,
             'sessionid' => 'retention-session',
             'eventtype' => $eventtype,
             'videotime' => 5.0,
@@ -474,14 +474,14 @@ final class privacy_manager_test extends advanced_testcase {
     /**
      * Insert one acknowledgement row.
      *
-     * @param \stdClass $videotrack Activity record.
+     * @param \stdClass $videolearningtool Activity record.
      * @param \cm_info $cm Course module.
      * @param int $userid User id.
      * @param string $statementhash Statement hash.
      * @param int $timeconfirmed Confirmation timestamp.
      */
     private function insert_acknowledgement(
-        \stdClass $videotrack,
+        \stdClass $videolearningtool,
         \cm_info $cm,
         int $userid,
         string $statementhash,
@@ -489,9 +489,9 @@ final class privacy_manager_test extends advanced_testcase {
     ): void {
         global $DB;
 
-        $DB->insert_record('videotrack_acknowledge', (object)[
-            'videotrackid' => $videotrack->id,
-            'courseid' => $videotrack->course,
+        $DB->insert_record('videolearningtool_acknowledge', (object)[
+            'videolearningtoolid' => $videolearningtool->id,
+            'courseid' => $videolearningtool->course,
             'cmid' => $cm->id,
             'userid' => $userid,
             'statementhash' => $statementhash,

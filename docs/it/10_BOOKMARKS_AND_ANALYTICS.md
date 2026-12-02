@@ -6,7 +6,7 @@ Il servizio di salvataggio valida parametri external e sesskey AJAX prima di car
 
 Il proprietario può elencare, riaprire, eliminare ed esportare in CSV. Etichette e timestamp esatti non sono mostrati al docente. I report per studente possono mostrare conteggi. In `report.php`, chi possiede soltanto l'accesso aggregato mantiene il masking configurato da `analyticsminusers`, mentre chi possiede l'accesso individuale vede valori aggregati esatti nello stesso scope Moodle di attività/gruppi. Etichette e timestamp esatti dei segnalibri restano privati al proprietario. Le dashboard di corso e docente mantengono il proprio comportamento capability/privacy già esistente.
 
-I segnalibri riusano `videotrack_reactev` con `notetype='bookmark'`. Privacy API, retention basata sulla cancellazione, reset e backup/restore li includono. L’eliminazione delle reazioni standard non può eliminare righe bookmark.
+I segnalibri riusano `videolearningtool_reactev` con `notetype='bookmark'`. Privacy API, retention basata sulla cancellazione, reset e backup/restore li includono. L’eliminazione delle reazioni standard non può eliminare righe bookmark.
 
 Gli Analytics tra corsi raggruppano le attività mediante un'identità tecnica stabile del contenuto. YouTube e Vimeo
 usano l'identificatore esatto del provider, i file caricati usano il content hash Moodle e i media esterni usano

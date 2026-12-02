@@ -1,4 +1,4 @@
-%% VideoTrack 1.8.0 / 2026113000 / XMLDB 2026112401
+%% Video Learning Tool 1.0.0 / 2026120100 / XMLDB 2026120100
 %% FK = stable XMLDB foreign key metadata; REF(C) = conditional application reference.
 %% Moodle generates backing indexes for XMLDB foreign keys but no physical database constraints.
 erDiagram
@@ -13,7 +13,7 @@ erDiagram
         bigint id PK
         bigint course FK
         bigint module FK
-        bigint instance "videotrack.id when module=videotrack"
+        bigint instance "videolearningtool.id when module=videolearningtool"
     }
     USER {
         bigint id PK
@@ -30,15 +30,15 @@ erDiagram
     FILES {
         bigint id PK
         bigint contextid FK
-        string component "mod_videotrack"
+        string component "mod_videolearningtool"
         string filearea
         bigint itemid
     }
     GRADE_ITEMS {
         bigint id PK
         bigint courseid FK
-        string itemmodule "videotrack"
-        bigint iteminstance "videotrack.id"
+        string itemmodule "videolearningtool"
+        bigint iteminstance "videolearningtool.id"
     }
     COURSE_MODULES_COMPLETION {
         bigint id PK
@@ -46,7 +46,7 @@ erDiagram
         bigint userid FK
         bigint completionstate
     }
-    VIDEOTRACK {
+    VIDEOLEARNINGTOOL {
         bigint id PK
         bigint course FK
         bigint linkedforumid "REF(C): 0 or forum.id"
@@ -62,9 +62,9 @@ erDiagram
         int grade
         decimal gradepass
     }
-    VIDEOTRACK_SEG {
+    VIDEOLEARNINGTOOL_SEG {
         bigint id PK
-        bigint videotrackid FK
+        bigint videolearningtoolid FK
         bigint courseid FK
         bigint cmid FK
         bigint userid FK
@@ -75,9 +75,9 @@ erDiagram
         decimal playbackrate
         int servervalidated
     }
-    VIDEOTRACK_STATE {
+    VIDEOLEARNINGTOOL_STATE {
         bigint id PK
-        bigint videotrackid FK
+        bigint videolearningtoolid FK
         bigint courseid FK
         bigint cmid FK
         bigint userid FK
@@ -86,9 +86,9 @@ erDiagram
         decimal completionpercent
         int iscompleted
     }
-    VIDEOTRACK_INTEGRITY {
+    VIDEOLEARNINGTOOL_INTEGRITY {
         bigint id PK
-        bigint videotrackid FK
+        bigint videolearningtoolid FK
         bigint courseid FK
         bigint cmid FK
         bigint userid FK
@@ -96,18 +96,18 @@ erDiagram
         string eventtype
         decimal videotime
     }
-    VIDEOTRACK_REACT {
+    VIDEOLEARNINGTOOL_REACT {
         bigint id PK
-        bigint videotrackid FK
+        bigint videolearningtoolid FK
         string reactionkey
         string label
         int requiredforcompletion
         int sortorder
         int isdeleted
     }
-    VIDEOTRACK_REACTEV {
+    VIDEOLEARNINGTOOL_REACTEV {
         bigint id PK
-        bigint videotrackid FK
+        bigint videolearningtoolid FK
         bigint courseid FK
         bigint cmid FK
         bigint userid FK
@@ -116,9 +116,9 @@ erDiagram
         decimal videotime
         int isdeleted
     }
-    VIDEOTRACK_ACKNOWLEDGE {
+    VIDEOLEARNINGTOOL_ACKNOWLEDGE {
         bigint id PK
-        bigint videotrackid FK
+        bigint videolearningtoolid FK
         bigint courseid FK
         bigint cmid FK
         bigint userid FK
@@ -128,40 +128,40 @@ erDiagram
         decimal viewedpercent
     }
 
-    COURSE ||--o{ VIDEOTRACK : "course"
+    COURSE ||--o{ VIDEOLEARNINGTOOL : "course"
     COURSE ||--o{ COURSE_MODULES : "course"
     MODULES ||--o{ COURSE_MODULES : "module"
-    VIDEOTRACK ||--|| COURSE_MODULES : "instance"
+    VIDEOLEARNINGTOOL ||--|| COURSE_MODULES : "instance"
     COURSE_MODULES ||--|| CONTEXT : "module context"
     CONTEXT ||--o{ FILES : "contextid"
     COURSE ||--o{ FORUM : "course"
-    FORUM o|--o{ VIDEOTRACK : "REF(C) linkedforumid"
+    FORUM o|--o{ VIDEOLEARNINGTOOL : "REF(C) linkedforumid"
     COURSE ||--o{ GRADE_ITEMS : "courseid"
-    VIDEOTRACK ||--o| GRADE_ITEMS : "iteminstance"
+    VIDEOLEARNINGTOOL ||--o| GRADE_ITEMS : "iteminstance"
     COURSE_MODULES ||--o{ COURSE_MODULES_COMPLETION : "coursemoduleid"
     USER ||--o{ COURSE_MODULES_COMPLETION : "userid"
 
-    VIDEOTRACK ||--o{ VIDEOTRACK_SEG : "videotrackid"
-    VIDEOTRACK ||--o{ VIDEOTRACK_STATE : "per user"
-    VIDEOTRACK ||--o{ VIDEOTRACK_INTEGRITY : "videotrackid"
-    VIDEOTRACK ||--o{ VIDEOTRACK_REACT : "videotrackid"
-    VIDEOTRACK ||--o{ VIDEOTRACK_REACTEV : "videotrackid"
-    VIDEOTRACK ||--o{ VIDEOTRACK_ACKNOWLEDGE : "videotrackid"
-    VIDEOTRACK_REACT o|--o{ VIDEOTRACK_REACTEV : "REF(C) reactionid"
+    VIDEOLEARNINGTOOL ||--o{ VIDEOLEARNINGTOOL_SEG : "videolearningtoolid"
+    VIDEOLEARNINGTOOL ||--o{ VIDEOLEARNINGTOOL_STATE : "per user"
+    VIDEOLEARNINGTOOL ||--o{ VIDEOLEARNINGTOOL_INTEGRITY : "videolearningtoolid"
+    VIDEOLEARNINGTOOL ||--o{ VIDEOLEARNINGTOOL_REACT : "videolearningtoolid"
+    VIDEOLEARNINGTOOL ||--o{ VIDEOLEARNINGTOOL_REACTEV : "videolearningtoolid"
+    VIDEOLEARNINGTOOL ||--o{ VIDEOLEARNINGTOOL_ACKNOWLEDGE : "videolearningtoolid"
+    VIDEOLEARNINGTOOL_REACT o|--o{ VIDEOLEARNINGTOOL_REACTEV : "REF(C) reactionid"
 
-    COURSE ||--o{ VIDEOTRACK_SEG : "courseid"
-    COURSE ||--o{ VIDEOTRACK_STATE : "courseid"
-    COURSE ||--o{ VIDEOTRACK_INTEGRITY : "courseid"
-    COURSE ||--o{ VIDEOTRACK_REACTEV : "courseid"
-    COURSE ||--o{ VIDEOTRACK_ACKNOWLEDGE : "courseid"
-    COURSE_MODULES ||--o{ VIDEOTRACK_SEG : "cmid"
-    COURSE_MODULES ||--o{ VIDEOTRACK_STATE : "cmid"
-    COURSE_MODULES ||--o{ VIDEOTRACK_INTEGRITY : "cmid"
-    COURSE_MODULES ||--o{ VIDEOTRACK_REACTEV : "cmid"
-    COURSE_MODULES ||--o{ VIDEOTRACK_ACKNOWLEDGE : "cmid"
-    USER ||--o{ VIDEOTRACK_SEG : "userid"
-    USER ||--o{ VIDEOTRACK_STATE : "userid"
-    USER ||--o{ VIDEOTRACK_INTEGRITY : "userid"
-    USER ||--o{ VIDEOTRACK_REACTEV : "userid"
-    USER ||--o{ VIDEOTRACK_ACKNOWLEDGE : "userid"
-    VIDEOTRACK_REACT o|--o{ FILES : "reactionicon itemid"
+    COURSE ||--o{ VIDEOLEARNINGTOOL_SEG : "courseid"
+    COURSE ||--o{ VIDEOLEARNINGTOOL_STATE : "courseid"
+    COURSE ||--o{ VIDEOLEARNINGTOOL_INTEGRITY : "courseid"
+    COURSE ||--o{ VIDEOLEARNINGTOOL_REACTEV : "courseid"
+    COURSE ||--o{ VIDEOLEARNINGTOOL_ACKNOWLEDGE : "courseid"
+    COURSE_MODULES ||--o{ VIDEOLEARNINGTOOL_SEG : "cmid"
+    COURSE_MODULES ||--o{ VIDEOLEARNINGTOOL_STATE : "cmid"
+    COURSE_MODULES ||--o{ VIDEOLEARNINGTOOL_INTEGRITY : "cmid"
+    COURSE_MODULES ||--o{ VIDEOLEARNINGTOOL_REACTEV : "cmid"
+    COURSE_MODULES ||--o{ VIDEOLEARNINGTOOL_ACKNOWLEDGE : "cmid"
+    USER ||--o{ VIDEOLEARNINGTOOL_SEG : "userid"
+    USER ||--o{ VIDEOLEARNINGTOOL_STATE : "userid"
+    USER ||--o{ VIDEOLEARNINGTOOL_INTEGRITY : "userid"
+    USER ||--o{ VIDEOLEARNINGTOOL_REACTEV : "userid"
+    USER ||--o{ VIDEOLEARNINGTOOL_ACKNOWLEDGE : "userid"
+    VIDEOLEARNINGTOOL_REACT o|--o{ FILES : "reactionicon itemid"

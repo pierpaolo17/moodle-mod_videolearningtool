@@ -14,18 +14,18 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use advanced_testcase;
-use mod_videotrack\local\csv_event_context;
-use mod_videotrack\local\csv_event_timestamps;
-use mod_videotrack\local\csv_event_writer;
+use mod_videolearningtool\local\csv_event_context;
+use mod_videolearningtool\local\csv_event_timestamps;
+use mod_videolearningtool\local\csv_event_writer;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * PHPUnit coverage for the custom CSV event writer.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later

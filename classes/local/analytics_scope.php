@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 use context_module;
 use stdClass;
@@ -22,29 +22,29 @@ use stdClass;
 /**
  * Resolves capability-safe Analytics scopes for the same technical video.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class analytics_scope {
     /**
-     * Returns matching VideoTrack activities for which the user can view reports.
+     * Returns matching Video Learning Tool activities for which the user can view reports.
      *
      * YouTube and Vimeo are matched by provider id. Uploaded files are matched by
      * Moodle content hash, so equal filenames alone are not sufficient. A future
      * external HTML5 source is matched by a normalised URL.
      *
-     * @param stdClass $videotrack Current activity record.
+     * @param stdClass $videolearningtool Current activity record.
      * @param stdClass $cm Current course-module record.
      * @param int $userid User whose report capability must be checked.
-     * @return array Accessible activity records, keyed by VideoTrack instance id.
+     * @return array Accessible activity records, keyed by Video Learning Tool instance id.
      */
     public static function matching_accessible_instances(
-        stdClass $videotrack,
+        stdClass $videolearningtool,
         stdClass $cm,
         int $userid
     ): array {
-        return analytics_scope_matcher::matching_accessible_instances($videotrack, $cm, $userid);
+        return analytics_scope_matcher::matching_accessible_instances($videolearningtool, $cm, $userid);
     }
 
     /**
@@ -122,14 +122,14 @@ final class analytics_scope {
     /**
      * Resolves the stable technical identity of one configured video.
      *
-     * @param stdClass $videotrack Activity record.
+     * @param stdClass $videolearningtool Activity record.
      * @param int $cmid Course-module id.
      * @return array|null Identity with source, kind and key, or null if unavailable.
      */
-    public static function technical_identity(stdClass $videotrack, int $cmid): ?array {
-        $source = trim((string)($videotrack->videosource ?? ''));
+    public static function technical_identity(stdClass $videolearningtool, int $cmid): ?array {
+        $source = trim((string)($videolearningtool->videosource ?? ''));
         if ($source === 'youtube' || $source === 'vimeo') {
-            $videoid = trim((string)($videotrack->videoid ?? ''));
+            $videoid = trim((string)($videolearningtool->videoid ?? ''));
             return $videoid === '' ? null : [
                 'source' => $source,
                 'kind' => 'providerid',
@@ -143,7 +143,7 @@ final class analytics_scope {
             }
             $files = get_file_storage()->get_area_files(
                 $context->id,
-                'mod_videotrack',
+                'mod_videolearningtool',
                 'videocontent',
                 0,
                 'id ASC',
@@ -160,7 +160,7 @@ final class analytics_scope {
             ];
         }
 
-        $url = self::normalise_external_url((string)($videotrack->videourl ?? ''));
+        $url = self::normalise_external_url((string)($videolearningtool->videourl ?? ''));
         return $url === '' ? null : [
             'source' => $source,
             'kind' => 'url',

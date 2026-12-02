@@ -1,18 +1,18 @@
 /**
- * Shared AJAX API helpers for mod_videotrack player modules.
+ * Shared AJAX API helpers for mod_videolearningtool player modules.
  *
- * @module mod_videotrack/core/api
+ * @module mod_videolearningtool/core/api
  */
 /* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-param-type, jsdoc/check-param-names, max-len, no-control-regex, promise/always-return, promise/no-nesting, promise/catch-or-return, no-throw-literal, promise/no-return-wrap, complexity */
 define([
-    'mod_videotrack/core/debug',
-    'mod_videotrack/core/api/validator',
-    'mod_videotrack/core/api/error',
-    'mod_videotrack/core/api/retry',
-    'mod_videotrack/core/api/transport',
-    'mod_videotrack/core/api/scope',
-    'mod_videotrack/core/segment',
-    'mod_videotrack/core/session'
+    'mod_videolearningtool/core/debug',
+    'mod_videolearningtool/core/api/validator',
+    'mod_videolearningtool/core/api/error',
+    'mod_videolearningtool/core/api/retry',
+    'mod_videolearningtool/core/api/transport',
+    'mod_videolearningtool/core/api/scope',
+    'mod_videolearningtool/core/segment',
+    'mod_videolearningtool/core/session'
 ], function(Debug, Validator, AjaxError, Retry, Transport, Scope, Segment, Session) {
     'use strict';
 
@@ -30,7 +30,7 @@ define([
      */
 
     /**
-     * Provider-neutral watched-segment payload used by mod_videotrack_save_segment.
+     * Provider-neutral watched-segment payload used by mod_videolearningtool_save_segment.
      *
      * @typedef {Object} SegmentArgs
      * @property {number} cmid Course module id.
@@ -184,7 +184,7 @@ define([
         if (!args) {
             return Promise.resolve(null);
         }
-        return call('mod_videotrack_save_segment', args, options);
+        return call('mod_videolearningtool_save_segment', args, options);
     }
 
     /**
@@ -227,7 +227,7 @@ define([
                     (typeof document !== 'undefined' && document.hidden)) {
                 return null;
             }
-            return call('mod_videotrack_start_playback', {
+            return call('mod_videolearningtool_start_playback', {
                 cmid: config.cmid,
                 sessionid: state.sessionid,
                 requestid: Session.uuid(),

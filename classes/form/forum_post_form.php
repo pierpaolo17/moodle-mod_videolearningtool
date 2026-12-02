@@ -15,21 +15,21 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Forum composer form for VideoTrack.
+ * Forum composer form for Video Learning Tool.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace mod_videotrack\form;
+namespace mod_videolearningtool\form;
 
 use moodleform;
 
 /**
  * Student form for composing a Forum discussion linked to a video timestamp.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -51,13 +51,13 @@ final class forum_post_form extends moodleform {
         $mform->addElement(
             'static',
             'forumname',
-            get_string('forum:destination', 'mod_videotrack'),
+            get_string('forum:destination', 'mod_videolearningtool'),
             $data['forumname']
         );
         $mform->addElement(
             'static',
             'videotime',
-            get_string('forum:videotime', 'mod_videotrack'),
+            get_string('forum:videotime', 'mod_videolearningtool'),
             $data['timestamp']
         );
 
@@ -93,8 +93,8 @@ final class forum_post_form extends moodleform {
             $mform->addElement(
                 'advcheckbox',
                 'subscribe',
-                get_string('forum:subscribe', 'mod_videotrack'),
-                get_string('forum:subscribe_help', 'mod_videotrack')
+                get_string('forum:subscribe', 'mod_videolearningtool'),
+                get_string('forum:subscribe_help', 'mod_videolearningtool')
             );
             $mform->setDefault('subscribe', 1);
             $mform->setType('subscribe', PARAM_BOOL);
@@ -103,7 +103,7 @@ final class forum_post_form extends moodleform {
             $mform->setType('subscribe', PARAM_BOOL);
         }
 
-        $this->add_action_buttons(true, get_string('forum:publish', 'mod_videotrack'));
+        $this->add_action_buttons(true, get_string('forum:publish', 'mod_videolearningtool'));
     }
 
     /**
@@ -116,7 +116,7 @@ final class forum_post_form extends moodleform {
     public function validation($data, $files): array {
         $errors = parent::validation($data, $files);
         if (!array_key_exists((int)($data['groupid'] ?? 0), $this->_customdata['groupoptions'])) {
-            $errors['groupid'] = get_string('forum:errorinvalidgroup', 'mod_videotrack');
+            $errors['groupid'] = get_string('forum:errorinvalidgroup', 'mod_videolearningtool');
         }
         $message = $data['message_editor']['text'] ?? '';
         if (trim(html_to_text($message)) === '') {

@@ -14,15 +14,15 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use advanced_testcase;
 use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
- * Static contracts for the distributed VideoTrack CLI tools.
+ * Static contracts for the distributed Video Learning Tool CLI tools.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -52,7 +52,7 @@ final class cli_contract_test extends advanced_testcase {
         $this->assertStringContainsString("\$pluginroot . '/lang/'", $source);
         $this->assertStringContainsString("\$pluginroot . '/CHANGELOG.md'", $source);
         $this->assertStringContainsString("'critical_config'", $source);
-        $this->assertStringNotContainsString('VIDEOTRACK_CHANGELOG_LESSONS_ROADMAP_', $source);
+        $this->assertStringNotContainsString('VIDEOLEARNINGTOOL_CHANGELOG_LESSONS_ROADMAP_', $source);
 
         foreach (['set_config(', 'insert_record(', 'update_record(', 'delete_records(', 'delete_records_select('] as $write) {
             $this->assertStringNotContainsString($write, $source);
@@ -66,7 +66,7 @@ final class cli_contract_test extends advanced_testcase {
         $source = file_get_contents(__DIR__ . '/../cli/benchmark_course_analytics.php');
         $this->assertIsString($source);
 
-        $this->assertStringContainsString('\\mod_videotrack\\local\\course_analytics::get_course_rows(', $source);
+        $this->assertStringContainsString('\\mod_videolearningtool\\local\\course_analytics::get_course_rows(', $source);
         $this->assertStringContainsString('$DB->perf_get_reads()', $source);
         $this->assertStringContainsString('$DB->perf_get_queries()', $source);
         $this->assertStringContainsString('$DB->perf_get_queries_time()', $source);

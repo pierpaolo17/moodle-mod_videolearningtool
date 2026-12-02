@@ -17,26 +17,26 @@
 /**
  * Form bootstrap for protected personal Microsoft video search.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace mod_videotrack\form;
+namespace mod_videolearningtool\form;
 
-use mod_videotrack\local\microsoft_graph;
-use mod_videotrack\local\microsoft_graph_search;
+use mod_videolearningtool\local\microsoft_graph;
+use mod_videolearningtool\local\microsoft_graph_search;
 
 defined('MOODLE_INTERNAL') || die();
 
-/** @var \stdClass $videotrackconfig */
-$videotrackconfig = $GLOBALS['CFG'];
-require_once($videotrackconfig->libdir . '/formslib.php');
+/** @var \stdClass $videolearningtoolconfig */
+$videolearningtoolconfig = $GLOBALS['CFG'];
+require_once($videolearningtoolconfig->libdir . '/formslib.php');
 
 /**
  * Explicit personal metadata search; normal GET never submits a query.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -46,11 +46,11 @@ final class microsoft_search_form extends \moodleform {
      */
     public function definition(): void {
         $form = $this->_form;
-        $form->addElement('text', 'driveid', get_string('providercheck:driveid', 'mod_videotrack'), ['maxlength' => 256]);
+        $form->addElement('text', 'driveid', get_string('providercheck:driveid', 'mod_videolearningtool'), ['maxlength' => 256]);
         $form->setType('driveid', PARAM_RAW_TRIMMED);
-        $form->addElement('text', 'searchquery', get_string('providersearch:query', 'mod_videotrack'), ['maxlength' => 100]);
+        $form->addElement('text', 'searchquery', get_string('providersearch:query', 'mod_videolearningtool'), ['maxlength' => 100]);
         $form->setType('searchquery', PARAM_RAW_TRIMMED);
-        $this->add_action_buttons(false, get_string('providersearch:submit', 'mod_videotrack'));
+        $this->add_action_buttons(false, get_string('providersearch:submit', 'mod_videolearningtool'));
     }
 
     /**
@@ -70,7 +70,7 @@ final class microsoft_search_form extends \moodleform {
             }
             microsoft_graph::resource_url($driveid);
         } catch (\invalid_parameter_exception $error) {
-            $errors['driveid'] = get_string('providercheck:invalidid', 'mod_videotrack');
+            $errors['driveid'] = get_string('providercheck:invalidid', 'mod_videolearningtool');
         }
         try {
             if (!is_string($query)) {
@@ -78,7 +78,7 @@ final class microsoft_search_form extends \moodleform {
             }
             microsoft_graph_search::resource_url('drive', $query);
         } catch (\invalid_parameter_exception $error) {
-            $errors['searchquery'] = get_string('providersearch:invalidquery', 'mod_videotrack');
+            $errors['searchquery'] = get_string('providersearch:invalidquery', 'mod_videolearningtool');
         }
         return $errors;
     }

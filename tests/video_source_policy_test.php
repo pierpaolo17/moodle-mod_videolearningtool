@@ -14,27 +14,27 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
-use mod_videotrack\external\delete_bookmark;
-use mod_videotrack\external\delete_note;
-use mod_videotrack\external\helper;
-use mod_videotrack\external\save_segment;
-use mod_videotrack\external\start_playback;
-use mod_videotrack\local\video_source_policy;
+use mod_videolearningtool\external\delete_bookmark;
+use mod_videolearningtool\external\delete_note;
+use mod_videolearningtool\external\helper;
+use mod_videolearningtool\external\save_segment;
+use mod_videolearningtool\external\start_playback;
+use mod_videolearningtool\local\video_source_policy;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * Behavioural coverage for site-wide video source availability.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 #[CoversClass(video_source_policy::class)]
-#[CoversClass(\mod_videotrack\local\form_definition::class)]
-#[CoversClass(\mod_videotrack\local\form_validation::class)]
+#[CoversClass(\mod_videolearningtool\local\form_definition::class)]
+#[CoversClass(\mod_videolearningtool\local\form_validation::class)]
 #[CoversClass(helper::class)]
 #[CoversClass(start_playback::class)]
 #[CoversClass(save_segment::class)]
@@ -54,8 +54,8 @@ final class video_source_policy_test extends \advanced_testcase {
         $this->resetAfterTest();
         $this->originalpost = $_POST;
         $this->setAdminUser();
-        require_once($CFG->dirroot . '/mod/videotrack/lib.php');
-        require_once($CFG->dirroot . '/mod/videotrack/mod_form.php');
+        require_once($CFG->dirroot . '/mod/videolearningtool/lib.php');
+        require_once($CFG->dirroot . '/mod/videolearningtool/mod_form.php');
     }
 
     /**
@@ -71,7 +71,7 @@ final class video_source_policy_test extends \advanced_testcase {
      */
     public function test_missing_settings_preserve_defaults(): void {
         foreach (video_source_policy::SOURCES as $source) {
-            unset_config('enable' . $source, 'mod_videotrack');
+            unset_config('enable' . $source, 'mod_videolearningtool');
             $this->assertTrue(video_source_policy::is_enabled($source));
             video_source_policy::require_enabled($source);
         }
@@ -86,13 +86,13 @@ final class video_source_policy_test extends \advanced_testcase {
      */
     public function test_switches_are_independent_and_fail_closed(): void {
         foreach (video_source_policy::SOURCES as $source) {
-            set_config('enable' . $source, 0, 'mod_videotrack');
+            set_config('enable' . $source, 0, 'mod_videolearningtool');
             foreach (video_source_policy::SOURCES as $candidate) {
                 $this->assertSame($source !== $candidate, video_source_policy::is_enabled($candidate));
             }
-            set_config('enable' . $source, 'unexpected', 'mod_videotrack');
+            set_config('enable' . $source, 'unexpected', 'mod_videolearningtool');
             $this->assertFalse(video_source_policy::is_enabled($source));
-            set_config('enable' . $source, 1, 'mod_videotrack');
+            set_config('enable' . $source, 1, 'mod_videolearningtool');
             $this->assertTrue(video_source_policy::is_enabled($source));
         }
     }
@@ -101,12 +101,12 @@ final class video_source_policy_test extends \advanced_testcase {
      * Editing retains the original disabled value without offering it for creation.
      */
     public function test_options_preserve_existing_disabled_source(): void {
-        set_config('enableyoutube', 0, 'mod_videotrack');
+        set_config('enableyoutube', 0, 'mod_videolearningtool');
         $this->assertSame(['vimeo', 'upload'], array_keys(video_source_policy::options()));
         $editing = video_source_policy::options('youtube');
         $this->assertSame(['youtube', 'vimeo', 'upload'], array_keys($editing));
         $this->assertSame(
-            get_string('source:disabledoption', 'mod_videotrack', get_string('source:youtube', 'mod_videotrack')),
+            get_string('source:disabledoption', 'mod_videolearningtool', get_string('source:youtube', 'mod_videolearningtool')),
             $editing['youtube']
         );
         $this->assertFalse(video_source_policy::is_enabled('youtube'));
@@ -118,10 +118,10 @@ final class video_source_policy_test extends \advanced_testcase {
      */
     public function test_all_disabled_sources_have_no_creation_fallback(): void {
         foreach (video_source_policy::SOURCES as $source) {
-            set_config('enable' . $source, 0, 'mod_videotrack');
+            set_config('enable' . $source, 0, 'mod_videolearningtool');
         }
         $this->assertSame(
-            ['' => get_string('source:noneenabled', 'mod_videotrack')],
+            ['' => get_string('source:noneenabled', 'mod_videolearningtool')],
             video_source_policy::options()
         );
         $this->assertSame(['upload'], array_keys(video_source_policy::options('upload')));
@@ -131,19 +131,23 @@ final class video_source_policy_test extends \advanced_testcase {
      * Form validation rejects a forged disabled source before media validation.
      */
     public function test_form_rejects_disabled_and_empty_selections(): void {
-        $form = (new \ReflectionClass(\mod_videotrack_mod_form::class))->newInstanceWithoutConstructor();
-        $method = new \ReflectionMethod(\mod_videotrack_mod_form::class, 'source_errors');
+        $form = (new \ReflectionClass(\mod_videolearningtool_mod_form::class))->newInstanceWithoutConstructor();
+        $method = new \ReflectionMethod(\mod_videolearningtool_mod_form::class, 'source_errors');
         foreach (video_source_policy::SOURCES as $source) {
-            set_config('enable' . $source, 0, 'mod_videotrack');
+            set_config('enable' . $source, 0, 'mod_videolearningtool');
             $errors = $method->invoke($form, ['videosource' => $source, 'youtubeurl' => 'invalid']);
             $this->assertSame(['videosource'], array_keys($errors));
             $this->assertSame(
-                get_string('error:videosourcedisabled', 'mod_videotrack', get_string('source:' . $source, 'mod_videotrack')),
+                get_string(
+                    'error:videosourcedisabled',
+                    'mod_videolearningtool',
+                    get_string('source:' . $source, 'mod_videolearningtool')
+                ),
                 $errors['videosource']
             );
         }
         $this->assertSame(
-            ['videosource' => get_string('source:noneenabled', 'mod_videotrack')],
+            ['videosource' => get_string('source:noneenabled', 'mod_videolearningtool')],
             $method->invoke($form, ['videosource' => ''])
         );
     }
@@ -155,15 +159,15 @@ final class video_source_policy_test extends \advanced_testcase {
         global $DB;
 
         $course = $this->getDataGenerator()->create_course();
-        set_config('enableyoutube', 0, 'mod_videotrack');
+        set_config('enableyoutube', 0, 'mod_videolearningtool');
         $data = (object)[
             'course' => $course->id,
             'name' => 'Forged source',
             'videosource' => 'youtube',
             'youtubeurl' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
         ];
-        $this->assert_disabled(static fn() => \videotrack_add_instance($data));
-        $this->assertFalse($DB->record_exists('videotrack', ['course' => $course->id]));
+        $this->assert_disabled(static fn() => \videolearningtool_add_instance($data));
+        $this->assertFalse($DB->record_exists('videolearningtool', ['course' => $course->id]));
     }
 
     /**
@@ -173,14 +177,14 @@ final class video_source_policy_test extends \advanced_testcase {
         global $DB;
 
         $activity = $this->fixture();
-        $before = $DB->get_record('videotrack', ['id' => $activity->id], '*', MUST_EXIST);
+        $before = $DB->get_record('videolearningtool', ['id' => $activity->id], '*', MUST_EXIST);
         $this->setAdminUser();
-        set_config('enableyoutube', 0, 'mod_videotrack');
+        set_config('enableyoutube', 0, 'mod_videolearningtool');
         $data = clone $before;
         $data->instance = $activity->id;
         $data->name = 'Must not be persisted';
-        $this->assert_disabled(static fn() => \videotrack_update_instance($data));
-        $this->assertEquals($before, $DB->get_record('videotrack', ['id' => $activity->id], '*', MUST_EXIST));
+        $this->assert_disabled(static fn() => \videolearningtool_update_instance($data));
+        $this->assertEquals($before, $DB->get_record('videolearningtool', ['id' => $activity->id], '*', MUST_EXIST));
     }
 
     /**
@@ -191,13 +195,13 @@ final class video_source_policy_test extends \advanced_testcase {
 
         $activity = $this->fixture();
         $this->setAdminUser();
-        set_config('enableyoutube', 0, 'mod_videotrack');
-        $data = $DB->get_record('videotrack', ['id' => $activity->id], '*', MUST_EXIST);
+        set_config('enableyoutube', 0, 'mod_videolearningtool');
+        $data = $DB->get_record('videolearningtool', ['id' => $activity->id], '*', MUST_EXIST);
         $data->instance = $activity->id;
         $data->videosource = 'vimeo';
         $data->vimeourl = 'https://vimeo.com/987654321';
-        $this->assertTrue(\videotrack_update_instance($data));
-        $updated = $DB->get_record('videotrack', ['id' => $activity->id], '*', MUST_EXIST);
+        $this->assertTrue(\videolearningtool_update_instance($data));
+        $updated = $DB->get_record('videolearningtool', ['id' => $activity->id], '*', MUST_EXIST);
         $this->assertSame('vimeo', $updated->videosource);
         $this->assertSame('987654321', $updated->videoid);
     }
@@ -207,10 +211,10 @@ final class video_source_policy_test extends \advanced_testcase {
      */
     public function test_context_guard_preserves_owner_deletion_access(): void {
         $activity = $this->fixture();
-        set_config('enableyoutube', 0, 'mod_videotrack');
+        set_config('enableyoutube', 0, 'mod_videolearningtool');
         $this->assert_disabled(static fn() => helper::load_and_validate_context((int)$activity->cmid));
         $loaded = helper::load_and_validate_participant_context((int)$activity->cmid);
-        $this->assertSame((int)$activity->id, (int)$loaded['videotrack']->id);
+        $this->assertSame((int)$activity->id, (int)$loaded['videolearningtool']->id);
     }
 
     /**
@@ -220,14 +224,14 @@ final class video_source_policy_test extends \advanced_testcase {
         global $DB;
 
         $activity = $this->fixture();
-        set_config('enableyoutube', 0, 'mod_videotrack');
+        set_config('enableyoutube', 0, 'mod_videolearningtool');
         $this->assert_disabled(static fn() => start_playback::execute(
             (int)$activity->cmid,
             md5('source-policy-session'),
             md5('source-policy-start'),
             0.0
         ));
-        $this->assertFalse($DB->record_exists('videotrack_state', ['videotrackid' => $activity->id]));
+        $this->assertFalse($DB->record_exists('videolearningtool_state', ['videolearningtoolid' => $activity->id]));
     }
 
     /**
@@ -238,11 +242,11 @@ final class video_source_policy_test extends \advanced_testcase {
 
         $activity = $this->fixture();
         start_playback::execute((int)$activity->cmid, md5('source-policy-session'), md5('source-policy-open'), 0.0);
-        $before = $DB->get_records('videotrack_state', ['videotrackid' => $activity->id]);
+        $before = $DB->get_records('videolearningtool_state', ['videolearningtoolid' => $activity->id]);
         $this->assertNotEmpty($before);
-        $segmentsbefore = $DB->get_records('videotrack_seg', ['videotrackid' => $activity->id]);
+        $segmentsbefore = $DB->get_records('videolearningtool_seg', ['videolearningtoolid' => $activity->id]);
         $this->assertNotEmpty($segmentsbefore);
-        set_config('enableyoutube', 0, 'mod_videotrack');
+        set_config('enableyoutube', 0, 'mod_videolearningtool');
         $end = (int)round(microtime(true) * 1000);
         $this->assert_disabled(static fn() => save_segment::execute(
             (int)$activity->cmid,
@@ -256,8 +260,8 @@ final class video_source_policy_test extends \advanced_testcase {
             'heartbeat',
             120.0
         ));
-        $this->assertEquals($segmentsbefore, $DB->get_records('videotrack_seg', ['videotrackid' => $activity->id]));
-        $this->assertEquals($before, $DB->get_records('videotrack_state', ['videotrackid' => $activity->id]));
+        $this->assertEquals($segmentsbefore, $DB->get_records('videolearningtool_seg', ['videolearningtoolid' => $activity->id]));
+        $this->assertEquals($before, $DB->get_records('videolearningtool_state', ['videolearningtoolid' => $activity->id]));
     }
 
     /**
@@ -269,8 +273,8 @@ final class video_source_policy_test extends \advanced_testcase {
         $activity = $this->fixture();
         $ids = [];
         foreach (['note', 'bookmark'] as $type) {
-            $ids[$type] = $DB->insert_record('videotrack_reactev', (object)[
-                'videotrackid' => $activity->id,
+            $ids[$type] = $DB->insert_record('videolearningtool_reactev', (object)[
+                'videolearningtoolid' => $activity->id,
                 'courseid' => $activity->course,
                 'cmid' => $activity->cmid,
                 'userid' => $USER->id,
@@ -288,10 +292,10 @@ final class video_source_policy_test extends \advanced_testcase {
                 'timemodified' => time(),
             ]);
         }
-        set_config('enableyoutube', 0, 'mod_videotrack');
+        set_config('enableyoutube', 0, 'mod_videolearningtool');
         $this->assertTrue(delete_note::execute((int)$activity->cmid, (int)$ids['note'])['deleted']);
         $this->assertTrue(delete_bookmark::execute((int)$activity->cmid, (int)$ids['bookmark'])['deleted']);
-        $this->assertFalse($DB->record_exists('videotrack_reactev', ['videotrackid' => $activity->id]));
+        $this->assertFalse($DB->record_exists('videolearningtool_reactev', ['videolearningtoolid' => $activity->id]));
     }
 
     /**
@@ -302,21 +306,21 @@ final class video_source_policy_test extends \advanced_testcase {
         $context = \context_module::instance((int)$activity->cmid);
         $file = get_file_storage()->create_file_from_string([
             'contextid' => $context->id,
-            'component' => 'mod_videotrack',
+            'component' => 'mod_videolearningtool',
             'filearea' => 'videocontent',
             'itemid' => 0,
             'filepath' => '/',
             'filename' => 'retained-video.mp4',
         ], 'Stored fixture');
         $cm = (object)['instance' => $activity->id];
-        $this->assertTrue(\videotrack_pluginfile_area_available($cm, 'videocontent'));
-        set_config('enableupload', 0, 'mod_videotrack');
-        $this->assertFalse(\videotrack_pluginfile_area_available($cm, 'videocontent'));
-        $this->assertFalse(\videotrack_pluginfile_area_available($cm, 'subtitles'));
-        $this->assertTrue(\videotrack_pluginfile_area_available($cm, 'poster'));
+        $this->assertTrue(\videolearningtool_pluginfile_area_available($cm, 'videocontent'));
+        set_config('enableupload', 0, 'mod_videolearningtool');
+        $this->assertFalse(\videolearningtool_pluginfile_area_available($cm, 'videocontent'));
+        $this->assertFalse(\videolearningtool_pluginfile_area_available($cm, 'subtitles'));
+        $this->assertTrue(\videolearningtool_pluginfile_area_available($cm, 'poster'));
         $this->assertSame('Stored fixture', $file->get_content());
-        set_config('enableupload', 1, 'mod_videotrack');
-        $this->assertTrue(\videotrack_pluginfile_area_available($cm, 'videocontent'));
+        set_config('enableupload', 1, 'mod_videolearningtool');
+        $this->assertTrue(\videolearningtool_pluginfile_area_available($cm, 'videocontent'));
         $this->assertSame('Stored fixture', $file->get_content());
     }
 
@@ -327,7 +331,7 @@ final class video_source_policy_test extends \advanced_testcase {
         $this->fixture();
         $this->fixture();
         $this->fixture('vimeo');
-        set_config('enableyoutube', 0, 'mod_videotrack');
+        set_config('enableyoutube', 0, 'mod_videolearningtool');
         $this->assertSame(['youtube' => 2, 'vimeo' => 1, 'upload' => 0], video_source_policy::usage_counts());
     }
 
@@ -339,13 +343,13 @@ final class video_source_policy_test extends \advanced_testcase {
 
         $activity = $this->fixture();
         start_playback::execute((int)$activity->cmid, md5('source-policy-session'), md5('source-policy-restore'), 0.0);
-        $before = $DB->get_records('videotrack_state', ['videotrackid' => $activity->id]);
-        set_config('enableyoutube', 0, 'mod_videotrack');
+        $before = $DB->get_records('videolearningtool_state', ['videolearningtoolid' => $activity->id]);
+        set_config('enableyoutube', 0, 'mod_videolearningtool');
         $this->assert_disabled(static fn() => helper::load_and_validate_context((int)$activity->cmid));
-        set_config('enableyoutube', 1, 'mod_videotrack');
+        set_config('enableyoutube', 1, 'mod_videolearningtool');
         $loaded = helper::load_and_validate_context((int)$activity->cmid);
-        $this->assertSame($activity->videoid, $loaded['videotrack']->videoid);
-        $this->assertEquals($before, $DB->get_records('videotrack_state', ['videotrackid' => $activity->id]));
+        $this->assertSame($activity->videoid, $loaded['videolearningtool']->videoid);
+        $this->assertEquals($before, $DB->get_records('videolearningtool_state', ['videolearningtoolid' => $activity->id]));
     }
 
     /**
@@ -358,7 +362,7 @@ final class video_source_policy_test extends \advanced_testcase {
         $this->setAdminUser();
         $generator = $this->getDataGenerator();
         $course = $generator->create_course();
-        $activity = $generator->create_module('videotrack', [
+        $activity = $generator->create_module('videolearningtool', [
             'course' => $course->id,
             'videosource' => $source,
             'vimeourl' => 'https://vimeo.com/987654321',

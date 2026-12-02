@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Non-destructive VideoTrack installation and release validator.
+ * Non-destructive Video Learning Tool installation and release validator.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -32,11 +32,11 @@ require_once($CFG->libdir . '/clilib.php');
 require_once($CFG->libdir . '/ddllib.php');
 
 $usage = <<<'USAGE'
-Validates the installed VideoTrack plugin without modifying Moodle data.
+Validates the installed Video Learning Tool plugin without modifying Moodle data.
 
 Usage:
-    php mod/videotrack/cli/validate.php [--json] [--verbose] [--strict]
-    php mod/videotrack/cli/validate.php --help
+    php mod/videolearningtool/cli/validate.php [--json] [--verbose] [--strict]
+    php mod/videolearningtool/cli/validate.php --help
 
 Options:
     -h, --help     Print this help.
@@ -48,7 +48,7 @@ Checks:
     - plugin file version vs installed version and supported Moodle branch;
     - XMLDB tables, fields, indexes and foreign-key backing indexes;
     - orphaned references and denormalised course/course-module consistency;
-    - VideoTrack grade-item uniqueness and resolvable activity contexts;
+    - Video Learning Tool grade-item uniqueness and resolvable activity contexts;
     - AJAX external functions declared by db/services.php;
     - maintained language-pack key and placeholder parity;
     - AMD src/build/source-map pairing and sourcesContent alignment;
@@ -93,7 +93,7 @@ $normalise = static function (string $value): string {
 
 $plugin = new stdClass();
 require($pluginroot . '/version.php');
-$installedversion = get_config('mod_videotrack', 'version');
+$installedversion = get_config('mod_videolearningtool', 'version');
 $filerelease = (string)$plugin->release;
 $fileversion = (int)$plugin->version;
 
@@ -221,32 +221,32 @@ if (!$installxml->loadXMLStructure() || !$installxml->getStructure()) {
 
     $relationissues = [];
     $usertables = [
-        'videotrack_seg',
-        'videotrack_state',
-        'videotrack_integrity',
-        'videotrack_reactev',
-        'videotrack_acknowledge',
+        'videolearningtool_seg',
+        'videolearningtool_state',
+        'videolearningtool_integrity',
+        'videolearningtool_reactev',
+        'videolearningtool_acknowledge',
     ];
     foreach ($usertables as $tablename) {
         $sql = 'SELECT COUNT(1)
                   FROM {' . $tablename . '} child
-             LEFT JOIN {videotrack} activity ON activity.id = child.videotrackid
+             LEFT JOIN {videolearningtool} activity ON activity.id = child.videolearningtoolid
              LEFT JOIN {course_modules} cm ON cm.id = child.cmid
              LEFT JOIN {modules} md ON md.id = cm.module
                  WHERE activity.id IS NULL
                     OR child.courseid <> activity.course
                     OR cm.id IS NULL
                     OR cm.course <> child.courseid
-                    OR cm.instance <> child.videotrackid
+                    OR cm.instance <> child.videolearningtoolid
                     OR md.name <> :modulename';
-        $mismatchcount = (int)$DB->count_records_sql($sql, ['modulename' => 'videotrack']);
+        $mismatchcount = (int)$DB->count_records_sql($sql, ['modulename' => 'videolearningtool']);
         if ($mismatchcount > 0) {
             $relationissues[$tablename . '.context'] = $mismatchcount;
         }
     }
 
     $linkedforumsql = "SELECT COUNT(1)
-                         FROM {videotrack} activity
+                         FROM {videolearningtool} activity
                         WHERE activity.linkedforumid > 0
                           AND NOT EXISTS (
                                   SELECT 1
@@ -261,17 +261,17 @@ if (!$installxml->loadXMLStructure() || !$installxml->getStructure()) {
                               )";
     $linkedforumcount = (int)$DB->count_records_sql($linkedforumsql, ['forumname' => 'forum']);
     if ($linkedforumcount > 0) {
-        $relationissues['videotrack.linkedforumid'] = $linkedforumcount;
+        $relationissues['videolearningtool.linkedforumid'] = $linkedforumcount;
     }
 
     $reactionsql = "SELECT COUNT(1)
-                      FROM {videotrack_reactev} reactionevent
+                      FROM {videolearningtool_reactev} reactionevent
                      WHERE (reactionevent.reactionid > 0
                             AND NOT EXISTS (
                                 SELECT 1
-                                  FROM {videotrack_react} reaction
+                                  FROM {videolearningtool_react} reaction
                                  WHERE reaction.id = reactionevent.reactionid
-                                   AND reaction.videotrackid = reactionevent.videotrackid
+                                   AND reaction.videolearningtoolid = reactionevent.videolearningtoolid
                             ))
                         OR (reactionevent.reactionid = 0 AND reactionevent.notetype NOT IN (:note, :bookmark))";
     $reactioncount = (int)$DB->count_records_sql($reactionsql, [
@@ -279,15 +279,15 @@ if (!$installxml->loadXMLStructure() || !$installxml->getStructure()) {
         'bookmark' => 'bookmark',
     ]);
     if ($reactioncount > 0) {
-        $relationissues['videotrack_reactev.reactionid'] = $reactioncount;
+        $relationissues['videolearningtool_reactev.reactionid'] = $reactioncount;
     }
 
     $details['reference_integrity'] = [
         'checked_user_tables' => $usertables,
         'issues' => $relationissues,
         'conditional_references' => [
-            'videotrack.linkedforumid' => '0 or a forum instance in the same course',
-            'videotrack_reactev.reactionid' => '0 for notes/bookmarks or a reaction in the same activity',
+            'videolearningtool.linkedforumid' => '0 or a forum instance in the same course',
+            'videolearningtool_reactev.reactionid' => '0 for notes/bookmarks or a reaction in the same activity',
         ],
     ];
     if ($relationissues) {
@@ -308,7 +308,7 @@ if (!$installxml->loadXMLStructure() || !$installxml->getStructure()) {
 $gradebookissues = [];
 $gradeitemcount = (int)$DB->count_records('grade_items', [
     'itemtype' => 'mod',
-    'itemmodule' => 'videotrack',
+    'itemmodule' => 'videolearningtool',
 ]);
 $graderowcount = (int)$DB->count_records_sql(
     "SELECT COUNT(1)
@@ -317,12 +317,12 @@ $graderowcount = (int)$DB->count_records_sql(
          ON gradeitem.id = gradevalue.itemid
       WHERE gradeitem.itemtype = :itemtype
         AND gradeitem.itemmodule = :itemmodule",
-    ['itemtype' => 'mod', 'itemmodule' => 'videotrack']
+    ['itemtype' => 'mod', 'itemmodule' => 'videolearningtool']
 );
-if ($dbman->table_exists('videotrack')) {
+if ($dbman->table_exists('videolearningtool')) {
     $invalidcontextsql = "SELECT COUNT(1)
                             FROM {grade_items} gradeitem
-                       LEFT JOIN {videotrack} activity
+                       LEFT JOIN {videolearningtool} activity
                               ON activity.id = gradeitem.iteminstance
                            WHERE gradeitem.itemtype = :itemtype
                              AND gradeitem.itemmodule = :itemmodule
@@ -343,8 +343,8 @@ if ($dbman->table_exists('videotrack')) {
                                  )";
     $invalidcontextcount = (int)$DB->count_records_sql($invalidcontextsql, [
         'itemtype' => 'mod',
-        'itemmodule' => 'videotrack',
-        'modulename' => 'videotrack',
+        'itemmodule' => 'videolearningtool',
+        'modulename' => 'videolearningtool',
     ]);
     if ($invalidcontextcount > 0) {
         $gradebookissues['invalid_context'] = $invalidcontextcount;
@@ -361,7 +361,7 @@ if ($dbman->table_exists('videotrack')) {
                        ) duplicateitems";
     $duplicatecount = (int)$DB->count_records_sql($duplicatesql, [
         'itemtype' => 'mod',
-        'itemmodule' => 'videotrack',
+        'itemmodule' => 'videolearningtool',
     ]);
     if ($duplicatecount > 0) {
         $gradebookissues['duplicate_canonical_items'] = $duplicatecount;
@@ -383,7 +383,7 @@ if ($gradebookissues) {
     $addcheck(
         'gradebook_integrity',
         'fail',
-        'VideoTrack gradebook inconsistencies: ' . implode(', ', $gradelabels) . '.'
+        'Video Learning Tool gradebook inconsistencies: ' . implode(', ', $gradelabels) . '.'
     );
 } else {
     $addcheck(
@@ -424,7 +424,7 @@ $languages = ['de', 'en', 'es', 'fr', 'hi', 'it', 'pl', 'pt'];
 $languagecontracts = [];
 $languageissues = [];
 foreach ($languages as $language) {
-    $path = $pluginroot . '/lang/' . $language . '/videotrack.php';
+    $path = $pluginroot . '/lang/' . $language . '/videolearningtool.php';
     $source = is_readable($path) ? file_get_contents($path) : false;
     if ($source === false) {
         $languageissues[] = $language . ':missing';
@@ -561,7 +561,7 @@ $criticalsettings = [
     'randompauseminseconds',
     'randompausemaxseconds',
 ];
-$config = get_config('mod_videotrack');
+$config = get_config('mod_videolearningtool');
 if (!is_object($config)) {
     $config = new stdClass();
 }
@@ -569,8 +569,8 @@ $criticalconfig = [];
 foreach ($criticalsettings as $setting) {
     $criticalconfig[$setting] = property_exists($config, $setting) ? $config->{$setting} : null;
 }
-foreach (\mod_videotrack\local\video_source_policy::SOURCES as $source) {
-    $criticalconfig['enable' . $source] = \mod_videotrack\local\video_source_policy::is_enabled($source);
+foreach (\mod_videolearningtool\local\video_source_policy::SOURCES as $source) {
+    $criticalconfig['enable' . $source] = \mod_videolearningtool\local\video_source_policy::is_enabled($source);
 }
 $details['critical_config'] = $criticalconfig;
 $addcheck('critical_config', 'pass', 'Selected privacy/performance/tracking configuration captured in the report.');
@@ -580,7 +580,7 @@ $warnings = count(array_filter($checks, static fn(array $check): bool => $check[
 $passes = count(array_filter($checks, static fn(array $check): bool => $check['status'] === 'pass'));
 
 $report = [
-    'validator' => 'mod_videotrack',
+    'validator' => 'mod_videolearningtool',
     'release' => $filerelease,
     'version' => $fileversion,
     'moodle_release' => $CFG->release,
@@ -599,7 +599,7 @@ $report = [
 if ($options['json']) {
     cli_writeln(json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
 } else {
-    cli_writeln('VideoTrack ' . $filerelease . ' validation');
+    cli_writeln('Video Learning Tool ' . $filerelease . ' validation');
     cli_writeln('Moodle ' . $CFG->release . ' | PHP ' . PHP_VERSION . ' | DB ' . $DB->get_dbfamily());
     cli_writeln('');
     foreach ($checks as $check) {

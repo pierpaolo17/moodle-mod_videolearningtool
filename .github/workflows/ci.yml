@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: "videotrack-ci-${{ github.workflow }}-${{ github.ref }}"
+  group: "videolearningtool-ci-${{ github.workflow }}-${{ github.ref }}"
   cancel-in-progress: true
 
 jobs:
@@ -122,7 +122,7 @@ jobs:
           sudo locale-gen en_AU.UTF-8
           echo "NVM_DIR=$HOME/.nvm" >> "$GITHUB_ENV"
 
-      - name: Install Moodle and VideoTrack
+      - name: Install Moodle and Video Learning Tool
         env:
           DB: ${{ matrix.database }}
           MOODLE_BRANCH: ${{ matrix.moodle-branch }}
@@ -131,14 +131,14 @@ jobs:
           moodle-plugin-ci install --plugin ./plugin --db-host=127.0.0.1 2>&1 \
             | tee ci-reports/install.txt
 
-      - name: Resolve Moodle and VideoTrack paths
+      - name: Resolve Moodle and Video Learning Tool paths
         if: ${{ !cancelled() }}
         run: |
           set -o pipefail
           {
             moodleroot="$GITHUB_WORKSPACE/moodle"
-            publicplugin="$moodleroot/public/mod/videotrack"
-            classicplugin="$moodleroot/mod/videotrack"
+            publicplugin="$moodleroot/public/mod/videolearningtool"
+            classicplugin="$moodleroot/mod/videolearningtool"
             installer="$moodleroot/admin/cli/install_database.php"
 
             if test -f "$publicplugin/version.php"; then
@@ -146,7 +146,7 @@ jobs:
             elif test -f "$classicplugin/version.php"; then
               pluginroot="$classicplugin"
             else
-              echo 'VideoTrack was not found in either supported Moodle plugin location.'
+              echo 'Video Learning Tool was not found in either supported Moodle plugin location.'
               exit 1
             fi
 
@@ -158,7 +158,7 @@ jobs:
             esac
 
             if test ! -f "$pluginroot/cli/validate.php"; then
-              echo "VideoTrack validator was not found below: $pluginroot"
+              echo "Video Learning Tool validator was not found below: $pluginroot"
               exit 1
             fi
             if test ! -f "$installer"; then
@@ -167,11 +167,11 @@ jobs:
             fi
 
             printf 'Moodle root: %s\n' "$moodleroot"
-            printf 'VideoTrack root: %s\n' "$pluginroot"
+            printf 'Video Learning Tool root: %s\n' "$pluginroot"
             printf 'Moodle installer: %s\n' "$installer"
             {
               printf 'MOODLE_ROOT=%s\n' "$moodleroot"
-              printf 'VIDEOTRACK_ROOT=%s\n' "$pluginroot"
+              printf 'VIDEOLEARNINGTOOL_ROOT=%s\n' "$pluginroot"
               printf 'MOODLE_INSTALLER=%s\n' "$installer"
             } >> "$GITHUB_ENV"
           } 2>&1 | tee ci-reports/paths.txt
@@ -187,7 +187,7 @@ jobs:
         run: |
           set +e
           "$GITHUB_WORKSPACE/ci/vendor/bin/phpmd" \
-            "$VIDEOTRACK_ROOT" \
+            "$VIDEOLEARNINGTOOL_ROOT" \
             text \
             "$GITHUB_WORKSPACE/plugin/phpmd.xml" \
             --exclude '*/tests/*,*/lang/*,*/docs/*,*/tools/*,*/.github/lifecycle/*' \
@@ -260,7 +260,7 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
-          name: "videotrack-native-amd-${{ matrix.id }}"
+          name: "videolearningtool-native-amd-${{ matrix.id }}"
           path: ci-reports/native-amd.zip
           retention-days: 14
           if-no-files-found: error
@@ -273,21 +273,21 @@ jobs:
             node "$GITHUB_WORKSPACE/plugin/tests/tracker_segment_test.js"
             node "$GITHUB_WORKSPACE/plugin/tests/tracking_lifecycle_test.js"
             node "$GITHUB_WORKSPACE/plugin/tests/form_duration_test.js"
-            VT_TRACKING_BASELINE_ROOT="$VIDEOTRACK_ROOT" \
+            VLT_TRACKING_BASELINE_ROOT="$VIDEOLEARNINGTOOL_ROOT" \
               node "$GITHUB_WORKSPACE/plugin/tests/tracking_lifecycle_test.js" --build
-            VT_DURATION_PLUGIN_ROOT="$VIDEOTRACK_ROOT" \
+            VLT_DURATION_PLUGIN_ROOT="$VIDEOLEARNINGTOOL_ROOT" \
               node "$GITHUB_WORKSPACE/plugin/tests/form_duration_test.js" --build
           } 2>&1 | tee ci-reports/tracking-javascript.txt
 
-      - name: Install standard Moodle database for VideoTrack validator
+      - name: Install standard Moodle database for Video Learning Tool validator
         if: ${{ !cancelled() }}
         run: |
           set -o pipefail
           {
-            printf 'VideoTrack root: %s\n' "${VIDEOTRACK_ROOT:-NOT FOUND}"
+            printf 'Video Learning Tool root: %s\n' "${VIDEOLEARNINGTOOL_ROOT:-NOT FOUND}"
             printf 'Moodle installer: %s\n' "${MOODLE_INSTALLER:-NOT FOUND}"
-            if test -z "${VIDEOTRACK_ROOT:-}" || test ! -f "$VIDEOTRACK_ROOT/cli/validate.php"; then
-              echo 'VideoTrack installation was not found in the Moodle tree.'
+            if test -z "${VIDEOLEARNINGTOOL_ROOT:-}" || test ! -f "$VIDEOLEARNINGTOOL_ROOT/cli/validate.php"; then
+              echo 'Video Learning Tool installation was not found in the Moodle tree.'
               exit 1
             fi
             if test -z "${MOODLE_INSTALLER:-}" || test ! -f "$MOODLE_INSTALLER"; then
@@ -298,23 +298,23 @@ jobs:
             php "$MOODLE_INSTALLER" \
               --agree-license \
               --adminpass="$adminpass" \
-              --fullname='VideoTrack CI' \
-              --shortname='videotrack-ci'
+              --fullname='Video Learning Tool CI' \
+              --shortname='videolearningtool-ci'
           } 2>&1 | tee ci-reports/site-install.txt
 
-      - name: VideoTrack installation validator
+      - name: Video Learning Tool installation validator
         if: ${{ !cancelled() }}
         run: |
           set -o pipefail
           {
-            validator="${VIDEOTRACK_ROOT:+$VIDEOTRACK_ROOT/cli/validate.php}"
-            printf 'VideoTrack validator: %s\n' "${validator:-NOT FOUND}"
-            if test -z "${VIDEOTRACK_ROOT:-}" || test ! -f "$validator"; then
-              echo 'VideoTrack validator was not found in the Moodle tree.'
+            validator="${VIDEOLEARNINGTOOL_ROOT:+$VIDEOLEARNINGTOOL_ROOT/cli/validate.php}"
+            printf 'Video Learning Tool validator: %s\n' "${validator:-NOT FOUND}"
+            if test -z "${VIDEOLEARNINGTOOL_ROOT:-}" || test ! -f "$validator"; then
+              echo 'Video Learning Tool validator was not found in the Moodle tree.'
               exit 1
             fi
             php "$validator" --strict
-          } 2>&1 | tee ci-reports/videotrack-validate.txt
+          } 2>&1 | tee ci-reports/videolearningtool-validate.txt
 
       - name: Install pinned static-analysis tools
         if: ${{ !cancelled() && matrix.static }}
@@ -341,7 +341,7 @@ jobs:
           set +e
           toolsroot="$GITHUB_WORKSPACE/plugin/.github/static-analysis"
           "$toolsroot/vendor/bin/phpstan" analyse \
-            --configuration="$VIDEOTRACK_ROOT/phpstan.neon.dist" \
+            --configuration="$VIDEOLEARNINGTOOL_ROOT/phpstan.neon.dist" \
             --no-progress \
             --error-format=table \
             2>&1 | tee ci-reports/phpstan.txt
@@ -365,7 +365,7 @@ jobs:
           set +e
           toolsroot="$GITHUB_WORKSPACE/plugin/.github/static-analysis"
           (
-            cd "$VIDEOTRACK_ROOT"
+            cd "$VIDEOLEARNINGTOOL_ROOT"
             "$toolsroot/vendor/bin/psalm" \
               --config=psalm.xml \
               --no-cache \
@@ -421,7 +421,7 @@ jobs:
             fi
           } > ci-reports/behat-runtime.txt 2>&1
 
-      - name: Historical upgrade and populated uninstall
+      - name: Initial install, repeatability and populated uninstall
         if: ${{ success() && matrix.lifecycle }}
         run: |
           set -o pipefail
@@ -431,7 +431,7 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@v7
         with:
-          name: "videotrack-ci-${{ matrix.id }}"
+          name: "videolearningtool-ci-${{ matrix.id }}"
           path: ci-reports
           retention-days: 14
           if-no-files-found: warn
@@ -440,7 +440,7 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@v7
         with:
-          name: "videotrack-behat-faildump-${{ matrix.id }}"
+          name: "videolearningtool-behat-faildump-${{ matrix.id }}"
           path: ${{ github.workspace }}/moodledata/behat_dump
           retention-days: 14
           if-no-files-found: ignore

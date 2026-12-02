@@ -14,15 +14,15 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use advanced_testcase;
 use PHPUnit\Framework\Attributes\CoversNothing;
 
 /**
- * Static contracts for the learner-facing VideoTrack page.
+ * Static contracts for the learner-facing Video Learning Tool page.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -38,24 +38,24 @@ final class student_view_contract_test extends advanced_testcase {
 
         foreach (
             [
-                'videotrack-student-section-reactions',
-                'videotrack-student-section-notes',
-                'videotrack-student-section-bookmarks',
+                'videolearningtool-student-section-reactions',
+                'videolearningtool-student-section-notes',
+                'videolearningtool-student-section-bookmarks',
             ] as $class
         ) {
             $this->assertStringContainsString($class, $source);
         }
         $this->assertGreaterThanOrEqual(3, substr_count($source, "html_writer::start_tag('details'"));
-        $this->assertStringContainsString("get_string('reportstudent', 'mod_videotrack')", $source);
-        $this->assertStringContainsString("get_string('studentnotes_title', 'mod_videotrack')", $source);
-        $this->assertStringContainsString("get_string('bookmarks_title', 'mod_videotrack')", $source);
+        $this->assertStringContainsString("get_string('reportstudent', 'mod_videolearningtool')", $source);
+        $this->assertStringContainsString("get_string('studentnotes_title', 'mod_videolearningtool')", $source);
+        $this->assertStringContainsString("get_string('bookmarks_title', 'mod_videolearningtool')", $source);
         $this->assertStringNotContainsString("'open' => 'open'", $source);
 
         foreach (['html5_seek_policy.feature', 'student_personal_sections.feature'] as $featurefile) {
             $feature = file_get_contents(__DIR__ . '/behat/' . $featurefile);
             $this->assertIsString($feature);
             foreach (['reactions', 'notes', 'bookmarks'] as $section) {
-                $selector = '.videotrack-student-section-' . $section . ' > summary';
+                $selector = '.videolearningtool-student-section-' . $section . ' > summary';
                 $this->assertStringContainsString(
                     'I click on "' . $selector . '" "css_element"',
                     $feature
@@ -73,18 +73,18 @@ final class student_view_contract_test extends advanced_testcase {
         $this->assertIsString($source);
 
         $markers = [
-            "'videotrack-player-notice videotrack-inline-notice alert alert-info'",
-            "start_div('videotrack-player-wrap'",
-            "'id'         => 'videotrack-interval-bar'",
-            "'id' => 'videotrack-progress-summary'",
-            "start_div('videotrack-reactions mt-3'",
-            "'id' => 'videotrack-reactions-list-section'",
-            "'id' => 'videotrack-note-composer'",
-            "'id' => 'videotrack-notes-panel'",
-            "'id' => 'videotrack-bookmark-composer'",
-            "'id' => 'videotrack-bookmarks-panel'",
-            "'id' => 'videotrack-forum-action'",
-            "'class' => 'videotrack-acknowledgement mt-4 mb-2'",
+            "'videolearningtool-player-notice videolearningtool-inline-notice alert alert-info'",
+            "start_div('videolearningtool-player-wrap'",
+            "'id'         => 'videolearningtool-interval-bar'",
+            "'id' => 'videolearningtool-progress-summary'",
+            "start_div('videolearningtool-reactions mt-3'",
+            "'id' => 'videolearningtool-reactions-list-section'",
+            "'id' => 'videolearningtool-note-composer'",
+            "'id' => 'videolearningtool-notes-panel'",
+            "'id' => 'videolearningtool-bookmark-composer'",
+            "'id' => 'videolearningtool-bookmarks-panel'",
+            "'id' => 'videolearningtool-forum-action'",
+            "'class' => 'videolearningtool-acknowledgement mt-4 mb-2'",
         ];
         $positions = [];
         foreach ($markers as $marker) {
@@ -112,15 +112,15 @@ final class student_view_contract_test extends advanced_testcase {
             $positions[9] - $positions[8]
         );
 
-        $this->assertStringContainsString("'id'          => 'videotrack-note-input'", $notecomposer);
-        $this->assertStringNotContainsString("'id'          => 'videotrack-note-input'", $notesdetails);
-        $this->assertStringContainsString("'id' => 'videotrack-bookmark-input'", $bookmarkcomposer);
-        $this->assertStringContainsString("start_div('videotrack-reaction-buttons')", $source);
-        $this->assertStringContainsString("get_string('studentnotesheader', 'mod_videotrack')", $source);
-        $this->assertStringContainsString("get_string('bookmarks_student_heading', 'mod_videotrack')", $source);
-        $this->assertStringContainsString("get_string('forum:studentheading', 'mod_videotrack')", $source);
-        $this->assertStringContainsString("get_string('forum:studenthelp', 'mod_videotrack')", $source);
-        $this->assertStringNotContainsString('videotrack-acknowledgement card', $source);
+        $this->assertStringContainsString("'id'          => 'videolearningtool-note-input'", $notecomposer);
+        $this->assertStringNotContainsString("'id'          => 'videolearningtool-note-input'", $notesdetails);
+        $this->assertStringContainsString("'id' => 'videolearningtool-bookmark-input'", $bookmarkcomposer);
+        $this->assertStringContainsString("start_div('videolearningtool-reaction-buttons')", $source);
+        $this->assertStringContainsString("get_string('studentnotesheader', 'mod_videolearningtool')", $source);
+        $this->assertStringContainsString("get_string('bookmarks_student_heading', 'mod_videolearningtool')", $source);
+        $this->assertStringContainsString("get_string('forum:studentheading', 'mod_videolearningtool')", $source);
+        $this->assertStringContainsString("get_string('forum:studenthelp', 'mod_videolearningtool')", $source);
+        $this->assertStringNotContainsString('videolearningtool-acknowledgement card', $source);
         $this->assertStringNotContainsString("start_div('card-body')", $source);
         $this->assertStringContainsString(
             '$hasactivereactions = $reactionfeatureenabled && !empty($reactions);',
@@ -129,18 +129,18 @@ final class student_view_contract_test extends advanced_testcase {
         $this->assertStringContainsString('$showstudentreactions = $islearner && $hasactivereactions;', $source);
         $this->assertStringContainsString("'reactionsenabled'       => \$islearner && \$hasactivereactions", $source);
         $this->assertStringContainsString(
-            '$showstudentnotespanel = !isguestuser() && !empty($videotrack->studentnotesenabled);',
+            '$showstudentnotespanel = !isguestuser() && !empty($videolearningtool->studentnotesenabled);',
             $source
         );
         $this->assertStringContainsString(
-            '$showbookmarkspanel = !isguestuser() && !empty($videotrack->bookmarksenabled);',
+            '$showbookmarkspanel = !isguestuser() && !empty($videolearningtool->bookmarksenabled);',
             $source
         );
-        $this->assertStringContainsString("if (!empty(\$videotrack->forumpostingenabled)) {", $source);
+        $this->assertStringContainsString("if (!empty(\$videolearningtool->forumpostingenabled)) {", $source);
 
         $styles = file_get_contents(__DIR__ . '/../styles.css');
         $this->assertIsString($styles);
-        $selector = '.path-mod-videotrack .activity-header .badge.bg-light.text-dark {';
+        $selector = '.path-mod-videolearningtool .activity-header .badge.bg-light.text-dark {';
         $start = strpos($styles, $selector);
         $this->assertNotFalse($start);
         $end = strpos($styles, '}', $start);
@@ -155,7 +155,7 @@ final class student_view_contract_test extends advanced_testcase {
         $this->assertIsString($feature);
         $this->assertStringContainsString('behatemptyreactions', $feature);
         $this->assertStringContainsString(
-            '".videotrack-student-section-reactions" "css_element" should not exist',
+            '".videolearningtool-student-section-reactions" "css_element" should not exist',
             $feature
         );
     }

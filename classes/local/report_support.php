@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 use context;
 use moodle_url;
@@ -23,7 +23,7 @@ use tabobject;
 /**
  * Presentation and aggregation helpers for the teacher report controller.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -83,7 +83,10 @@ final class report_support {
      */
     public static function dashboard_count_cell(array $summary, int $minusers): string {
         if (!empty($summary['suppressed'])) {
-            return \html_writer::span(s(get_string('coursereport:privacy_suppressed', 'mod_videotrack', $minusers)), 'text-muted');
+            return \html_writer::span(
+                s(get_string('coursereport:privacy_suppressed', 'mod_videolearningtool', $minusers)),
+                'text-muted'
+            );
         }
         return (string)(int)($summary['eventcount'] ?? 0);
     }
@@ -220,7 +223,7 @@ final class report_support {
         // avoiding the former O(n * clusters) scan for every event.
         $clusters = [];
         $activeindex = [];
-        $maxclusters = videotrack_get_config_int('reportclusterlimit', 2000, 500, 10000);
+        $maxclusters = videolearningtool_get_config_int('reportclusterlimit', 2000, 500, 10000);
         foreach ($events as $event) {
             $reactionid = (int)$event->reactionid;
             $time = (float)$event->videotime;
@@ -289,35 +292,35 @@ final class report_support {
             $studentparams = array_merge($baseparams, ['id' => $cmid, 'mode' => 'student']);
             $tabs[] = new tabobject(
                 'student',
-                new moodle_url('/mod/videotrack/report.php', $studentparams),
-                get_string('report:perstudent', 'mod_videotrack')
+                new moodle_url('/mod/videolearningtool/report.php', $studentparams),
+                get_string('report:perstudent', 'mod_videolearningtool')
             );
         }
         if ($canviewaggregatereport) {
             $cumulativeparams = array_merge($baseparams, ['id' => $cmid, 'mode' => 'cumulative']);
             $tabs[] = new tabobject(
                 'cumulative',
-                new moodle_url('/mod/videotrack/report.php', $cumulativeparams),
-                get_string('report:cumulative', 'mod_videotrack')
+                new moodle_url('/mod/videolearningtool/report.php', $cumulativeparams),
+                get_string('report:cumulative', 'mod_videolearningtool')
             );
             $tabs[] = new tabobject(
                 'analytics',
-                new moodle_url('/mod/videotrack/report.php', ['id' => $cmid, 'mode' => 'analytics']),
-                get_string('report:analytics_tab', 'mod_videotrack')
+                new moodle_url('/mod/videolearningtool/report.php', ['id' => $cmid, 'mode' => 'analytics']),
+                get_string('report:analytics_tab', 'mod_videolearningtool')
             );
         }
         if ($canexportindividualreport) {
             $tabs[] = new tabobject(
                 'export',
-                new moodle_url('/mod/videotrack/report.php', ['id' => $cmid, 'mode' => 'export']),
-                get_string('report:csvexport_tab', 'mod_videotrack')
+                new moodle_url('/mod/videolearningtool/report.php', ['id' => $cmid, 'mode' => 'export']),
+                get_string('report:csvexport_tab', 'mod_videolearningtool')
             );
         }
         if ($canrecalculate) {
             $tabs[] = new tabobject(
                 'recalculate',
-                new moodle_url('/mod/videotrack/report.php', ['id' => $cmid, 'mode' => 'recalculate']),
-                get_string('report:recalculate_tab', 'mod_videotrack')
+                new moodle_url('/mod/videolearningtool/report.php', ['id' => $cmid, 'mode' => 'recalculate']),
+                get_string('report:recalculate_tab', 'mod_videolearningtool')
             );
         }
         return $tabs;

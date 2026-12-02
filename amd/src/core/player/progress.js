@@ -1,16 +1,16 @@
 /**
- * Shared player progress helpers for mod_videotrack AMD player modules.
+ * Shared player progress helpers for mod_videolearningtool AMD player modules.
  *
  * This module groups the progress-related facades used by concrete player
  * implementations. It keeps core/player focused on public API wiring while
  * delegating segment clamping, progress saving and unload beacon persistence.
  *
- * @module mod_videotrack/core/player/progress
+ * @module mod_videolearningtool/core/player/progress
  */
 define([
-    'mod_videotrack/core/segment',
-    'mod_videotrack/core/tracker',
-    'mod_videotrack/core/beacon'
+    'mod_videolearningtool/core/segment',
+    'mod_videolearningtool/core/tracker',
+    'mod_videolearningtool/core/beacon'
 ], function(Segment, Tracker, Beacon) {
     'use strict';
 

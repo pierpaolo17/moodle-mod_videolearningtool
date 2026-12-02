@@ -4,7 +4,7 @@
  * This module is intentionally free of DOM and player API dependencies so the
  * same rules can be reused by YouTube, Vimeo, HTML5 and future tests.
  *
- * @module mod_videotrack/core/segment
+ * @module mod_videolearningtool/core/segment
  */
 /* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-param-type, jsdoc/check-param-names, max-len, no-control-regex, promise/always-return, promise/no-nesting, promise/catch-or-return, no-throw-literal, promise/no-return-wrap, complexity */
 define([], function() {

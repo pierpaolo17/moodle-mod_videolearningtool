@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * VideoTrack plugin file.
+ * Video Learning Tool plugin file.
  *
- * @package   mod_videotrack
+ * @package   mod_videolearningtool
  * @copyright 2026 videotrack contributors
  * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -25,12 +25,12 @@
 defined('MOODLE_INTERNAL') || die();
 
 /** @var stdClass $CFG Moodle configuration injected by the restore subsystem. */
-require_once($CFG->dirroot . '/mod/videotrack/backup/moodle2/restore_videotrack_stepslib.php');
+require_once($CFG->dirroot . '/mod/videolearningtool/backup/moodle2/restore_videolearningtool_stepslib.php');
 
 /**
- * Defines the restore task for VideoTrack activities.
+ * Defines the restore task for Video Learning Tool activities.
  */
-class restore_videotrack_activity_task extends restore_activity_task {
+class restore_videolearningtool_activity_task extends restore_activity_task {
     /**
      * Define restore settings for the activity.
      */
@@ -41,7 +41,9 @@ class restore_videotrack_activity_task extends restore_activity_task {
      * Define restore steps for the activity.
      */
     protected function define_my_steps() {
-        $this->add_step(new restore_videotrack_activity_structure_step('videotrack_structure', 'videotrack.xml'));
+        $this->add_step(
+            new restore_videolearningtool_activity_structure_step('videolearningtool_structure', 'videolearningtool.xml')
+        );
     }
 
     /**
@@ -50,17 +52,17 @@ class restore_videotrack_activity_task extends restore_activity_task {
      * @return restore_decode_content[]
      */
     public static function define_decode_contents() {
-        return [new restore_decode_content('videotrack', ['intro'], 'videotrack')];
+        return [new restore_decode_content('videolearningtool', ['intro'], 'videolearningtool')];
     }
 
     /**
-     * Define restore link decoding rules for VideoTrack activity URLs.
+     * Define restore link decoding rules for Video Learning Tool activity URLs.
      *
      * @return restore_decode_rule[]
      */
     public static function define_decode_rules() {
         return [
-            new restore_decode_rule('VIDEOTRACKVIEWBYID', '/mod/videotrack/view.php?id=$1', 'course_module'),
+            new restore_decode_rule('VIDEOLEARNINGTOOLVIEWBYID', '/mod/videolearningtool/view.php?id=$1', 'course_module'),
         ];
     }
 
@@ -74,33 +76,33 @@ class restore_videotrack_activity_task extends restore_activity_task {
     public function after_restore() {
         global $CFG, $DB;
 
-        \mod_videotrack\local\focus_policy::ensure_exception_group((int)$this->get_courseid());
+        \mod_videolearningtool\local\focus_policy::ensure_exception_group((int)$this->get_courseid());
 
         if (!$this->get_setting_value('userinfo')) {
             return;
         }
 
-        $videotrackid = (int)$this->get_activityid();
+        $videolearningtoolid = (int)$this->get_activityid();
         $cmid = (int)$this->get_moduleid();
-        if ($videotrackid <= 0 || $cmid <= 0) {
+        if ($videolearningtoolid <= 0 || $cmid <= 0) {
             return;
         }
 
-        require_once($CFG->dirroot . '/mod/videotrack/lib.php');
-        $videotrack = $DB->get_record('videotrack', ['id' => $videotrackid]);
-        if (!$videotrack) {
+        require_once($CFG->dirroot . '/mod/videolearningtool/lib.php');
+        $videolearningtool = $DB->get_record('videolearningtool', ['id' => $videolearningtoolid]);
+        if (!$videolearningtool) {
             return;
         }
 
-        $course = get_course((int)$videotrack->course);
+        $course = get_course((int)$videolearningtool->course);
         $cm = get_fast_modinfo($course)->get_cm($cmid);
-        videotrack_recalculate_all_states($videotrackid, $cm);
+        videolearningtool_recalculate_all_states($videolearningtoolid, $cm);
 
         if ((int)$cm->completion !== COMPLETION_TRACKING_AUTOMATIC) {
             return;
         }
 
-        if (!\mod_videotrack\local\completion_config::has_custom_rules($videotrack)) {
+        if (!\mod_videolearningtool\local\completion_config::has_custom_rules($videolearningtool)) {
             return;
         }
 
@@ -114,14 +116,14 @@ class restore_videotrack_activity_task extends restore_activity_task {
         foreach ($userids as $userid) {
             $userid = (int)$userid;
             if (
-                $DB->record_exists('videotrack_state', [
-                    'videotrackid' => $videotrackid,
+                $DB->record_exists('videolearningtool_state', [
+                    'videolearningtoolid' => $videolearningtoolid,
                     'userid' => $userid,
                 ])
             ) {
                 continue;
             }
-            \mod_videotrack\local\tracker::update_moodle_completion_if_changed(
+            \mod_videolearningtool\local\tracker::update_moodle_completion_if_changed(
                 $completion,
                 $cm,
                 false,

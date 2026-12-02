@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use advanced_testcase;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -22,7 +22,7 @@ use PHPUnit\Framework\Attributes\CoversNothing;
 /**
  * Static contracts for external provider SDK loaders.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -84,7 +84,7 @@ final class provider_loader_contract_test extends advanced_testcase {
         $this->assertIsString($form);
         $this->assertIsString($definition);
         $this->assertStringContainsString('form_definition::add_duration_elements($mform, $PAGE);', $form);
-        $this->assertStringContainsString("'humanid' => 'videotrack-durationseconds-human'", $definition);
+        $this->assertStringContainsString("'humanid' => 'videolearningtool-durationseconds-human'", $definition);
         $this->assertStringContainsString("get_string('durationseconds_human'", $definition);
     }
 
@@ -116,14 +116,14 @@ final class provider_loader_contract_test extends advanced_testcase {
         $this->assertStringContainsString("\$source === 'vimeo'", $view);
         $this->assertStringContainsString("videoid === '987654321'", $view);
 
-        $youtubefixtureposition = strpos($view, "requires->js('/mod/videotrack/tests/fixtures/behat-youtube-player.js'");
-        $youtubeadapterposition = strpos($view, "js_call_amd('mod_videotrack/player'");
+        $youtubefixtureposition = strpos($view, "requires->js('/mod/videolearningtool/tests/fixtures/behat-youtube-player.js'");
+        $youtubeadapterposition = strpos($view, "js_call_amd('mod_videolearningtool/player'");
         $this->assertNotFalse($youtubefixtureposition);
         $this->assertNotFalse($youtubeadapterposition);
         $this->assertLessThan($youtubeadapterposition, $youtubefixtureposition);
 
-        $vimeofixtureposition = strpos($view, "requires->js('/mod/videotrack/tests/fixtures/behat-vimeo-player.js'");
-        $vimeoadapterposition = strpos($view, "js_call_amd('mod_videotrack/vimeo_player'");
+        $vimeofixtureposition = strpos($view, "requires->js('/mod/videolearningtool/tests/fixtures/behat-vimeo-player.js'");
+        $vimeoadapterposition = strpos($view, "js_call_amd('mod_videolearningtool/vimeo_player'");
         $this->assertNotFalse($vimeofixtureposition);
         $this->assertNotFalse($vimeoadapterposition);
         $this->assertLessThan($vimeoadapterposition, $vimeofixtureposition);

@@ -17,26 +17,26 @@
 /**
  * Bootstrap the administrator Microsoft metadata form.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace mod_videotrack\form;
+namespace mod_videolearningtool\form;
 
-use mod_videotrack\local\microsoft_graph;
-use mod_videotrack\local\microsoft_video_reference;
+use mod_videolearningtool\local\microsoft_graph;
+use mod_videolearningtool\local\microsoft_video_reference;
 
 defined('MOODLE_INTERNAL') || die();
 
-/** @var \stdClass $videotrackconfig */
-$videotrackconfig = $GLOBALS['CFG'];
-require_once($videotrackconfig->libdir . '/formslib.php');
+/** @var \stdClass $videolearningtoolconfig */
+$videolearningtoolconfig = $GLOBALS['CFG'];
+require_once($videolearningtoolconfig->libdir . '/formslib.php');
 
 /**
  * Explicit administrator submission for Microsoft metadata diagnostics.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -49,11 +49,11 @@ final class microsoft_probe_form extends \moodleform {
         $form->addElement(
             'select',
             'operation',
-            get_string('providercheck:operation', 'mod_videotrack'),
+            get_string('providercheck:operation', 'mod_videolearningtool'),
             [
-                'metadata' => get_string('providercheck:metadata', 'mod_videotrack'),
-                'provider_link' => get_string('providercheck:providerlink', 'mod_videotrack'),
-                'provider_preview' => get_string('providercheck:preview', 'mod_videotrack'),
+                'metadata' => get_string('providercheck:metadata', 'mod_videolearningtool'),
+                'provider_link' => get_string('providercheck:providerlink', 'mod_videolearningtool'),
+                'provider_preview' => get_string('providercheck:preview', 'mod_videolearningtool'),
             ]
         );
         $form->setDefault('operation', 'metadata');
@@ -62,43 +62,43 @@ final class microsoft_probe_form extends \moodleform {
             $form->addElement(
                 'static',
                 'activitytarget',
-                get_string('providercheck:activitytarget', 'mod_videotrack'),
+                get_string('providercheck:activitytarget', 'mod_videolearningtool'),
                 s((string)($this->_customdata['activityname'] ?? ''))
             );
-            $form->addElement('static', 'activitynotice', '', get_string('providercheck:activitynotice', 'mod_videotrack'));
-            $this->add_action_buttons(false, get_string('providercheck:submit', 'mod_videotrack'));
+            $form->addElement('static', 'activitynotice', '', get_string('providercheck:activitynotice', 'mod_videolearningtool'));
+            $this->add_action_buttons(false, get_string('providercheck:submit', 'mod_videolearningtool'));
             return;
         }
         $form->addElement(
             'select',
             'accountcontext',
-            get_string('providercheck:accountcontext', 'mod_videotrack'),
+            get_string('providercheck:accountcontext', 'mod_videolearningtool'),
             [
-                'system' => get_string('providercheck:systemaccount', 'mod_videotrack'),
-                'current_user' => get_string('providercheck:currentuser', 'mod_videotrack'),
+                'system' => get_string('providercheck:systemaccount', 'mod_videolearningtool'),
+                'current_user' => get_string('providercheck:currentuser', 'mod_videolearningtool'),
             ]
         );
         $form->setDefault('accountcontext', 'system');
         $form->setType('accountcontext', PARAM_RAW);
-        $form->addElement('select', 'targetmode', get_string('providercheck:targetmode', 'mod_videotrack'), [
-            'manual' => get_string('providercheck:targetids', 'mod_videotrack'),
-            'reference' => get_string('providercheck:targetreference', 'mod_videotrack'),
+        $form->addElement('select', 'targetmode', get_string('providercheck:targetmode', 'mod_videolearningtool'), [
+            'manual' => get_string('providercheck:targetids', 'mod_videolearningtool'),
+            'reference' => get_string('providercheck:targetreference', 'mod_videolearningtool'),
         ]);
         $form->setDefault('targetmode', 'manual');
         $form->setType('targetmode', PARAM_RAW);
         foreach (['driveid', 'itemid'] as $field) {
-            $form->addElement('text', $field, get_string('providercheck:' . $field, 'mod_videotrack'), ['maxlength' => 256]);
+            $form->addElement('text', $field, get_string('providercheck:' . $field, 'mod_videolearningtool'), ['maxlength' => 256]);
             $form->setType($field, PARAM_RAW_TRIMMED);
             $form->hideIf($field, 'targetmode', 'neq', 'manual');
         }
-        $form->addElement('textarea', 'reference', get_string('providercheck:reference', 'mod_videotrack'), [
+        $form->addElement('textarea', 'reference', get_string('providercheck:reference', 'mod_videolearningtool'), [
             'rows' => 7,
             'cols' => 60,
             'maxlength' => 4096,
         ]);
         $form->setType('reference', PARAM_RAW);
         $form->hideIf('reference', 'targetmode', 'neq', 'reference');
-        $this->add_action_buttons(false, get_string('providercheck:submit', 'mod_videotrack'));
+        $this->add_action_buttons(false, get_string('providercheck:submit', 'mod_videolearningtool'));
     }
 
     /**
@@ -117,7 +117,7 @@ final class microsoft_probe_form extends \moodleform {
         $bound = $this->bound_reference();
         if ($bound !== null) {
             if ($this->reference_errors(['reference' => $bound, 'accountcontext' => 'current_user'])) {
-                $errors['operation'] = get_string('microsoftreference:invalid', 'mod_videotrack');
+                $errors['operation'] = get_string('microsoftreference:invalid', 'mod_videolearningtool');
             }
             return $errors;
         }
@@ -155,7 +155,7 @@ final class microsoft_probe_form extends \moodleform {
             try {
                 microsoft_graph::resource_url($value);
             } catch (\invalid_parameter_exception $error) {
-                $errors[$field] = get_string('providercheck:invalidid', 'mod_videotrack');
+                $errors[$field] = get_string('providercheck:invalidid', 'mod_videolearningtool');
             }
         }
         return $errors;
@@ -170,18 +170,18 @@ final class microsoft_probe_form extends \moodleform {
     private function reference_errors(array $data): array {
         $errors = [];
         if (($data['accountcontext'] ?? 'system') !== 'current_user') {
-            $errors['accountcontext'] = get_string('providercheck:personalrequired', 'mod_videotrack');
+            $errors['accountcontext'] = get_string('providercheck:personalrequired', 'mod_videolearningtool');
         }
         try {
             $reference = microsoft_video_reference::from_json($data['reference'] ?? null);
         } catch (\invalid_parameter_exception $error) {
-            $errors['reference'] = get_string('providercheck:referenceinvalid', 'mod_videotrack');
+            $errors['reference'] = get_string('providercheck:referenceinvalid', 'mod_videolearningtool');
             return $errors;
         }
         try {
-            $reference->assert_issuer((int)get_config('mod_videotrack', 'microsoftissuerid'));
+            $reference->assert_issuer((int)get_config('mod_videolearningtool', 'microsoftissuerid'));
         } catch (\invalid_parameter_exception $error) {
-            $errors['reference'] = get_string('providercheck:referenceissuer', 'mod_videotrack');
+            $errors['reference'] = get_string('providercheck:referenceissuer', 'mod_videolearningtool');
         }
         return $errors;
     }
@@ -201,7 +201,7 @@ final class microsoft_probe_form extends \moodleform {
             throw new \invalid_parameter_exception('Invalid Microsoft reference target.');
         }
         $reference = microsoft_video_reference::from_json($bound ?? $data->reference ?? null);
-        $reference->assert_issuer((int)get_config('mod_videotrack', 'microsoftissuerid'));
+        $reference->assert_issuer((int)get_config('mod_videolearningtool', 'microsoftissuerid'));
         $target = $bound === null ? clone $data : (object)['operation' => $data->operation, 'targetmode' => 'reference'];
         foreach ($reference->target() as $field => $value) {
             $target->{$field} = $value;
@@ -228,11 +228,11 @@ final class microsoft_probe_form extends \moodleform {
     private function provider_link_errors(array $data): array {
         $errors = [];
         if (($data['accountcontext'] ?? 'system') !== 'current_user') {
-            $errors['accountcontext'] = get_string('providercheck:personalrequired', 'mod_videotrack');
+            $errors['accountcontext'] = get_string('providercheck:personalrequired', 'mod_videolearningtool');
         }
         if (($data['itemid'] ?? '') === '') {
             $key = ($data['operation'] ?? '') === 'provider_preview' ? 'previewitemrequired' : 'itemrequired';
-            $errors['itemid'] = get_string('providercheck:' . $key, 'mod_videotrack');
+            $errors['itemid'] = get_string('providercheck:' . $key, 'mod_videolearningtool');
         }
         return $errors;
     }

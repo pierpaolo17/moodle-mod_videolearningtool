@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 use context_module;
 use core_text;
@@ -24,7 +24,7 @@ use stdClass;
 /**
  * Manages teacher-provided WebVTT transcript and chapter files.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -73,7 +73,7 @@ final class timed_text {
                 file_save_draft_area_files(
                     $draftitemid,
                     $context->id,
-                    'mod_videotrack',
+                    'mod_videolearningtool',
                     $filearea,
                     0,
                     self::file_options($maxfiles)
@@ -239,7 +239,7 @@ final class timed_text {
     private static function area_files(int $contextid, string $filearea): array {
         $files = get_file_storage()->get_area_files(
             $contextid,
-            'mod_videotrack',
+            'mod_videolearningtool',
             $filearea,
             0,
             'filename ASC, id ASC',
@@ -259,7 +259,7 @@ final class timed_text {
     private static function file_url(int $contextid, string $filearea, \stored_file $file): moodle_url {
         return moodle_url::make_pluginfile_url(
             $contextid,
-            'mod_videotrack',
+            'mod_videolearningtool',
             $filearea,
             0,
             $file->get_filepath(),

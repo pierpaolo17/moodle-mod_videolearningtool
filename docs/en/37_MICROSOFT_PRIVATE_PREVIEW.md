@@ -1,6 +1,6 @@
 # Private Microsoft diagnostic preview
 
-VideoTrack **1.7.270** (`2026112400`).
+Video Learning Tool **1.7.270** (`2026112400`).
 
 ## Purpose and access
 
@@ -18,10 +18,10 @@ local and produces no Graph request or preview frame.
 ## Procedure
 
 1. Configure HTTPS and the existing Microsoft core OAuth service, then select it
-   in VideoTrack. Connect your own account using the [connection action](35_MICROSOFT_USER_CONNECTION.md).
+   in Video Learning Tool. Connect your own account using the [connection action](35_MICROSOFT_USER_CONNECTION.md).
    Core owns credentials, configured scopes and refresh. The documented least
-   delegated permission is `Files.Read`; VideoTrack adds no scopes or access grants.
-2. Open **Site administration → Plugins → Activity modules → VideoTrack → Microsoft
+   delegated permission is `Files.Read`; Video Learning Tool adds no scopes or access grants.
+2. Open **Site administration → Plugins → Activity modules → Video Learning Tool → Microsoft
    connection check**. Select **Preview with Microsoft player** and your connected
    account; supply explicit drive/video ids, not sharing URLs or paths.
 3. Submit. A successful result means a supported temporary preview address was
@@ -70,7 +70,7 @@ The URL appears only in the requesting administrator's iframe response. The page
 remains non-cacheable with no-referrer policy. The iframe uses escaped attributes,
 a descriptive title, responsive width and a sandbox allowing scripts, its own
 origin, forms and popups; top navigation is not granted. No Graph access token is
-manually sent to browser code. No preview URL is stored in VideoTrack or core settings,
+manually sent to browser code. No preview URL is stored in Video Learning Tool or core settings,
 session markers, exports or logs by this implementation. Browser/provider traffic
 and server logging are not claimed to disappear. JSON serialisation of the private
 result returns only allowlisted diagnostics, not its URL.
@@ -104,7 +104,7 @@ audience-correct browser authentication remains an explicit integration gate.
 | Existing configuration/OAuth/Graph errors | Repair the selected account/resource/service; there is no system fallback. |
 
 `preview_attempted` indicates whether the Graph POST was attempted. The retained
-`playback_implemented: false` refers to VideoTrack's tracked Microsoft playback.
+`playback_implemented: false` refers to Video Learning Tool's tracked Microsoft playback.
 The frame adds no segment, progress, completion, grade or interaction evidence.
 Production Analytics, the demo,48AMD sets,9AJAX endpoints and XMLDB are retained.
 

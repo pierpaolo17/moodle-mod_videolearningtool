@@ -1,6 +1,6 @@
 # Anteprima diagnostica Microsoft privata
 
-VideoTrack **1.7.270** (`2026112400`).
+Video Learning Tool **1.7.270** (`2026112400`).
 
 ## Scopo e accesso
 
@@ -19,11 +19,11 @@ della diagnostica resta locale e non produce richieste Graph né iframe di antep
 ## Procedura
 
 1. Configurare HTTPS e il servizio OAuth Microsoft esistente di core, quindi
-   selezionarlo in VideoTrack. Collegare il proprio account tramite l’[azione
+   selezionarlo in Video Learning Tool. Collegare il proprio account tramite l’[azione
    dedicata](35_MICROSOFT_USER_CONNECTION.md). Core conserva credenziali, scope e
-   rinnovo. Il permesso delegato minimo documentato è `Files.Read`; VideoTrack
+   rinnovo. Il permesso delegato minimo documentato è `Files.Read`; Video Learning Tool
    non aggiunge scope né concede accessi.
-2. Aprire **Amministrazione del sito → Plugin → Moduli attività → VideoTrack →
+2. Aprire **Amministrazione del sito → Plugin → Moduli attività → Video Learning Tool →
    Verifica connessione Microsoft**. Selezionare l’anteprima e l’account collegato;
    inserire gli ID espliciti di drive/video, non URL di condivisione o percorsi.
 3. Inviare. Il successo indica un indirizzo temporaneo supportato, non dimostra
@@ -73,7 +73,7 @@ non memorizzabile in cache e policy no-referrer. L’iframe usa attributi escapa
 titolo descrittivo, larghezza responsiva e sandbox con script, propria origine,
 moduli e popup; nessuna autorizzazione alla navigazione superiore. Nessun token
 Graph viene inviato manualmente a codice browser. Questa implementazione non salva
-URL anteprima in VideoTrack, impostazioni core, marker di sessione, export o log.
+URL anteprima in Video Learning Tool, impostazioni core, marker di sessione, export o log.
 Non dichiara eliminati traffico browser/provider o log del server. La serializzazione
 JSON del risultato privato restituisce solo diagnostica allowlist, senza il suo URL.
 
@@ -106,7 +106,7 @@ autenticazione browser con audience corretta rimane un gate esplicito.
 | Errori configurazione/OAuth/Graph esistenti | Correggere account/risorsa/servizio; nessun ripiego sull’account di sistema. |
 
 `preview_attempted` indica il tentativo del POST Graph. Il campo conservato
-`playback_implemented: false` si riferisce al player Microsoft tracciato di VideoTrack.
+`playback_implemented: false` si riferisce al player Microsoft tracciato di Video Learning Tool.
 L’iframe non aggiunge prove di segmenti, avanzamento, completamento, voti o interazioni.
 Analytics di produzione, demo,48gruppiAMD,9AJAX e XMLDB sono conservati.
 

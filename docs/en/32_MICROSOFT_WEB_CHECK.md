@@ -10,19 +10,19 @@ protected POST; ordinary diagnostics GET remains local. Native264/265 are accept
 
 Release 1.7.263 also offers an explicit [original Microsoft page action](34_MICROSOFT_PROVIDER_PAGE.md).
 It requires the personal account and a video id. The provider page opens separately;
-VideoTrack does not credit viewing in that browser tab.
+Video Learning Tool does not credit viewing in that browser tab.
 
 Release 1.7.262 adds an explicit account selector: the existing system account
 or the administrator’s own connected Microsoft account. Missing personal access
 never selects the shared account. [Setup and limits](33_MICROSOFT_USER_ACCESS.md).
 
-VideoTrack **1.7.270** (`2026112400`).
+Video Learning Tool **1.7.270** (`2026112400`).
 
 ## Open and configure
 
-From **Site administration → Plugins → Activity modules → VideoTrack**, save the
+From **Site administration → Plugins → Activity modules → Video Learning Tool**, save the
 selected **Microsoft OAuth service**, then follow **Microsoft connection check**.
-The equivalent route is `/mod/videotrack/provider_check.php`. Only users with
+The equivalent route is `/mod/videolearningtool/provider_check.php`. Only users with
 `moodle/site:config` in system context can open or submit this page. A course
 teacher's editing permission does not grant access.
 
@@ -34,7 +34,7 @@ An HTTP test site will show `site_https: false` and cannot run the remote check.
 
 Follow [the existing Microsoft setup guide](30_MICROSOFT_GRAPH.md) for core OAuth,
 scopes, account access and supported public-cloud endpoints. Credentials remain
-in Moodle core. There are no new VideoTrack secrets or cloud-player switches.
+in Moodle core. There are no new Video Learning Tool secrets or cloud-player switches.
 
 ## Check explicit metadata
 
@@ -56,10 +56,10 @@ in Moodle core. There are no new VideoTrack secrets or cloud-player switches.
 
 The web page reuses the exact existing probe: core can refresh and persist OAuth
 credentials, followed by one bounded metadata GET. It never requests file content,
-imports video, streams via Moodle, starts background work or changes VideoTrack
+imports video, streams via Moodle, starts background work or changes Video Learning Tool
 activity/demo records. No automatic retry is performed. Browser POST resubmission
 can explicitly repeat the check. The page is non-cacheable; results are shown only
-in the response and are not saved by VideoTrack.
+in the response and are not saved by Video Learning Tool.
 
 Output is escaped and uses the existing redacted diagnostic contract: status,
 phase, HTTP code and safe MIME/size/duration/drive type, without file names, resource

@@ -15,13 +15,13 @@ il normale GET diagnostico resta locale. Prove native264 e tenant reale da svolg
 
 La 1.7.263 offre anche un’azione esplicita per [la pagina originale Microsoft](34_MICROSOFT_PROVIDER_PAGE.md).
 Richiede account personale e ID video. La pagina provider si apre separatamente;
-VideoTrack non accredita la visione in quella scheda.
+Video Learning Tool non accredita la visione in quella scheda.
 
 La 1.7.262 aggiunge la scelta esplicita tra account di sistema e account Microsoft
 personale collegato dell’amministratore. L’assenza di accesso personale non attiva
 il ripiego sull’account condiviso. [Configurazione e limiti](33_MICROSOFT_USER_ACCESS.md).
 
-La verifica Microsoft è disponibile anche dalle impostazioni di sito di VideoTrack.
+La verifica Microsoft è disponibile anche dalle impostazioni di sito di Video Learning Tool.
 La pagina legge la configurazione locale all’apertura e avvia la diagnostica remota
 solo dopo l’invio del modulo protetto da parte dell’amministratore.
 [Procedura dalla GUI](32_MICROSOFT_WEB_CHECK.md).
@@ -143,7 +143,7 @@ Questa candidata aggiunge il riferimento al servizio OAuth Microsoft nelle impos
 
 Il manutentore dà ora priorità alle sorgenti autenticate: OneDrive/SharePoint, Zoom Cloud Recording e poi Google Drive; l’App seguirà. La prova App → browser/HTTPS è esplicitamente saltata. L’estensione completa dei sottotitoli multilingua è rinviata perché non è circoscrivibile con sufficiente affidabilità a una sola release tra HTML5 e overlay dei provider. Trascrizioni e sottotitoli esistenti restano disponibili. Il manuale di accessibilità Moodle 5.3 resta in standby.
 
-VideoTrack 1.7.256 è un'attività Moodle per distribuire video, registrare evidenze di visione validate dal
+Video Learning Tool 1.7.256 è un'attività Moodle per distribuire video, registrare evidenze di visione validate dal
 server, offrire strumenti di studio e valutare il completamento. Ogni raccolta dati opzionale deve essere
 abilitata esplicitamente. Le politiche di sito possono limitare le impostazioni modificabili dal docente.
 
@@ -181,19 +181,19 @@ Il docente può configurare:
 - visibilità del report learner, finestra di aggregazione delle reazioni e preferenze export;
 - voto, sufficienza e condizioni di completamento.
 
-Gli amministratori definiscono i default e possono revocare `mod/videotrack:overrideplayersettings` o
-`mod/videotrack:overridecompletionsettings` per imporre una politica centrale.
+Gli amministratori definiscono i default e possono revocare `mod/videolearningtool:overrideplayersettings` o
+`mod/videolearningtool:overridecompletionsettings` per imporre una politica centrale.
 
 ## Progresso di visione
 
-VideoTrack registra le richieste di playback in `videotrack_seg`. Il play del browser apre una finestra di
+Video Learning Tool registra le richieste di playback in `videolearningtool_seg`. Il play del browser apre una finestra di
 credito autorizzata dal server. Le scritture successive avanzano il progresso soltanto quando identità della
 sessione, tempo server trascorso, intervallo video richiesto e velocità restano entro il budget server. Le righe
 rifiutate possono essere conservate come evidenza non autorevole, ma non aumentano la copertura vista.
 
 Il progresso è l'unione degli intervalli temporali validati, non il tempo di orologio né la posizione massima
 raggiunta. Rivedere un intervallo non lo conta due volte. Un salto avanti non riempie il tratto saltato.
-`videotrack_state` memorizza copertura unica, ultima posizione attendibile e completamento per letture efficienti.
+`videolearningtool_state` memorizza copertura unica, ultima posizione attendibile e completamento per letture efficienti.
 
 ## Seek, velocità, resume e replay
 
@@ -225,7 +225,7 @@ completo è limitato a quattro token e 160 caratteri e può contenere soltanto l
 ogni token sconosciuto produce un rifiuto fail-closed. Form e persistenza usano lo stesso contratto.
 
 Il completamento può richiedere un numero minimo di reazioni distinte, tutti i tipi abilitati, tipi specifici
-obbligatori o una combinazione. La logica `AND`/`OR` configurata opera dentro l'unica regola composita VideoTrack.
+obbligatori o una combinazione. La logica `AND`/`OR` configurata opera dentro l'unica regola composita Video Learning Tool.
 
 ## Note personali e segnalibri
 
@@ -247,13 +247,13 @@ report, retention e restore nel rispetto della visibilità corrente.
 - poster mostrabile prima della riproduzione.
 
 Il docente è responsabile di validità, sincronizzazione e licenza dei contenuti. I sottotitoli nativi del provider
-e i file VTT caricati in VideoTrack sono funzioni distinte. I file dedicati a trascrizione e capitoli hanno la
+e i file VTT caricati in Video Learning Tool sono funzioni distinte. I file dedicati a trascrizione e capitoli hanno la
 precedenza; il vecchio file sottotitoli caricato viene usato come fallback esplicito soltanto per attività migrate.
 
 ## Collegamento Forum temporizzato
 
 L'attività può collegarsi a un Forum dello stesso corso. L'azione learner apre un composer con timestamp validato
-e oggetto configurabile. VideoTrack verifica accesso e autorevolezza del timestamp; il modulo Forum effettua la
+e oggetto configurabile. Video Learning Tool verifica accesso e autorevolezza del timestamp; il modulo Forum effettua la
 scrittura finale e applica permessi, gruppi e disponibilità propri.
 
 ## Presa visione
@@ -265,24 +265,24 @@ soddisfa. La presa visione può partecipare al completamento.
 
 ## Completamento e gradebook
 
-La regola personalizzata VideoTrack può usare:
+La regola personalizzata Video Learning Tool può usare:
 
 - percentuale minima vista;
 - criteri di reazione;
 - conferma della presa visione corrente;
-- composizione `AND` o `OR` dei criteri VideoTrack abilitati.
+- composizione `AND` o `OR` dei criteri Video Learning Tool abilitati.
 
 Moodle può inoltre richiedere apertura dell'attività, ricezione di un voto o sufficienza. Queste restano condizioni
-core separate. Nell'intestazione dell'attività l'etichetta logica VideoTrack precede l'elenco senza modificarne
+core separate. Nell'intestazione dell'attività l'etichetta logica Video Learning Tool precede l'elenco senza modificarne
 ordine, stati o semantica. Il gradebook supporta punti, scale e voto minimo di sufficienza.
 
 ## Report, Analytics ed esportazioni
 
-In base alle capability VideoTrack offre:
+In base alle capability Video Learning Tool offre:
 
 - report personale learner;
 - report di attività aggregati e individuali;
-- dashboard di corso tra attività VideoTrack;
+- dashboard di corso tra attività Video Learning Tool;
 - vista docente sui corsi autorizzati;
 - Analytics dello stesso video tra corsi e attività;
 - timeline e cluster delle reazioni;
@@ -297,7 +297,7 @@ e delimitatore CSV opzionali possono essere governati globalmente o per attivit�
 
 La diagnostica opzionale include variazioni di focus/visibilità, tentativi Picture-in-Picture e pause casuali di
 attenzione. La policy predefinita mette in pausa solo quando il documento è nascosto. Il blur rigido della finestra
-visibile può essere abilitato a livello sito; il gruppo corso nascosto `mod_videotrack_focus_exception` lo riduce
+visibile può essere abilitato a livello sito; il gruppo corso nascosto `mod_videolearningtool_focus_exception` lo riduce
 a hidden-only per i learner autorizzati, senza bypassare scheda nascosta o validazione server.
 
 Gli eventi di integrità sono segnali diagnostici limitati, non prove di comportamento scorretto. Vanno interpretati
@@ -309,7 +309,7 @@ La Privacy API Moodle dichiara, esporta e cancella i dati learner. La retention 
 scaduti e ricostruisce lo stato derivato dalle evidenze validate conservate. La retention illimitata richiede conferma
 esplicita dell'amministratore. Il backup include configurazione e definizioni delle reazioni; i dati utente entrano
 solo se richiesti e ancora conservabili. Il restore rimappa utenti, Forum e reazioni e ricostruisce lo stato derivato.
-Reset e cancellazione dell'attività rimuovono i record VideoTrack nel relativo scope.
+Reset e cancellazione dell'attività rimuovono i record Video Learning Tool nel relativo scope.
 
 Vedere [`18_PRIVACY_RETENTION.md`](18_PRIVACY_RETENTION.md) e `PRIVACY_IT.md` nella root per il contratto esatto.
 
@@ -361,4 +361,4 @@ VTT multilingua, poi base autenticata e OneDrive/SharePoint, Zoom e Google Drive
 
 L’amministratore apre la diagnostica dall’attività salvata senza ricopiare ID. Si usano solo impostazioni salvate, identità personale e permessi sito/corso. [Procedura e limiti](45_MICROSOFT_ACTIVITY_CHECK.md).
 
-Release **1.8.0**, 30 novembre 2026: [note di rilascio e aggiornamento](46_RELEASE_1_8_0.md).
+Release **1.8.0**, 30 novembre 2026: [note di rilascio e aggiornamento](46_RELEASE_1_0_0.md).

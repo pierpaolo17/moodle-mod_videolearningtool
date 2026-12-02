@@ -1,14 +1,14 @@
 /**
  * Provider-neutral segment lifecycle helpers for tracker modules.
  *
- * @module mod_videotrack/core/tracker/segment
+ * @module mod_videolearningtool/core/tracker/segment
  */
 define([
-    'mod_videotrack/core/segment',
-    'mod_videotrack/core/tracker/events',
-    'mod_videotrack/core/tracker/state',
-    'mod_videotrack/core/tracker/time',
-    'mod_videotrack/core/tracker/heartbeat'
+    'mod_videolearningtool/core/segment',
+    'mod_videolearningtool/core/tracker/events',
+    'mod_videolearningtool/core/tracker/state',
+    'mod_videolearningtool/core/tracker/time',
+    'mod_videolearningtool/core/tracker/heartbeat'
 ], function(Segment, TrackerEvents, TrackerState, TrackerTime, TrackerHeartbeat) {
     'use strict';
 

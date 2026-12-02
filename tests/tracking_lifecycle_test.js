@@ -7,7 +7,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const root = process.env.VT_TRACKING_BASELINE_ROOT || path.resolve(__dirname, '..');
+const root = process.env.VLT_TRACKING_BASELINE_ROOT || path.resolve(__dirname, '..');
 const built = process.argv.includes('--build');
 const pause = () => new Promise(setImmediate);
 const json = value => JSON.parse(JSON.stringify(value));
@@ -49,28 +49,28 @@ function harness() {
         configureStatus: noop, setButtons: noop, showBlockedForwardSeekNotice: noop};
     const stubs = {
         'core/log': log,
-        'mod_videotrack/core/debug': log,
-        'mod_videotrack/core/api/validator': {normaliseMethodName: v => v, validateArgs: (m, a) => a},
-        'mod_videotrack/core/api/retry': {MAX_RETRIES: 0, normalizeRetryCount: () => 0},
-        'mod_videotrack/core/api/error': {isBrowserOffline: () => false, classifyAjaxError: () => 'unknown'},
-        'mod_videotrack/core/session': {uuid: () => String(++id).padStart(32, '0')},
-        'mod_videotrack/core/api/transport': {send: (method, args) => {
+        'mod_videolearningtool/core/debug': log,
+        'mod_videolearningtool/core/api/validator': {normaliseMethodName: v => v, validateArgs: (m, a) => a},
+        'mod_videolearningtool/core/api/retry': {MAX_RETRIES: 0, normalizeRetryCount: () => 0},
+        'mod_videolearningtool/core/api/error': {isBrowserOffline: () => false, classifyAjaxError: () => 'unknown'},
+        'mod_videolearningtool/core/session': {uuid: () => String(++id).padStart(32, '0')},
+        'mod_videolearningtool/core/api/transport': {send: (method, args) => {
             requests.push({method, args: json(args)});
             return Promise.resolve({accepted: true});
         }},
-        'mod_videotrack/core/utils': {formatSeconds: n => String(n), updateCompletionInfo: noop},
-        'mod_videotrack/core/ui': {},
-        'mod_videotrack/core/reactions': {createState: () => ({}), setButtons: noop},
-        'mod_videotrack/core/player': core,
-        'mod_videotrack/core/player/forum': {},
-        'mod_videotrack/core/player/timed_text': {}
+        'mod_videolearningtool/core/utils': {formatSeconds: n => String(n), updateCompletionInfo: noop},
+        'mod_videolearningtool/core/ui': {},
+        'mod_videolearningtool/core/reactions': {createState: () => ({}), setButtons: noop},
+        'mod_videolearningtool/core/player': core,
+        'mod_videolearningtool/core/player/forum': {},
+        'mod_videolearningtool/core/player/timed_text': {}
     };
     const context = vm.createContext({console, Promise, Number, Date: Clock, window, document,
         navigator: {onLine: true}, YT: {PlayerState: {PLAYING: 1, PAUSED: 2, ENDED: 0}}, setTimeout, clearTimeout});
     function load(name) {
         if (modules.has(name)) return modules.get(name);
         if (stubs[name]) return stubs[name];
-        const rel = name.replace('mod_videotrack/', '');
+        const rel = name.replace('mod_videolearningtool/', '');
         let source = fs.readFileSync(path.join(root, 'amd', built ? 'build' : 'src', rel + (built ? '.min.js' : '.js')), 'utf8');
         // Expose private provider entrypoints only in this VM; shipped AMD stays unchanged.
         if (rel === 'player') {
@@ -96,8 +96,8 @@ function harness() {
 }
 async function boundaryRace() {
     const h = harness();
-    const t = h.load('mod_videotrack/core/tracker');
-    const api = h.load('mod_videotrack/core/api');
+    const t = h.load('mod_videolearningtool/core/tracker');
+    const api = h.load('mod_videolearningtool/core/api');
     const state = {segmentstart: null, sessionid: 'browser1'};
     const response = deferred();
     const calls = [];
@@ -122,7 +122,7 @@ async function boundaryRace() {
     await restart;
     assert.deepStrictEqual(calls, [[0, 30], [30, 31, 'pause']], 'pending heartbeat must not be charged twice');
     assert.strictEqual(state.segmentstart, null, 'late success never reopens a paused segment');
-    assert.strictEqual(h.requests[0].method, 'mod_videotrack_start_playback');
+    assert.strictEqual(h.requests[0].method, 'mod_videolearningtool_start_playback');
     t.openSegment(state, 31, 131, 1);
     await t.saveCurrentProgress(state, () => 40, (a, b, reason) => {
         assert.deepStrictEqual([a, b, reason], [31, 40, 'note']); return {accepted: true};
@@ -131,7 +131,7 @@ async function boundaryRace() {
 }
 async function rejectionAndNewSegment() {
     const h = harness();
-    const t = h.load('mod_videotrack/core/tracker');
+    const t = h.load('mod_videolearningtool/core/tracker');
     const state = {segmentstart: null};
     t.openSegment(state, 10, 100, 1);
     assert.strictEqual(await t.saveHeartbeatIfDue(state, 30, () => 40, () => ({accepted: false}), 130), false);
@@ -148,8 +148,8 @@ async function rejectionAndNewSegment() {
 }
 async function tabPauseAndScroll() {
     const h = harness();
-    const t = h.load('mod_videotrack/core/tracker');
-    const fg = h.load('mod_videotrack/core/player/focus_guard');
+    const t = h.load('mod_videolearningtool/core/tracker');
+    const fg = h.load('mod_videolearningtool/core/player/focus_guard');
     const state = {segmentstart: null, sessionid: 'browser1'};
     let current = 157;
     const saved = [];
@@ -176,8 +176,8 @@ async function tabPauseAndScroll() {
 }
 async function randomPause() {
     const h = harness();
-    const t = h.load('mod_videotrack/core/tracker');
-    const fg = h.load('mod_videotrack/core/player/focus_guard');
+    const t = h.load('mod_videolearningtool/core/tracker');
+    const fg = h.load('mod_videolearningtool/core/player/focus_guard');
     const state = {segmentstart: null, intervaljson: '[[0,30]]'};
     const saved = [];
     t.openSegment(state, 30, 100, 1);
@@ -196,21 +196,21 @@ async function randomPause() {
 }
 async function durationAndStaleResponses() {
     const h = harness();
-    const adapter = h.load('mod_videotrack/core/adapter');
-    const progress = h.load('mod_videotrack/core/progress');
+    const adapter = h.load('mod_videolearningtool/core/adapter');
+    const progress = h.load('mod_videolearningtool/core/progress');
     const state = {configuredduration: 1172, duration: 1172, intervaljson: '[[0,96]]'};
     assert.strictEqual(adapter.getDuration(state, () => 2344), 1172, 'configured duration owns the denominator');
     progress.updateProgress({accepted: true, intervaljson: '[[0,32]]'}, state, {}, h.core, {});
     assert.strictEqual(state.intervaljson, '[[0,96]]', 'out-of-order responses cannot shrink known coverage');
-    h.nodes.set('videotrack-progress-percent', {});
+    h.nodes.set('videolearningtool-progress-percent', {});
     state.segmentstart = 96;
     state.playing = true;
     progress.updateLiveProgress(state, 96, {}, h.core, {});
-    assert.strictEqual(h.nodes.get('videotrack-progress-percent').textContent, '8.19%');
+    assert.strictEqual(h.nodes.get('videolearningtool-progress-percent').textContent, '8.19%');
 }
 async function youtubeHeartbeat() {
     const h = harness();
-    const provider = h.load('mod_videotrack/player');
+    const provider = h.load('mod_videolearningtool/player');
     let current = 0;
     const fakePlayer = {getCurrentTime: () => current, getDuration: () => 1172,
         getPlaybackRate: () => 1, getPlayerState: () => 1};
@@ -227,7 +227,7 @@ async function youtubeHeartbeat() {
     }
     provider.testEvent({data: 2});
     await provider.testState._segmentSaveQueue;
-    const segments = h.requests.filter(x => x.method === 'mod_videotrack_save_segment').map(x => x.args);
+    const segments = h.requests.filter(x => x.method === 'mod_videolearningtool_save_segment').map(x => x.args);
     assert.ok(segments.length >= 14, 'natural no-forward-seek playback still sends heartbeats');
     assert.strictEqual(segments[0].videotimestart, 0);
     assert.strictEqual(segments.at(-1).videotimeend, 440);
@@ -239,7 +239,7 @@ async function youtubeHeartbeat() {
 async function programmaticSeekStateEvents() {
     for (const event of ['playing', 'paused', 'ended', 'destroyed']) {
         const h = harness();
-        const tracker = h.load('mod_videotrack/core/tracker');
+        const tracker = h.load('mod_videolearningtool/core/tracker');
         const state = {playing: event !== 'playing'};
         tracker.markProgrammaticSeek(state);
         tracker.setTrackerState(state, event, {reason: 'later-provider-event'});
@@ -254,7 +254,7 @@ async function programmaticSeekStateEvents() {
     }
     for (const playing of [false, true]) {
         const h = harness();
-        const tracker = h.load('mod_videotrack/core/tracker');
+        const tracker = h.load('mod_videolearningtool/core/tracker');
         const state = {playing};
         tracker.markProgrammaticSeek(state);
         assert.strictEqual(tracker.consumeProgrammaticSeek(state, 25), true);
@@ -266,7 +266,7 @@ async function youtubeReportReplay() {
     for (const tracking of [false, true]) {
         for (const penalty of [50, 75, 100]) {
             const h = harness();
-            const provider = h.load('mod_videotrack/player');
+            const provider = h.load('mod_videolearningtool/player');
             let current = 100;
             let rate = 1;
             const seeks = [], rates = [];
@@ -296,7 +296,7 @@ async function youtubeReportReplay() {
             assert.strictEqual(rate, 1);
             assert.strictEqual(provider.testState.playing, false, 'a real pause must remain effective');
             if (tracking) {
-                const segments = h.requests.filter(x => x.method === 'mod_videotrack_save_segment').map(x => x.args);
+                const segments = h.requests.filter(x => x.method === 'mod_videolearningtool_save_segment').map(x => x.args);
                 assert.ok(segments.length >= 2, 'learner replay still sends heartbeats and a final pause');
                 assert.strictEqual(segments[0].videotimestart, 100);
                 assert.strictEqual(segments.at(-1).videotimeend, 135);
@@ -311,7 +311,7 @@ async function youtubeReportReplay() {
 }
 async function youtubeForbiddenSeekAfterReplay() {
     const h = harness();
-    const provider = h.load('mod_videotrack/player');
+    const provider = h.load('mod_videolearningtool/player');
     let current = 100, rate = 1;
     const seeks = [], rates = [];
     const fake = {getCurrentTime: () => current, getDuration: () => 1172,
@@ -338,7 +338,7 @@ async function youtubeForbiddenSeekAfterReplay() {
     await provider.testState._segmentSaveQueue;
     assert.deepStrictEqual(seeks, [100, 105], 'an actual forbidden jump still returns to the trusted frontier');
     assert.ok(rates.length > 0 && rates.every(value => value === 0.5), 'genuine violations still apply the configured recovery');
-    const segments = h.requests.filter(x => x.method === 'mod_videotrack_save_segment').map(x => x.args);
+    const segments = h.requests.filter(x => x.method === 'mod_videolearningtool_save_segment').map(x => x.args);
     assert.ok(segments.length > 0);
     segments.forEach(segment => assert.ok(segment.videotimeend <= 105, 'the skipped gap is never credited'));
 }
@@ -346,7 +346,7 @@ async function youtubeForbiddenSeekAfterReplay() {
     for (const test of [boundaryRace, rejectionAndNewSegment, tabPauseAndScroll, randomPause,
         durationAndStaleResponses, youtubeHeartbeat, programmaticSeekStateEvents,
         youtubeReportReplay, youtubeForbiddenSeekAfterReplay]) {
-        if (process.env.VT_TRACKING_TEST && process.env.VT_TRACKING_TEST !== test.name) continue;
+        if (process.env.VLT_TRACKING_TEST && process.env.VLT_TRACKING_TEST !== test.name) continue;
         await test();
         console.log('PASS ' + test.name + (built ? ' (build)' : ' (source)'));
     }

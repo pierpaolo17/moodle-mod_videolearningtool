@@ -15,17 +15,17 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * VideoTrack plugin file.
+ * Video Learning Tool plugin file.
  *
- * @package   mod_videotrack
+ * @package   mod_videolearningtool
  * @copyright 2026 videotrack contributors
  * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 /**
- * Defines the VideoTrack activity backup structure.
+ * Defines the Video Learning Tool activity backup structure.
  */
-class backup_videotrack_activity_structure_step extends backup_activity_structure_step {
+class backup_videolearningtool_activity_structure_step extends backup_activity_structure_step {
     /**
      * Define the backup structure for the activity and its related user data.
      *
@@ -33,23 +33,23 @@ class backup_videotrack_activity_structure_step extends backup_activity_structur
      */
     protected function define_structure() {
         $userinfo = (bool) $this->get_setting_value('userinfo');
-        $retentioncutoff = \mod_videotrack\local\privacy_manager::retention_cutoff_timestamp();
+        $retentioncutoff = \mod_videolearningtool\local\privacy_manager::retention_cutoff_timestamp();
 
-        $videotrack = $this->create_activity_element();
-        $this->add_microsoft_reference($videotrack);
+        $videolearningtool = $this->create_activity_element();
+        $this->add_microsoft_reference($videolearningtool);
         [$reactions, $reaction] = $this->create_reaction_elements();
         $userelements = $this->create_user_elements();
 
-        $videotrack->add_child($reactions);
+        $videolearningtool->add_child($reactions);
         $reactions->add_child($reaction);
         if ($userinfo) {
-            $this->attach_user_elements($videotrack, $userelements);
+            $this->attach_user_elements($videolearningtool, $userelements);
         }
 
-        $this->configure_sources($videotrack, $reaction, $userelements, $userinfo, $retentioncutoff);
-        $this->annotate_files($videotrack, $reaction);
+        $this->configure_sources($videolearningtool, $reaction, $userelements, $userinfo, $retentioncutoff);
+        $this->annotate_files($videolearningtool, $reaction);
 
-        return $this->prepare_activity_structure($videotrack);
+        return $this->prepare_activity_structure($videolearningtool);
     }
 
     /**
@@ -58,7 +58,7 @@ class backup_videotrack_activity_structure_step extends backup_activity_structur
      * @return backup_nested_element
      */
     private function create_activity_element(): backup_nested_element {
-        return new backup_nested_element('videotrack', ['id'], [
+        return new backup_nested_element('videolearningtool', ['id'], [
             'name', 'intro', 'introformat', 'youtubeurl', 'videoid',
             'videosource', 'videourl', 'playbackspeeds',
             'autoplay', 'loopenabled', 'startmuted', 'allowdownload', 'html5controls',
@@ -86,19 +86,19 @@ class backup_videotrack_activity_structure_step extends backup_activity_structur
     /**
      * Export only portable target ids, independently of the user-data setting.
      *
-     * @param backup_nested_element $videotrack Activity root.
+     * @param backup_nested_element $videolearningtool Activity root.
      */
-    private function add_microsoft_reference(backup_nested_element $videotrack): void {
+    private function add_microsoft_reference(backup_nested_element $videolearningtool): void {
         global $DB;
 
-        $value = $DB->get_field('videotrack', 'microsoftreference', ['id' => $this->task->get_activityid()], MUST_EXIST);
-        $identity = \mod_videotrack\local\microsoft_activity_reference::to_backup($value);
+        $value = $DB->get_field('videolearningtool', 'microsoftreference', ['id' => $this->task->get_activityid()], MUST_EXIST);
+        $identity = \mod_videolearningtool\local\microsoft_activity_reference::to_backup($value);
         if (!$identity) {
             return;
         }
         $reference = new backup_nested_element('microsoft_identity', [], ['version', 'provider', 'driveid', 'itemid']);
         $reference->set_source_array([(object)$identity]);
-        $videotrack->add_child($reference);
+        $videolearningtool->add_child($reference);
     }
 
     /**
@@ -148,14 +148,14 @@ class backup_videotrack_activity_structure_step extends backup_activity_structur
     /**
      * Attach user-data elements in their canonical backup order.
      *
-     * @param backup_nested_element $videotrack Root activity element.
+     * @param backup_nested_element $videolearningtool Root activity element.
      * @param array $elements User-data elements keyed by XML element name.
      * @return void
      */
-    private function attach_user_elements(backup_nested_element $videotrack, array $elements): void {
+    private function attach_user_elements(backup_nested_element $videolearningtool, array $elements): void {
         foreach (['segment', 'reactionevent', 'integrityevent', 'acknowledgement'] as $name) {
             $wrapper = $name . 's';
-            $videotrack->add_child($elements[$wrapper]);
+            $videolearningtool->add_child($elements[$wrapper]);
             $elements[$wrapper]->add_child($elements[$name]);
         }
     }
@@ -163,7 +163,7 @@ class backup_videotrack_activity_structure_step extends backup_activity_structur
     /**
      * Configure activity, reaction and retained user-data sources.
      *
-     * @param backup_nested_element $videotrack Root activity element.
+     * @param backup_nested_element $videolearningtool Root activity element.
      * @param backup_nested_element $reaction Reaction row element.
      * @param array $elements User-data elements keyed by XML element name.
      * @param bool $userinfo Whether user data is included.
@@ -171,27 +171,27 @@ class backup_videotrack_activity_structure_step extends backup_activity_structur
      * @return void
      */
     private function configure_sources(
-        backup_nested_element $videotrack,
+        backup_nested_element $videolearningtool,
         backup_nested_element $reaction,
         array $elements,
         bool $userinfo,
         int $retentioncutoff
     ): void {
-        $videotrack->set_source_table('videotrack', ['id' => backup::VAR_ACTIVITYID]);
+        $videolearningtool->set_source_table('videolearningtool', ['id' => backup::VAR_ACTIVITYID]);
         // Include all reactions (isdeleted=0 and isdeleted=1): historic reaction events in
-        // videotrack_reactev may point to soft-deleted reactions. Excluding them from
+        // videolearningtool_reactev may point to soft-deleted reactions. Excluding them from
         // backup would create orphan reaction IDs during restore.
-        $reaction->set_source_table('videotrack_react', ['videotrackid' => backup::VAR_PARENTID]);
+        $reaction->set_source_table('videolearningtool_react', ['videolearningtoolid' => backup::VAR_PARENTID]);
 
         if ($userinfo) {
             $retentionparams = [
-                'videotrackid' => backup::VAR_PARENTID,
+                'videolearningtoolid' => backup::VAR_PARENTID,
                 'cutoff' => backup_helper::is_sqlparam($retentioncutoff),
             ];
             $elements['segment']->set_source_sql(
                 "SELECT *
-                   FROM {videotrack_seg}
-                  WHERE videotrackid = :videotrackid
+                   FROM {videolearningtool_seg}
+                  WHERE videolearningtoolid = :videolearningtoolid
                     AND userid > 0
                     AND timecreated >= :cutoff",
                 $retentionparams
@@ -202,8 +202,8 @@ class backup_videotrack_activity_structure_step extends backup_activity_structur
             // rebuilds it from retained server-validated segments and completion inputs.
             $elements['reactionevent']->set_source_sql(
                 "SELECT *
-                   FROM {videotrack_reactev}
-                  WHERE videotrackid = :videotrackid
+                   FROM {videolearningtool_reactev}
+                  WHERE videolearningtoolid = :videolearningtoolid
                     AND userid > 0
                     AND timecreated >= :cutoff
                     AND (isdeleted = 0 OR notetype IS NULL OR notetype NOT IN ('note', 'bookmark'))",
@@ -213,8 +213,8 @@ class backup_videotrack_activity_structure_step extends backup_activity_structur
 
             $elements['integrityevent']->set_source_sql(
                 "SELECT *
-                   FROM {videotrack_integrity}
-                  WHERE videotrackid = :videotrackid
+                   FROM {videolearningtool_integrity}
+                  WHERE videolearningtoolid = :videolearningtoolid
                     AND userid > 0
                     AND timecreated >= :cutoff",
                 $retentionparams
@@ -223,8 +223,8 @@ class backup_videotrack_activity_structure_step extends backup_activity_structur
 
             $elements['acknowledgement']->set_source_sql(
                 "SELECT *
-                   FROM {videotrack_acknowledge}
-                  WHERE videotrackid = :videotrackid
+                   FROM {videolearningtool_acknowledge}
+                  WHERE videolearningtoolid = :videolearningtoolid
                     AND userid > 0
                     AND timeconfirmed >= :cutoff",
                 $retentionparams
@@ -232,23 +232,23 @@ class backup_videotrack_activity_structure_step extends backup_activity_structur
             $elements['acknowledgement']->annotate_ids('user', 'userid');
         }
 
-        $videotrack->annotate_ids('forum', 'linkedforumid');
+        $videolearningtool->annotate_ids('forum', 'linkedforumid');
     }
 
     /**
      * Register every activity and reaction file area in the backup structure.
      *
-     * @param backup_nested_element $videotrack Root activity element.
+     * @param backup_nested_element $videolearningtool Root activity element.
      * @param backup_nested_element $reaction Reaction row element.
      * @return void
      */
-    private function annotate_files(backup_nested_element $videotrack, backup_nested_element $reaction): void {
-        $videotrack->annotate_files('mod_videotrack', 'intro', null);
-        $videotrack->annotate_files('mod_videotrack', 'videocontent', null);
-        $videotrack->annotate_files('mod_videotrack', 'subtitles', null);
-        $videotrack->annotate_files('mod_videotrack', 'transcripts', null);
-        $videotrack->annotate_files('mod_videotrack', 'chapters', null);
-        $videotrack->annotate_files('mod_videotrack', 'posterimage', null);
-        $reaction->annotate_files('mod_videotrack', 'reactionicon', 'id');
+    private function annotate_files(backup_nested_element $videolearningtool, backup_nested_element $reaction): void {
+        $videolearningtool->annotate_files('mod_videolearningtool', 'intro', null);
+        $videolearningtool->annotate_files('mod_videolearningtool', 'videocontent', null);
+        $videolearningtool->annotate_files('mod_videolearningtool', 'subtitles', null);
+        $videolearningtool->annotate_files('mod_videolearningtool', 'transcripts', null);
+        $videolearningtool->annotate_files('mod_videolearningtool', 'chapters', null);
+        $videolearningtool->annotate_files('mod_videolearningtool', 'posterimage', null);
+        $reaction->annotate_files('mod_videolearningtool', 'reactionicon', 'id');
     }
 }

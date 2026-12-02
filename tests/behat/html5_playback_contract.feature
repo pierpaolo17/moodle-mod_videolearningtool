@@ -1,7 +1,7 @@
-@mod @mod_videotrack @mod_videotrack_html5_playback @javascript
+@mod @mod_videolearningtool @mod_videolearningtool_html5_playback @javascript
 Feature: HTML5 playback contracts remain stable in the browser
   In order to keep resume and basic playback behaviour aligned with validated progress
-  As a VideoTrack learner
+  As a Video Learning Tool learner
   I need the local HTML5 adapter to resume, seek backward and play or pause deterministically
 
   Background:
@@ -16,72 +16,72 @@ Feature: HTML5 playback contracts remain stable in the browser
       | student1 | C1 | student |
     And the following "activities" exist:
       | activity   | course | name               | behathtml5fixture | allowseekforward | allowseekbackward | resumeplayback |
-      | videotrack | C1     | Playback contracts | 1                 | 0                | 1                 | 1              |
+      | videolearningtool | C1     | Playback contracts | 1                 | 0                | 1                 | 1              |
 
   Scenario: Validated progress resumes at the saved HTML5 position
     Given "student1" watched "Playback contracts" through "12" seconds
     And I log in as "student1"
     And I am on "Course 1" course homepage
     When I click on "Playback contracts" "link"
-    Then the VideoTrack HTML5 media is ready
-    And the VideoTrack HTML5 media time is between "11" and "13"
+    Then the Video Learning Tool HTML5 media is ready
+    And the Video Learning Tool HTML5 media time is between "11" and "13"
 
   Scenario: A backward seek remains allowed inside validated progress
     Given "student1" watched "Playback contracts" through "20" seconds
     And I log in as "student1"
     And I am on "Course 1" course homepage
     When I click on "Playback contracts" "link"
-    Then the VideoTrack HTML5 media is ready
-    And the VideoTrack HTML5 media time is between "19" and "21"
-    When I seek the VideoTrack HTML5 media to "5" seconds
-    Then the VideoTrack HTML5 media time is between "4" and "6"
+    Then the Video Learning Tool HTML5 media is ready
+    And the Video Learning Tool HTML5 media time is between "19" and "21"
+    When I seek the Video Learning Tool HTML5 media to "5" seconds
+    Then the Video Learning Tool HTML5 media time is between "4" and "6"
 
   Scenario: The learner can play and pause the deterministic HTML5 media
     Given I log in as "student1"
     And I am on "Course 1" course homepage
     When I click on "Playback contracts" "link"
-    Then the VideoTrack HTML5 media is ready
-    When I click on ".videotrack-ctrl-play" "css_element"
-    Then the VideoTrack HTML5 media playback is "playing"
-    And the VideoTrack HTML5 media time is between "2" and "8"
-    When I click on ".videotrack-ctrl-play" "css_element"
-    Then the VideoTrack HTML5 media playback is "paused"
+    Then the Video Learning Tool HTML5 media is ready
+    When I click on ".videolearningtool-ctrl-play" "css_element"
+    Then the Video Learning Tool HTML5 media playback is "playing"
+    And the Video Learning Tool HTML5 media time is between "2" and "8"
+    When I click on ".videolearningtool-ctrl-play" "css_element"
+    Then the Video Learning Tool HTML5 media playback is "paused"
     And the playback credit window for "student1" in "Playback contracts" is closed by an accepted pause
 
   Scenario: Persistent player notices survive a transient validation alert
     Given the following "activities" exist:
       | activity   | course | name            | behathtml5fixture | allowseekforward | resumeplayback | studentnotesenabled |
-      | videotrack | C1     | Stacked notices | 1                 | 0                | 1              | 1                   |
+      | videolearningtool | C1     | Stacked notices | 1                 | 0                | 1              | 1                   |
     And "student1" watched "Stacked notices" through "12" seconds
     And I log in as "student1"
     And I am on "Course 1" course homepage
     When I click on "Stacked notices" "link"
-    Then the VideoTrack HTML5 media is ready
-    And ".videotrack-resume-notice" "css_element" should exist
-    And ".videotrack-seek-policy-notice" "css_element" should exist
+    Then the Video Learning Tool HTML5 media is ready
+    And ".videolearningtool-resume-notice" "css_element" should exist
+    And ".videolearningtool-seek-policy-notice" "css_element" should exist
     When I press "Save note"
-    Then ".videotrack-status-message[role=\"alert\"]" "css_element" should exist
-    And ".videotrack-resume-notice" "css_element" should exist
-    And ".videotrack-seek-policy-notice" "css_element" should exist
-    When I click on ".videotrack-status-message .videotrack-inline-notice-close" "css_element"
-    Then ".videotrack-status-message" "css_element" should not exist
-    And ".videotrack-resume-notice" "css_element" should exist
-    And ".videotrack-seek-policy-notice" "css_element" should exist
+    Then ".videolearningtool-status-message[role=\"alert\"]" "css_element" should exist
+    And ".videolearningtool-resume-notice" "css_element" should exist
+    And ".videolearningtool-seek-policy-notice" "css_element" should exist
+    When I click on ".videolearningtool-status-message .videolearningtool-inline-notice-close" "css_element"
+    Then ".videolearningtool-status-message" "css_element" should not exist
+    And ".videolearningtool-resume-notice" "css_element" should exist
+    And ".videolearningtool-seek-policy-notice" "css_element" should exist
 
   Scenario: A second manual pause keeps viewing saved before the first pause
     Given I log in as "student1"
     And I am on "Course 1" course homepage
     When I click on "Playback contracts" "link"
-    Then the VideoTrack HTML5 media is ready
-    When I click on ".videotrack-ctrl-play" "css_element"
-    Then the VideoTrack HTML5 media time is between "3" and "8"
-    When I click on ".videotrack-ctrl-play" "css_element"
-    Then the VideoTrack HTML5 media playback is "paused"
+    Then the Video Learning Tool HTML5 media is ready
+    When I click on ".videolearningtool-ctrl-play" "css_element"
+    Then the Video Learning Tool HTML5 media time is between "3" and "8"
+    When I click on ".videolearningtool-ctrl-play" "css_element"
+    Then the Video Learning Tool HTML5 media playback is "paused"
     And the playback credit window for "student1" in "Playback contracts" is closed by an accepted pause
-    When I click on ".videotrack-ctrl-play" "css_element"
-    And I watch the VideoTrack player through "12" seconds
-    Then the VideoTrack HTML5 media time is between "12" and "17"
-    When I click on ".videotrack-ctrl-play" "css_element"
-    Then the VideoTrack HTML5 media playback is "paused"
+    When I click on ".videolearningtool-ctrl-play" "css_element"
+    And I watch the Video Learning Tool player through "12" seconds
+    Then the Video Learning Tool HTML5 media time is between "12" and "17"
+    When I click on ".videolearningtool-ctrl-play" "css_element"
+    Then the Video Learning Tool HTML5 media playback is "paused"
     And the playback credit window for "student1" in "Playback contracts" is closed by an accepted pause
-    And the watched VideoTrack progress for "student1" in "Playback contracts" is contiguous and retained
+    And the watched Video Learning Tool progress for "student1" in "Playback contracts" is contiguous and retained

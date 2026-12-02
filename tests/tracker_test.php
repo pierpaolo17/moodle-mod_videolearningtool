@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack;
+namespace mod_videolearningtool;
 
 use advanced_testcase;
-use mod_videotrack\local\tracker;
+use mod_videolearningtool\local\tracker;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
@@ -27,7 +27,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
  * completion calculations. They intentionally avoid database writes so they
  * remain a low-risk baseline before broader integration tests are added.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @category   test
  * @copyright  2026
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -220,7 +220,7 @@ final class tracker_test extends advanced_testcase {
         $this->setAdminUser();
 
         $course = $this->getDataGenerator()->create_course();
-        $generator = $this->getDataGenerator()->get_plugin_generator('mod_videotrack');
+        $generator = $this->getDataGenerator()->get_plugin_generator('mod_videolearningtool');
         $activity = $generator->create_instance([
             'course' => $course->id,
             'durationseconds' => 195.0,
@@ -229,7 +229,7 @@ final class tracker_test extends advanced_testcase {
         $user = $this->getDataGenerator()->create_user();
         $cm = get_fast_modinfo($course)->get_cm((int)$activity->cmid);
         $rawsegment = (object)[
-            'videotrackid' => $activity->id,
+            'videolearningtoolid' => $activity->id,
             'courseid' => $course->id,
             'cmid' => $cm->id,
             'userid' => $user->id,
@@ -264,7 +264,7 @@ final class tracker_test extends advanced_testcase {
         $this->assertGreaterThan(0, $segmentid);
         $this->assertSame(195.0, (float)$state->uniquecoveredseconds);
         $this->assertSame(100.0, (float)$state->completionpercent);
-        $persisted = $DB->get_record('videotrack_seg', ['id' => $segmentid], '*', MUST_EXIST);
+        $persisted = $DB->get_record('videolearningtool_seg', ['id' => $segmentid], '*', MUST_EXIST);
         $this->assertSame(0.058, (float)$persisted->videotimestart);
         $this->assertSame(193.942, (float)$persisted->videotimeend);
     }
@@ -279,7 +279,7 @@ final class tracker_test extends advanced_testcase {
         $this->setAdminUser();
 
         $course = $this->getDataGenerator()->create_course();
-        $generator = $this->getDataGenerator()->get_plugin_generator('mod_videotrack');
+        $generator = $this->getDataGenerator()->get_plugin_generator('mod_videolearningtool');
         $activity = $generator->create_instance([
             'course' => $course->id,
             'durationseconds' => 194.0,
@@ -287,8 +287,8 @@ final class tracker_test extends advanced_testcase {
         ]);
         $user = $this->getDataGenerator()->create_user();
         $cm = get_fast_modinfo($course)->get_cm((int)$activity->cmid);
-        $DB->insert_record('videotrack_seg', (object)[
-            'videotrackid' => $activity->id,
+        $DB->insert_record('videolearningtool_seg', (object)[
+            'videolearningtoolid' => $activity->id,
             'courseid' => $course->id,
             'cmid' => $cm->id,
             'userid' => $user->id,
@@ -452,8 +452,8 @@ final class tracker_test extends advanced_testcase {
         global $DB;
 
         $this->resetAfterTest();
-        $DB->insert_record('videotrack_seg', (object)[
-            'videotrackid' => 998,
+        $DB->insert_record('videolearningtool_seg', (object)[
+            'videolearningtoolid' => 998,
             'courseid' => 1,
             'cmid' => 1,
             'userid' => 123,
@@ -470,7 +470,7 @@ final class tracker_test extends advanced_testcase {
             'timecreated' => time(),
         ]);
 
-        set_config('strictsessionvalidation', 0, 'mod_videotrack');
+        set_config('strictsessionvalidation', 0, 'mod_videolearningtool');
         $this->assertFalse(tracker::has_watched_videotime(998, 123, 'legacy-session', 30.0));
     }
 
@@ -486,7 +486,7 @@ final class tracker_test extends advanced_testcase {
         $forum = $generator->create_module('forum', ['course' => $course->id]);
         $cm = get_fast_modinfo($course)->get_cm($forum->cmid);
         $user = $generator->create_user();
-        $videotrack = (object)[
+        $videolearningtool = (object)[
             'id' => 990032,
             'course' => $course->id,
             'videoid' => 'ledger-test',
@@ -501,7 +501,7 @@ final class tracker_test extends advanced_testcase {
         ];
         $sessionid = str_repeat('b', 32);
         tracker::begin_playback(
-            $videotrack,
+            $videolearningtool,
             $cm,
             $user->id,
             $sessionid,
@@ -510,11 +510,11 @@ final class tracker_test extends advanced_testcase {
             100000
         );
         $segment = (object)[
-            'videotrackid' => $videotrack->id,
+            'videolearningtoolid' => $videolearningtool->id,
             'courseid' => $course->id,
             'cmid' => $cm->id,
             'userid' => $user->id,
-            'videoid' => $videotrack->videoid,
+            'videoid' => $videolearningtool->videoid,
             'sessionid' => $sessionid,
             'requestid' => str_repeat('d', 32),
             'wallclockstart' => 100,
@@ -529,7 +529,7 @@ final class tracker_test extends advanced_testcase {
         $segmentid = null;
         $replayed = false;
         $state = tracker::update_state(
-            $videotrack,
+            $videolearningtool,
             $cm,
             $user->id,
             [0.0, 5.0],
@@ -551,7 +551,7 @@ final class tracker_test extends advanced_testcase {
         $retriedid = null;
         $retried = false;
         $retriedstate = tracker::update_state(
-            $videotrack,
+            $videolearningtool,
             $cm,
             $user->id,
             [0.0, 5.0],
@@ -570,8 +570,8 @@ final class tracker_test extends advanced_testcase {
         $this->assertTrue($retried);
         $this->assertSame($segmentid, $retriedid);
         $this->assertSame(5.0, (float)$retriedstate->uniquecoveredseconds);
-        $this->assertSame(1, $DB->count_records('videotrack_seg', [
-            'videotrackid' => $videotrack->id,
+        $this->assertSame(1, $DB->count_records('videolearningtool_seg', [
+            'videolearningtoolid' => $videolearningtool->id,
             'userid' => $user->id,
             'requestid' => $segment->requestid,
         ]));
@@ -589,7 +589,7 @@ final class tracker_test extends advanced_testcase {
         $forum = $generator->create_module('forum', ['course' => $course->id]);
         $cm = get_fast_modinfo($course)->get_cm($forum->cmid);
         $user = $generator->create_user();
-        $videotrack = (object)[
+        $videolearningtool = (object)[
             'id' => 990033,
             'course' => $course->id,
             'videoid' => 'session-binding-test',
@@ -606,7 +606,7 @@ final class tracker_test extends advanced_testcase {
         $sessionb = str_repeat('b', 32);
 
         $started = tracker::begin_playback(
-            $videotrack,
+            $videolearningtool,
             $cm,
             $user->id,
             $sessiona,
@@ -617,11 +617,11 @@ final class tracker_test extends advanced_testcase {
         $this->assertSame($sessiona, (string)$started['state']->serverplaybacksessionid);
 
         $crosssession = (object)[
-            'videotrackid' => $videotrack->id,
+            'videolearningtoolid' => $videolearningtool->id,
             'courseid' => $course->id,
             'cmid' => $cm->id,
             'userid' => $user->id,
-            'videoid' => $videotrack->videoid,
+            'videoid' => $videolearningtool->videoid,
             'sessionid' => $sessionb,
             'requestid' => str_repeat('d', 32),
             'wallclockstart' => 100,
@@ -636,7 +636,7 @@ final class tracker_test extends advanced_testcase {
         $segmentid = null;
         $replayed = false;
         $state = tracker::update_state(
-            $videotrack,
+            $videolearningtool,
             $cm,
             $user->id,
             [0.0, 5.0],
@@ -661,7 +661,7 @@ final class tracker_test extends advanced_testcase {
         $validsegment->requestid = str_repeat('e', 32);
         $segmentid = null;
         $state = tracker::update_state(
-            $videotrack,
+            $videolearningtool,
             $cm,
             $user->id,
             [0.0, 5.0],
@@ -689,7 +689,7 @@ final class tracker_test extends advanced_testcase {
         $pause->timecreated = 106;
         $segmentid = null;
         $state = tracker::update_state(
-            $videotrack,
+            $videolearningtool,
             $cm,
             $user->id,
             [5.0, 6.0],
@@ -717,7 +717,7 @@ final class tracker_test extends advanced_testcase {
         $afterpause->timecreated = 107;
         $segmentid = null;
         $state = tracker::update_state(
-            $videotrack,
+            $videolearningtool,
             $cm,
             $user->id,
             [6.0, 7.0],
@@ -735,13 +735,13 @@ final class tracker_test extends advanced_testcase {
         $this->assertSame(6.0, (float)$state->uniquecoveredseconds);
         $this->assertSame('', (string)$state->serverplaybacksessionid);
 
-        $storedcross = $DB->get_record('videotrack_seg', ['requestid' => str_repeat('d', 32)], '*', MUST_EXIST);
-        $storedafterpause = $DB->get_record('videotrack_seg', ['requestid' => str_repeat('g', 32)], '*', MUST_EXIST);
+        $storedcross = $DB->get_record('videolearningtool_seg', ['requestid' => str_repeat('d', 32)], '*', MUST_EXIST);
+        $storedafterpause = $DB->get_record('videolearningtool_seg', ['requestid' => str_repeat('g', 32)], '*', MUST_EXIST);
         $this->assertSame(0, (int)$storedcross->servervalidated);
         $this->assertSame(0, (int)$storedafterpause->servervalidated);
 
         $secondtab = tracker::begin_playback(
-            $videotrack,
+            $videolearningtool,
             $cm,
             $user->id,
             $sessionb,
@@ -757,7 +757,7 @@ final class tracker_test extends advanced_testcase {
         $stalefirsttab->timecreated = 109;
         $segmentid = null;
         $state = tracker::update_state(
-            $videotrack,
+            $videolearningtool,
             $cm,
             $user->id,
             [6.0, 7.0],
@@ -782,7 +782,7 @@ final class tracker_test extends advanced_testcase {
         $tabclose->timecreated = 109;
         $segmentid = null;
         $state = tracker::update_state(
-            $videotrack,
+            $videolearningtool,
             $cm,
             $user->id,
             [6.0, 7.0],
@@ -808,8 +808,8 @@ final class tracker_test extends advanced_testcase {
         global $DB;
 
         $this->resetAfterTest();
-        $DB->insert_record('videotrack_state', (object)[
-            'videotrackid' => 999,
+        $DB->insert_record('videolearningtool_state', (object)[
+            'videolearningtoolid' => 999,
             'courseid' => 1,
             'cmid' => 1,
             'userid' => 123,
@@ -824,7 +824,7 @@ final class tracker_test extends advanced_testcase {
             'timecreated' => time(),
         ]);
 
-        set_config('strictsessionvalidation', 0, 'mod_videotrack');
+        set_config('strictsessionvalidation', 0, 'mod_videolearningtool');
         $this->assertTrue(tracker::has_watched_videotime(999, 123, 'different-session', 20.0));
         $this->assertFalse(tracker::has_watched_videotime(999, 123, 'different-session', 50.0));
     }
@@ -836,8 +836,8 @@ final class tracker_test extends advanced_testcase {
         global $DB;
 
         $this->resetAfterTest();
-        $DB->insert_record('videotrack_seg', (object)[
-            'videotrackid' => 1001,
+        $DB->insert_record('videolearningtool_seg', (object)[
+            'videolearningtoolid' => 1001,
             'courseid' => 1,
             'cmid' => 1,
             'userid' => 123,
@@ -854,7 +854,7 @@ final class tracker_test extends advanced_testcase {
             'timecreated' => time(),
         ]);
 
-        set_config('strictsessionvalidation', 1, 'mod_videotrack');
+        set_config('strictsessionvalidation', 1, 'mod_videolearningtool');
         $this->assertFalse(tracker::has_watched_videotime(1001, 123, 'other-session', 20.0));
         $this->assertTrue(tracker::has_watched_videotime_any_session(1001, 123, 20.0));
         $this->assertFalse(tracker::has_watched_videotime_any_session(1001, 123, 40.0));
@@ -867,11 +867,11 @@ final class tracker_test extends advanced_testcase {
         global $DB;
 
         $this->resetAfterTest();
-        set_config('heartbeatinterval', 30, 'mod_videotrack');
-        set_config('strictsessionvalidation', 1, 'mod_videotrack');
+        set_config('heartbeatinterval', 30, 'mod_videolearningtool');
+        set_config('strictsessionvalidation', 1, 'mod_videolearningtool');
         $sessionid = str_repeat('f', 32);
-        $DB->insert_record('videotrack_seg', (object)[
-            'videotrackid' => 1002,
+        $DB->insert_record('videolearningtool_seg', (object)[
+            'videolearningtoolid' => 1002,
             'courseid' => 1,
             'cmid' => 1,
             'userid' => 123,
@@ -891,8 +891,8 @@ final class tracker_test extends advanced_testcase {
 
         $this->assertFalse(tracker::interaction_timestamp_allowed($instance, 123, $sessionid, 60.0));
 
-        $DB->insert_record('videotrack_seg', (object)[
-            'videotrackid' => 1002,
+        $DB->insert_record('videolearningtool_seg', (object)[
+            'videolearningtoolid' => 1002,
             'courseid' => 1,
             'cmid' => 1,
             'userid' => 123,
@@ -920,11 +920,11 @@ final class tracker_test extends advanced_testcase {
         global $DB;
 
         $this->resetAfterTest();
-        set_config('heartbeatinterval', 30, 'mod_videotrack');
-        set_config('strictsessionvalidation', 1, 'mod_videotrack');
+        set_config('heartbeatinterval', 30, 'mod_videolearningtool');
+        set_config('strictsessionvalidation', 1, 'mod_videolearningtool');
         $sessionid = str_repeat('h', 32);
-        $DB->insert_record('videotrack_seg', (object)[
-            'videotrackid' => 1003,
+        $DB->insert_record('videolearningtool_seg', (object)[
+            'videolearningtoolid' => 1003,
             'courseid' => 1,
             'cmid' => 1,
             'userid' => 123,

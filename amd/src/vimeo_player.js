@@ -1,5 +1,5 @@
 /**
- * Vimeo player module for mod_videotrack.
+ * Vimeo player module for mod_videolearningtool.
  *
  * Wraps the Vimeo Player SDK (loaded from player.vimeo.com) and mirrors
  * the segment-tracking contract of the YouTube player module:
@@ -7,25 +7,25 @@
  *  - segment saved on pause, seek, tab-change and page-hide
  *  - seek blocking when allowseekforward / allowseekbackward are off
  *
- * @module mod_videotrack/vimeo_player
+ * @module mod_videolearningtool/vimeo_player
  */
 
 /* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-param-type, jsdoc/check-param-names, max-len, no-control-regex, promise/always-return, promise/no-nesting, promise/catch-or-return, no-throw-literal, promise/no-return-wrap, complexity */
 define([
     'core/log',
-    'mod_videotrack/core/api',
-    'mod_videotrack/core/adapter',
-    'mod_videotrack/core/utils',
-    'mod_videotrack/core/ui',
-    'mod_videotrack/core/progress',
-    'mod_videotrack/core/state',
-    'mod_videotrack/core/reactions',
-    'mod_videotrack/core/tracker',
-    'mod_videotrack/core/player',
-    'mod_videotrack/core/player/forum',
-    'mod_videotrack/core/player/timed_text',
-    'mod_videotrack/core/player/focus_guard',
-    'mod_videotrack/core/debug'
+    'mod_videolearningtool/core/api',
+    'mod_videolearningtool/core/adapter',
+    'mod_videolearningtool/core/utils',
+    'mod_videolearningtool/core/ui',
+    'mod_videolearningtool/core/progress',
+    'mod_videolearningtool/core/state',
+    'mod_videolearningtool/core/reactions',
+    'mod_videolearningtool/core/tracker',
+    'mod_videolearningtool/core/player',
+    'mod_videolearningtool/core/player/forum',
+    'mod_videolearningtool/core/player/timed_text',
+    'mod_videolearningtool/core/player/focus_guard',
+    'mod_videolearningtool/core/debug'
 ], function(Log, Api, Adapter, Utils, Ui, Progress, State, Reactions, Tracker, PlayerCore, Forum, TimedText, FocusGuard, Debug) {
     'use strict';
 
@@ -57,7 +57,7 @@ define([
         if (initConfig && initConfig.configid) {
             var node = document.getElementById(initConfig.configid);
             if (!node) {
-                throw new Error('Videotrack player configuration not found.');
+                throw new Error('Video Learning Tool player configuration not found.');
             }
             return JSON.parse(node.textContent || node.innerText || '{}');
         }
@@ -1215,13 +1215,13 @@ define([
 
     function showVimeoSdkError(error) {
         Debug.log('vimeosdkfailed');
-        Log.debug('VideoTrack Vimeo SDK load failed: ' + error);
-        var wrap = document.getElementById('mod-videotrack-player');
-        if (!wrap || document.getElementById('videotrack-vimeo-sdk-error')) {
+        Log.debug('Video Learning Tool Vimeo SDK load failed: ' + error);
+        var wrap = document.getElementById('mod-videolearningtool-player');
+        if (!wrap || document.getElementById('videolearningtool-vimeo-sdk-error')) {
             return;
         }
         var notice = document.createElement('div');
-        notice.id = 'videotrack-vimeo-sdk-error';
+        notice.id = 'videolearningtool-vimeo-sdk-error';
         notice.className = 'alert alert-warning mt-2';
         notice.setAttribute('role', 'alert');
         notice.textContent = config.sdkerrorlabel;
@@ -1289,7 +1289,7 @@ define([
         iframe.setAttribute('allowfullscreen', 'allowfullscreen');
         iframe.setAttribute('title', config.title || 'Vimeo video');
         iframe.setAttribute('frameborder', '0');
-        iframe.className = 'videotrack-vimeo-iframe';
+        iframe.className = 'videolearningtool-vimeo-iframe';
         container.textContent = '';
         container.appendChild(iframe);
         return iframe;
@@ -1352,7 +1352,7 @@ define([
     }
 
     function buildPlayer(VimeoPlayer) {
-        var container = document.getElementById('mod-videotrack-player');
+        var container = document.getElementById('mod-videolearningtool-player');
         if (!container) { return; }
 
         var vimeosource = resolveVimeoSource();
@@ -1660,7 +1660,7 @@ define([
         if (!root) { return; }
 
         function handleReplayClick(e) {
-            var btn = e.target.closest('.videotrack-replay');
+            var btn = e.target.closest('.videolearningtool-replay');
             if (!btn || !player) { return false; }
             e.preventDefault();
             e.stopPropagation();
@@ -1675,7 +1675,7 @@ define([
 
         // Replay buttons can live outside the player shell in the reactions table.
         root.addEventListener('click', handleReplayClick);
-        var reactionsTable = document.getElementById('videotrack-my-reactions');
+        var reactionsTable = document.getElementById('videolearningtool-my-reactions');
         if (reactionsTable) {
             reactionsTable.addEventListener('click', handleReplayClick);
         }
@@ -1693,17 +1693,17 @@ define([
         var showFF     = (config.fastforwardstep > 0) && (config.allowseekforward !== false);
         if (!showRewind && !showFF) { return; }
 
-        var container = document.getElementById('mod-videotrack-player');
+        var container = document.getElementById('mod-videolearningtool-player');
         if (!container) { return; }
-        var wrap = container.closest('.videotrack-player-wrap') || container.parentElement;
+        var wrap = container.closest('.videolearningtool-player-wrap') || container.parentElement;
 
         var bar = document.createElement('div');
-        bar.className = 'videotrack-skip-bar';
+        bar.className = 'videolearningtool-skip-bar';
 
         if (showRewind) {
             var rwBtn = document.createElement('button');
             rwBtn.type = 'button';
-            rwBtn.className = 'btn btn-sm btn-dark videotrack-skip-btn';
+            rwBtn.className = 'btn btn-sm btn-dark videolearningtool-skip-btn';
             var rwIcon = document.createElement('span');
             rwIcon.setAttribute('aria-hidden', 'true');
             rwIcon.textContent = '⏪ ';
@@ -1730,7 +1730,7 @@ define([
         if (showFF) {
             var ffBtn = document.createElement('button');
             ffBtn.type = 'button';
-            ffBtn.className = 'btn btn-sm btn-dark videotrack-skip-btn';
+            ffBtn.className = 'btn btn-sm btn-dark videolearningtool-skip-btn';
             ffBtn.appendChild(document.createTextNode(config.fastforwardstep + 's '));
             var ffIcon = document.createElement('span');
             ffIcon.setAttribute('aria-hidden', 'true');
@@ -1787,10 +1787,10 @@ define([
         if (!root) { return; }
 
         function appendReactionRow(eventid, reaction, videotime) {
-            var tbody = document.getElementById('videotrack-my-reactions');
+            var tbody = document.getElementById('videolearningtool-my-reactions');
             if (!tbody) { return; }
             // Remove the 'no reactions yet' placeholder row when the first reaction is added.
-            var placeholder = tbody.querySelector('.videotrack-no-reactions-placeholder');
+            var placeholder = tbody.querySelector('.videolearningtool-no-reactions-placeholder');
             if (placeholder) { placeholder.parentNode.removeChild(placeholder); }
             var tr = document.createElement('tr');
             tr.setAttribute('data-eventid', eventid);
@@ -1801,7 +1801,7 @@ define([
             // Icon + label cell.
             var tdicon = document.createElement('td');
             var span = document.createElement('span');
-            span.className = 'videotrack-report-icon';
+            span.className = 'videolearningtool-report-icon';
             var iconDescriptor = {
                 type: reaction.type || reaction.icontype || 'emoji',
                 src: reaction.src || reaction.iconsrc || '',
@@ -1811,7 +1811,7 @@ define([
             Ui.appendIconSafe(span, iconDescriptor);
             if (reaction.label) {
                 var labelspan = document.createElement('span');
-                labelspan.className = 'videotrack-reaction-label';
+                labelspan.className = 'videolearningtool-reaction-label';
                 labelspan.textContent = reaction.label;
                 span.appendChild(document.createTextNode(' '));
                 span.appendChild(labelspan);
@@ -1826,7 +1826,7 @@ define([
             var tdreplay = document.createElement('td');
             var replaybtn = document.createElement('button');
             replaybtn.type = 'button';
-            replaybtn.className = 'btn btn-secondary btn-sm videotrack-replay';
+            replaybtn.className = 'btn btn-secondary btn-sm videolearningtool-replay';
             replaybtn.textContent = config.replaylabel;
             replaybtn.setAttribute('aria-label',
                 (config.replaylabel) + ' — ' + Utils.formatSeconds(videotime));
@@ -1839,7 +1839,7 @@ define([
             var tddel = document.createElement('td');
             var delbtn = document.createElement('button');
             delbtn.type = 'button';
-            delbtn.className = 'btn btn-link btn-sm videotrack-delete-reaction';
+            delbtn.className = 'btn btn-link btn-sm videolearningtool-delete-reaction';
             delbtn.textContent = config.removelabel;
             delbtn.setAttribute('data-eventid', eventid);
             // Descriptive aria-label for screen readers: contextualises the action.
@@ -1858,7 +1858,7 @@ define([
         }
         var reactionKeydownHandler = function(e) {
             if (e.key !== 'Enter' && e.key !== ' ') { return; }
-            var reactionbtn = e.target.closest('.videotrack-reaction-btn');
+            var reactionbtn = e.target.closest('.videolearningtool-reaction-btn');
             if (reactionbtn && reactionbtn.getAttribute('aria-disabled') === 'true') {
                 e.preventDefault();
                 announceReactionUnavailable();
@@ -1866,7 +1866,7 @@ define([
         };
 
         var reactionClickHandler = function(e) {
-            var reactionbtn = e.target.closest('.videotrack-reaction-btn');
+            var reactionbtn = e.target.closest('.videolearningtool-reaction-btn');
             if (reactionbtn && reactionbtn.getAttribute('aria-disabled') === 'true') {
                 e.preventDefault();
                 e.stopPropagation();
@@ -1880,7 +1880,7 @@ define([
                 }
                 state._reactionSavePending = true;
                 var currentTime = 0;
-                reactionbtn.classList.add('videotrack-saving');
+                reactionbtn.classList.add('videolearningtool-saving');
                 reactionbtn.setAttribute('aria-busy', 'true');
                 reactionbtn.disabled = true;
                 saveCurrentProgress('reaction').then(function(progressResponse) {
@@ -1888,7 +1888,7 @@ define([
                         currentTime = resolveReactionTime(progressResponse, time);
                     });
                 }).then(function() {
-                    return Api.call('mod_videotrack_save_reaction', {
+                    return Api.call('mod_videolearningtool_save_reaction', {
                         cmid:       config.cmid,
                         sessionid:  state.sessionid,
                         reactionid: Utils.safeInt(reactionbtn.getAttribute('data-reactionid'), 0),
@@ -1897,7 +1897,7 @@ define([
                     }, {timeout: 60000});
                 }).then(function(response) {
                     state._reactionSavePending = false;
-                    reactionbtn.classList.remove('videotrack-saving');
+                    reactionbtn.classList.remove('videolearningtool-saving');
                     reactionbtn.removeAttribute('aria-busy');
                     reactionbtn.disabled = false;
                     if (response && response.reactioneventid) {
@@ -1916,7 +1916,7 @@ define([
                     }
                 }).catch(function(err) {
                     state._reactionSavePending = false;
-                    reactionbtn.classList.remove('videotrack-saving');
+                    reactionbtn.classList.remove('videolearningtool-saving');
                     reactionbtn.removeAttribute('aria-busy');
                     reactionbtn.disabled = false;
                     PlayerCore.showErrorStatusMessage(err, config.reactionerrorlabel, config.dismisslabel);
@@ -1924,7 +1924,7 @@ define([
                 return;
             }
 
-            var deletebtn = e.target.closest('.videotrack-delete-reaction');
+            var deletebtn = e.target.closest('.videolearningtool-delete-reaction');
             if (deletebtn) {
                 var eventid = Utils.safeInt(deletebtn.getAttribute('data-eventid'), 0);
                 if (deletebtn.getAttribute('aria-busy') === 'true' || state._reactionDeletePending === eventid) {
@@ -1934,10 +1934,10 @@ define([
                 deletebtn.setAttribute('aria-busy', 'true');
                 deletebtn.disabled = true;
                 var row   = deletebtn.closest('tr');
-                var tbody = document.getElementById('videotrack-my-reactions');
+                var tbody = document.getElementById('videolearningtool-my-reactions');
                 var rows  = tbody ? Array.from(tbody.querySelectorAll('tr[data-eventid]')) : [];
                 var idx   = rows.indexOf(row);
-                Api.call('mod_videotrack_delete_reaction', {
+                Api.call('mod_videolearningtool_delete_reaction', {
                     cmid: config.cmid,
                     reactioneventid: eventid,
                 }).then(updateProgress).then(function(response) {
@@ -2109,14 +2109,14 @@ define([
      * Removes the overlay on the first PLAYING event or overlay play button click.
      */
     function installPosterHandler() {
-        var overlay = document.getElementById('videotrack-poster-overlay');
+        var overlay = document.getElementById('videolearningtool-poster-overlay');
         if (!overlay) { return; } // Nessun poster caricato.
 
         function removePoster() {
             PlayerCore.removePoster(overlay);
         }
 
-        var playBtn = document.getElementById('videotrack-poster-play-btn');
+        var playBtn = document.getElementById('videolearningtool-poster-play-btn');
         var posterClickHandler = function() {
             removePoster();
             // Start playback with the Vimeo SDK API (not player.playVideo, which is YouTube).
@@ -2140,14 +2140,14 @@ define([
         state._posterPlayListener = function(e) {
             PlayerCore.onFirstPlay(e, state, removePoster);
         };
-        document.addEventListener('videotrack:playstate', state._posterPlayListener);
+        document.addEventListener('videolearningtool:playstate', state._posterPlayListener);
 
         state._posterCleanup = function() {
             if (playBtn) {
                 playBtn.removeEventListener('click', posterClickHandler);
             }
             if (state._posterPlayListener) {
-                document.removeEventListener('videotrack:playstate', state._posterPlayListener);
+                document.removeEventListener('videolearningtool:playstate', state._posterPlayListener);
                 state._posterPlayListener = null;
             }
             window.removeEventListener('pagehide', state._posterCleanup);

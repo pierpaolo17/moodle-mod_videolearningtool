@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 use context;
 use stdClass;
@@ -22,7 +22,7 @@ use stdClass;
 /**
  * Writes custom teacher-report CSV event rows with stable export context.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -40,7 +40,7 @@ final class csv_event_writer {
     private readonly stdClass $course;
 
     /** @var stdClass Activity record. */
-    private readonly stdClass $videotrack;
+    private readonly stdClass $videolearningtool;
 
     /** @var array<int, stdClass> Export users keyed by id. */
     private readonly array $usermap;
@@ -75,7 +75,7 @@ final class csv_event_writer {
         $this->delimiter = $delimiter;
         $this->fields = $fields;
         $this->course = $exportcontext->course;
-        $this->videotrack = $exportcontext->videotrack;
+        $this->videolearningtool = $exportcontext->videolearningtool;
         $this->usermap = $exportcontext->usermap;
         $this->cmid = $exportcontext->cmid;
         $this->context = $exportcontext->context;
@@ -118,7 +118,7 @@ final class csv_event_writer {
         $row = csv_export::identity_values(
             $this->fields,
             $this->course,
-            $this->videotrack,
+            $this->videolearningtool,
             $user,
             $userid > 0 ? report_support::user_label($userid, $this->usermap, false) : '',
             $this->cmid,
@@ -128,9 +128,9 @@ final class csv_event_writer {
             $eventtype,
             $reactionlabel,
             $comment,
-            $timestamp === null ? '' : videotrack_format_video_timestamp($timestamp, $this->duration),
-            $firsttimestamp === null ? '' : videotrack_format_video_timestamp($firsttimestamp, $this->duration),
-            $lasttimestamp === null ? '' : videotrack_format_video_timestamp($lasttimestamp, $this->duration),
+            $timestamp === null ? '' : videolearningtool_format_video_timestamp($timestamp, $this->duration),
+            $firsttimestamp === null ? '' : videolearningtool_format_video_timestamp($firsttimestamp, $this->duration),
+            $lasttimestamp === null ? '' : videolearningtool_format_video_timestamp($lasttimestamp, $this->duration),
             $count,
         ]);
         if ($this->overall) {

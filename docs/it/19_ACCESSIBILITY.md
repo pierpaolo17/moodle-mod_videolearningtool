@@ -1,6 +1,6 @@
 # Accessibilità
 
-VideoTrack mira a WCAG 2.2 AA nelle parti dell'interfaccia controllate dal plugin. Gli iframe dei provider esterni
+Video Learning Tool mira a WCAG 2.2 AA nelle parti dell'interfaccia controllate dal plugin. Gli iframe dei provider esterni
 restano in parte governati da YouTube/Vimeo e vanno valutati nel contesto di deploy.
 
 ## Tastiera e focus
@@ -18,7 +18,7 @@ visibile è opzionale e dispone di un gruppo corso di eccezione per split view o
 
 Le intestazioni seguono la gerarchia della pagina. Le cronologie personali usano `<details>/<summary>` nativi.
 Progresso e messaggi transitori usano regioni status/live senza spostare inaspettatamente il focus. L'enhancement
-della completion conserva la semantica list/listitem Moodle e sposta soltanto l'etichetta logica VideoTrack prima
+della completion conserva la semantica list/listitem Moodle e sposta soltanto l'etichetta logica Video Learning Tool prima
 degli elenchi con più elementi.
 
 ## Reflow, zoom e contrasto
@@ -29,7 +29,7 @@ stato dei controlli. Contrasto testo/icone va controllato in Boost e nei temi pe
 
 ## Media temporizzati
 
-Il docente può fornire sottotitoli WebVTT, trascrizioni ricercabili e capitoli. VideoTrack non genera sottotitoli
+Il docente può fornire sottotitoli WebVTT, trascrizioni ricercabili e capitoli. Video Learning Tool non genera sottotitoli
 né ne garantisce l'accuratezza: l'autore deve fornire testi sincronizzati e descrizioni previste dalla propria policy.
 
 ## Checklist audit manuale
@@ -48,7 +48,7 @@ I test automatici proteggono la struttura ma non sostituiscono percezione e tecn
 
 ## Protocollo evidenze manuali U-020
 
-**Stato: COPERTURA PARZIALE.** Il manutentore dichiara M01–M08 PASS su VideoTrack 1.7.248,
+**Stato: COPERTURA PARZIALE.** Il manutentore dichiara M01–M08 PASS su Video Learning Tool 1.7.248,
 Moodle 5.0, Academi, Windows 11, Chrome e NVDA. Non è registrata copertura manuale su Moodle 5.3.
 L’accettazione automatica U-007 è nell’[audit uscita browser](26_USCITA_BROWSER.md).
 
@@ -75,7 +75,7 @@ provate finché non registrate; non dedurle dai sei ambienti CI Chrome.
 Ripetere le righe applicabili per ogni ambiente registrato. Usare PASS, FAIL, BLOCCATO o N/A con motivo ed
 evidenza. Le righe sotto registrano i risultati dichiarati dal manutentore per l’ambiente Moodle 5.0 indicato.
 
-| Id | Azione su VideoTrack | Osservazione attesa | Esito dichiarato, Moodle 5.0 |
+| Id | Azione su Video Learning Tool | Osservazione attesa | Esito dichiarato, Moodle 5.0 |
 |---|---|---|---|
 | M01 | Percorrere player, timed text, interazioni e report con Tab/Shift+Tab; attivare con Invio/Spazio | Ordine logico, nomi significativi, una sola azione prevista e nessuna trappola tastiera | PASS (dichiarato) |
 | M02 | Aggiungere/rimuovere nota o bookmark, aprire/chiudere storici ed entrare/uscire dal composer Forum | Focus identificabile e ritorno a un controllo sensato; stato salvato ed errori reperibili | PASS (dichiarato) |

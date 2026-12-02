@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_videotrack\local;
+namespace mod_videolearningtool\local;
 
 use html_writer;
 
 /**
  * Builds site-controlled playback settings in the activity form.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -33,9 +33,9 @@ final class form_playback_settings {
      * @param \context_course $coursecontext Original course context used by the activity form.
      */
     public static function add_elements(\MoodleQuickForm $mform, \context_course $coursecontext): void {
-        $canoverrideplayer = has_capability('mod/videotrack:overrideplayersettings', $coursecontext);
+        $canoverrideplayer = has_capability('mod/videolearningtool:overrideplayersettings', $coursecontext);
         $cfg = function (string $key, $fallback) {
-            $val = get_config('mod_videotrack', $key);
+            $val = get_config('mod_videolearningtool', $key);
             return ($val !== false && $val !== '') ? $val : $fallback;
         };
 
@@ -45,36 +45,44 @@ final class form_playback_settings {
                 'static',
                 'playersettings_locked_notice',
                 '',
-                html_writer::tag('div', get_string('setting:lockedbyAdmin', 'mod_videotrack'), ['class' => 'alert alert-info'])
+                html_writer::tag(
+                    'div',
+                    get_string('setting:lockedbyAdmin', 'mod_videolearningtool'),
+                    ['class' => 'alert alert-info']
+                )
             );
         }
 
-        $mform->addElement('advcheckbox', 'showcontrols', get_string('showcontrols', 'mod_videotrack'));
+        $mform->addElement('advcheckbox', 'showcontrols', get_string('showcontrols', 'mod_videolearningtool'));
 
         $mform->setType('showcontrols', PARAM_BOOL);
         $mform->setDefault('showcontrols', (int)(bool)$cfg('default_showcontrols', 1));
 
-        $mform->addElement('advcheckbox', 'disablekeyboard', get_string('disablekeyboard', 'mod_videotrack'));
+        $mform->addElement('advcheckbox', 'disablekeyboard', get_string('disablekeyboard', 'mod_videolearningtool'));
 
         $mform->setType('disablekeyboard', PARAM_BOOL);
         $mform->setDefault('disablekeyboard', (int)(bool)$cfg('default_disablekeyboard', 0));
 
-        $mform->addElement('advcheckbox', 'showfullscreen', get_string('showfullscreen', 'mod_videotrack'));
+        $mform->addElement('advcheckbox', 'showfullscreen', get_string('showfullscreen', 'mod_videolearningtool'));
 
         $mform->setType('showfullscreen', PARAM_BOOL);
         $mform->setDefault('showfullscreen', (int)(bool)$cfg('default_showfullscreen', 1));
 
-        $mform->addElement('advcheckbox', 'allowseekforward', get_string('allowseekforward', 'mod_videotrack'));
+        $mform->addElement('advcheckbox', 'allowseekforward', get_string('allowseekforward', 'mod_videolearningtool'));
 
         $mform->setType('allowseekforward', PARAM_BOOL);
         $mform->setDefault('allowseekforward', (int)(bool)$cfg('default_allowseekforward', 1));
 
-        $mform->addElement('advcheckbox', 'allowseekbackward', get_string('allowseekbackward', 'mod_videotrack'));
+        $mform->addElement('advcheckbox', 'allowseekbackward', get_string('allowseekbackward', 'mod_videolearningtool'));
 
         $mform->setType('allowseekbackward', PARAM_BOOL);
         $mform->setDefault('allowseekbackward', (int)(bool)$cfg('default_allowseekbackward', 1));
 
-        $mform->addElement('advcheckbox', 'allowplaybackratechange', get_string('allowplaybackratechange', 'mod_videotrack'));
+        $mform->addElement(
+            'advcheckbox',
+            'allowplaybackratechange',
+            get_string('allowplaybackratechange', 'mod_videolearningtool')
+        );
 
         $mform->setType('allowplaybackratechange', PARAM_BOOL);
         $mform->setDefault('allowplaybackratechange', (int)(bool)$cfg('default_allowplaybackratechange', 1));
@@ -83,13 +91,13 @@ final class form_playback_settings {
         $mform->addElement(
             'advcheckbox',
             'resumeplayback',
-            get_string('resumeplayback', 'mod_videotrack'),
-            get_string('resumeplayback_desc', 'mod_videotrack')
+            get_string('resumeplayback', 'mod_videolearningtool'),
+            get_string('resumeplayback_desc', 'mod_videolearningtool')
         );
 
         $mform->setType('resumeplayback', PARAM_BOOL);
-        $mform->setDefault('resumeplayback', (int)get_config('mod_videotrack', 'resumeplayback'));
-        $mform->addHelpButton('resumeplayback', 'resumeplayback', 'mod_videotrack');
+        $mform->setDefault('resumeplayback', (int)get_config('mod_videolearningtool', 'resumeplayback'));
+        $mform->addHelpButton('resumeplayback', 'resumeplayback', 'mod_videolearningtool');
 
         self::add_rate_limit_elements($mform);
 
@@ -118,19 +126,19 @@ final class form_playback_settings {
     private static function add_rate_limit_elements(\MoodleQuickForm $mform): void {
         // Maximum playback rate limit (0 = no limit).
         $maxspeedoptions = [
-            0   => get_string('maxplaybackrate_nolimit', 'mod_videotrack'),
+            0   => get_string('maxplaybackrate_nolimit', 'mod_videolearningtool'),
             100 => '1×', 125 => '1.25×', 150 => '1.5×', 175 => '1.75×',
             200 => '2×', 300 => '3×', 400 => '4×',
         ];
         $mform->addElement(
             'select',
             'maxplaybackrate',
-            get_string('maxplaybackrate', 'mod_videotrack'),
+            get_string('maxplaybackrate', 'mod_videolearningtool'),
             $maxspeedoptions
         );
         $mform->setType('maxplaybackrate', PARAM_INT);
-        $mform->setDefault('maxplaybackrate', (int)get_config('mod_videotrack', 'maxplaybackrate'));
-        $mform->addHelpButton('maxplaybackrate', 'maxplaybackrate', 'mod_videotrack');
+        $mform->setDefault('maxplaybackrate', (int)get_config('mod_videolearningtool', 'maxplaybackrate'));
+        $mform->addHelpButton('maxplaybackrate', 'maxplaybackrate', 'mod_videolearningtool');
 
         $blockedseekrateoptions = [
             50 => '0.5×',
@@ -140,11 +148,11 @@ final class form_playback_settings {
         $mform->addElement(
             'select',
             'blockedseekplaybackrate',
-            get_string('blockedseekplaybackrate', 'mod_videotrack'),
+            get_string('blockedseekplaybackrate', 'mod_videolearningtool'),
             $blockedseekrateoptions
         );
         $mform->setType('blockedseekplaybackrate', PARAM_INT);
         $mform->setDefault('blockedseekplaybackrate', 50);
-        $mform->addHelpButton('blockedseekplaybackrate', 'blockedseekplaybackrate', 'mod_videotrack');
+        $mform->addHelpButton('blockedseekplaybackrate', 'blockedseekplaybackrate', 'mod_videolearningtool');
     }
 }

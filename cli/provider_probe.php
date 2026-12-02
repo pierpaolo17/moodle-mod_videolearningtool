@@ -17,7 +17,7 @@
 /**
  * Explicit authenticated Microsoft Graph metadata diagnostics for administrators.
  *
- * @package    mod_videotrack
+ * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -32,8 +32,8 @@ $usage = <<<'USAGE'
 Checks explicit Microsoft drive/video metadata using Moodle's system OAuth account.
 
 Usage (from the Moodle root; single-quote opaque ids in Bash):
-    php mod/videotrack/cli/provider_probe.php --driveid='DRIVE_ID'
-    php mod/videotrack/cli/provider_probe.php --driveid='DRIVE_ID' --itemid='ITEM_ID'
+    php mod/videolearningtool/cli/provider_probe.php --driveid='DRIVE_ID'
+    php mod/videolearningtool/cli/provider_probe.php --driveid='DRIVE_ID' --itemid='ITEM_ID'
 
 Options:
     --driveid=<id>    Required explicit drive id. URLs and paths are rejected.
@@ -42,7 +42,7 @@ Options:
 
 Requires an HTTPS site and a complete core Microsoft OAuth service/system account.
 Supports public-cloud Graph and login.microsoftonline.com OAuth endpoints only.
-Core may refresh and persist OAuth tokens. VideoTrack/demo data is not modified.
+Core may refresh and persist OAuth tokens. Video Learning Tool/demo data is not modified.
 Performs a metadata GET, never a file download. Output contains redacted JSON status
 and safe video metadata, without names, resource ids, tokens or download URLs.
 Exit 0: drive_accessible/video_accessible. Exit 2: any other diagnostic or invalid option.
@@ -61,7 +61,7 @@ if ($options['help']) {
     cli_writeln($usage);
     exit(0);
 }
-$probe = new \mod_videotrack\local\microsoft_graph_probe();
+$probe = new \mod_videolearningtool\local\microsoft_graph_probe();
 $status = $probe->run((string)$options['driveid'], (string)$options['itemid']);
 cli_writeln(json_encode($status, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
 exit(in_array($status['status'], ['drive_accessible', 'video_accessible'], true) ? 0 : 2);
