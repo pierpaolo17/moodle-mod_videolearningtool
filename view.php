@@ -120,6 +120,9 @@ $acknowledgementrecord = $islearner
 $acknowledgementrequiresend = \mod_videolearningtool\local\acknowledgement::requires_video_end($videolearningtool);
 $acknowledgementcanconfirm = $islearner
     && \mod_videolearningtool\local\acknowledgement::can_confirm($videolearningtool, $state ?: null);
+$acknowledgementpending = $islearner && !isguestuser()
+    && \mod_videolearningtool\local\acknowledgement::is_enabled($videolearningtool)
+    && $acknowledgementrequiresend && !$acknowledgementrecord && !$acknowledgementcanconfirm;
 $reactionfeatureenabled = !empty($videolearningtool->reactionsenabled);
 $hasactivereactions = $reactionfeatureenabled && !empty($reactions);
 $showreactioncontrols = !isguestuser() && $hasactivereactions;
@@ -159,17 +162,8 @@ if ($hasactivereactions && !empty($videolearningtool->showreactionnotice)) {
 
 $replaystart = optional_param('replaystart', -1, PARAM_INT);
 $replayend   = optional_param('replayend', -1, PARAM_INT);
-$durationseconds = max(0, (int)($videolearningtool->durationseconds ?? 0));
-if ($durationseconds > 0) {
-    if ($replaystart >= 0) {
-        $replaystart = min($replaystart, $durationseconds);
-    }
-    if ($replayend >= 0) {
-        $replayend = min($replayend, $durationseconds);
-    }
-    if ($replaystart >= 0 && $replayend >= 0 && $replayend < $replaystart) {
-        $replayend = $replaystart;
-    }
+if ($replaystart >= 0 && $replayend >= 0 && $replayend < $replaystart) {
+    $replayend = $replaystart;
 }
 $speeds      = videolearningtool_get_playback_speeds($videolearningtool);
 $html5ctrl   = videolearningtool_get_html5controls($videolearningtool);
@@ -230,6 +224,8 @@ if (!empty($videolearningtool->forumpostingenabled)) {
 $playerconfig = [
     'cmid'                   => (int)$cm->id,
     'videoid'                => $videolearningtool->videoid,
+    'resumeenabled'          => !empty($videolearningtool->resumeplayback),
+    'resumemodified'         => (int)($state->timemodified ?? 0),
     'resumestoragekey'       => $islearner
         ? \mod_videolearningtool\local\resume_storage::key(
             (int)$USER->id,
@@ -279,6 +275,7 @@ $playerconfig = [
     'requiredpercent'        => (int)$videolearningtool->completionpercent,
     'origin'                 => (string)$CFG->wwwroot,
     'trackingenabled'        => $islearner,
+    'ackendpending'          => $acknowledgementpending,
     'reactionsenabled'       => $islearner && $hasactivereactions,
     'studentnotesenabled'    => $islearner && !empty($videolearningtool->studentnotesenabled),
     'bookmarksenabled'       => $islearner && !empty($videolearningtool->bookmarksenabled),
@@ -289,6 +286,8 @@ $playerconfig = [
     'randompauseminseconds' => $randompausebounds['min'],
     'randompausemaxseconds' => $randompausebounds['max'],
     'focuslosspolicy'       => $focuslosspolicy,
+    'focuswindowpause'      => $islearner && !empty($videolearningtool->pauseonfocusloss)
+        && $focuslosspolicy === \mod_videolearningtool\local\integrity::FOCUS_POLICY_STRICT,
     'focuslossgracems'      => $focuslossgraceseconds * 1000,
     'focuspausedlabel'      => get_string('integrity:focuspaused', 'mod_videolearningtool'),
     'randompausedlabel'     => get_string('integrity:randompaused', 'mod_videolearningtool'),
@@ -362,8 +361,8 @@ $playerconfig = [
     'beaconurl'              => (string)(new moodle_url('/lib/ajax/service.php', ['sesskey' => sesskey()])),
     'replaystart'            => $replaystart >= 0 ? $replaystart : null,
     'replayend'              => $replayend >= 0 ? $replayend : null,
-    // Feature 1: resume from the previous position when enabled and lastposition > 5s.
-    'resumeposition'         => (!empty($videolearningtool->resumeplayback) && $state && (float)$state->lastposition > 5.0)
+    // Latest server-validated playback position, including the optional credits.
+    'resumeposition'         => (!empty($videolearningtool->resumeplayback) && $state)
                                     ? round((float)$state->lastposition, 3) : 0,
     // Feature 6: maximum playback rate in hundredths (0=unlimited, 150=1.5x, etc.).
     'maxplaybackrate'        => (int)($videolearningtool->maxplaybackrate ?? 0),
@@ -438,14 +437,7 @@ if ($source === 'vimeo') {
 } else {
     $PAGE->requires->js_call_amd('mod_videolearningtool/player', 'init', [['configid' => $playerconfigid]]);
 }
-if (
-    \mod_videolearningtool\local\acknowledgement::is_enabled($videolearningtool)
-    && $acknowledgementrequiresend
-    && !$acknowledgementrecord
-    && !$acknowledgementcanconfirm
-    && !isguestuser()
-    && $islearner
-) {
+if ($acknowledgementpending) {
     $PAGE->requires->js_call_amd('mod_videolearningtool/core/player/acknowledgement', 'init', [[
         'formid' => 'videolearningtool-acknowledgement-form',
         'checkboxid' => 'id_ackconfirm',

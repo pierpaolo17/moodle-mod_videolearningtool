@@ -5,9 +5,7 @@ Feature: Course focus exceptions preserve visible split-view accessibility
   I need the effective player focus policy to honour the hidden course exception group
 
   Background:
-    Given the following config values are set as admin:
-      | focuslosspolicy | strict | mod_videolearningtool |
-    And the following "users" exist:
+    Given the following "users" exist:
       | username | firstname | lastname | email |
       | student1 | Student | One | student1@example.com |
       | student2 | Student | Two | student2@example.com |
@@ -25,14 +23,17 @@ Feature: Course focus exceptions preserve visible split-view accessibility
       | group | user |
       | mod_videolearningtool_focus_exception | student2 |
 
-  Scenario: Strict policy remains effective outside the exception group
-    Given I log in as "student1"
+  Scenario Outline: The player receives the focus policy for the current learner
+    Given the following config values are set as admin:
+      | focuslosspolicy | <sitepolicy> | mod_videolearningtool |
+    And I log in as "<learner>"
     And I am on "Course 1" course homepage
     When I click on "Focus policy" "link"
-    Then the Video Learning Tool focus policy is "strict"
+    Then the Video Learning Tool focus policy is "<effective>"
 
-  Scenario: Exception membership changes strict blur handling to hidden-only
-    Given I log in as "student2"
-    And I am on "Course 1" course homepage
-    When I click on "Focus policy" "link"
-    Then the Video Learning Tool focus policy is "hiddenonly"
+    Examples:
+      | sitepolicy | learner  | effective  |
+      | hiddenonly | student1 | strict     |
+      | hiddenonly | student2 | hiddenonly |
+      | strict     | student1 | strict     |
+      | strict     | student2 | hiddenonly |

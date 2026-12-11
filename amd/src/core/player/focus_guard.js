@@ -8,8 +8,9 @@
  */
 define([
     'mod_videolearningtool/core/api',
-    'mod_videolearningtool/core/debug'
-], function(Api, Debug) {
+    'mod_videolearningtool/core/debug',
+    'mod_videolearningtool/core/tracker'
+], function(Api, Debug, Tracker) {
     'use strict';
 
     var CALLBACK_TIMEOUT_MS = 30000;
@@ -54,6 +55,17 @@ define([
         var lastActionAt = Date.now();
         var lastEventAt = {};
         var shell = document.querySelector('.videolearningtool-player-shell');
+        var strict = !!config.pauseonfocusloss && config.focuslosspolicy === 'strict';
+        // An individual course accommodation exempts sustained window blur in either site mode.
+        var windowPause = !!config.pauseonfocusloss && config.focuswindowpause !== false;
+        var rewindPending = false;
+        var configuredGrace = Number(config.focuslossgracems);
+        var grace = Number.isFinite(configuredGrace) ? Math.max(0, Math.min(30000, configuredGrace)) : 5000;
+        var focusCheckTimer = null;
+        var blurDeadline = null;
+        var blurLimit = null;
+        var observedBlur = false;
+        var lastPauseRequest = null;
         var playerWrap = document.querySelector('.videolearningtool-player-wrap');
 
         /**
@@ -62,13 +74,16 @@ define([
          * @returns {Promise<number>} Current timestamp.
          */
         function currentTime() {
+            var lastSample = Number(state.lasttime) || 0;
             if (typeof options.getCurrentTime !== 'function') {
                 return Promise.resolve(Number(state.lasttime) || 0);
             }
             try {
                 return Promise.resolve(options.getCurrentTime()).then(function(value) {
                     value = Number(value);
-                    return Number.isFinite(value) && value > 0 ? value : 0;
+                    return Number.isFinite(value) && value > 0 ? value : lastSample;
+                }, function() {
+                    return lastSample;
                 });
             } catch (error) {
                 return Promise.resolve(Number(state.lasttime) || 0);
@@ -152,10 +167,130 @@ define([
             showMessage(message);
         }
 
+        /** Discard a pending strict deadline after focus returns or playback stops. */
+        function clearDeadline() {
+            blurDeadline = null;
+            blurLimit = null;
+            observedBlur = false;
+            clearBlurTimer();
+        }
+
+        /** Check focus on the document, including its embedded browsing context. */
+        function hasDocumentFocus() {
+            return typeof document.hasFocus !== 'function' || document.hasFocus();
+        }
+
+        /**
+         * Close tracking immediately, independently of the provider's asynchronous pause event.
+         *
+         * @param {string} reason Integrity signal.
+         */
+        function suspend(reason) {
+            if (!state.focusSuspended) {
+                state.focusSuspended = true;
+                var boundary = currentTime();
+                if (blurLimit !== null && Date.now() >= blurDeadline) {
+                    boundary = Promise.all([boundary, blurLimit]).then(function(times) {
+                        return Math.min(times[0], times[1]);
+                    });
+                }
+                Api.cancelPlaybackStart(state);
+                var cursor = state._segmentCursor;
+                var closed = Tracker.closeAndSaveSegment(state, function() {
+                    return boundary;
+                }, options.saveSegment, reason === 'tabhidden' ? 'tab' : 'pause', true).catch(function(error) {
+                    Debug.log('focussegmentsavefailed', {message: error});
+                    return false;
+                });
+                if (typeof options.rewind === 'function') {
+                    rewindPending = true;
+                    Promise.all([boundary, closed]).then(function(values) {
+                        if (destroyed) {
+                            return null;
+                        }
+                        var target = Math.max(0, values[0] - 5);
+                        if (!values[1] && cursor) {
+                            target = Math.min(target, cursor.start);
+                        }
+                        return options.rewind(target);
+                    }).catch(function(error) {
+                        Debug.log('focusrewindfailed', {message: error});
+                    }).finally(function() {
+                        rewindPending = false;
+                    });
+                }
+                Tracker.stopPolling(state);
+                clearRandomTimer();
+                clearDeadline();
+                record(reason);
+                showMessage(config.focuspausedlabel);
+            }
+            // An iframe provider may acknowledge pause later or miss the first request.
+            if (lastPauseRequest === null || Date.now() - lastPauseRequest >= 1000) {
+                lastPauseRequest = Date.now();
+                try {
+                    Promise.resolve(options.pause()).catch(function(error) {
+                        Debug.log('focuspausefailed', {message: error});
+                    });
+                } catch (error) {
+                    Debug.log('focuspausefailed', {message: error});
+                }
+            }
+        }
+
+        /** Start the grace period once, including when a child iframe consumed the window blur event. */
+        function startDeadline() {
+            if (blurDeadline !== null) {
+                return;
+            }
+            blurDeadline = Date.now() + grace;
+            var allowance = grace / 1000 * (Number(state.playbackrate) || 1);
+            blurLimit = currentTime().then(function(time) {
+                return time + allowance;
+            });
+            blurTimer = window.setTimeout(checkStrictFocus, grace);
+        }
+
+        /** Reconcile browser focus before recording progress and while the provider is playing. */
+        function checkStrictFocus() {
+            if (!config.pauseonfocusloss || !playing || destroyed) {
+                return;
+            }
+            if (document.hidden) {
+                suspend('tabhidden');
+            } else if (state.focusSuspended) {
+                suspend('windowblur');
+            } else if (!windowPause) {
+                return;
+            } else if (hasDocumentFocus()) {
+                if (observedBlur && Date.now() >= blurDeadline) {
+                    suspend('windowblur');
+                }
+                clearDeadline();
+            } else {
+                observedBlur = true;
+                startDeadline();
+                if (Date.now() >= blurDeadline) {
+                    suspend('windowblur');
+                }
+            }
+        }
+
+        /**
+         * Decide whether the ended callback can enable the end-gated confirmation.
+         *
+         * @param {number} watchedEnd Furthest end in the server's saved intervals.
+         * @returns {boolean} Whether the current end notification may be published.
+         */
+        function mayAnnounceEnd(watchedEnd) {
+            return !strict || (!state.focusSuspended && config.duration > 0 &&
+                watchedEnd > 0 && watchedEnd >= config.duration - 1);
+        }
+
         /** Schedule the next random attention pause while playback is active. */
         function scheduleRandomPause() {
             clearRandomTimer();
-            if (!playing || !config.randomfocuspauses || destroyed) {
+            if (!playing || state.focusSuspended || !config.randomfocuspauses || destroyed) {
                 return;
             }
             var min = Math.max(60, Number(config.randompauseminseconds) || 300);
@@ -189,13 +324,37 @@ define([
          * Update the controller playback state.
          *
          * @param {boolean} value Whether the provider is playing.
+         * @returns {boolean} Whether playback can start tracking.
          */
         function setPlaying(value) {
+            if (config.pauseonfocusloss && !value) {
+                checkStrictFocus();
+                clearDeadline();
+                window.clearInterval(focusCheckTimer);
+                focusCheckTimer = null;
+            }
             playing = !!value;
+            if (config.pauseonfocusloss && playing) {
+                if (state.focusSuspended && !rewindPending && !document.hidden && (!windowPause || hasDocumentFocus())) {
+                    state.focusSuspended = false;
+                    lastPauseRequest = null;
+                }
+                if (focusCheckTimer === null) {
+                    focusCheckTimer = window.setInterval(checkStrictFocus, 250);
+                }
+                if (rewindPending) {
+                    lastPauseRequest = null;
+                }
+                checkStrictFocus();
+                if (state.focusSuspended) {
+                    return false;
+                }
+            }
             noteAction(playing ? 'play' : 'pause');
             if (!playing) {
                 clearRandomTimer();
             }
+            return playing;
         }
 
         /**
@@ -257,6 +416,10 @@ define([
         }
 
         var onVisibilityChange = function() {
+            if (config.pauseonfocusloss) {
+                checkStrictFocus();
+                return;
+            }
             if (!document.hidden) {
                 clearBlurTimer();
                 noteAction('tabvisible');
@@ -272,18 +435,22 @@ define([
             }
         };
         var onWindowFocus = function() {
-            clearBlurTimer();
+            checkStrictFocus();
+            clearDeadline();
             noteAction('windowfocus');
         };
         var onWindowBlur = function() {
+            if (windowPause) {
+                if (playing && !state.focusSuspended) {
+                    observedBlur = observedBlur || !hasDocumentFocus();
+                    startDeadline();
+                }
+                return;
+            }
             clearBlurTimer();
             if (document.hidden) {
                 return;
             }
-            var configuredGrace = Number(config.focuslossgracems);
-            var grace = Number.isFinite(configuredGrace)
-                ? Math.max(0, Math.min(30000, configuredGrace))
-                : 5000;
             blurTimer = window.setTimeout(function() {
                 blurTimer = null;
                 if (destroyed || document.hidden) {
@@ -302,9 +469,6 @@ define([
                     return;
                 }
                 record('windowblur');
-                if (config.pauseonfocusloss && config.focuslosspolicy === 'strict') {
-                    pausePlayback('windowblur', config.focuspausedlabel);
-                }
             }, grace);
         };
         var onShellInteraction = function(event) {
@@ -334,6 +498,7 @@ define([
         /** Remove listeners and timers. */
         function destroy() {
             destroyed = true;
+            window.clearInterval(focusCheckTimer);
             clearRandomTimer();
             clearBlurTimer();
             if (watchdogTimer) {
@@ -356,6 +521,8 @@ define([
             record: record,
             noteAction: noteAction,
             noteProgress: noteProgress,
+            checkStrictFocus: checkStrictFocus,
+            mayAnnounceEnd: mayAnnounceEnd,
             setPlaying: setPlaying,
             applyPictureInPicturePolicy: applyPictureInPicturePolicy,
             destroy: destroy

@@ -239,6 +239,8 @@ define([
         parseIntervals: parseIntervals,
         updateIntervalBar: updateIntervalBar,
         sendBeaconSegment: PlayerProgress.sendBeaconSegment,
+        rememberResumePosition: Resume.remember,
+        resolveResumePosition: Resume.resolve,
         showResumeNotice: showResumeNotice,
         configureStatus: configureStatus,
         showStatusMessage: showStatusMessage,

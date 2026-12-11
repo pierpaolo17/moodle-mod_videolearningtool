@@ -128,7 +128,7 @@ define([], function() {
         duration = pickNumber(response, ['durationseconds', 'duration']);
         intervaljson = typeof response.intervaljson === 'string' ? response.intervaljson : null;
         if (intervaljson !== null && state) {
-            if (response.accepted !== false && PlayerCore && typeof PlayerCore.parseIntervals === 'function') {
+            if (PlayerCore && typeof PlayerCore.parseIntervals === 'function') {
                 var known = PlayerCore.parseIntervals(state.intervaljson || '[]', Log);
                 var received = PlayerCore.parseIntervals(intervaljson, Log);
                 var merged = known.concat(received).sort(function(a, b) { return a[0] - b[0]; })
@@ -146,23 +146,37 @@ define([], function() {
             state.intervaljson = intervaljson;
         }
 
-        if (percent !== null) {
-            percent = monotonicPercent(state, percent, response.accepted === false);
-            updatePercentText(percent);
-            updateFallbackProgress(percent, !intervaljson);
-        }
 
         if (duration !== null && duration > 0 && state) {
-            state.duration = duration;
+            state.configuredduration = duration;
         }
 
-        duration = state && state.duration ? state.duration : duration;
+        duration = state && (state.configuredduration || state.duration) || duration;
         if (intervaljson && duration > 0 && PlayerCore && typeof PlayerCore.updateIntervalBar === 'function') {
             PlayerCore.updateIntervalBar(intervaljson, duration, Log);
         }
 
         var coveredNode = document.getElementById('videolearningtool-covered-seconds');
         var covered = pickNumber(response, ['uniquecoveredseconds']);
+        if (state && covered !== null) {
+            // A response may describe an earlier save. Only confirmed seconds contribute to this floor.
+            state.confirmedCovered = Math.max(Number(state.confirmedCovered) || 0, covered);
+            if (intervaljson && PlayerCore && typeof PlayerCore.parseIntervals === 'function') {
+                var confirmed = PlayerCore.parseIntervals(intervaljson, Log).reduce(function(total, interval) {
+                    return total + Math.max(0, interval[1] - interval[0]);
+                }, 0);
+                state.confirmedCovered = Math.max(state.confirmedCovered, confirmed);
+            }
+            covered = state.confirmedCovered;
+        }
+        if (percent !== null) {
+            if (covered !== null && duration > 0) {
+                percent = Math.max(percent, 100 * covered / duration);
+            }
+            percent = monotonicPercent(state, percent, response.accepted === false);
+            updatePercentText(percent);
+            updateFallbackProgress(percent, !intervaljson);
+        }
         if (state && state.playing && state.segmentstart !== null) {
             updateLiveProgress(state, state.lasttime, Utils, PlayerCore, Log);
         } else if (coveredNode && covered !== null && Utils && typeof Utils.formatSeconds === 'function') {
@@ -188,7 +202,7 @@ define([], function() {
      */
     function buildLiveSnapshot(state, current, PlayerCore, Log) {
         var intervals = [];
-        var duration = state && Number(state.duration) ? Number(state.duration) : 0;
+        var duration = state ? Number(state.configuredduration || state.duration) || 0 : 0;
         var start;
         var end;
         var covered = 0;
@@ -245,7 +259,7 @@ define([], function() {
     function updateLiveProgress(state, current, Utils, PlayerCore, Log) {
         var coveredNode;
         var snapshot;
-        if (!state || !state.duration || !PlayerCore ||
+        if (!state || !(state.configuredduration || state.duration) || !PlayerCore ||
                 typeof PlayerCore.updateIntervalBar !== 'function') {
             return;
         }
@@ -254,7 +268,7 @@ define([], function() {
         }
         snapshot = buildLiveSnapshot(state, current, PlayerCore, Log);
         snapshot.percent = monotonicPercent(state, snapshot.percent, false);
-        PlayerCore.updateIntervalBar(snapshot.intervals, state.duration, Log);
+        PlayerCore.updateIntervalBar(snapshot.intervals, state.configuredduration || state.duration, Log);
         updatePercentText(snapshot.percent);
         updateFallbackProgress(snapshot.percent, false);
         coveredNode = document.getElementById('videolearningtool-covered-seconds');

@@ -1,5 +1,9 @@
 # Video Learning Tool documentation audit
 
+La 1.0.1 incorpora le correzioni di VideoTrack fino alla 1.8.3. Vedi la [cronologia](../../CHANGELOG.md).
+
+## Verifiche storiche della 1.0.0
+
 Video Learning Tool **1.0.0** (`2026120100`) è un componente attività
 indipendente, derivato dall'albero verificato del progetto interno VideoTrack 1.8.0.
 Il progetto interno non è il plugin omonimo già presente nel catalogo Moodle.

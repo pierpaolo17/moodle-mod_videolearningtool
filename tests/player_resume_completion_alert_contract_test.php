@@ -44,10 +44,7 @@ final class player_resume_completion_alert_contract_test extends advanced_testca
             $end = strpos($source, "\n    function ", $start + 1);
             $section = $end === false ? substr($source, $start) : substr($source, $start, $end - $start);
 
-            $this->assertStringContainsString('config.allowseekforward === false', $section, $filename);
-            $this->assertStringContainsString('getMaxWatchedFromIntervals(', $section, $filename);
-            $this->assertStringContainsString('if (position > allowed + 0.75)', $section, $filename);
-            $this->assertStringContainsString('return allowed;', $section, $filename);
+            $this->assertStringContainsString('PlayerCore.resolveResumePosition(config, getMaxWatchedFromIntervals(', $section);
         }
     }
 
@@ -70,7 +67,7 @@ final class player_resume_completion_alert_contract_test extends advanced_testca
         $this->assertLessThan($youtuberesume, $youtubereplay);
 
         $html5replay = strpos($html5, "typeof config.replaystart === 'number' && config.replaystart >= 0");
-        $html5resume = strpos($html5, 'var resumePosition = resolveResumePosition(config.resumeposition);', $html5replay);
+        $html5resume = strpos($html5, 'var resumePosition = resolveResumePosition();', $html5replay);
         $this->assertNotFalse($html5replay);
         $this->assertNotFalse($html5resume);
         $this->assertLessThan($html5resume, $html5replay);
@@ -78,7 +75,7 @@ final class player_resume_completion_alert_contract_test extends advanced_testca
         $vimeoready = strpos($vimeo, 'player.ready().then(function()');
         $vimeoreplay = strpos($vimeo, 'var directReplayStart =', $vimeoready);
         $vimeobranch = strpos($vimeo, 'if (directReplayStart !== null)', $vimeoreplay);
-        $vimeoresume = strpos($vimeo, '} else if (resumePosition > 2)', $vimeobranch);
+        $vimeoresume = strpos($vimeo, '} else if (resumePosition > 0)', $vimeobranch);
         $this->assertNotFalse($vimeoreplay);
         $this->assertNotFalse($vimeobranch);
         $this->assertNotFalse($vimeoresume);

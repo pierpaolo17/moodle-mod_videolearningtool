@@ -92,7 +92,7 @@ class save_bookmark extends external_api {
         }
 
         $label = self::normalise_label((string)$params['label']);
-        $videotime = self::normalise_video_time($videolearningtool, (float)$params['videotime']);
+        $videotime = (float)$params['videotime'];
         self::require_watched_position($videolearningtool, (int)$USER->id, (string)$params['sessionid'], $videotime);
         self::require_bookmark_rate_limit($videolearningtool, (int)$USER->id);
 
@@ -128,18 +128,6 @@ class save_bookmark extends external_api {
         }
 
         return $label;
-    }
-
-    /**
-     * Clamps the requested timestamp to the known media duration.
-     *
-     * @param \stdClass $videolearningtool Activity record.
-     * @param float $rawtime Requested timestamp.
-     * @return float Normalised timestamp.
-     */
-    private static function normalise_video_time(\stdClass $videolearningtool, float $rawtime): float {
-        $duration = (float)($videolearningtool->durationseconds ?? 0);
-        return max(0.0, $duration > 0 ? min($rawtime, $duration) : $rawtime);
     }
 
     /**

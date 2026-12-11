@@ -137,10 +137,9 @@ define(['mod_videolearningtool/core/debug'], function(Debug) {
             save.setAttribute('aria-disabled', 'true');
             save.setAttribute('aria-busy', 'true');
             var currentTime = 0;
-            Promise.resolve(saveCurrentProgress('bookmark')).then(function(progressResponse) {
-                return Promise.resolve(getCurrentVideoTime()).then(function(time) {
-                    currentTime = resolveBookmarkTime(progressResponse, time);
-                });
+            Promise.resolve(getCurrentVideoTime()).then(function(time) {
+                currentTime = resolveBookmarkTime(null, time);
+                return saveCurrentProgress('bookmark');
             }).then(function() {
                 return ajax('mod_videolearningtool_save_bookmark', {
                     cmid: config.cmid,

@@ -41,3 +41,10 @@ the long Behat expressions retain the same positional captures.
 This preparation did not bootstrap Moodle or run database commands. It is not a
 new-component installation, PHPUnit/Behat run or production acceptance. The six
 CI jobs and subsequent test-server installation are still required.
+
+## 1.0.1 functional update
+
+The independent 1.0.0 baseline is commit `92dfcfb2bd09e450106a0bc6581b40b84517fb36`.
+The focus, acknowledgement, media timeline and provider changes were ported through
+internal VideoTrack commit `21b451d105a2a3f6be4aa561f28512974768c276`.
+The component uses its own table names, services, player modules and course exception group.

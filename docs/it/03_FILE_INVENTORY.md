@@ -1,6 +1,6 @@
-# Video Learning Tool 1.0.0 file inventory
+# Video Learning Tool 1.0.1 file inventory
 
-Current component: **1.0.0** (`2026120100`). 539 repository files; 210 PHP files. Counts include native build files only when present.
+Current component: **1.0.1** (`2026121100`). 539 repository files; 210 PHP files. Counts include native build files only when present.
 
 | File | Purpose |
 | --- | --- |

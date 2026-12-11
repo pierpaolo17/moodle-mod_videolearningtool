@@ -102,8 +102,7 @@ class save_segment extends external_api {
             : 0.0;
         $interval = tracker::normalise_interval(
             (float)$params['videotimestart'],
-            (float)$params['videotimeend'],
-            $normaliseduration
+            (float)$params['videotimeend']
         );
         if ($interval === null) {
             // Empty provider callbacks must not erase progress already persisted.

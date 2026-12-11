@@ -137,7 +137,25 @@ final class tracker_test extends advanced_testcase {
 
         $this->assertSame([[0.0, 20.0], [90.0, 100.0]], $aggregate['intervals']);
         $this->assertSame(30.0, $aggregate['coveredseconds']);
-        $this->assertSame(100.0, $aggregate['lastposition']);
+        $this->assertSame(120.0, $aggregate['lastposition']);
+    }
+
+    /**
+     * Optional credits and a later rewatch affect the resume position only.
+     */
+    public function test_optional_tail_does_not_add_certified_coverage(): void {
+        $segments = [
+            (object)['id' => 1, 'timecreated' => 10, 'videotimestart' => 580, 'videotimeend' => 590],
+            (object)['id' => 2, 'timecreated' => 20, 'videotimestart' => 590, 'videotimeend' => 597],
+        ];
+        $tail = tracker::aggregate_segments($segments, 585);
+        $this->assertSame([[580.0, 585.0]], $tail['intervals']);
+        $this->assertSame(5.0, $tail['coveredseconds']);
+        $this->assertSame(597.0, $tail['lastposition']);
+        $segments[] = (object)['id' => 3, 'timecreated' => 30, 'videotimestart' => 581, 'videotimeend' => 583];
+        $rewatch = tracker::aggregate_segments($segments, 585);
+        $this->assertSame(5.0, $rewatch['coveredseconds']);
+        $this->assertSame(583.0, $rewatch['lastposition']);
     }
 
     /**
@@ -207,7 +225,7 @@ final class tracker_test extends advanced_testcase {
 
         $this->assertSame([[0.0, 195.0]], $aggregate['intervals']);
         $this->assertSame(195.0, $aggregate['coveredseconds']);
-        $this->assertSame(195.0, $aggregate['lastposition']);
+        $this->assertSame(193.942, $aggregate['lastposition']);
     }
 
     /**

@@ -1,5 +1,18 @@
 # Video Learning Tool changelog
 
+## 1.0.1 - 2026-12-11
+
+- Apply the activity focus control in both site modes. Close the active viewing segment
+  when focus is lost beyond the grace period, then rewind five seconds from its saved end.
+  Keep the course exception for visible split-screen use.
+- Require saved coverage at the configured end for end-gated acknowledgement when full
+  focus control applies. Continue to support watching the remaining credits.
+- Separate the playable media timeline from the teacher's tracking cutoff. Restore the
+  latest playback position after rewinding, and use the media position for personal
+  notes and bookmarks. Include the Vimeo startup and resume fixes.
+- Port the corresponding server, player and regression-test changes from internal
+  VideoTrack 1.8.1 through 1.8.3. The existing component schema and data need no migration.
+
 ## 1.0.0 - 2026-12-01
 
 ### Initial independent component (release candidate)

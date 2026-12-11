@@ -32,7 +32,7 @@ define([
      * @returns {Object|null} Updated state or null when state is missing.
      */
     function openSegment(state, currentTime, wallclock, playbackRate) {
-        if (!state) {
+        if (!state || state.focusSuspended) {
             return null;
         }
         var start = Number(currentTime);

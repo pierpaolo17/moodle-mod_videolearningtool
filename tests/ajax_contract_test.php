@@ -154,19 +154,16 @@ final class ajax_contract_test extends advanced_testcase {
     }
 
     /**
-     * Interaction timestamps must ignore zero-valued no-op segment responses.
+     * Notes and bookmarks capture the click timestamp before awaiting the progress save.
      */
-    public function test_note_and_bookmark_timestamps_fall_back_when_saved_end_is_zero(): void {
-        $resolvers = [
-            'core/player/bookmarks.js' => 'resolveBookmarkTime',
-            'core/player/notes.js' => 'resolveNoteTime',
-        ];
-        foreach ($resolvers as $filename => $resolver) {
-            $source = file_get_contents(__DIR__ . '/../amd/src/' . $filename);
-            $this->assertIsString($source);
-            $this->assertStringContainsString('function ' . $resolver . '(progressResponse, fallbackTime)', $source);
-            $this->assertStringContainsString('Number.isFinite(savedEnd) && savedEnd > 0', $source);
-            $this->assertStringNotContainsString('Number.isFinite(savedEnd) && savedEnd >= 0', $source);
+    public function test_personal_items_capture_the_click_time(): void {
+        foreach (['bookmarks', 'notes'] as $module) {
+            $source = file_get_contents(__DIR__ . '/../amd/src/core/player/' . $module . '.js');
+            $clock = strpos($source, 'Promise.resolve(getCurrentVideoTime())');
+            $flush = strpos($source, 'return saveCurrentProgress(', $clock);
+            $this->assertNotFalse($clock);
+            $this->assertNotFalse($flush);
+            $this->assertLessThan($flush, $clock);
         }
     }
 
@@ -316,10 +313,8 @@ final class ajax_contract_test extends advanced_testcase {
             $this->assertStringContainsString('getMaxWatchedFromIntervals(', $source);
         }
 
-        $youtube = file_get_contents(__DIR__ . '/../amd/src/player.js');
-        $this->assertIsString($youtube);
-        $this->assertStringContainsString('Math.max(serverPosition, storedPosition)', $youtube);
-        $this->assertStringContainsString('if (position > allowed + 0.75)', $youtube);
+        $resume = file_get_contents(__DIR__ . '/../amd/src/core/player/resume.js');
+        $this->assertStringContainsString('Math.min(position, Math.max(server, frontier))', $resume);
     }
 
     /**

@@ -223,7 +223,7 @@ define([
         var request = previous.catch(function() {
             return null;
         }).then(function() {
-            if (serial !== state._playbackStartSerial ||
+            if (state.focusSuspended || serial !== state._playbackStartSerial ||
                     (typeof document !== 'undefined' && document.hidden)) {
                 return null;
             }

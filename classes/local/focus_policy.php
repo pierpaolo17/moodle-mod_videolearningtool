@@ -128,8 +128,8 @@ final class focus_policy {
     /**
      * Resolve the effective focus-loss policy for one user in one course.
      *
-     * Membership only downgrades strict window-blur handling to hidden-only.
-     * Hidden-document pause and every server-side validation remain unchanged.
+     * Both site modes apply full focus controls to learners outside the exception group.
+     * Group members keep the hidden-document policy in either mode.
      *
      * @param int $courseid Course id.
      * @param int $userid User id.
@@ -142,14 +142,11 @@ final class focus_policy {
         ?string $sitepolicy = null
     ): string {
         $sitepolicy = $sitepolicy ?? integrity::focus_loss_policy();
-        if (
-            $sitepolicy === integrity::FOCUS_POLICY_STRICT
-            && self::user_has_exception($courseid, $userid)
-        ) {
+        if (!in_array($sitepolicy, [integrity::FOCUS_POLICY_HIDDEN_ONLY, integrity::FOCUS_POLICY_STRICT], true)) {
             return integrity::FOCUS_POLICY_HIDDEN_ONLY;
         }
-        return $sitepolicy === integrity::FOCUS_POLICY_STRICT
-            ? integrity::FOCUS_POLICY_STRICT
-            : integrity::FOCUS_POLICY_HIDDEN_ONLY;
+        return self::user_has_exception($courseid, $userid)
+            ? integrity::FOCUS_POLICY_HIDDEN_ONLY
+            : integrity::FOCUS_POLICY_STRICT;
     }
 }

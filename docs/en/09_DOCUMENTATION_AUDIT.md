@@ -1,5 +1,9 @@
 # Video Learning Tool documentation audit
 
+Version 1.0.1 ports the VideoTrack fixes through 1.8.3. See the [changelog](../../CHANGELOG.md).
+
+## Historical 1.0.0 evidence
+
 Video Learning Tool **1.0.0** (`2026120100`) is an independent activity
 component based on the verified internal VideoTrack 1.8.0 tree. The internal project
 is unrelated to the already existing catalogue plugin with that name.

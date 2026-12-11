@@ -85,10 +85,7 @@ final class start_playback extends external_api {
         $loaded = helper::load_and_validate_context((int)$params['cmid']);
         $videolearningtool = $loaded['videolearningtool'];
         $cm = $loaded['cm'];
-        $duration = max(0.0, (float)($videolearningtool->durationseconds ?? 0));
-        $videotime = $duration > 0
-            ? min((float)$params['videotime'], $duration)
-            : (float)$params['videotime'];
+        $videotime = (float)$params['videotime'];
 
         $result = tracker::begin_playback(
             $videolearningtool,

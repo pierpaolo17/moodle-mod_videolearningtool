@@ -99,14 +99,20 @@ final class focus_policy_test extends advanced_testcase {
     }
 
     /**
-     * The exception never weakens a site policy that is already hidden-only.
+     * Recommended applies the full policy until the learner receives a course exception.
      */
-    public function test_hidden_only_site_policy_is_unchanged(): void {
+    public function test_recommended_policy_honours_course_exception(): void {
         $this->resetAfterTest();
         $generator = $this->getDataGenerator();
         $course = $generator->create_course();
-        $user = $generator->create_user();
+        $user = $generator->create_and_enrol($course);
 
+        $this->assertSame(
+            integrity::FOCUS_POLICY_STRICT,
+            focus_policy::effective_policy((int)$course->id, (int)$user->id, integrity::FOCUS_POLICY_HIDDEN_ONLY)
+        );
+        $groupid = focus_policy::ensure_exception_group((int)$course->id);
+        $generator->create_group_member(['groupid' => $groupid, 'userid' => $user->id]);
         $this->assertSame(
             integrity::FOCUS_POLICY_HIDDEN_ONLY,
             focus_policy::effective_policy(

@@ -50,7 +50,53 @@ define([], function() {
         // Keep the resume notice visible until the user dismisses it or starts interacting.
     }
 
+    /**
+     * Remember the latest position, including a deliberate rewind.
+     *
+     * @param {Object} config Player configuration.
+     * @param {number} position Trusted player position in seconds.
+     */
+    function remember(config, position) {
+        if (!config || !config.resumestoragekey || config.resumeenabled === false || !Number.isFinite(position)) {
+            return;
+        }
+        try {
+            window.localStorage.setItem(config.resumestoragekey,
+                JSON.stringify({position: Math.max(0, position), saved: Date.now()}));
+        } catch (error) {
+            // Server resume remains available if browser storage is disabled.
+        }
+    }
+
+    /**
+     * Resolve the latest position and enforce the server-validated frontier.
+     *
+     * @param {Object} config Player configuration.
+     * @param {number} frontier Furthest end of saved certified intervals.
+     * @returns {number} Resume position in seconds.
+     */
+    function resolve(config, frontier) {
+        if (config.resumeenabled === false) {
+            return 0;
+        }
+        var server = Math.max(0, Number(config.resumeposition) || 0);
+        var position = server;
+        try {
+            var hint = config.resumestoragekey && JSON.parse(window.localStorage.getItem(config.resumestoragekey));
+            if (hint && Number.isFinite(hint.position) && hint.saved >= (config.resumemodified || 0) * 1000) {
+                position = Math.max(0, hint.position);
+            } else if (!server && Number.isFinite(hint)) {
+                position = Math.max(0, hint);
+            }
+        } catch (error) {
+            // Older, malformed or unavailable hints can fall back to the server.
+        }
+        return config.allowseekforward === false ? Math.min(position, Math.max(server, frontier)) : position;
+    }
+
     return {
+        remember: remember,
+        resolve: resolve,
         showNotice: showNotice
     };
 });

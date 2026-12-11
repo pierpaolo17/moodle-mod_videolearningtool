@@ -23,8 +23,9 @@ define([
     'mod_videolearningtool/core/player/forum',
     'mod_videolearningtool/core/player/timed_text',
     'mod_videolearningtool/core/player/focus_guard',
+    'mod_videolearningtool/core/player/acknowledgement',
     'mod_videolearningtool/core/debug'
-], function(Log, Api, Adapter, Utils, Ui, Progress, State, Reactions, Tracker, PlayerCore, Forum, TimedText, FocusGuard, Debug) {
+], function(Log, Api, Adapter, Utils, Ui, Progress, State, Reactions, Tracker, PlayerCore, Forum, TimedText, FocusGuard, Acknowledgement, Debug) {
     'use strict';
 
 
@@ -93,19 +94,10 @@ define([
      * Clamp automatic resume to progress the server has already validated when
      * forward seeking is disabled.
      *
-     * @param {*} candidate Resume candidate in seconds.
      * @returns {number} Safe resume position.
      */
-    function resolveResumePosition(candidate) {
-        var position = Tracker.normaliseTime(candidate);
-        var allowed;
-        if (config && config.allowseekforward === false && (config.intervaljson || state.intervaljson)) {
-            allowed = getMaxWatchedFromIntervals(state.intervaljson || config.intervaljson);
-            if (position > allowed + 0.75) {
-                return allowed;
-            }
-        }
-        return position;
+    function resolveResumePosition() {
+        return PlayerCore.resolveResumePosition(config, getMaxWatchedFromIntervals(state.intervaljson || config.intervaljson));
     }
 
     function markAllowedForwardTime(current) {
@@ -395,7 +387,12 @@ define([
             errorMessage: 'html5-player-event',
             requestScope: state.ajaxRequestScope,
             wallclockstart: wallclockstart
-        }).then(updateProgress);
+        }).then(function(response) {
+            if (response && response.accepted === true) {
+                Acknowledgement.confirmCoverage(config, response.intervaljson, false);
+            }
+            return updateProgress(response);
+        });
     }
 
     function hasMedia(capability) {
@@ -486,6 +483,9 @@ define([
 
     function startHeartbeat() {
         Tracker.startPolling(state, function() {
+            if (focusGuard) {
+                focusGuard.checkStrictFocus();
+            }
             Tracker.runHeartbeat({
                 state: state,
                 heartbeatInterval: HEARTBEAT_INTERVAL,
@@ -1061,8 +1061,8 @@ define([
                     typeof config.replayend === 'number' ? config.replayend : null
                 );
             } else {
-                var resumePosition = resolveResumePosition(config.resumeposition);
-                if (resumePosition > 2 && resumePosition < (state.duration || Infinity)) {
+                var resumePosition = resolveResumePosition();
+                if (resumePosition > 0 && resumePosition <= (state.duration || Infinity)) {
                     startProgrammaticSeek(resumePosition);
                     Tracker.syncTime(state, resumePosition, safeNumber(media.playbackRate, 1));
                     markAllowedForwardTime(Math.max(resumePosition, getMaxWatchedFromIntervals(state.intervaljson)));
@@ -1102,8 +1102,8 @@ define([
 
     function attachTrackingEvents() {
         media.addEventListener('play', function() {
-            if (focusGuard) {
-                focusGuard.setPlaying(true);
+            if (focusGuard && !focusGuard.setPlaying(true)) {
+                return;
             }
             state.ended = false;
             markHTML5PlaybackObserved();
@@ -1151,7 +1151,10 @@ define([
             state.ended = true;
             stopHeartbeat();
             closeSegment('ended').then(function() {
-                Ui.notifyVideoEnded();
+                if (!focusGuard || focusGuard.mayAnnounceEnd(getMaxWatchedFromIntervals(state.intervaljson))) {
+                    Acknowledgement.confirmCoverage(config, state.intervaljson, true);
+                    Ui.notifyVideoEnded();
+                }
             });
             setReactionButtons(false); // Keep learner controls available while recording the ended state.
         });
@@ -1197,6 +1200,12 @@ define([
         });
 
         media.addEventListener('timeupdate', function() {
+            if (focusGuard) {
+                focusGuard.checkStrictFocus();
+            }
+            if (state.focusSuspended) {
+                return;
+            }
             if (document.hidden) {
                 return;
             }
@@ -1221,6 +1230,8 @@ define([
             Tracker.syncTime(state, current, rate);
             markAllowedForwardTime(current);
             Progress.updateLiveProgress(state, current, Utils, PlayerCore, Log);
+            PlayerCore.rememberResumePosition(config, current);
+            Acknowledgement.observe(config, state, current, saveSegment);
             if (Tracker.shouldStopReplay(state, current)) {
                 Adapter.pause(function() {
                     return media.pause();
@@ -1505,7 +1516,15 @@ define([
         if (state.seekblocked || state._html5BlockedSeekResume) {
             return Tracker.normaliseTime(state.lasttime);
         }
-        return getCurrentVideoTime();
+        var previous = Tracker.normaliseTime(state.lasttime);
+        var frontier = getAllowedForwardLimit();
+        return Promise.resolve(media ? media.currentTime : previous).then(function(value) {
+            var time = Tracker.normaliseTime(value);
+            if (config.allowseekforward === false && time > Math.max(previous, frontier) + Math.max(2, 1 + (Number(state.playbackrate) || 1))) {
+                return previous;
+            }
+            return time;
+        });
     }
 
     /** Initialise privacy-safe integrity indicators and optional focus controls. */
@@ -1514,6 +1533,11 @@ define([
             config: config,
             state: state,
             getCurrentTime: getCurrentVideoTime,
+            saveSegment: saveSegment,
+            rewind: function(target) {
+                startProgrammaticSeek(target);
+                PlayerCore.rememberResumePosition(config, target);
+            },
             pause: function() {
                 return media ? media.pause() : null;
             },
@@ -1639,6 +1663,7 @@ define([
         init: function(initConfig) {
             controlBar        = null;
             config             = resolveConfig(initConfig);
+            state.intervaljson = config.intervaljson || '[]';
             state.configuredduration = Math.max(0, Number(config.duration) || 0);
             state.duration = state.configuredduration || state.duration;
             PlayerCore.configureStatus(config);

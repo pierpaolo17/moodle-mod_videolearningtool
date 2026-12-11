@@ -66,6 +66,7 @@ function harness() {
         'mod_videolearningtool/core/player/timed_text': {}
     };
     const context = vm.createContext({console, Promise, Number, Date: Clock, window, document,
+        CustomEvent: class { constructor(type) { this.type = type; } },
         navigator: {onLine: true}, YT: {PlayerState: {PLAYING: 1, PAUSED: 2, ENDED: 0}}, setTimeout, clearTimeout});
     function load(name) {
         if (modules.has(name)) return modules.get(name);
@@ -77,8 +78,15 @@ function harness() {
             source = source.replace(/\binit\s*:\s*function\s*\(/, `
                 testSetup: function(c, p) { config = c; player = p; },
                 testState: state, testStart: startCurrentSegment,
+                testSetFocus: function(guard) { focusGuard = guard; },
                 testEvent: onPlayerStateChange, testLifecycle: installGlobalListeners,
                 testReplay: replayFragment,
+                init: function (`);
+        }
+        if (rel === 'vimeo_player') {
+            source = source.replace(/\binit\s*:\s*function\s*\(/, `
+                testSetup: function(c, p) { config = c; player = p; },
+                testReplay: replayVimeoFragment,
                 init: function (`);
         }
         context.define = (...args) => {
@@ -90,6 +98,9 @@ function harness() {
         vm.runInContext(source, context, {filename: rel + '.js'});
         return modules.get(name);
     }
+    const resume = load('mod_videolearningtool/core/player/resume');
+    core.rememberResumePosition = resume.remember;
+    core.resolveResumePosition = resume.resolve;
     return {load, stubs, requests, timers, nodes, document, window, core,
         time: value => { now = value; }, emit: name => (listeners[name] || []).slice().forEach(fn => fn()),
         observerCount: () => /IntersectionObserver/.test(fs.readFileSync(path.join(root, 'amd/src/core/player/focus_guard.js'), 'utf8'))};
@@ -174,6 +185,215 @@ async function tabPauseAndScroll() {
     assert.strictEqual(state.playing, false);
     guard.destroy();
 }
+async function strictFocusBoundary() {
+    const h = harness();
+    const t = h.load('mod_videolearningtool/core/tracker');
+    const api = h.load('mod_videolearningtool/core/api');
+    const focus = h.load('mod_videolearningtool/core/player/focus_guard');
+    const state = {sessionid: 'strict', duration: 100, intervaljson: '[[0,20]]', segmentstart: null};
+    const config = {cmid: 47, duration: 100, focuslosspolicy: 'strict', pauseonfocusloss: true, focuslossgracems: 5000};
+    const saved = [];
+    let pauses = 0, current = 20, focused = true;
+    const iframe = {tagName: 'IFRAME'};
+    h.document.hasFocus = () => focused;
+    h.document.activeElement = iframe;
+    h.document.querySelector = s => s.endsWith('-wrap') ? {contains: n => n === iframe} : null;
+    const guard = focus.create({state, config, getCurrentTime: () => current, pause: () => { pauses++; },
+        saveSegment: (a, b, why) => { saved.push([a, b, why]); return {accepted: true}; }});
+    t.openSegment(state, 20, 100, 1);
+    guard.setPlaying(true);
+    h.emit('blur'); // Parent window blur on a click inside the still-focused YouTube iframe.
+    h.time(106000);
+    guard.checkStrictFocus();
+    assert.strictEqual(pauses, 0);
+    focused = false; current = 26;
+    guard.checkStrictFocus(); // No additional parent blur event when switching monitors.
+    h.time(110999);
+    guard.checkStrictFocus();
+    assert.strictEqual(pauses, 0);
+    focused = true;
+    h.emit('focus');
+    assert.strictEqual(pauses, 0, 'return within grace');
+    focused = false; current = 31;
+    h.emit('blur');
+    const pending = api.beginPlayback(config, state, current);
+    h.time(118000);
+    current = 39;
+    guard.checkStrictFocus();
+    assert.strictEqual(pauses, 1);
+    assert.strictEqual(await pending, null, 'a stale playback handshake cannot start a segment');
+    await state._segmentSaveQueue;
+    assert.deepStrictEqual(saved, [[20, 36, 'pause']], 'a delayed timer cannot credit beyond the five-second grace');
+    assert.strictEqual(t.openSegment(state, 99, 118, 1), null);
+    assert.strictEqual(state.segmentstart, null);
+    assert.strictEqual(t.shouldSaveHeartbeat(state, 5, 200), false);
+    assert.strictEqual(guard.mayAnnounceEnd(36), false);
+    assert.strictEqual(guard.setPlaying(true), false, 'provider restart while unfocused');
+    guard.setPlaying(false);
+    focused = true; h.emit('focus');
+    assert.strictEqual(state.focusSuspended, true, 'focus alone cannot restart playback');
+    assert.strictEqual(guard.setPlaying(true), true);
+    assert.deepStrictEqual(JSON.parse(state.intervaljson), [[0, 20]]);
+    assert.strictEqual(guard.mayAnnounceEnd(36), false, 'resume position is insufficient');
+    assert.strictEqual(guard.mayAnnounceEnd(99.1), true, 'saved final interval');
+    t.openSegment(state, 36, 118, 1);
+    current = 40;
+    h.document.hidden = true;
+    h.emit('visibilitychange');
+    assert.strictEqual(pauses, 2, 'tab hiding pauses immediately');
+    await state._segmentSaveQueue;
+    assert.deepStrictEqual(saved[1], [36, 40, 'tab']);
+    assert.strictEqual(guard.mayAnnounceEnd(100), false, 'background ended callback');
+    guard.destroy();
+}
+async function youtubeStrictEnded() {
+    const h = harness();
+    let time = 20, focused = true, notices = 0, pauses = 0;
+    h.document.hasFocus = () => focused;
+    h.stubs['mod_videolearningtool/core/ui'].notifyVideoEnded = () => { notices++; };
+    const youtube = h.load('mod_videolearningtool/player');
+    const config = {cmid: 47, duration: 100, pauseonfocusloss: true, focuslosspolicy: 'strict', focuslossgracems: 0};
+    youtube.testSetup(config, {getDuration: () => 100, getCurrentTime: () => time,
+        getPlaybackRate: () => 1, getPlayerState: () => 1});
+    const state = youtube.testState;
+    state.sessionid = 'test-youtube-strict';
+    state.intervaljson = '[[0,20]]';
+    const guard = h.load('mod_videolearningtool/core/player/focus_guard').create({
+        config, state, getCurrentTime: () => time, pause: () => { pauses++; },
+        saveSegment: () => ({accepted: true})
+    });
+    youtube.testSetFocus(guard);
+    youtube.testEvent({data: 1});
+    await pause();
+    focused = false; time = 24;
+    guard.checkStrictFocus();
+    time = 100;
+    youtube.testEvent({data: 0});
+    await pause();
+    assert.strictEqual(pauses, 1);
+    assert.strictEqual(notices, 0, 'a late provider ENDED cannot enable the confirmation');
+    assert.strictEqual(state.segmentstart, null);
+    focused = true; time = 95;
+    youtube.testEvent({data: 1});
+    await pause();
+    time = 100;
+    h.stubs['mod_videolearningtool/core/api/transport'].send = () =>
+        Promise.resolve({accepted: true, intervaljson: '[[0,24],[95,100]]'});
+    youtube.testEvent({data: 0});
+    await pause();
+    assert.strictEqual(notices, 1, 'a saved final interval enables confirmation after resuming');
+    guard.destroy();
+}
+async function configuredEndDuringCredits() {
+    const h = harness();
+    const provider = h.load('mod_videolearningtool/player');
+    const ack = h.load('mod_videolearningtool/core/player/acknowledgement');
+    const config = {cmid: 47, duration: 585, ackendpending: true, trackingenabled: true};
+    let current = 580, writes = 0, emitted = 0;
+    const pending = deferred();
+    const checkbox = {disabled: true, removeAttribute() {}};
+    const button = {disabled: true};
+    let listener;
+    const form = {dataset: {}, addEventListener(name, fn) { listener = fn; },
+        dispatchEvent() { emitted++; if (listener) listener(); }};
+    h.nodes.set('videolearningtool-acknowledgement-form', form);
+    h.nodes.set('check', checkbox);
+    h.nodes.set('submit', button);
+    ack.init({formid: 'videolearningtool-acknowledgement-form', checkboxid: 'check', buttonid: 'submit'});
+    provider.testSetup(config, {getDuration: () => 600, getCurrentTime: () => current,
+        getPlaybackRate: () => 1, getPlayerState: () => 1});
+    h.stubs['mod_videolearningtool/core/api/transport'].send = (method, args) => {
+        if (method !== 'mod_videolearningtool_save_segment') return Promise.resolve({accepted: true});
+        writes++;
+        assert.strictEqual(args.videotimeend, 585);
+        assert.strictEqual(args.endreason, 'heartbeat');
+        return writes === 1 ? Promise.resolve({accepted: false, intervaljson: '[[0,585]]'}) : pending.promise;
+    };
+    provider.testState.sessionid = 'configured-end-test';
+    provider.testEvent({data: 1});
+    await pause();
+    const poll = h.timers.get(provider.testState.heartbeatid);
+    for (let second = 1; second <= 10; second++) {
+        current = 580 + second;
+        h.time(100000 + second * 1000);
+        poll();
+        await pause();
+        if (second < 5) assert.strictEqual(writes, 0);
+        if (second >= 5 && second < 10) assert.strictEqual(writes, 1);
+        assert.strictEqual(checkbox.disabled, true);
+    }
+    assert.strictEqual(writes, 2, 'retry follows an unconfirmed save');
+    poll();
+    assert.strictEqual(writes, 2, 'one in-flight boundary save');
+    pending.resolve({accepted: true, intervaljson: '[[580,585]]'});
+    await pause();
+    assert.strictEqual(emitted, 1);
+    assert.strictEqual(checkbox.disabled, false);
+    assert.strictEqual(button.disabled, false);
+    assert.strictEqual(checkbox.checked, undefined, 'learner must still tick the box');
+    assert.strictEqual(provider.testState.playing, true, 'credits keep playing');
+    poll();
+    await pause();
+    assert.strictEqual(writes, 2);
+}
+async function configuredEndScopeAndSeek() {
+    const h = harness();
+    const ack = h.load('mod_videolearningtool/core/player/acknowledgement');
+    const t = h.load('mod_videolearningtool/core/tracker');
+    const config = {duration: 585, ackendpending: true};
+    const state = {};
+    let saves = 0;
+    const save = () => { saves++; return Promise.resolve({accepted: true}); };
+    t.openSegment(state, 580, 100, 1);
+    for (const key of ['focusSuspended', 'seekblocked', 'isSeeking']) {
+        state[key] = true;
+        ack.observe(config, state, 585, save);
+        state[key] = false;
+    }
+    h.document.hidden = true;
+    ack.observe(config, state, 585, save);
+    h.document.hidden = false;
+    ack.observe({...config, ackendpending: false}, state, 585, save);
+    assert.strictEqual(state.ackSavePending, undefined);
+    const waiting = deferred();
+    state._segmentSaveQueue = waiting.promise;
+    ack.observe(config, state, 585, save);
+    t.openSegment(state, 100, 101, 1);
+    waiting.resolve();
+    await pause();
+    assert.strictEqual(saves, 0, 'a crossed threshold cannot be applied to a different segment');
+    const form = {dataset: {}, dispatchEvent() {}};
+    h.nodes.set('videolearningtool-acknowledgement-form', form);
+    for (const evidence of [null, '[]', 'invalid', '[[0,584.7]]', '[[585,585]]', '[[585,600]]']) {
+        ack.confirmCoverage(config, evidence, false);
+        assert.strictEqual(form.dataset.acknowledgementReady, undefined);
+    }
+    ack.confirmCoverage(config, '[[580,584.7]]', true);
+    assert.strictEqual(form.dataset.acknowledgementReady, '1', 'preserve natural-end tolerance');
+}
+async function focusPolicyScope() {
+    for (const [policy, enabled, grace, expected] of [
+        ['strict', true, 0, 1], ['strict', true, 12000, 0],
+        ['hiddenonly', true, 0, 1], ['strict', false, 0, 0], ['exception', true, 0, 0]
+    ]) {
+        const h = harness();
+        let pauses = 0, focused = true;
+        h.document.hasFocus = () => focused;
+        const guard = h.load('mod_videolearningtool/core/player/focus_guard').create({
+            state: {}, config: {focuslosspolicy: policy, pauseonfocusloss: enabled, focuslossgracems: grace,
+                focuswindowpause: policy !== 'exception'},
+            pause: () => { pauses++; }
+        });
+        guard.setPlaying(true);
+        focused = false;
+        h.emit('blur');
+        h.time(105000);
+        guard.checkStrictFocus();
+        assert.strictEqual(pauses, expected);
+        if (policy !== 'strict' || !enabled) assert.strictEqual(guard.mayAnnounceEnd(0), true);
+        guard.destroy();
+    }
+}
 async function randomPause() {
     const h = harness();
     const t = h.load('mod_videolearningtool/core/tracker');
@@ -194,18 +414,113 @@ async function randomPause() {
     assert.strictEqual(state.intervaljson, '[[0,30]]', 'resume preserves the acknowledged earlier intervals');
     guard.destroy();
 }
+async function focusRewindAndResume() {
+    for (const accepted of [true, false]) {
+        const h = harness();
+        let focused = true, time = 20;
+        h.document.hasFocus = () => focused;
+        const state = {intervaljson: '[[0,20]]', segmentstart: null};
+        const track = h.load('mod_videolearningtool/core/tracker');
+        const pending = deferred();
+        const seeks = [];
+        const guard = h.load('mod_videolearningtool/core/player/focus_guard').create({
+            state, config: {focuswindowpause: true, pauseonfocusloss: true, focuslosspolicy: 'hiddenonly',
+                focuslossgracems: 5000}, getCurrentTime: () => time, pause() {},
+            saveSegment: (a, b) => { assert.deepStrictEqual([a, b], [20, 33]); return pending.promise; },
+            rewind: target => seeks.push(target)
+        });
+        track.openSegment(state, 20, 100, 1);
+        guard.setPlaying(true);
+        focused = false; time = 28;
+        h.emit('blur');
+        h.time(110000); time = 39;
+        guard.checkStrictFocus();
+        focused = true;
+        h.emit('focus');
+        assert.strictEqual(guard.setPlaying(true), false);
+        pending.resolve({accepted});
+        await pause();
+        assert.deepStrictEqual(seeks, [accepted ? 28 : 20]);
+        assert.strictEqual(guard.setPlaying(true), true);
+        guard.destroy();
+    }
+    const h = harness(), resume = h.load('mod_videolearningtool/core/player/resume');
+    const config = {resumeposition: 599, resumestoragekey: 'scoped', allowseekforward: false};
+    const hints = new Map();
+    h.window.localStorage = {getItem: k => hints.get(k) || null, setItem: (k, v) => hints.set(k, v)};
+    resume.remember(config, 592);
+    assert.strictEqual(resume.resolve(config, 585), 592);
+    resume.remember(config, 46);
+    assert.strictEqual(resume.resolve(config, 585), 46);
+    config.resumemodified = 101;
+    assert.strictEqual(resume.resolve(config, 585), 599);
+    config.resumeenabled = false;
+    assert.strictEqual(resume.resolve(config, 585), 0);
+}
+async function personalItemClickTime() {
+    for (const [module, item, time] of [['notes', 'note', 590], ['bookmarks', 'bookmark', 595]]) {
+        const h = harness();
+        let click, position = time;
+        const noop = () => {};
+        const requests = [];
+        const flush = deferred();
+        const button = {
+            setAttribute: noop, removeAttribute: noop, classList: {add: noop, remove: noop, toggle: noop},
+            addEventListener(event, handler) { if (event === 'click') click = handler; }
+        };
+        h.nodes.set('videolearningtool-' + item + '-save', button);
+        h.nodes.set('videolearningtool-' + item + '-input', {value: 'Observation', addEventListener: noop});
+        h.nodes.set('videolearningtool-bookmarks-list', {addEventListener: noop});
+        h.load('mod_videolearningtool/core/player/' + module).installHandler({
+            config: {studentnotesenabled: true, bookmarksenabled: true, cmid: 47},
+            state: {sessionid: 'timeline'},
+            Utils: {safeInt: (v, fallback) => Number(v) || fallback},
+            Api: {call(method, args) { requests.push([method, args.videotime]); return Promise.resolve({}); }},
+            getCurrentVideoTime: () => Promise.resolve(position),
+            saveCurrentProgress(reason) { assert.strictEqual(reason, item); return flush.promise; },
+            showStatusMessage: noop
+        });
+        click({preventDefault: noop});
+        position = 599;
+        await pause();
+        assert.deepStrictEqual(requests, []);
+        flush.resolve({accepted: true, savedvideotimeend: 585});
+        await pause();
+        assert.deepStrictEqual(requests, [['mod_videolearningtool_save_' + item, time]]);
+    }
+}
+async function vimeoReplayStorage() {
+    const h = harness(), removed = [], seeks = [];
+    const key = 'videolearningtool:lastposition:fixture';
+    h.window.localStorage = {removeItem: name => removed.push(name)};
+    const provider = h.load('mod_videolearningtool/vimeo_player');
+    const pending = deferred(); // The previous resume hint must be gone while the SDK seek is pending.
+    provider.testSetup({resumestoragekey: key}, {
+        setCurrentTime: target => { seeks.push(target); return pending.promise; }
+    });
+    provider.testReplay(42, 48, 'fixture');
+    assert.deepStrictEqual(removed, [key]);
+    assert.deepStrictEqual(seeks, [42]);
+}
 async function durationAndStaleResponses() {
     const h = harness();
     const adapter = h.load('mod_videolearningtool/core/adapter');
     const progress = h.load('mod_videolearningtool/core/progress');
     const state = {configuredduration: 1172, duration: 1172, intervaljson: '[[0,96]]'};
-    assert.strictEqual(adapter.getDuration(state, () => 2344), 1172, 'configured duration owns the denominator');
+    assert.strictEqual(adapter.getDuration(state, () => 2344), 2344, 'provider owns the player timeline');
     progress.updateProgress({accepted: true, intervaljson: '[[0,32]]'}, state, {}, h.core, {});
     assert.strictEqual(state.intervaljson, '[[0,96]]', 'out-of-order responses cannot shrink known coverage');
     h.nodes.set('videolearningtool-progress-percent', {});
     state.segmentstart = 96;
     state.playing = true;
     progress.updateLiveProgress(state, 96, {}, h.core, {});
+    assert.strictEqual(h.nodes.get('videolearningtool-progress-percent').textContent, '8.19%');
+    state.playing = false;
+    state.segmentstart = null;
+    h.nodes.set('videolearningtool-covered-seconds', {});
+    progress.updateProgress({accepted: false, uniquecoveredseconds: 0, completionpercent: 0, intervaljson: '[]'},
+        state, {formatSeconds: String}, h.core, {});
+    assert.strictEqual(h.nodes.get('videolearningtool-covered-seconds').textContent, '96');
     assert.strictEqual(h.nodes.get('videolearningtool-progress-percent').textContent, '8.19%');
 }
 async function youtubeHeartbeat() {
@@ -343,8 +658,9 @@ async function youtubeForbiddenSeekAfterReplay() {
     segments.forEach(segment => assert.ok(segment.videotimeend <= 105, 'the skipped gap is never credited'));
 }
 (async () => {
-    for (const test of [boundaryRace, rejectionAndNewSegment, tabPauseAndScroll, randomPause,
-        durationAndStaleResponses, youtubeHeartbeat, programmaticSeekStateEvents,
+    for (const test of [boundaryRace, rejectionAndNewSegment, tabPauseAndScroll, strictFocusBoundary, youtubeStrictEnded,
+        configuredEndDuringCredits, configuredEndScopeAndSeek, focusPolicyScope, randomPause,
+        personalItemClickTime, vimeoReplayStorage, focusRewindAndResume, durationAndStaleResponses, youtubeHeartbeat, programmaticSeekStateEvents,
         youtubeReportReplay, youtubeForbiddenSeekAfterReplay]) {
         if (process.env.VLT_TRACKING_TEST && process.env.VLT_TRACKING_TEST !== test.name) continue;
         await test();

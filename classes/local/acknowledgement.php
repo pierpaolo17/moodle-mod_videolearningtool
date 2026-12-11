@@ -139,11 +139,23 @@ final class acknowledgement {
             return false;
         }
         $threshold = max(0.0, $duration - self::END_TOLERANCE_SECONDS);
-        $furthest = max(0.0, (float)($state->lastposition ?? 0));
-        foreach (tracker::decode_intervals((string)($state->intervaljson ?? '[]')) as $interval) {
-            $furthest = max($furthest, (float)$interval[1]);
+        foreach (tracker::decode_intervals((string)($state->intervaljson ?? '[]')) as [$start, $end]) {
+            if ($end > $start && $start < $duration && $end >= $threshold) {
+                return true;
+            }
         }
-        return $furthest >= $threshold;
+        $position = (float)($state->lastposition ?? 0);
+        if ($position < $threshold || $position > $duration) {
+            return false;
+        }
+        // Under strict focus control a resume position alone cannot authorise a new confirmation.
+        if (!self::requires_video_end($instance) || empty($instance->pauseonfocusloss)) {
+            return true;
+        }
+        return focus_policy::effective_policy(
+            (int)($instance->course ?? 0),
+            (int)($state->userid ?? 0)
+        ) !== integrity::FOCUS_POLICY_STRICT;
     }
 
     /**

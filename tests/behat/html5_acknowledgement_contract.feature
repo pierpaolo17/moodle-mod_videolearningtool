@@ -55,3 +55,26 @@ Feature: HTML5 acknowledgement contracts remain stable in the browser
     And I press "Confirm acknowledgement"
     Then I should see "Your acknowledgement has been recorded."
     And I should see "Confirmed on"
+
+  Scenario Outline: A shorter configured duration unlocks confirmation while the credits continue
+    Given the following "activities" exist:
+      | activity   | course | name               | behathtml5fixture | behatproviderfixture | durationseconds | autoplay | acknowledgementenabled | acknowledgementtext | acknowledgementtiming |
+      | videolearningtool | C1     | Before the credits | <upload>          | <sdk>                | 8               | 0        | 1                      | I confirm viewing   | 1                     |
+    And I log in as "student1"
+    And I am on "Course 1" course homepage
+    When I click on "Before the credits" "link"
+    Then <ready>
+    And "#id_ackconfirm[disabled]" "css_element" should exist
+    When <play>
+    And I watch the Video Learning Tool player through "9" seconds
+    Then "#id_ackconfirm:not([disabled]):not(:checked)" "css_element" should exist
+    And I watch the Video Learning Tool player through "10" seconds
+    When I click on "#id_ackconfirm" "css_element"
+    And I press "Confirm acknowledgement"
+    Then I should see "Your acknowledgement has been recorded."
+
+    Examples:
+      | upload | sdk     | ready                                                    | play                                                   |
+      | 1      |         | the Video Learning Tool HTML5 media is ready                      | I click on ".videolearningtool-ctrl-play" "css_element"       |
+      |        | youtube | the deterministic Video Learning Tool "youtube" provider is ready | I play the deterministic Video Learning Tool "youtube" provider |
+      |        | vimeo   | the deterministic Video Learning Tool "vimeo" provider is ready   | I play the deterministic Video Learning Tool "vimeo" provider   |

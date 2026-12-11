@@ -52,21 +52,6 @@ final class save_note_test extends advanced_testcase {
     }
 
     /**
-     * Note timestamps remain bounded by zero and the configured media duration.
-     */
-    public function test_video_time_normalisation_clamps_to_media_bounds(): void {
-        $method = new \ReflectionMethod(save_note::class, 'normalise_video_time');
-        $videolearningtool = (object)['durationseconds' => 120.0];
-
-        $this->assertSame(0.0, $method->invoke(null, $videolearningtool, -1.0));
-        $this->assertSame(40.25, $method->invoke(null, $videolearningtool, 40.25));
-        $this->assertSame(120.0, $method->invoke(null, $videolearningtool, 180.0));
-
-        unset($videolearningtool->durationseconds);
-        $this->assertSame(180.0, $method->invoke(null, $videolearningtool, 180.0));
-    }
-
-    /**
      * The refactored orchestration preserves all guards before persistence.
      */
     public function test_execute_keeps_validation_and_security_guards_before_insert(): void {
@@ -82,7 +67,7 @@ final class save_note_test extends advanced_testcase {
             'helper::require_ajax_sesskey();',
             'helper::load_and_validate_context(',
             'self::normalise_note_text(',
-            'self::normalise_video_time(',
+            "\$videotime = (float)\$params['videotime']",
             'self::require_watched_position(',
             'self::require_note_rate_limit(',
             'self::insert_note_record(',

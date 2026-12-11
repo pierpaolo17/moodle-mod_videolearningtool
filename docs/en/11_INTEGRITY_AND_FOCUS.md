@@ -6,9 +6,9 @@ Per activity, a teacher may enable integrity recording, hidden/focus pause, best
 
 ## Accessible focus policy
 
-The recommended policy pauses when `document.visibilityState` becomes hidden. A window blur starts a grace timer and may be recorded, but it does not pause unless the administrator enables strict mode. Returning focus or interacting with a provider iframe cancels the pending action. This avoids treating screen readers, password managers, browser controls and operating-system dialogs as automatic misconduct.
+With focus pausing enabled, both site modes pause immediately when a tab is hidden and after sustained window focus loss. The site grace period applies to switching windows, including on another monitor. Using the embedded player counts as staying in the activity. Returning before the grace period expires lets playback continue.
 
-When strict mode is required, each course containing Video Learning Tool receives a hidden, non-participating core group whose stable idnumber is `mod_videolearningtool_focus_exception`. Membership changes only the effective strict blur policy to `hiddenonly`; it never permits hidden-tab playback or bypasses server validation, seek, rate, completion or interaction rules. Video Learning Tool stores no reason for membership and reads the Moodle core group relation directly because hidden membership is intentionally not exposed by normal visibility-aware helpers.
+At suspension Video Learning Tool closes the watched segment and seeks five seconds back from its saved endpoint. If that save fails, playback returns to the start of the unconfirmed range so the learner can watch it again. The learner resumes playback. Members of the course group `mod_videolearningtool_focus_exception` can use another window without a focus pause. Hiding the tab still pauses playback.
 
 ## Server-authoritative playback credit
 
@@ -67,7 +67,7 @@ Pauses are diagnostic prompts and do not prove attention or misconduct.
 
 The focus guard records a signal only when indicator recording is enabled. Playback controls can still
 operate without recording. A sustained window blur pauses only when the activity enables focus pausing
-and the site chooses strict mode. Report visibility/masking follows actual capabilities and learner/group
+and the learner has no course exception. Report visibility/masking follows actual capabilities and learner/group
 scope: aggregate-only activity viewers retain the privacy threshold; authorised individual-report viewers
 may see exact scoped values. Diagnostic signals remain contextual and are not proof of misconduct.
 
@@ -76,7 +76,7 @@ may see exact scoped values. Diagnostic signals remain contextual and are not pr
 Site random-pause bounds are fallbacks when saved activity duration is not positive. A positive duration
 supplies the automatic bounds, unless the teacher supplies activity overrides. Site focus/grace settings
 do not enable activity controls or diagnostic recording. A signal is recorded only with recording enabled;
-a sustained window blur may pause only under the strict policy with activity focus control enabled.
+a sustained window blur may pause in either mode with activity focus control enabled.
 Hidden-tab pausing still requires that activity control. Existing approved focus exceptions remain intact.
 The site descriptions explain these existing gates; no defaults or behaviour change.
 

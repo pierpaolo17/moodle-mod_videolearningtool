@@ -251,6 +251,37 @@ final class tracking_effects_test extends \advanced_testcase {
     }
 
     /**
+     * Personal items inside optional credits retain their media time after a fresh database read.
+     */
+    public function test_personal_items_beyond_the_certified_end(): void {
+        global $DB;
+
+        $this->resetAfterTest();
+        $fixture = $this->fixture(5.0);
+        $activity = $fixture['activity'];
+        $DB->set_field('videolearningtool', 'studentnotesenabled', 1, ['id' => $activity->id]);
+        $DB->set_field('videolearningtool', 'bookmarksenabled', 1, ['id' => $activity->id]);
+        $cmid = (int)$fixture['cm']->id;
+        $session = $fixture['sessionid'];
+        $originalpost = $_POST;
+        $_POST['sesskey'] = sesskey();
+        try {
+            $saved = save_segment::execute($cmid, $session, md5('credits'), 0, 9, 100, 109, 1, 'heartbeat', 12);
+            $this->assertTrue($saved['accepted']);
+            $this->assertSame(5.0, $saved['uniquecoveredseconds']);
+            $this->assertSame(9.0, $saved['savedvideotimeend']);
+            $note = \mod_videolearningtool\external\save_note::execute($cmid, $session, 7.25, 'Credits');
+            $bookmark = \mod_videolearningtool\external\save_bookmark::execute($cmid, $session, 8.5, 'Credits');
+            $notetime = $DB->get_field('videolearningtool_reactev', 'videotime', ['id' => $note['noteeventid']]);
+            $this->assertSame(7.25, (float)$notetime);
+            $bookmarktime = $DB->get_field('videolearningtool_reactev', 'videotime', ['id' => $bookmark['bookmarkeventid']]);
+            $this->assertSame(8.5, (float)$bookmarktime);
+        } finally {
+            $_POST = $originalpost;
+        }
+    }
+
+    /**
      * Build a real enrolled learner, automatic-completion activity and explicit server playback window.
      *
      * @param float $duration Authoritative teacher-configured duration.

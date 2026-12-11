@@ -6,9 +6,9 @@ Per istanza il docente può abilitare registrazione indicatori, pausa per scheda
 
 ## Politica focus accessibile
 
-La modalità consigliata mette in pausa quando `document.visibilityState` diventa hidden. Il blur avvia una tolleranza e può essere registrato, ma non mette in pausa salvo modalità rigida. Il ritorno del focus o l’interazione con iframe provider annulla l’azione pendente. Così screen reader, password manager, controlli browser e dialoghi OS non vengono trattati automaticamente come comportamento scorretto.
+Se nell’attività è attiva la pausa per perdita di focus, entrambe le modalità mettono subito in pausa la scheda nascosta. Il passaggio a un’altra finestra, anche sul secondo monitor, avvia la tolleranza del sito. L’uso dei controlli del player incorporato mantiene il focus nell’attività. Se si rientra entro la tolleranza la riproduzione prosegue.
 
-Quando è richiesta la modalità rigida, ogni corso contenente Video Learning Tool riceve un gruppo core nascosto e non partecipante con idnumber stabile `mod_videolearningtool_focus_exception`. L’appartenenza modifica soltanto la policy effettiva del blur rigido in `hiddenonly`: non consente playback con scheda nascosta e non aggira validazione server, seek, velocità, completion o regole delle interazioni. Video Learning Tool non registra la motivazione dell’appartenenza e legge direttamente la relazione gruppi core perché i normali helper visibility-aware nascondono intenzionalmente le membership non visibili.
+Alla pausa Video Learning Tool chiude il segmento visto e arretra di cinque secondi rispetto al limite salvato. Se il salvataggio fallisce, torna all’inizio del tratto da rivedere. Lo studente può poi riprendere la visione. I membri del gruppo di eccezione del corso `mod_videolearningtool_focus_exception` possono usare un’altra finestra. Per loro resta attiva la pausa per scheda nascosta.
 
 ## Credito di riproduzione server-authoritative
 
@@ -68,7 +68,7 @@ direttamente attenzione o comportamento scorretto.
 
 Il controllo focus registra un segnale solo se è abilitata la registrazione degli indicatori. I controlli
 playback possono operare senza registrazione. Un blur prolungato mette in pausa solo se l’attività abilita
-la pausa per focus e il sito sceglie la modalità rigida. Visibilità/mascheratura seguono capability e perimetro
+la pausa per focus e lo studente non ha un’eccezione di corso. Visibilità/mascheratura seguono capability e perimetro
 studenti/gruppi effettivi: chi ha soltanto accesso aggregato conserva la soglia privacy; chi ha accesso ai
 report individuali può vedere valori esatti nel perimetro autorizzato. I segnali restano contestuali e non
 sono prova di comportamento scorretto.
@@ -78,7 +78,7 @@ sono prova di comportamento scorretto.
 I limiti pausa del sito sono valori di riserva se la durata salvata dell’attività non è positiva. Una durata
 positiva fornisce i limiti automatici, salvo override del docente nell’attività. Le impostazioni focus/
 tolleranza del sito non abilitano controlli o registrazione nell’attività. Il segnale è registrato solo con
-registrazione abilitata; un blur prolungato può mettere in pausa solo con policy rigida e controllo focus
+registrazione abilitata; un blur prolungato può mettere in pausa in entrambe le modalità con il controllo focus
 attivo nell’attività. Anche la pausa per scheda nascosta richiede quel controllo. Le eccezioni focus già
 previste restano valide. I testi sito descrivono questi interruttori esistenti; default e comportamento non cambiano.
 

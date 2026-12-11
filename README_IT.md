@@ -2,8 +2,7 @@
 
 [![Moodle Plugin CI](https://github.com/pierpaolo17/moodle-mod_videolearningtool/actions/workflows/ci.yml/badge.svg)](https://github.com/pierpaolo17/moodle-mod_videolearningtool/actions/workflows/ci.yml)
 
-Release corrente documentata da questo albero: **1.0.0**. Versione Moodle: **2026120100**.
-Stato: **release candidate**, in attesa dei propri esiti nativi/CI/server.
+Release corrente documentata da questo albero: **1.0.1**. Versione Moodle: **2026121100**.
 Rami obiettivo: Moodle **5.0–5.3**, con un solo codice e una matrice CI condivisa.
 
 Video Learning Tool supporta la didattica attiva con video: gli studenti guardano,
@@ -54,7 +53,7 @@ il requisito di zero modifiche del manutentore.
 ## Documentazione e supporto
 
 - [Indice italiano](docs/it/00_INDEX.md) e [documentazione inglese](docs/en/00_INDEX.md).
-- [Note di rilascio](docs/it/46_RELEASE_1_0_0.md) e [changelog](CHANGELOG.md).
+- [Cronologia e modifiche della 1.0.1](CHANGELOG.md).
 - [Schema database](docs/VIDEOLEARNINGTOOL_DB_ER_SCHEMA.md).
 - [Privacy](PRIVACY_IT.md).
 - [Segnalazioni](https://github.com/pierpaolo17/moodle-mod_videolearningtool/issues).

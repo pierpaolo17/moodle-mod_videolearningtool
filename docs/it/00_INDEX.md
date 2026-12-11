@@ -1,10 +1,10 @@
-# Video Learning Tool 1.0.0 documentation
+# Video Learning Tool 1.0.1 documentation
 
-Current component: **1.0.0** (`2026120100`). [Release](46_RELEASE_1_0_0.md).
+Current component: **1.0.1** (`2026121100`). [Release](../../CHANGELOG.md).
 
 # Indice della documentazione Video Learning Tool
 
-Questa è la documentazione italiana autorevole di Video Learning Tool **1.0.0** (`2026120100`), compatibile
+Questa è la documentazione italiana autorevole di Video Learning Tool **1.0.1** (`2026121100`), compatibile
 con Moodle 5.0–5.3. Descrive esclusivamente l'albero corrente. La cronologia delle release appartiene
 al `CHANGELOG.md` principale e al tag sorgente della versione interessata.
 
@@ -97,6 +97,6 @@ finché entrambi gli alberi e le README principali non concordano con il codice 
 
 [Verifica amministrativa del riferimento Microsoft salvato](45_MICROSOFT_ACTIVITY_CHECK.md).
 
-Release **1.8.0**, 30 novembre 2026: [note di rilascio e aggiornamento](46_RELEASE_1_0_0.md).
+Release **1.0.0**, 1 dicembre 2026: [note di rilascio e aggiornamento](46_RELEASE_1_0_0.md).
 
 - [Repository and initial release workflow](47_REPOSITORY_RELEASE_WORKFLOW.md).

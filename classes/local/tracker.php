@@ -941,16 +941,17 @@ class tracker {
             }
 
             $duration = max(0.0, (float)$videolearningtool->durationseconds);
-            $coverageinterval = self::normalise_natural_end(
-                $interval,
-                $duration,
-                (string)($segment->endreason ?? '')
-            );
-            if ($coverageinterval[1] > $lastposition) {
-                $lastposition = $coverageinterval[1];
-            }
             $storedintervals = self::decode_intervals($state->intervaljson);
-            $mergedintervals = self::merge_intervals(array_merge($storedintervals, [$coverageinterval]));
+            $coverageinterval = self::normalise_interval($interval[0], $interval[1], $duration);
+            $mergedintervals = $storedintervals;
+            if ($coverageinterval !== null) {
+                $coverageinterval = self::normalise_natural_end(
+                    $coverageinterval,
+                    $duration,
+                    (string)($segment->endreason ?? '')
+                );
+                $mergedintervals = self::merge_intervals(array_merge($storedintervals, [$coverageinterval]));
+            }
             $mergedintervals = self::normalise_start_boundary($mergedintervals, $duration);
             $covered = self::covered_seconds($mergedintervals);
             $intervals = self::cap_intervals($mergedintervals);
@@ -977,9 +978,7 @@ class tracker {
                 : [];
             $reactionsummary = self::reaction_counts($videolearningtool->id, $userid);
 
-            if ($lastposition > 2.0) {
-                $state->lastposition = $lastposition;
-            }
+            $state->lastposition = $lastposition;
             $state->durationseconds = $duration;
             $state->uniquecoveredseconds = $covered;
             $state->completionpercent = $percent;
@@ -1064,20 +1063,14 @@ class tracker {
         $latesttime = -1;
         $latestid = -1;
         foreach ($segments as $segment) {
-            $normalised = self::normalise_interval(
-                (float)$segment->videotimestart,
-                (float)$segment->videotimeend,
-                $duration
-            );
+            $normalised = self::normalise_interval((float)$segment->videotimestart, (float)$segment->videotimeend);
             if ($normalised === null) {
                 continue;
             }
-            $normalised = self::normalise_natural_end(
-                $normalised,
-                $duration,
-                (string)($segment->endreason ?? '')
-            );
-            $intervals[] = $normalised;
+            $coverage = self::normalise_interval($normalised[0], $normalised[1], $duration);
+            if ($coverage !== null) {
+                $intervals[] = self::normalise_natural_end($coverage, $duration, (string)($segment->endreason ?? ''));
+            }
             $timecreated = (int)($segment->timecreated ?? 0);
             $segmentid = (int)($segment->id ?? 0);
             if ($timecreated > $latesttime || ($timecreated === $latesttime && $segmentid > $latestid)) {
