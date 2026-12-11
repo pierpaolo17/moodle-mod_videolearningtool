@@ -1,6 +1,6 @@
 # Video Learning Tool documentation audit
 
-La 1.0.1 incorpora le correzioni di VideoTrack fino alla 1.8.3. Vedi la [cronologia](../../CHANGELOG.md).
+Video Learning Tool **1.0.1** (`2026121100`) incorpora le correzioni di VideoTrack fino alla 1.8.3. Vedi la [cronologia](../../CHANGELOG.md).
 
 ## Verifiche storiche della 1.0.0
 

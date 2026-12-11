@@ -1,6 +1,6 @@
 # Video Learning Tool documentation audit
 
-Version 1.0.1 ports the VideoTrack fixes through 1.8.3. See the [changelog](../../CHANGELOG.md).
+Video Learning Tool **1.0.1** (`2026121100`) ports the VideoTrack fixes through 1.8.3. See the [changelog](../../CHANGELOG.md).
 
 ## Historical 1.0.0 evidence
 
