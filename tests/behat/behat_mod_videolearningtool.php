@@ -38,6 +38,21 @@ class behat_mod_videolearningtool extends behat_base {
     private string $previousresumekey = '';
 
     /**
+     * Select a local Microsoft service for reference preparation scenarios.
+     *
+     * @Given /^a local Microsoft service is selected for Video Learning Tool$/
+     */
+    public function select_local_microsoft_service(): void {
+        $service = new \core\oauth2\issuer(0, (object)[
+            'name' => 'Microsoft fixture', 'servicetype' => 'microsoft', 'image' => '',
+            'clientid' => 'fixture', 'clientsecret' => 'fixture', 'enabled' => true,
+            'showonloginpage' => \core\oauth2\issuer::SERVICEONLY,
+        ]);
+        $service->create();
+        set_config('microsoftissuerid', $service->get('id'), 'mod_videolearningtool');
+    }
+
+    /**
      * Store a scoped hint and a conflicting legacy hint without writing tracking evidence.
      *
      * @When /^I store a Video Learning Tool browser resume hint of "([0-9]+)" seconds$/

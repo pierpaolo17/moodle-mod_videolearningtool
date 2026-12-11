@@ -505,6 +505,7 @@ final class form_definition {
                 'playbackspeedsheader',
                 get_string('setting:playbackspeeds', 'mod_videolearningtool')
             );
+            form_playback_settings::add_maximum_rate($mform);
             $mform->addElement(
                 'static',
                 'playbackspeeds_desc',
@@ -794,6 +795,12 @@ final class form_definition {
             get_string('acknowledgement:header', 'mod_videolearningtool')
         );
         $mform->setExpanded('acknowledgementheader', false);
+        $mform->addElement('select', 'ackposition', get_string('ackposition', 'mod_videolearningtool'), [
+            0 => get_string('pagebottom', 'mod_videolearningtool'),
+            1 => get_string('belowplayer', 'mod_videolearningtool'),
+        ]);
+        $mform->setType('ackposition', PARAM_INT);
+
         $mform->addElement(
             'advcheckbox',
             'acknowledgementenabled',

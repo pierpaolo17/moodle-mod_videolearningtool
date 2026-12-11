@@ -5,7 +5,8 @@ Feature: Administrators inspect the Microsoft identity saved in an activity
   I need an activity-bound diagnostic that preserves the active video
 
   Background:
-    Given the following "users" exist:
+    Given a local Microsoft service is selected for Video Learning Tool
+    And the following "users" exist:
       | username | firstname | lastname | email |
       | teacher1 | Teacher | One | teacher1@example.com |
     And the following "courses" exist:

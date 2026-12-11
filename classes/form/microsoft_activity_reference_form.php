@@ -33,6 +33,9 @@ final class microsoft_activity_reference_form {
      * @param int $cmid Existing course-module id, or zero when creating an activity.
      */
     public static function add_elements(\MoodleQuickForm $form, int $cmid = 0): void {
+        if (microsoft_activity_reference::selected_issuer() === 0) {
+            return;
+        }
         $form->addElement('header', 'microsoftreferenceheader', get_string('microsoftreferenceheader', 'mod_videolearningtool'));
         $form->addElement('textarea', 'microsoftreference', get_string('microsoftreference', 'mod_videolearningtool'), [
             'rows' => 5, 'cols' => 70, 'maxlength' => 4096,

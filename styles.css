@@ -157,7 +157,8 @@
     gap: 0.5rem;
 }
 
-.videolearningtool-reaction-btn {
+.videolearningtool-reaction-buttons .videolearningtool-reaction-btn {
+    border-radius: 2rem;
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;

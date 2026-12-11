@@ -105,6 +105,7 @@ function videolearningtool_add_instance($data, $mform = null) {
     videolearningtool_process_captions_fields($data);
     videolearningtool_process_forum_fields($data);
     videolearningtool_process_acknowledgement_fields($data);
+    \mod_videolearningtool\local\teacher_content::save_editor($data);
     \mod_videolearningtool\local\csv_export::process_form_fields(
         $data,
         context_course::instance((int)$data->course)
@@ -168,6 +169,7 @@ function videolearningtool_update_instance($data, $mform = null) {
     videolearningtool_process_captions_fields($data);
     videolearningtool_process_forum_fields($data);
     videolearningtool_process_acknowledgement_fields($data);
+    \mod_videolearningtool\local\teacher_content::save_editor($data);
     $csvcontext = !empty($data->coursemodule)
         ? context_module::instance((int)$data->coursemodule)
         : context_course::instance((int)$data->course);
@@ -308,12 +310,13 @@ function videolearningtool_process_playbackspeeds_field(stdClass $data): void {
     $allpossible = ['0.25', '0.5', '0.75', '1', '1.25', '1.5', '1.75', '2', '3', '4'];
     $selected = [];
     $submitted = false;
+    $maximum = (int)($data->maxplaybackrate ?? 0);
     foreach ($allpossible as $v) {
         $key = videolearningtool_playback_speed_field_name($v);
         $legacykey = 'playbackspeed_' . $v;
         $submitted = $submitted || property_exists($data, $key) || property_exists($data, $legacykey);
         // Advcheckbox returns the unchecked value (0) or the checked value ($v).
-        if ((float)($data->{$key} ?? $data->{$legacykey} ?? 0) > 0) {
+        if (($maximum <= 0 || (float)$v * 100 <= $maximum) && (float)($data->{$key} ?? $data->{$legacykey} ?? 0) > 0) {
             $selected[] = (float)$v;
         }
         // Clean up individual fields so they don't pollute the DB record.
@@ -1834,6 +1837,7 @@ function videolearningtool_pluginfile($course, $cm, $context, $filearea, $args, 
     }
     $allowedfileareas = [
         'intro',
+        'teachercontent',
         'reactionicon',
         'videocontent',
         'subtitles',
@@ -1854,6 +1858,17 @@ function videolearningtool_pluginfile($course, $cm, $context, $filearea, $args, 
     $file = videolearningtool_pluginfile_find_file($context, $filearea, $args);
     if (!$file) {
         return false;
+    }
+    if ($filearea === 'teachercontent') {
+        global $DB;
+        $instance = $DB->get_record('videolearningtool', ['id' => $cm->instance], '*', MUST_EXIST);
+        if (!\mod_videolearningtool\local\video_source_policy::is_enabled($instance->videosource)
+                || !\mod_videolearningtool\local\teacher_content::visible($instance, $course, cm_info::create($cm))) {
+            return false;
+        }
+        $inlineimages = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+        $download = $forcedownload || !in_array($file->get_mimetype(), $inlineimages, true);
+        return send_stored_file($file, 0, 0, $download, $options);
     }
     if ($filearea === 'intro') {
         // Intro files are managed by Moodle core editor/filepicker controls.

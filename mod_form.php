@@ -133,23 +133,21 @@ class mod_videolearningtool_mod_form extends moodleform_mod {
 
         \mod_videolearningtool\local\form_definition::add_duration_elements($mform, $PAGE);
 
-        \mod_videolearningtool\local\form_playback_settings::add_elements($mform, $coursecontext);
-
-        \mod_videolearningtool\local\form_definition::add_player_behavior_elements($mform, $coursecontext);
-
-        \mod_videolearningtool\local\form_definition::add_caption_elements($mform, $coursecontext);
-
-        \mod_videolearningtool\local\form_definition::add_html5_control_elements($mform, $coursecontext);
-
-        // YouTube embed extras (iv_load_policy, rel — always applied).
-        // No user-facing control needed: we always set rel=0 and iv_load_policy=3.
-        \mod_videolearningtool\local\form_definition::add_playback_speed_elements($mform, $coursecontext);
-
         $mform->addElement('advcheckbox', 'countbyvideotime', get_string('countbyvideotime', 'mod_videolearningtool'));
 
         $mform->setType('countbyvideotime', PARAM_BOOL);
         $mform->addHelpButton('countbyvideotime', 'countbyvideotime', 'mod_videolearningtool');
         $mform->setDefault('countbyvideotime', 1);
+
+        \mod_videolearningtool\local\form_definition::add_player_behavior_elements($mform, $coursecontext);
+
+        \mod_videolearningtool\local\form_playback_settings::add_elements($mform, $coursecontext);
+
+        \mod_videolearningtool\local\form_definition::add_playback_speed_elements($mform, $coursecontext);
+
+        \mod_videolearningtool\local\form_definition::add_caption_elements($mform, $coursecontext);
+
+        \mod_videolearningtool\local\form_definition::add_html5_control_elements($mform, $coursecontext);
 
         \mod_videolearningtool\local\form_definition::add_csv_elements(
             $mform,
@@ -212,6 +210,23 @@ class mod_videolearningtool_mod_form extends moodleform_mod {
             $this->context
         );
 
+        $mform->addElement('header', 'teachercontentheader', get_string('teachercontent', 'mod_videolearningtool'));
+        $mform->addElement('select', 'teachervisibility', get_string('teachervisibility', 'mod_videolearningtool'), [
+            0 => get_string('hide'),
+            1 => get_string('teacherimmediate', 'mod_videolearningtool'),
+            2 => get_string('teacherafter', 'mod_videolearningtool'),
+        ]);
+        $mform->setType('teachervisibility', PARAM_INT);
+        $mform->addElement(
+            'editor',
+            'teachercontent_editor',
+            get_string('teachercontent', 'mod_videolearningtool'),
+            null,
+            \mod_videolearningtool\local\teacher_content::options($this->context)
+        );
+        $mform->hideIf('teachercontent_editor', 'teachervisibility', 'eq', 0);
+        $mform->setExpanded('teachercontentheader', false);
+
         \mod_videolearningtool\form\microsoft_activity_reference_form::add_elements($mform, (int)($this->_cm->id ?? 0));
 
         // Grading section using standard Moodle grading elements.
@@ -235,6 +250,22 @@ class mod_videolearningtool_mod_form extends moodleform_mod {
 
         $this->standard_coursemodule_elements();
         $this->apply_default_section_expansion();
+        $PAGE->requires->js_amd_inline(<<<'JS'
+(function() {
+    const maximum = document.getElementById('id_maxplaybackrate');
+    if (maximum && maximum.form) {
+        maximum.addEventListener('change', function() {
+            const limit = Number(maximum.value);
+            maximum.form.querySelectorAll('input[type="checkbox"][name^="playbackspeed_"]').forEach(function(box) {
+                if (!box.disabled) {
+                    box.checked = limit === 0 || Number(box.value) * 100 <= limit;
+                }
+            });
+        });
+    }
+})();
+JS
+        );
         $this->add_action_buttons();
     }
 
@@ -475,6 +506,18 @@ JS);
      */
     public function data_preprocessing(&$defaultvalues) {
         parent::data_preprocessing($defaultvalues);
+        $content = (object)($defaultvalues + ['teachercontent' => '', 'teachercontentformat' => FORMAT_HTML]);
+        $item = file_prepare_standard_editor(
+            $content,
+            'teachercontent',
+            \mod_videolearningtool\local\teacher_content::options($this->context),
+            $this->context,
+            'mod_videolearningtool',
+            'teachercontent',
+            $this->_instance ? 0 : null
+        );
+        $defaultvalues['teachercontent_editor'] = $item->teachercontent_editor;
+
 
         \mod_videolearningtool\local\form_preprocessing::reaction_defaults(
             $defaultvalues,

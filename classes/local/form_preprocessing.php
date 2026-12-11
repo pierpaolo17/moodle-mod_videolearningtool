@@ -178,8 +178,10 @@ final class form_preprocessing {
             // Use site defaults.
             $activespeeds = array_map('strval', videolearningtool_get_site_playback_speeds());
         }
+        $maximum = (int)($defaultvalues['maxplaybackrate'] ?? get_config('mod_videolearningtool', 'maxplaybackrate'));
         foreach (['0.25', '0.5', '0.75', '1', '1.25', '1.5', '1.75', '2', '3', '4'] as $v) {
-            $defaultvalues[videolearningtool_playback_speed_field_name($v)] = in_array($v, $activespeeds) ? $v : 0;
+            $defaultvalues[videolearningtool_playback_speed_field_name($v)] =
+                in_array($v, $activespeeds) && ($maximum <= 0 || (float)$v * 100 <= $maximum) ? $v : 0;
         }
 
         // Pre-populate the HTML5 control checkboxes.

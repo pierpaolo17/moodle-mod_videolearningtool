@@ -1,5 +1,10 @@
 # Video Learning Tool changelog
 
+## 1.0.2 - development
+
+- Reorganise playback settings and provider preparation. Add formatted teacher content,
+  acknowledgement placement, a reaction bar under the player and course navigation.
+
 ## 1.0.1 - 2026-12-11
 
 - Apply the activity focus control in both site modes. Close the active viewing segment

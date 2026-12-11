@@ -23,14 +23,32 @@
  */
 
 /**
- * Preserve the initial schema; future updates add only this component's steps.
+ * Upgrade Video Learning Tool activity settings.
  *
  * No versions of this component existed before 1.0.0. Fresh installation uses
  * install.xml and does not migrate another plugin's tables or configuration.
  *
  * @param int $oldversion Previously installed version of this component.
- * @return bool True when this release needs no schema change.
+ * @return bool True after all applicable steps have completed.
  */
 function xmldb_videolearningtool_upgrade(int $oldversion): bool {
+    global $DB;
+
+    if ($oldversion < 2026121101) {
+        $manager = $DB->get_manager();
+        $table = new xmldb_table('videolearningtool');
+        $fields = [
+            new xmldb_field('ackposition', XMLDB_TYPE_INTEGER, 1, null, XMLDB_NOTNULL, null, 0),
+            new xmldb_field('teachervisibility', XMLDB_TYPE_INTEGER, 1, null, XMLDB_NOTNULL, null, 0),
+            new xmldb_field('teachercontent', XMLDB_TYPE_TEXT, null, null, null, null, null),
+            new xmldb_field('teachercontentformat', XMLDB_TYPE_INTEGER, 4, null, XMLDB_NOTNULL, null, 1),
+        ];
+        foreach ($fields as $field) {
+            if (!$manager->field_exists($table, $field)) {
+                $manager->add_field($table, $field);
+            }
+        }
+        upgrade_mod_savepoint(true, 2026121101, 'videolearningtool');
+    }
     return true;
 }

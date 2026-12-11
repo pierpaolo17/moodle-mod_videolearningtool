@@ -78,3 +78,15 @@ Feature: HTML5 acknowledgement contracts remain stable in the browser
       | 1      |         | the Video Learning Tool HTML5 media is ready                      | I click on ".videolearningtool-ctrl-play" "css_element"       |
       |        | youtube | the deterministic Video Learning Tool "youtube" provider is ready | I play the deterministic Video Learning Tool "youtube" provider |
       |        | vimeo   | the deterministic Video Learning Tool "vimeo" provider is ready   | I play the deterministic Video Learning Tool "vimeo" provider   |
+
+  Scenario: A learner can read teacher content, confirm below the player and return to the owning course
+    Given the following "activities" exist:
+      | activity          | course | name           | behathtml5fixture | teachervisibility | teachercontent        | ackposition | acknowledgementenabled | acknowledgementtext |
+      | videolearningtool | C1     | Study material | 1                 | 1                 | Read the study guide. | 1           | 1                      | Confirm viewing.    |
+    And I log in as "student1"
+    When I am on the "Study material" "videolearningtool activity" page
+    Then I should see "Read the study guide."
+    And ".videolearningtool-player-wrap + .videolearningtool-acknowledgement" "css_element" should exist
+    When I follow "Back to course"
+    Then I should see "Study material"
+    And ".videolearningtool-player-wrap" "css_element" should not exist

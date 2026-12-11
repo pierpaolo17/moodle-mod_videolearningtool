@@ -193,7 +193,7 @@ final class microsoft_activity_reference {
      *
      * @return int Enabled selected Microsoft issuer, or zero if unavailable.
      */
-    private static function selected_issuer(): int {
+    public static function selected_issuer(): int {
         $issuerid = (int)get_config('mod_videolearningtool', 'microsoftissuerid');
         if ($issuerid <= 0) {
             return 0;

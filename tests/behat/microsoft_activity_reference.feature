@@ -5,7 +5,8 @@ Feature: Optional Microsoft reference preparation keeps the active player unchan
   I need empty references to be harmless and invalid references to block saving
 
   Background:
-    Given the following "users" exist:
+    Given a local Microsoft service is selected for Video Learning Tool
+    And the following "users" exist:
       | username | firstname | lastname | email |
       | teacher1 | Teacher | One | teacher1@example.com |
     And the following "courses" exist:

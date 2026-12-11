@@ -653,6 +653,63 @@ if ($posterurl) {
 }
 echo html_writer::end_div(); // Video Learning Tool-player-wrap.
 
+if (!empty($videolearningtool->ackposition)) {
+    require(__DIR__ . '/includes/acknowledgement.php');
+}
+
+if ($showreactioncontrols) {
+    echo html_writer::start_div('videolearningtool-reactions mt-3', ['id' => 'videolearningtool-reactions']);
+    echo html_writer::tag(
+        'h3',
+        get_string('reactionsheader', 'mod_videolearningtool'),
+        ['class' => 'h5 mb-2']
+    );
+    echo html_writer::start_div('videolearningtool-reaction-buttons');
+    foreach ($reactions as $reaction) {
+        $iconwithlabel  = videolearningtool_render_reaction_icon($reaction, $context);
+        $icontype = clean_param((string)($reaction->icontype ?? 'emoji'), PARAM_ALPHA);
+        $iconvalue = (string)($reaction->iconvalue ?? '');
+        $iconsrc = ($icontype === 'file') ? videolearningtool_reaction_icon_url($context, $reaction) : '';
+        $icontext = ($icontype === 'emoji') ? ($iconvalue !== '' ? $iconvalue : (string)$reaction->label) : '';
+        echo html_writer::tag('button', $iconwithlabel, [
+            'type'                  => 'button',
+            'class'                 => 'btn btn-outline-secondary videolearningtool-reaction-btn' .
+                ($islearner ? '' : ' videolearningtool-reaction-disabled'),
+            'data-reactionid'       => $reaction->id,
+            'data-reactionlabel'    => $reaction->label,
+            'data-reactiondesc'     => $reaction->description,
+            'data-reactionicontype'  => $icontype,
+            'data-reactioniconclass' => $icontype === 'fa' ? $iconvalue : '',
+            'data-reactioniconsrc'   => $icontype === 'file' ? $iconsrc : '',
+            'data-reactionicontext'  => $icontext,
+            'title'                 => $reaction->description,
+            // Keep aria-disabled buttons focusable: keyboard and screen reader users.
+            // Can activate them to receive the explanatory live-region feedback.
+            'aria-disabled'         => $islearner ? 'false' : 'true',
+            'aria-describedby'      => 'videolearningtool-reactions-hint',
+            'aria-label'            => $reaction->label,
+        ]);
+    }
+    echo html_writer::end_div(); // Video Learning Tool-reaction-buttons.
+    // Learners may react while the player is playing or paused. The server
+    // still accepts only timestamps already covered by validated viewing data.
+    echo html_writer::tag(
+        'p',
+        $islearner
+            ? get_string('reactions_hint', 'mod_videolearningtool')
+            : get_string('error:learnertrackingstaff', 'mod_videolearningtool'),
+        ['class' => 'videolearningtool-reactions-hint', 'id' => 'videolearningtool-reactions-hint']
+    );
+    echo html_writer::tag('span', '', [
+        'id'          => 'videolearningtool-reactions-live-status',
+        'class'       => 'visually-hidden',
+        'role'        => 'status',
+        'aria-live'   => 'polite',
+        'aria-atomic' => 'true',
+    ]);
+    echo html_writer::end_div(); // Video Learning Tool-reactions.
+}
+
 if ($showchapters) {
     echo html_writer::div(
         get_string('chapters_loading', 'mod_videolearningtool'),
@@ -721,59 +778,6 @@ if ($showstudentreactions) {
     );
 }
 echo html_writer::end_div(); // Video Learning Tool-progress.
-if ($showreactioncontrols) {
-    echo html_writer::start_div('videolearningtool-reactions mt-3', ['id' => 'videolearningtool-reactions']);
-    echo html_writer::tag(
-        'h3',
-        get_string('reactionsheader', 'mod_videolearningtool'),
-        ['class' => 'h5 mb-2']
-    );
-    echo html_writer::start_div('videolearningtool-reaction-buttons');
-    foreach ($reactions as $reaction) {
-        $iconwithlabel  = videolearningtool_render_reaction_icon($reaction, $context);
-        $icontype = clean_param((string)($reaction->icontype ?? 'emoji'), PARAM_ALPHA);
-        $iconvalue = (string)($reaction->iconvalue ?? '');
-        $iconsrc = ($icontype === 'file') ? videolearningtool_reaction_icon_url($context, $reaction) : '';
-        $icontext = ($icontype === 'emoji') ? ($iconvalue !== '' ? $iconvalue : (string)$reaction->label) : '';
-        echo html_writer::tag('button', $iconwithlabel, [
-            'type'                  => 'button',
-            'class'                 => 'btn btn-outline-secondary videolearningtool-reaction-btn' .
-                ($islearner ? '' : ' videolearningtool-reaction-disabled'),
-            'data-reactionid'       => $reaction->id,
-            'data-reactionlabel'    => $reaction->label,
-            'data-reactiondesc'     => $reaction->description,
-            'data-reactionicontype'  => $icontype,
-            'data-reactioniconclass' => $icontype === 'fa' ? $iconvalue : '',
-            'data-reactioniconsrc'   => $icontype === 'file' ? $iconsrc : '',
-            'data-reactionicontext'  => $icontext,
-            'title'                 => $reaction->description,
-            // Keep aria-disabled buttons focusable: keyboard and screen reader users.
-            // Can activate them to receive the explanatory live-region feedback.
-            'aria-disabled'         => $islearner ? 'false' : 'true',
-            'aria-describedby'      => 'videolearningtool-reactions-hint',
-            'aria-label'            => $reaction->label,
-        ]);
-    }
-    echo html_writer::end_div(); // Video Learning Tool-reaction-buttons.
-    // Learners may react while the player is playing or paused. The server
-    // still accepts only timestamps already covered by validated viewing data.
-    echo html_writer::tag(
-        'p',
-        $islearner
-            ? get_string('reactions_hint', 'mod_videolearningtool')
-            : get_string('error:learnertrackingstaff', 'mod_videolearningtool'),
-        ['class' => 'videolearningtool-reactions-hint', 'id' => 'videolearningtool-reactions-hint']
-    );
-    echo html_writer::tag('span', '', [
-        'id'          => 'videolearningtool-reactions-live-status',
-        'class'       => 'visually-hidden',
-        'role'        => 'status',
-        'aria-live'   => 'polite',
-        'aria-atomic' => 'true',
-    ]);
-    echo html_writer::end_div(); // Video Learning Tool-reactions.
-}
-
 echo html_writer::end_div(); // Video Learning Tool-player-section.
 
 // Personal learner controls and saved-history sections.
@@ -1248,108 +1252,20 @@ if (!empty($videolearningtool->forumpostingenabled)) {
 }
 
 
-if (\mod_videolearningtool\local\acknowledgement::is_enabled($videolearningtool)) {
-    echo html_writer::start_tag('section', [
-        'class' => 'videolearningtool-acknowledgement mt-4 mb-2',
-        'aria-labelledby' => 'videolearningtool-acknowledgement-title',
-    ]);
-    echo html_writer::tag(
-        'h3',
-        get_string('acknowledgement:heading', 'mod_videolearningtool'),
-        ['id' => 'videolearningtool-acknowledgement-title', 'class' => 'h5 mb-2']
-    );
-    echo html_writer::div(
-        format_text(
-            (string)$videolearningtool->acknowledgementtext,
-            (int)$videolearningtool->acknowledgementformat,
-            ['context' => $context, 'trusted' => false]
-        ),
-        'videolearningtool-acknowledgement-statement mb-3'
-    );
-    if ($acknowledgementrecord) {
-        echo $OUTPUT->notification(
-            get_string('acknowledgement:confirmedat', 'mod_videolearningtool', userdate(
-                (int)$acknowledgementrecord->timeconfirmed,
-                get_string('strftimedatetimeshort', 'langconfig')
-            )),
-            \core\output\notification::NOTIFY_SUCCESS
-        );
-    } else if (!$islearner) {
-        echo $OUTPUT->notification(
-            get_string('error:learnertrackingstaff', 'mod_videolearningtool'),
-            \core\output\notification::NOTIFY_INFO
-        );
-    } else if (isguestuser()) {
-        echo $OUTPUT->notification(
-            get_string('acknowledgement:guestunavailable', 'mod_videolearningtool'),
-            \core\output\notification::NOTIFY_INFO
-        );
-    } else {
-        if ($acknowledgementrequiresend && !$acknowledgementcanconfirm) {
-            echo html_writer::div(
-                get_string('acknowledgement:pendingvideoend', 'mod_videolearningtool'),
-                'alert alert-info',
-                ['id' => 'videolearningtool-acknowledgement-pending', 'role' => 'status']
-            );
-        }
-        $form = html_writer::start_tag('form', [
-            'method' => 'post',
-            'action' => (new moodle_url('/mod/videolearningtool/view.php', ['id' => $cm->id]))->out(false),
-            'class' => 'videolearningtool-acknowledgement-form',
-            'id' => 'videolearningtool-acknowledgement-form',
-        ]);
-        $form .= html_writer::empty_tag('input', [
-            'type' => 'hidden',
-            'name' => 'sesskey',
-            'value' => sesskey(),
-        ]);
-        $form .= html_writer::empty_tag('input', [
-            'type' => 'hidden',
-            'name' => 'ackaction',
-            'value' => 'confirm',
-        ]);
-        $form .= html_writer::start_div('form-check mb-3');
-        $checkboxattributes = [
-            'type' => 'checkbox',
-            'name' => 'ackconfirm',
-            'id' => 'id_ackconfirm',
-            'value' => 1,
-            'class' => 'form-check-input',
-            'required' => 'required',
-        ];
-        if (!$acknowledgementcanconfirm) {
-            $checkboxattributes['disabled'] = 'disabled';
-            $checkboxattributes['aria-describedby'] = 'videolearningtool-acknowledgement-pending';
-        }
-        $form .= html_writer::empty_tag('input', $checkboxattributes);
-        $form .= html_writer::label(
-            get_string('acknowledgement:checkboxlabel', 'mod_videolearningtool'),
-            'id_ackconfirm',
-            false,
-            ['class' => 'form-check-label']
-        );
-        $form .= html_writer::end_div();
-        $buttonattributes = [
-            'type' => 'submit',
-            'class' => 'btn btn-primary',
-            'id' => 'videolearningtool-acknowledgement-submit',
-        ];
-        if (!$acknowledgementcanconfirm) {
-            $buttonattributes['disabled'] = 'disabled';
-        }
-        $form .= html_writer::tag(
-            'button',
-            get_string('acknowledgement:confirmbutton', 'mod_videolearningtool'),
-            $buttonattributes
-        );
-        echo $form . html_writer::end_tag('form');
-    }
-    echo html_writer::tag(
-        'p',
-        get_string('acknowledgement:privacyhint', 'mod_videolearningtool'),
-        ['class' => 'small text-muted mt-3 mb-0']
-    );
-    echo html_writer::end_tag('section');
+if (\mod_videolearningtool\local\teacher_content::visible($videolearningtool, $course, $cm)) {
+    $text = file_rewrite_pluginfile_urls((string)$videolearningtool->teachercontent, 'pluginfile.php',
+        $context->id, 'mod_videolearningtool', 'teachercontent', 0);
+    echo html_writer::div(format_text($text, (int)$videolearningtool->teachercontentformat,
+        ['context' => $context, 'trusted' => false]), 'videolearningtool-teacher-content mt-3');
 }
 
+if (empty($videolearningtool->ackposition)) {
+    require(__DIR__ . '/includes/acknowledgement.php');
+}
+$backtocourse = html_writer::link(
+    new moodle_url('/course/view.php', ['id' => $course->id]),
+    get_string('backtocourse', 'mod_videolearningtool'),
+    ['class' => 'btn btn-secondary']
+);
+echo html_writer::div($backtocourse, 'mt-3 mb-3');
 echo $OUTPUT->footer();

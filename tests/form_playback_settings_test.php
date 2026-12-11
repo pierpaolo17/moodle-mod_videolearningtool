@@ -72,6 +72,7 @@ final class form_playback_settings_test extends \advanced_testcase {
             $form = new \MoodleQuickForm('videolearningtool_playback_defaults_' . $index, 'post', '');
 
             form_playback_settings::add_elements($form, $context);
+            form_playback_settings::add_maximum_rate($form);
 
             foreach (array_keys($settings) as $position => $field) {
                 $element = $form->getElement($field);
@@ -112,6 +113,7 @@ final class form_playback_settings_test extends \advanced_testcase {
             $form = new \MoodleQuickForm('videolearningtool_playback_lock_' . $scope->id, 'post', '');
 
             form_playback_settings::add_elements($form, $scope);
+            form_playback_settings::add_maximum_rate($form);
 
             $locked = [
                 'showcontrols' => 0, 'disablekeyboard' => 1, 'showfullscreen' => 1,
@@ -153,6 +155,7 @@ final class form_playback_settings_test extends \advanced_testcase {
         $form = new \MoodleQuickForm('videolearningtool_playback_rates', 'post', '');
 
         form_playback_settings::add_elements($form, $context);
+        form_playback_settings::add_maximum_rate($form);
 
         $maximum = $form->getElement('maxplaybackrate');
         $blocked = $form->getElement('blockedseekplaybackrate');

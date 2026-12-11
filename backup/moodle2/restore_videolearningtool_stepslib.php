@@ -447,6 +447,7 @@ class restore_videolearningtool_activity_structure_step extends restore_activity
      */
     protected function after_execute() {
         $this->add_related_files('mod_videolearningtool', 'intro', null);
+        $this->add_related_files('mod_videolearningtool', 'teachercontent', null);
         $this->add_related_files('mod_videolearningtool', 'reactionicon', 'videolearningtool_react');
         $this->add_related_files('mod_videolearningtool', 'videocontent', null);
         $this->add_related_files('mod_videolearningtool', 'subtitles', null);

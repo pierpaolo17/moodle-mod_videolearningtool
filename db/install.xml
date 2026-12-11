@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<XMLDB PATH="mod/videolearningtool/db" VERSION="2026120100" COMMENT="XMLDB file for mod_videolearningtool"
+<XMLDB PATH="mod/videolearningtool/db" VERSION="2026121101" COMMENT="XMLDB file for mod_videolearningtool"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd"
 >
@@ -51,6 +51,10 @@
         <FIELD NAME="acknowledgementtext" TYPE="text" NOTNULL="false" COMMENT="Teacher-authored acknowledgement statement"/>
         <FIELD NAME="acknowledgementformat" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="1" COMMENT="Text format for acknowledgement statement"/>
         <FIELD NAME="acknowledgementtiming" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" COMMENT="0=confirmation at any time; 1=confirmation only after the final video second"/>
+        <FIELD NAME="ackposition" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="teachervisibility" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="teachercontent" TYPE="text" NOTNULL="false"/>
+        <FIELD NAME="teachercontentformat" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="1"/>
         <FIELD NAME="completionacknowledgement" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" COMMENT="Use current acknowledgement as a custom completion condition"/>
         <FIELD NAME="forumpostingenabled" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" COMMENT="Allow students to compose a forum discussion from the current video time"/>
         <FIELD NAME="linkedforumid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" COMMENT="Linked forum instance id in the same course"/>

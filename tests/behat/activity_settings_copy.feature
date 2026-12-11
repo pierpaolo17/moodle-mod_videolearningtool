@@ -43,3 +43,13 @@ Feature: Activity copies retain settings and ordinary recalculation stays availa
     Then I should see "Completion recalculation"
     And "[name='recoverplayback']" "css_element" should not exist
     And "Recalculate completion" "button" should exist
+
+  Scenario: Maximum rate selects only eligible speeds and an unconfigured provider is hidden
+    Given I am on the "Copy source" "videolearningtool activity editing" page
+    And I expand all fieldsets
+    Then "#id_microsoftreference" "css_element" should not exist
+    When I set the field "maxplaybackrate" to "100"
+    Then "input[name='playbackspeed_1']:checked" "css_element" should exist
+    And "input[name='playbackspeed_1_5']:checked" "css_element" should not exist
+    When I set the field "maxplaybackrate" to "150"
+    Then "input[name='playbackspeed_1_5']:checked" "css_element" should exist

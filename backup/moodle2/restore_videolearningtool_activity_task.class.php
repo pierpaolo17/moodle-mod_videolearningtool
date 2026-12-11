@@ -52,7 +52,7 @@ class restore_videolearningtool_activity_task extends restore_activity_task {
      * @return restore_decode_content[]
      */
     public static function define_decode_contents() {
-        return [new restore_decode_content('videolearningtool', ['intro'], 'videolearningtool')];
+        return [new restore_decode_content('videolearningtool', ['intro', 'teachercontent'], 'videolearningtool')];
     }
 
     /**
