@@ -1,6 +1,6 @@
-# Video Learning Tool 1.0.1 file inventory
+# Video Learning Tool 1.0.2 file inventory
 
-Current component: **1.0.1** (`2026121100`). 539 repository files; 210 PHP files. Counts include native build files only when present.
+Current component: **1.0.2** (`2026121101`).
 
 | File | Purpose |
 | --- | --- |
@@ -257,6 +257,7 @@ Current component: **1.0.1** (`2026121100`). 539 repository files; 210 PHP files
 | `classes/local/report_view.php` | Shared teacher Analytics methodology, privacy-warning and download controls. |
 | `classes/local/resume_storage.php` | Scoped browser resume identity. |
 | `classes/local/teacher_analytics.php` | Cross-course, capability-safe dashboard aggregation for report viewers. |
+| `classes/local/teacher_content.php` | Teacher editor files and content visibility. |
 | `classes/local/timed_text.php` | Resolves canonical WebVTT transcript/chapter files and explicit legacy subtitle fallbacks. |
 | `classes/local/tracker.php` | Tracking and completion helper methods for Video Learning Tool. |
 | `classes/local/video_source_policy.php` | Enforces site source availability, filters form choices and counts affected activities without provider requests. |
@@ -385,6 +386,7 @@ Current component: **1.0.1** (`2026121100`). 539 repository files; 210 PHP files
 | `docs/it/struttura_tecnica.md` | Independent-component source, fixture, configuration or documentation. |
 | `environment.xml` | Environment requirements checked by Moodle. |
 | `forum_post.php` | Timestamped Forum composer bridge; delegates final storage to mod_forum. |
+| `includes/acknowledgement.php` | Learner acknowledgement at the configured position. |
 | `index.php` | Course activity index page. |
 | `lang/de/videolearningtool.php` | Language pack `de`; key set and placeholders must match English. |
 | `lang/en/videolearningtool.php` | Language pack `en`; key set and placeholders must match English. |

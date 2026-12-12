@@ -1,5 +1,7 @@
 # Video Learning Tool documentation audit
 
+Video Learning Tool **1.0.2** (`2026121101`). The development version adds playback settings, teacher content and acknowledgement placement.
+
 Video Learning Tool **1.0.1** (`2026121100`) ports the VideoTrack fixes through 1.8.3. See the [changelog](../../CHANGELOG.md).
 
 ## Historical 1.0.0 evidence

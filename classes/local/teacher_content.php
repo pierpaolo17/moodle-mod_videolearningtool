@@ -40,7 +40,8 @@ final class teacher_content {
      * @param \stdClass $data Submitted module data.
      */
     public static function save_editor(\stdClass $data): void {
-        if (!isset($data->teachercontent_editor)) {
+        // A hidden Moodle editor can submit just the draft ID. Preserve stored content and files.
+        if (!isset($data->teachercontent_editor['text'], $data->teachercontent_editor['format'])) {
             return;
         }
         $context = \videolearningtool_get_module_context_from_data($data, (int)($data->instance ?? 0));
@@ -81,7 +82,8 @@ final class teacher_content {
         $completion = new \completion_info($course);
         if ($completion->is_enabled($cm)) {
             $state = $completion->get_data($cm, false, $USER->id);
-            return in_array((int)$state->completionstate, [COMPLETION_COMPLETE, COMPLETION_COMPLETE_PASS, COMPLETION_COMPLETE_FAIL], true);
+            $finished = [COMPLETION_COMPLETE, COMPLETION_COMPLETE_PASS, COMPLETION_COMPLETE_FAIL];
+            return in_array((int)$state->completionstate, $finished, true);
         }
         $duration = (float)$instance->durationseconds;
         $coverage = $DB->get_field('videolearningtool_state', 'uniquecoveredseconds', [

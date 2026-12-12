@@ -71,6 +71,10 @@ Main table for videolearningtool instances
 | `acknowledgementtext` | `text` | nullable | Teacher-authored acknowledgement statement |
 | `acknowledgementformat` | `int`(4) | NOT NULL; default `1` | Text format for acknowledgement statement |
 | `acknowledgementtiming` | `int`(1) | NOT NULL; default `0` | 0=confirmation at any time; 1=confirmation only after the final video second |
+| `ackposition` | `int`(1) | NOT NULL; default `0` | 0 = page bottom; 1 = below player |
+| `teachervisibility` | `int`(1) | NOT NULL; default `0` | 0 = hidden; 1 = immediate; 2 = after completion |
+| `teachercontent` | `text` | nullable | Teacher-authored content with embedded file URLs |
+| `teachercontentformat` | `int`(4) | NOT NULL; default `1` | Moodle text format |
 | `completionacknowledgement` | `int`(1) | NOT NULL; default `0` | Use current acknowledgement as a custom completion condition |
 | `forumpostingenabled` | `int`(1) | NOT NULL; default `0` | Allow students to compose a forum discussion from the current video time |
 | `linkedforumid` | `int`(10) | NOT NULL; default `0` | Linked forum instance id in the same course |

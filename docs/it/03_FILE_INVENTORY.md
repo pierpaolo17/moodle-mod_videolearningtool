@@ -1,6 +1,6 @@
-# Video Learning Tool 1.0.1 file inventory
+# Video Learning Tool 1.0.2 file inventory
 
-Current component: **1.0.1** (`2026121100`). 539 repository files; 210 PHP files. Counts include native build files only when present.
+Current component: **1.0.2** (`2026121101`).
 
 | File | Purpose |
 | --- | --- |
@@ -257,6 +257,7 @@ Current component: **1.0.1** (`2026121100`). 539 repository files; 210 PHP files
 | `classes/local/report_view.php` | Controlli condivisi per metodologia, avvisi privacy e download Analytics docente. |
 | `classes/local/resume_storage.php` | Identità di ripresa browser per utente, attività e sorgente. |
 | `classes/local/teacher_analytics.php` | Servizio di dominio `teacher_analytics` riusabile da pagine, report o servizi. |
+| `classes/local/teacher_content.php` | Teacher editor files and content visibility. |
 | `classes/local/timed_text.php` | Risolve file WebVTT canonici di trascrizione/capitoli e fallback sottotitoli legacy espliciti. |
 | `classes/local/tracker.php` | Servizio di dominio `tracker` riusabile da pagine, report o servizi. |
 | `classes/local/video_source_policy.php` | Impone la disponibilità delle sorgenti del sito, filtra le scelte e conta le attività senza richieste ai fornitori. |
@@ -385,6 +386,7 @@ Current component: **1.0.1** (`2026121100`). 539 repository files; 210 PHP files
 | `docs/it/struttura_tecnica.md` | Independent-component source, fixture, configuration or documentation. |
 | `environment.xml` | Requisiti di ambiente verificati da Moodle. |
 | `forum_post.php` | Composer Forum temporizzato; la memorizzazione finale è delegata a mod_forum. |
+| `includes/acknowledgement.php` | Learner acknowledgement at the configured position. |
 | `index.php` | Indice delle attività del corso. |
 | `lang/de/videolearningtool.php` | Language pack `de`; chiavi e placeholder devono corrispondere all’inglese. |
 | `lang/en/videolearningtool.php` | Language pack `en`; chiavi e placeholder devono corrispondere all’inglese. |

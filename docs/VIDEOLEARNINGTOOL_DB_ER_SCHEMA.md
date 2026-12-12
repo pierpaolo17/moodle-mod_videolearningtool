@@ -1,7 +1,7 @@
 # Video Learning Tool database and Entity–Relationship reference
 
-- **Current tree / albero corrente:** Video Learning Tool 1.0.1 / 2026121100
-- **XMLDB source / sorgente XMLDB:** `db/install.xml` (`2026120100`)
+- **Current tree / albero corrente:** Video Learning Tool 1.0.2 / 2026121101
+- **XMLDB source / sorgente XMLDB:** `db/install.xml` (`2026121101`)
 - **Supported Moodle / Moodle supportato:** 5.0–5.3
 
 Visual artefacts / artefatti visuali: [Mermaid source](VIDEOLEARNINGTOOL_DB_ER_SCHEMA.mmd) ·
@@ -76,12 +76,12 @@ CLI verifica inoltre orfani, coerenza corso/course module e riferimenti condizio
 
 ## Attention configuration / Configurazione attenzione
 
-The seven tables now contain **152 fields**, with the same 22 explicit indexes and 22 foreign keys.
+The seven tables now contain **156 fields**, with the same 22 explicit indexes and 22 foreign keys.
 `videolearningtool.randompauseminseconds` and `videolearningtool.randompausemaxseconds` are NOT NULL `int(4)`, default `0`.
 Zero means dynamic thirds of the saved activity duration, or the site fallback for duration zero; explicit
 values are whole seconds from 60 to 7200. These activity settings add no personal data or new relationships.
 
-Le sette tabelle contengono ora **152 campi**, con gli stessi 22 indici espliciti e 22 foreign key.
+Le sette tabelle contengono ora **156 campi**, con gli stessi 22 indici espliciti e 22 foreign key.
 I due campi sono interi NOT NULL con default `0`: terzi dinamici della durata salvata, oppure riserva sito con
 durata zero. I valori espliciti sono secondi interi da 60 a 7200. Nessun nuovo dato personale o relazione.
 

@@ -75,16 +75,17 @@ final class student_view_contract_test extends advanced_testcase {
         $markers = [
             "'videolearningtool-player-notice videolearningtool-inline-notice alert alert-info'",
             "start_div('videolearningtool-player-wrap'",
+            "start_div('videolearningtool-reactions mt-3'",
             "'id'         => 'videolearningtool-interval-bar'",
             "'id' => 'videolearningtool-progress-summary'",
-            "start_div('videolearningtool-reactions mt-3'",
             "'id' => 'videolearningtool-reactions-list-section'",
             "'id' => 'videolearningtool-note-composer'",
             "'id' => 'videolearningtool-notes-panel'",
             "'id' => 'videolearningtool-bookmark-composer'",
             "'id' => 'videolearningtool-bookmarks-panel'",
             "'id' => 'videolearningtool-forum-action'",
-            "'class' => 'videolearningtool-acknowledgement mt-4 mb-2'",
+            'if (empty($videolearningtool->ackposition))',
+            "get_string('backtocourse', 'mod_videolearningtool')",
         ];
         $positions = [];
         foreach ($markers as $marker) {

@@ -23,7 +23,7 @@ Feature: Student personal history uses compact collapsible sections
     And I am on "Course 1" course homepage
     When I click on "Video 1" "link"
     Then "#videolearningtool-interval-bar ~ #videolearningtool-progress-summary" "css_element" should exist
-    And "#videolearningtool-progress-summary ~ #videolearningtool-reactions" "css_element" should exist
+    And "#videolearningtool-reactions ~ #videolearningtool-interval-bar" "css_element" should exist
     And "#videolearningtool-reactions .videolearningtool-reaction-btn" "css_element" should exist
     And "#videolearningtool-note-composer #videolearningtool-note-input" "css_element" should exist
     And ".videolearningtool-student-section-notes #videolearningtool-note-input" "css_element" should not exist

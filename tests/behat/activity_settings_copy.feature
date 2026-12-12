@@ -49,7 +49,7 @@ Feature: Activity copies retain settings and ordinary recalculation stays availa
     And I expand all fieldsets
     Then "#id_microsoftreference" "css_element" should not exist
     When I set the field "maxplaybackrate" to "100"
-    Then "input[name='playbackspeed_1']:checked" "css_element" should exist
-    And "input[name='playbackspeed_1_5']:checked" "css_element" should not exist
+    Then the field "id_playbackspeed_1" matches value "1"
+    And the field "id_playbackspeed_1_5" matches value "0"
     When I set the field "maxplaybackrate" to "150"
-    Then "input[name='playbackspeed_1_5']:checked" "css_element" should exist
+    Then the field "id_playbackspeed_1_5" matches value "1"

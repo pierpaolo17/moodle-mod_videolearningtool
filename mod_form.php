@@ -251,19 +251,16 @@ class mod_videolearningtool_mod_form extends moodleform_mod {
         $this->standard_coursemodule_elements();
         $this->apply_default_section_expansion();
         $PAGE->requires->js_amd_inline(<<<'JS'
-(function() {
-    const maximum = document.getElementById('id_maxplaybackrate');
-    if (maximum && maximum.form) {
-        maximum.addEventListener('change', function() {
-            const limit = Number(maximum.value);
-            maximum.form.querySelectorAll('input[type="checkbox"][name^="playbackspeed_"]').forEach(function(box) {
-                if (!box.disabled) {
-                    box.checked = limit === 0 || Number(box.value) * 100 <= limit;
-                }
-            });
+require(['jquery'], function($) {
+    $(document).on('change', 'select[name="maxplaybackrate"]', function() {
+        const limit = Number(this.value);
+        this.form.querySelectorAll('input[type="checkbox"][name^="playbackspeed_"]').forEach(function(box) {
+            if (!box.disabled) {
+                box.checked = limit === 0 || Number(box.value) * 100 <= limit;
+            }
         });
-    }
-})();
+    });
+});
 JS
         );
         $this->add_action_buttons();
@@ -517,7 +514,6 @@ JS);
             $this->_instance ? 0 : null
         );
         $defaultvalues['teachercontent_editor'] = $item->teachercontent_editor;
-
 
         \mod_videolearningtool\local\form_preprocessing::reaction_defaults(
             $defaultvalues,

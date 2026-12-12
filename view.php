@@ -1253,10 +1253,17 @@ if (!empty($videolearningtool->forumpostingenabled)) {
 
 
 if (\mod_videolearningtool\local\teacher_content::visible($videolearningtool, $course, $cm)) {
-    $text = file_rewrite_pluginfile_urls((string)$videolearningtool->teachercontent, 'pluginfile.php',
-        $context->id, 'mod_videolearningtool', 'teachercontent', 0);
-    echo html_writer::div(format_text($text, (int)$videolearningtool->teachercontentformat,
-        ['context' => $context, 'trusted' => false]), 'videolearningtool-teacher-content mt-3');
+    $text = file_rewrite_pluginfile_urls(
+        (string)$videolearningtool->teachercontent,
+        'pluginfile.php',
+        $context->id,
+        'mod_videolearningtool',
+        'teachercontent',
+        0
+    );
+    $options = ['context' => $context, 'trusted' => false];
+    $formatted = format_text($text, (int)$videolearningtool->teachercontentformat, $options);
+    echo html_writer::div($formatted, 'videolearningtool-teacher-content mt-3');
 }
 
 if (empty($videolearningtool->ackposition)) {

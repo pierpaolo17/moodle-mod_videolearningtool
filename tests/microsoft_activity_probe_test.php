@@ -247,6 +247,11 @@ final class microsoft_activity_probe_test extends \advanced_testcase {
      */
     public function test_shortcut_is_admin_only_and_contains_no_resource_identity(): void {
         [$course, $activity] = $this->activity();
+        $unconfigured = new \MoodleQuickForm('vlt_no_reference_service', 'post', '');
+        microsoft_activity_reference_form::add_elements($unconfigured, (int)$activity->cmid);
+        $this->assertFalse($unconfigured->elementExists('microsoftreferenceheader'));
+
+        $this->service();
         $form = new \MoodleQuickForm('vlt_saved_reference_admin', 'post', '');
         microsoft_activity_reference_form::add_elements($form, (int)$activity->cmid);
         $html = $form->getElement('microsoftreferencecheck')->toHtml();

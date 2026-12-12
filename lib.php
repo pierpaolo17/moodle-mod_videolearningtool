@@ -1832,6 +1832,8 @@ function videolearningtool_pluginfile_send_media($cm, stored_file $file, string 
  * @return bool|void    False if file not found, otherwise sends the file.
  */
 function videolearningtool_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []) {
+    global $DB;
+
     if ($context->contextlevel !== CONTEXT_MODULE) {
         return false;
     }
@@ -1860,10 +1862,11 @@ function videolearningtool_pluginfile($course, $cm, $context, $filearea, $args, 
         return false;
     }
     if ($filearea === 'teachercontent') {
-        global $DB;
         $instance = $DB->get_record('videolearningtool', ['id' => $cm->instance], '*', MUST_EXIST);
-        if (!\mod_videolearningtool\local\video_source_policy::is_enabled($instance->videosource)
-                || !\mod_videolearningtool\local\teacher_content::visible($instance, $course, cm_info::create($cm))) {
+        if (
+            !\mod_videolearningtool\local\video_source_policy::is_enabled($instance->videosource)
+            || !\mod_videolearningtool\local\teacher_content::visible($instance, $course, cm_info::create($cm))
+        ) {
             return false;
         }
         $inlineimages = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];

@@ -1,10 +1,10 @@
-# Video Learning Tool 1.0.1 documentation
+# Video Learning Tool 1.0.2 documentation
 
-Current component: **1.0.1** (`2026121100`). [Release](../../CHANGELOG.md).
+Current component: **1.0.2** (`2026121101`). [Release](../../CHANGELOG.md).
 
 # Video Learning Tool documentation index
 
-This is the authoritative English documentation for Video Learning Tool **1.0.1** (`2026121100`),
+This is the authoritative English documentation for Video Learning Tool **1.0.2** (`2026121101`),
 supporting Moodle 5.0–5.3. It describes the current tree only. Release history belongs in the
 root `CHANGELOG.md` and in the source tag for the relevant version.
 
