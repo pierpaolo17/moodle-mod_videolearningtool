@@ -2,6 +2,9 @@
 
 ## 1.0.3 - 2026-12-18
 
+- Refresh 17 AMD modules and their source maps from the native Moodle build.
+- Complete playback-origin API documentation and resolve playback diagnostics coding-standard findings.
+
 - Preserve the original order of identical report labels in descending sorts. Verify automatic attention pauses separately from manual pauses and check the heartbeat diagnostics endpoint in the AJAX contract.
 
 - Persist playback requests locally and pause the player when delivery fails. Retry every five seconds,

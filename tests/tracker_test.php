@@ -800,7 +800,6 @@ final class tracker_test extends advanced_testcase {
         $this->assertSame($sessionb, (string)$stale['state']->serverplaybacksessionid);
         $this->assertFalse($DB->record_exists('videolearningtool_seg', ['requestid' => md5('queued-start')]));
 
-
         $stalefirsttab = clone $afterpause;
         $stalefirsttab->sessionid = $sessiona;
         $stalefirsttab->requestid = str_repeat('i', 32);

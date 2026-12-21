@@ -201,8 +201,8 @@ final class playback_recovery {
             && in_array(
                 (string)$row->endreason,
                 [
-                    'heartbeat', 'pause', 'focuspause', 'randompause', 'ended', 'tab', 'visibilitychange', 'pagehide', 'beforeunload',
-                    'note', 'bookmark', 'reaction', 'interaction',
+                    'heartbeat', 'pause', 'focuspause', 'randompause', 'ended', 'tab', 'visibilitychange',
+                    'pagehide', 'beforeunload', 'note', 'bookmark', 'reaction', 'interaction',
                 ],
                 true
             );

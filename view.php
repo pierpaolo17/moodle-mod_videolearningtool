@@ -221,10 +221,15 @@ if (!empty($videolearningtool->forumpostingenabled)) {
     }
 }
 
-$deliverymedia = $islearner ? \mod_videolearningtool\local\analytics_scope::technical_identity($videolearningtool, (int)$cm->id) : null;
+$deliverymedia = $islearner
+    ? \mod_videolearningtool\local\analytics_scope::technical_identity($videolearningtool, (int)$cm->id)
+    : null;
 $playerconfig = [
     'deliverykey' => $deliverymedia ? \mod_videolearningtool\local\resume_storage::key(
-        (int)$USER->id, (int)$cm->id, $source, $deliverymedia['key']
+        (int)$USER->id,
+        (int)$cm->id,
+        $source,
+        $deliverymedia['key']
     ) : '',
     'cmid'                   => (int)$cm->id,
     'videoid'                => $videolearningtool->videoid,

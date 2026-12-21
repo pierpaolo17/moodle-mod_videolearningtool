@@ -20,12 +20,19 @@ namespace mod_videolearningtool\local;
  * Short diagnostic labels for one Moodle login and its browser tabs.
  *
  * @package mod_videolearningtool
+ * @copyright 2026 videotrack contributors
  * @license https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class playback_origin {
-    /** Register a playback session without storing browser credentials in logs. */
+    /**
+     * Register a playback session without storing browser credentials in logs.
+     *
+     * @param string $playback Playback session identifier.
+     * @param string $tab Browser tab identifier.
+     * @return string Origin label, or an empty string when unavailable.
+     */
     public static function register(string $playback, string $tab): string {
-        global $SESSION, $USER;
+        global $DB, $SESSION, $USER;
         if ($tab === '') {
             return '';
         }
@@ -36,7 +43,6 @@ final class playback_origin {
                 return '';
             }
             try {
-                global $DB;
                 $where = ['userid' => $USER->id, 'name' => 'mod_videolearningtool_originsequence'];
                 $number = 1 + (int)$DB->get_field('user_preferences', 'value', $where);
                 set_user_preference($where['name'], $number, $USER->id);
@@ -52,7 +58,12 @@ final class playback_origin {
         return $label;
     }
 
-    /** Return the already registered origin of a segment, if known. */
+    /**
+     * Return the already registered origin of a segment, if known.
+     *
+     * @param string $playback Playback session identifier.
+     * @return string Registered origin label, or an empty string when unknown.
+     */
     public static function label(string $playback): string {
         global $SESSION;
         return $SESSION->videolearningtoolorigin->playbacks[$playback] ?? '';

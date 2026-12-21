@@ -146,7 +146,11 @@ class save_segment extends external_api {
             if (!$requestreplayed && in_array($params['endreason'], playback_transition::PAUSE_REASONS, true)) {
                 playback_transition::create([
                     'context' => $loaded['context'],
-                    'other' => ['origin' => \mod_videolearningtool\local\playback_origin::label($params['sessionid']), 'action' => $params['endreason'], 'videotime' => $interval[1]],
+                    'other' => [
+                        'origin' => \mod_videolearningtool\local\playback_origin::label($params['sessionid']),
+                        'action' => $params['endreason'],
+                        'videotime' => $interval[1],
+                    ],
                 ])->trigger();
             }
             return [

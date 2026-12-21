@@ -73,9 +73,10 @@ class report_heartbeat_delivery_failure extends external_api {
         string $cause
     ): array {
         global $USER;
-        $params = self::validate_parameters(self::execute_parameters(), compact(
-            'cmid', 'sessionid', 'requestid', 'videotime', 'occurredat', 'cause'
-        ));
+        $params = self::validate_parameters(
+            self::execute_parameters(),
+            compact('cmid', 'sessionid', 'requestid', 'videotime', 'occurredat', 'cause')
+        );
         helper::require_ajax_sesskey();
         $cmid = helper::validate_positive_id($params['cmid'], 'cmid');
         $loaded = helper::load_and_validate_context($cmid);

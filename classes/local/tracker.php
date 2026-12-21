@@ -739,10 +739,12 @@ class tracker {
                 }
                 $requestreplayed = true;
             } else {
-                if ($previousstart !== '' && !hash_equals(
-                    self::latest_playback_start((int)$videolearningtool->id, $userid),
-                    $previousstart
-                )) {
+                if (
+                    $previousstart !== '' && !hash_equals(
+                        self::latest_playback_start((int)$videolearningtool->id, $userid),
+                        $previousstart
+                    )
+                ) {
                     $transaction->allow_commit();
                     $lock->release();
                     return ['state' => $state, 'requestreplayed' => false, 'stale' => true];

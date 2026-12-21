@@ -27,13 +27,21 @@ class playback_transition extends \core\event\base {
     /** Segment reasons representing a pause. */
     public const PAUSE_REASONS = ['pause', 'focuspause', 'randompause'];
 
-    /** Initialise event metadata. */
+    /**
+     * Initialise event metadata.
+     *
+     * @return void
+     */
     protected function init(): void {
         $this->data['crud'] = 'u';
         $this->data['edulevel'] = self::LEVEL_PARTICIPATING;
     }
 
-    /** Return the event name. */
+    /**
+     * Return the event name.
+     *
+     * @return string Localised event name.
+     */
     public static function get_name(): string {
         return get_string('event:playback_transition', 'mod_videolearningtool');
     }
@@ -53,7 +61,11 @@ class playback_transition extends \core\event\base {
         };
     }
 
-    /** Return the event description. */
+    /**
+     * Return the event description.
+     *
+     * @return string Description of the playback transition.
+     */
     public function get_description(): string {
         $origin = empty($this->other['origin']) ? '' : '[' . $this->other['origin'] . '] ';
         if ($this->other['action'] === 'heartbeatrejected') {
@@ -80,7 +92,11 @@ class playback_transition extends \core\event\base {
             . "(time={$this->other['videotime']}, action={$this->other['action']}, {$detail}).";
     }
 
-    /** Return the activity URL. */
+    /**
+     * Return the activity URL.
+     *
+     * @return \moodle_url Activity URL.
+     */
     public function get_url(): \moodle_url {
         return new \moodle_url('/mod/videolearningtool/view.php', ['id' => $this->contextinstanceid]);
     }
