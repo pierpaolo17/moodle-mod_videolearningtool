@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2160 1260" width="2160" height="1260" role="img" aria-labelledby="title desc">
 <title id="title">Schema ER Video Learning Tool e integrazioni Moodle core</title>
-<desc id="desc">Sette tabelle Video Learning Tool con 156 campi, inclusi i limiti opzionali delle pause di attenzione, 22 foreign key XMLDB stabili, due riferimenti applicativi condizionali e integrazioni Moodle core.</desc>
+<desc id="desc">Sette tabelle Video Learning Tool con 156 campi, inclusi ackposition, teachervisibility, teachercontent e teachercontentformat nella tabella attività, 22 foreign key XMLDB stabili, due riferimenti applicativi condizionali e integrazioni Moodle core.</desc>
 <defs>
   <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker>
   <marker id="conditionalarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#8b3fa8"/></marker>
@@ -98,6 +98,19 @@
 <text class="entity-row" x="833" y="557">randompauseminseconds / randompausemaxseconds</text>
 <text class="entity-row" x="833" y="581">grade / gradepass / timestamps</text>
 <text class="entity-row" x="833" y="605">microsoftreference (optional local JSON)</text>
+</g>
+<g role="group" aria-label="Campi della tabella videolearningtool">
+<path d="M1315 505 H1370" stroke="#6b7a90" fill="none"/>
+<rect x="1370" y="445" width="705" height="178" rx="14" fill="#e7f1ff" stroke="#6b7a90"/>
+<text class="section" x="1390" y="474">videolearningtool · impostazioni attività</text>
+<text class="entity-row" x="1390" y="506">ackposition</text>
+<text class="entity-row" x="1640" y="506" xml:space="preserve">INT(1)    DEFAULT 0</text>
+<text class="entity-row" x="1390" y="538">teachervisibility</text>
+<text class="entity-row" x="1640" y="538" xml:space="preserve">INT(1)    DEFAULT 0</text>
+<text class="entity-row" x="1390" y="570">teachercontent</text>
+<text class="entity-row" x="1640" y="570" xml:space="preserve">TEXT      NULL</text>
+<text class="entity-row" x="1390" y="602">teachercontentformat</text>
+<text class="entity-row" x="1640" y="602" xml:space="preserve">INT(4)    DEFAULT 1</text>
 </g>
 <g class="entity core">
 <rect x="815" y="1015" width="500" height="145" rx="14"/>

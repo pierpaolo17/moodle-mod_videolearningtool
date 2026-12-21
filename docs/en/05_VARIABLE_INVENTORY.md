@@ -36,6 +36,7 @@ Main table for videolearningtool instances
 | `videoid` | `char`(32) | nullable; default `` |  |
 | `videosource` | `char`(20) | NOT NULL; default `youtube` | youtube \| vimeo \| upload |
 | `videourl` | `text` | nullable | Vimeo URL or upload filename reference |
+| `microsoftreference` | `text` | nullable | Optional Microsoft identity and local service binding |
 | `playbackspeeds` | `char`(100) | nullable; default `` | Comma-separated allowed speeds; empty = site default |
 | `autoplay` | `int`(1) | NOT NULL; default `0` | Start video automatically |
 | `loopenabled` | `int`(1) | NOT NULL; default `0` | Loop video when ended |

@@ -97,3 +97,12 @@ Il campo TEXT nullable conserva facoltativamente identità drive/video e associa
 al servizio locale. Nessuna nuova foreign key o indice, token o identità studente.
 Il backup omette l’ID del servizio; il restore richiede associazione deliberata.
 Video attivo e tabelle studente restano separati.
+
+## Activity presentation / Presentazione attività
+
+| `videolearningtool` | XMLDB | Default | Meaning / Significato |
+|---|---|---|---|
+| `ackposition` | INT(1) NOT NULL | 0 | Acknowledgement position / Posizione della presa visione |
+| `teachervisibility` | INT(1) NOT NULL | 0 | Teacher content visibility / Visibilità del contenuto docente |
+| `teachercontent` | TEXT nullable | NULL | Formatted teacher content / Contenuto formattato del docente |
+| `teachercontentformat` | INT(4) NOT NULL | 1 | Moodle text format / Formato del testo Moodle |
