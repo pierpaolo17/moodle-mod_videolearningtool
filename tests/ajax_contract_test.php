@@ -240,7 +240,7 @@ final class ajax_contract_test extends advanced_testcase {
         $this->assertStringContainsString('function monotonicPercent(state, percent, allowDecrease)', $source);
         $this->assertStringContainsString('Math.max(previous, percent)', $source);
         $this->assertStringContainsString('response.accepted === false', $source);
-        $this->assertStringContainsString('snapshot.percent = monotonicPercent(state, snapshot.percent, false)', $source);
+        $this->assertStringContainsString('snapshot.percent = monotonicPercent(state, snapshot.percent, allowDecrease)', $source);
     }
 
     /**
@@ -356,14 +356,14 @@ final class ajax_contract_test extends advanced_testcase {
         $this->assertIsString($html5);
         $this->assertIsString($vimeo);
 
-        $this->assertStringContainsString('saveOpenSegmentSnapshot(state, seek.oldTime, saveSegment', $youtube);
+        $this->assertStringContainsString('saveSeekSnapshot(state, seek.oldTime, saveSegment', $youtube);
         $this->assertStringContainsString('function rotatePlayingSegmentForSeek(oldTime, newTime)', $html5);
-        $this->assertStringContainsString('rotatePlayingSegmentForSeek(seek.oldTime, seek.newTime)', $html5);
-        $this->assertStringContainsString('saveOpenSegmentSnapshot(state, oldTime, saveSegment', $html5);
+        $this->assertStringContainsString('rotatePlayingSegmentForSeek(seek.oldTime, current)', $html5);
+        $this->assertStringContainsString('saveSeekSnapshot(state, oldTime, saveSegment', $html5);
         $this->assertStringContainsString('function seekProgrammatically(target, label)', $youtube);
         $this->assertStringContainsString('saveOpenSegmentSnapshot(state, previous, saveSegment', $youtube);
         $this->assertStringContainsString('function startProgrammaticSeek(target)', $html5);
-        $this->assertStringContainsString("saveSegment(state.segmentstart, seek.oldTime, 'seek')", $vimeo);
+        $this->assertStringContainsString("saveSeekSnapshot(state, seek.oldTime, saveSegment", $vimeo);
     }
 
     /**

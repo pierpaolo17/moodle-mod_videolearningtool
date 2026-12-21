@@ -75,6 +75,24 @@ final class report_support {
     }
 
     /**
+     * Link an already visible report user to their Moodle profile in this course.
+     *
+     * @param int $userid Moodle user id.
+     * @param array $usermap Users visible in the report.
+     * @param bool $canviewemail Whether email may be displayed.
+     * @param int $courseid Course id for the profile URL.
+     * @return string Safe profile link or escaped fallback label.
+     */
+    public static function user_profile_link_html(int $userid, array $usermap, bool $canviewemail, int $courseid): string {
+        $user = $usermap[$userid] ?? null;
+        if (!$user || !empty($user->deleted)) {
+            return self::user_label_html($userid, $usermap, $canviewemail);
+        }
+        $url = new \moodle_url('/user/view.php', ['id' => $userid, 'course' => $courseid]);
+        return \html_writer::link($url, s(fullname($user))) . ($canviewemail ? ' (' . s($user->email) . ')' : '');
+    }
+
+    /**
      * Render suppressed counts as hidden rather than incorrectly showing zero.
      *
      * @param array $summary Privacy-safe count summary.

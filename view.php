@@ -221,7 +221,11 @@ if (!empty($videolearningtool->forumpostingenabled)) {
     }
 }
 
+$deliverymedia = $islearner ? \mod_videolearningtool\local\analytics_scope::technical_identity($videolearningtool, (int)$cm->id) : null;
 $playerconfig = [
+    'deliverykey' => $deliverymedia ? \mod_videolearningtool\local\resume_storage::key(
+        (int)$USER->id, (int)$cm->id, $source, $deliverymedia['key']
+    ) : '',
     'cmid'                   => (int)$cm->id,
     'videoid'                => $videolearningtool->videoid,
     'resumeenabled'          => !empty($videolearningtool->resumeplayback),
@@ -289,6 +293,15 @@ $playerconfig = [
     'focuswindowpause'      => $islearner && !empty($videolearningtool->pauseonfocusloss)
         && $focuslosspolicy === \mod_videolearningtool\local\integrity::FOCUS_POLICY_STRICT,
     'focuslossgracems'      => $focuslossgraceseconds * 1000,
+    'previousstart' => $islearner
+        ? \mod_videolearningtool\local\tracker::latest_playback_start((int)$videolearningtool->id, (int)$USER->id) : '',
+    'recoveryfocus' => get_string('recovery:focus', 'mod_videolearningtool'),
+    'recoverymanual' => get_string('recovery:manual', 'mod_videolearningtool'),
+    'recoveryservice' => get_string('recovery:service', 'mod_videolearningtool'),
+    'recoverypending' => get_string('recovery:pending', 'mod_videolearningtool'),
+    'recoverystorage' => get_string('recovery:storage', 'mod_videolearningtool'),
+    'recoveryrejected' => get_string('recovery:rejected', 'mod_videolearningtool'),
+    'heartbeatpausedlabel' => get_string('warning:heartbeatpaused', 'mod_videolearningtool'),
     'focuspausedlabel'      => get_string('integrity:focuspaused', 'mod_videolearningtool'),
     'randompausedlabel'     => get_string('integrity:randompaused', 'mod_videolearningtool'),
     'pipblockedlabel'       => get_string('integrity:pipblocked', 'mod_videolearningtool'),

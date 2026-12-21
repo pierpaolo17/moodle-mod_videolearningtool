@@ -244,6 +244,23 @@ define([
         showResumeNotice: showResumeNotice,
         configureStatus: configureStatus,
         showStatusMessage: showStatusMessage,
+        showDeliveryNotice: function(config, kind, detail) {
+            var root = PlayerStatus.getShell();
+            if (!root) {
+                return;
+            }
+            var banner = root.querySelector('.videolearningtool-delivery-notice');
+            if (!banner && kind) {
+                banner = document.createElement('div');
+                banner.className = 'alert alert-warning videolearningtool-delivery-notice';
+                banner.setAttribute('role', 'status');
+                root.appendChild(banner);
+            }
+            if (banner) {
+                banner.hidden = !kind;
+                banner.textContent = kind ? config['recovery' + kind] + (detail ? ' ' + detail : '') : '';
+            }
+        },
         showForwardSeekPolicyNotice: showForwardSeekPolicyNotice,
         showBlockedForwardSeekNotice: showBlockedForwardSeekNotice,
         showErrorStatusMessage: showErrorStatusMessage,

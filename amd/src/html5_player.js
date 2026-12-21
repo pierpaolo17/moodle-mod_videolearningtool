@@ -318,7 +318,9 @@ define([
         if (!state.playing) {
             return;
         }
-        Tracker.saveOpenSegmentSnapshot(state, oldTime, saveSegment, 'seek').catch(Log.debug);
+        if (!state.isProgrammaticSeek) {
+            Progress.saveSeekSnapshot(state, oldTime, saveSegment, Utils, PlayerCore, Log);
+        }
         Tracker.openSegment(
             state,
             newTime,
@@ -329,7 +331,9 @@ define([
 
     function startProgrammaticSeek(target) {
         var previous = safeNumber(media ? media.currentTime : state.lasttime, state.lasttime || 0);
-        rotatePlayingSegmentForSeek(previous, target);
+        var pending = state._html5UserSeek;
+        state._html5UserSeek = null;
+        rotatePlayingSegmentForSeek(pending ? pending.oldTime : previous, target);
         Tracker.markProgrammaticSeek(state);
         media.currentTime = target;
         scheduleProgrammaticSeekFallback(target);
@@ -391,7 +395,7 @@ define([
             if (response && response.accepted === true) {
                 Acknowledgement.confirmCoverage(config, response.intervaljson, false);
             }
-            return updateProgress(response);
+            return response && response.pending ? response : updateProgress(response);
         });
     }
 
@@ -475,7 +479,8 @@ define([
      */
     function closeSegment(reason) {
         return Tracker.closeAndSaveSegment(state, function() {
-            return media ? safeNumber(media.currentTime, state.lasttime || 0) : state.lasttime;
+            return state._html5UserSeek ? state._html5UserSeek.oldTime :
+                (media ? safeNumber(media.currentTime, state.lasttime || 0) : state.lasttime);
         }, saveSegment, reason, hasMedia('currentTime')).catch(Log.debug);
     }
 
@@ -490,14 +495,19 @@ define([
                 state: state,
                 heartbeatInterval: HEARTBEAT_INTERVAL,
                 getCurrentTime: function() {
-                    return safeNumber(media.currentTime, state.lasttime || 0);
+                    return state.lasttime;
                 },
                 saveSegment: saveSegment,
+                onRejected: function(start, response) {
+                    var paused = focusGuard.pauseAfterRejectedHeartbeat(start, response);
+                    updateProgress(response);
+                    return paused;
+                },
                 hasPlayer: function() {
                     return hasMedia();
                 },
                 shouldSkip: function() {
-                    return state.isSeeking;
+                    return state.isSeeking || media.seeking;
                 },
                 log: Log
             });
@@ -823,6 +833,12 @@ define([
             progressBar.setAttribute('aria-valuenow', '0');
             progressBar.setAttribute('aria-valuetext','0:00');
             progressBar.addEventListener('input', function() {
+                bar._editingProgress = true;
+                progressBar.setAttribute('aria-valuenow', progressBar.value);
+                progressBar.setAttribute('aria-valuetext', formatElapsedTime(Number(progressBar.value) * state.duration / 100));
+            });
+            progressBar.addEventListener('change', function() {
+                bar._editingProgress = false;
                 if (state.duration) {
                     var requested = (parseFloat(progressBar.value) / 100) * state.duration;
                     var current = safeNumber(media.currentTime, 0);
@@ -847,6 +863,11 @@ define([
                     progressBar.setAttribute('aria-valuenow',  String(Math.round(progressBar.value)));
                     progressBar.setAttribute('aria-valuetext', formatElapsedTime(allowed));
                 }
+            });
+            ['blur', 'pointercancel'].forEach(function(event) {
+                progressBar.addEventListener(event, function() {
+                    bar._editingProgress = false;
+                });
             });
             progressWrap.appendChild(progressBar);
             bar.appendChild(progressWrap);
@@ -1018,7 +1039,7 @@ define([
 
         // ── Wire up timeupdate to control bar ─────────────────
         media.addEventListener('timeupdate', function() {
-            if (bar._progressBar && state.duration) {
+            if (bar._progressBar && state.duration && !bar._editingProgress) {
                 var pct = (media.currentTime / state.duration) * 100;
                 bar._progressBar.value = pct;
                 bar._progressBar.setAttribute('aria-valuenow',  String(Math.round(pct)));
@@ -1100,6 +1121,27 @@ define([
     // ── Event handlers (tracking) ─────────────────────────────────────────
     // Called by buildPlayer() after the <video>/<audio> element is in the DOM.
 
+    /**
+     * Open tracking once the playing media has settled at its current position.
+     * Play can arrive before seeked while Moodle is acknowledging the start.
+     */
+    function startTrackingPlayback() {
+        if (document.hidden || media.paused || media.ended || media.seeking || state.isSeeking || state.playing) {
+            return;
+        }
+        Api.beginPlayback(config, state, media.currentTime, {
+            swallowFailures: true,
+            errorMessage: 'html5-playback-start'
+        }).then(function(response) {
+            if (!response || document.hidden || media.paused || media.ended || media.seeking || state.isSeeking || state.playing) {
+                return;
+            }
+            startSegment();
+            startHeartbeat();
+            setReactionButtons(true);
+        }).catch(Log.debug);
+    }
+
     function attachTrackingEvents() {
         media.addEventListener('play', function() {
             if (focusGuard && !focusGuard.setPlaying(true)) {
@@ -1110,23 +1152,7 @@ define([
             if (state.isProgrammaticSeek) {
                 finishProgrammaticSeek(media.currentTime);
             }
-            // Start a new segment only when no segment is already open.
-            // state.playing is always false when play arrives because closeSegment()
-            // resets it first (seeking/pause/ended). The !state.playing branch is the only
-            // reachable path; the state.playing=true branch was dead code.
-            if (!state.isSeeking && !state.playing) {
-                Api.beginPlayback(config, state, media.currentTime, {
-                    swallowFailures: true,
-                    errorMessage: 'html5-playback-start'
-                }).then(function(response) {
-                    if (!response || media.paused || state.isSeeking || state.playing) {
-                        return;
-                    }
-                    startSegment();
-                    startHeartbeat();
-                    setReactionButtons(true);
-                }).catch(Log.debug);
-            }
+            startTrackingPlayback();
         });
 
         media.addEventListener('pause', function() {
@@ -1136,7 +1162,7 @@ define([
             if (Adapter.isEnded(state, function() { return media.ended; }, Log, 'HTML5')) {
                 return;
             }
-            if (!state.isSeeking && !state._html5BlockedSeekResume) {
+            if ((!state.isSeeking || state._html5UserSeek) && !state._html5BlockedSeekResume) {
                 stopHeartbeat();
                 closeSegment('pause');
                 setReactionButtons(false);
@@ -1173,29 +1199,43 @@ define([
                 return;
             }
             if (config.allowseekforward === false && requested > forwardLimit + 0.75) {
+                state._html5UserSeek = null;
                 blockForwardSeek(requested);
                 return;
             }
             var seek = Tracker.resolveSeek(state, requested, config, 0.5);
             if (seek.blocked) {
+                state._html5UserSeek = null;
                 Tracker.blockSeek(state, 1000);
                 media.currentTime = seek.fallbackTime;
                 Tracker.syncTime(state, seek.fallbackTime);
                 markAllowedForwardTime(seek.fallbackTime);
                 return;
             }
-            if (state.playing && seek.changed) {
-                rotatePlayingSegmentForSeek(seek.oldTime, seek.newTime);
+            if (state.playing && seek.changed && !state._html5UserSeek) {
+                state._html5UserSeek = seek;
             }
         });
 
         media.addEventListener('seeked', function() {
             var current = safeNumber(media.currentTime, 0);
+            var seek = state._html5UserSeek;
+            var blocked = state.seekblocked;
+            state._html5UserSeek = null;
             state.isSeeking = false;
             finishProgrammaticSeek(current);
+            if (seek && !blocked && state.playing && Math.abs(current - seek.oldTime) > 0.5) {
+                rotatePlayingSegmentForSeek(seek.oldTime, current);
+            }
             if (state.playing && state.segmentstart === null) { startSegment(); }
+            if (!blocked) {
+                Tracker.syncTime(state, current);
+                PlayerCore.rememberResumePosition(config, current);
+            }
             if (Tracker.shouldStopReplay(state, current)) {
                 media.pause();
+            } else if (!blocked) {
+                startTrackingPlayback();
             }
         });
 
@@ -1502,8 +1542,9 @@ define([
 
     /** Returns the current video timestamp for the HTML5 player. */
     function getCurrentVideoTime() {
-        return Adapter.getCurrentTime(state, function() {
-            return media ? safeNumber(media.currentTime, state.lasttime || 0) : state.lasttime;
+        return Adapter.getCurrentTime({lasttime: state.lasttime}, function() {
+            return state._html5UserSeek ? state._html5UserSeek.oldTime :
+                (media ? safeNumber(media.currentTime, state.lasttime || 0) : state.lasttime);
         }, Log, 'HTML5');
     }
 
@@ -1681,6 +1722,28 @@ define([
             HEARTBEAT_INTERVAL = Tracker.normaliseHeartbeatInterval(config, 30);
             state.sessionid    = uuid();
             initialiseFocusGuard();
+            if (Api.attachSegmentDelivery) {
+                Api.attachSegmentDelivery(config, state, {
+                    playing: () => !!(media && !media.paused && !media.ended),
+                    pause: () => media && media.pause(),
+                    play: () => media.play(),
+                    seek: t => (media.currentTime = t),
+                    close: () => closeSegment('pause'),
+                    notice: (kind, detail) => PlayerCore.showDeliveryNotice(config, kind, detail),
+                    confirm: function(response) {
+                        updateProgress(response);
+                        Acknowledgement.confirmCoverage(config, response.intervaljson, false);
+                    },
+                    rejected: function(entry, response, held) {
+                        var start = Number(entry.args.videotimestart || entry.args.videotime || 0);
+                        var end = Number(entry.args.videotimeend || start);
+                        PlayerCore.showDeliveryNotice(config, 'rejected', start.toFixed(1) + ' – ' + end.toFixed(1) + ' s');
+                        if (held && entry.args.sessionid === state.sessionid && entry.args.endreason === 'heartbeat') {
+                            focusGuard.pauseAfterRejectedHeartbeat(start, response).catch(Log.debug);
+                        }
+                    }
+                });
+            }
             state.intervaljson = state.intervaljson || config.intervaljson || '[]';
             markAllowedForwardTime(getMaxWatchedFromIntervals(state.intervaljson));
             installGlobalListeners();

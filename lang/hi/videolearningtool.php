@@ -229,6 +229,7 @@ $string['event:bookmark_saved'] = 'निजी बुकमार्क सह�
 $string['event:note_deleted'] = 'व्यक्तिगत नोट हटाया गया';
 $string['event:note_saved'] = 'छात्र नोट सहेजा गया';
 $string['event:notes_exported'] = 'व्यक्तिगत नोट निर्यात किए गए';
+$string['event:playback_transition'] = 'प्लेबैक में बदलाव';
 $string['event:reaction_deleted'] = 'प्रतिक्रिया हटाई गई';
 $string['event:reaction_saved'] = 'प्रतिक्रिया सबमिट की गई';
 $string['event:report_exported'] = 'व्यक्तिगत घटनाओं की रिपोर्ट निर्यात की गई';
@@ -1105,6 +1106,7 @@ $string['vimeourl_help'] = 'Vimeo वीडियो URL पेस्ट कर�
 $string['vttfile'] = 'उपशीर्षक फ़ाइल (.vtt)';
 $string['vttfile_help'] = 'WebVTT (.vtt) उपशीर्षक फ़ाइल अपलोड करें। फ़ाइल छात्र के ब्राउज़र को भेजी जाएगी और वीडियो प्लेयर में उपशीर्षक के रूप में दिखाई जाएगी।';
 $string['vttfile_notice'] = 'स्वीकृत प्रारूप: WebVTT (.vtt)। केवल एक फ़ाइल समर्थित है। फ़ाइल ऊपर बताए गए भाषा कोड से मेल खानी चाहिए।';
+$string['warning:heartbeatpaused'] = 'देखने की प्रगति सहेजी नहीं जा सकी। जारी रखने के लिए फिर से चलाएँ दबाएँ।';
 $string['warning:noteeventtriggerfailed'] = 'नोट सहेजा गया, लेकिन Moodle लॉग इवेंट दर्ज नहीं किया जा सका।';
 $string['warning:notetruncated'] = 'नोट सहेज दिया गया, लेकिन साइट द्वारा अनुमत अधिकतम लंबाई तक छोटा कर दिया गया।';
 $string['warning:reactioncompletionrefreshfailed'] = 'प्रतिक्रिया सहेजी गई, लेकिन पूर्णता तुरंत अपडेट नहीं हो सकी।';
@@ -1114,3 +1116,14 @@ $string['watch'] = 'देखें';
 $string['yes'] = 'हाँ';
 $string['youtubeurl'] = 'YouTube URL';
 $string['youtubeurl_help'] = 'सामान्य YouTube watch URL, short URL या embed URL चिपकाएँ।';
+
+$string['recovery:pending'] = 'सर्वर से संपर्क न हो पाने के कारण प्लेबैक रुका है। हर 5 सेकंड में दोबारा कोशिश होगी। मूडल से सेव करने की पुष्टि मिलते ही वीडियो अपने आप चलेगा।';
+
+$string['recovery:storage'] = 'प्लेबैक रोक दिया गया है। ब्राउज़र प्रगति सहेज नहीं सका।';
+
+$string['recovery:rejected'] = 'मूडल इस हिस्से की पुष्टि नहीं कर सका। इसे फिर से देखें:';
+
+$string['recovery:manual'] = 'कनेक्शन बहाल हो गया है। आगे देखने के लिए प्ले दबाएँ।';
+$string['recovery:service'] = 'प्लेबैक रुक गया है। अपना मूडल सत्र जाँचें और गतिविधि फिर से लोड करें।';
+
+$string['recovery:focus'] = 'कनेक्शन बहाल हो गया है। अपने आप प्लेबैक शुरू करने के लिए वीडियो विंडो पर लौटें।';

@@ -1,6 +1,6 @@
 # Video Learning Tool database and Entity–Relationship reference
 
-- **Current tree / albero corrente:** Video Learning Tool 1.0.2 / 2026121101
+- **Current tree / albero corrente:** Video Learning Tool 1.0.3 / 2026121900
 - **XMLDB source / sorgente XMLDB:** `db/install.xml` (`2026121101`)
 - **Supported Moodle / Moodle supportato:** 5.0–5.3
 

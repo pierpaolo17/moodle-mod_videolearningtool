@@ -157,6 +157,12 @@ define([
             playing = false;
             clearRandomTimer();
             record(reason);
+            Api.cancelPlaybackStart(state);
+            Tracker.closeAndSaveSegment(state, options.getCurrentTime, options.saveSegment, reason, true)
+                .catch(function(error) {
+                    Debug.log('focussegmentsavefailed', {message: error});
+                });
+            Tracker.stopPolling(state);
             try {
                 Promise.resolve(options.pause()).catch(function(error) {
                     Debug.log('focuspausefailed', {message: error});
@@ -165,6 +171,46 @@ define([
                 Debug.log('focuspausefailed', {message: error});
             }
             showMessage(message);
+        }
+
+        /**
+         * Pause after a server rejection and return to the last confirmed position.
+         *
+         * @param {number} start Start of the rejected interval.
+         * @param {Object} response Server response containing confirmed intervals.
+         * @returns {Promise<void>} Provider pause and rewind completion.
+         */
+        function pauseAfterRejectedHeartbeat(start, response) {
+            var target = 0;
+            try {
+                JSON.parse(response.intervaljson || '[]').forEach(function(interval) {
+                    if (interval[0] <= start) {
+                        target = Math.max(target, Math.min(start, interval[1]));
+                    }
+                });
+            } catch (error) {
+                Debug.log('heartbeatintervalsinvalid', {message: error});
+                target = 0;
+            }
+            state.heartbeatRecoveryPending = true;
+            playing = false;
+            setPlaying(false);
+            Api.cancelPlaybackStart(state);
+            var pause;
+            try {
+                pause = options.pause();
+            } catch (error) {
+                pause = Promise.reject(error);
+            }
+            showMessage(config.heartbeatpausedlabel);
+            return Promise.resolve(pause).then(function() {
+                if (!destroyed && typeof options.rewind === 'function') {
+                    return options.rewind(target);
+                }
+                return null;
+            }).finally(function() {
+                state.heartbeatRecoveryPending = false;
+            });
         }
 
         /** Discard a pending strict deadline after focus returns or playback stops. */
@@ -198,7 +244,7 @@ define([
                 var cursor = state._segmentCursor;
                 var closed = Tracker.closeAndSaveSegment(state, function() {
                     return boundary;
-                }, options.saveSegment, reason === 'tabhidden' ? 'tab' : 'pause', true).catch(function(error) {
+                }, options.saveSegment, 'focuspause', true).catch(function(error) {
                     Debug.log('focussegmentsavefailed', {message: error});
                     return false;
                 });
@@ -327,6 +373,15 @@ define([
          * @returns {boolean} Whether playback can start tracking.
          */
         function setPlaying(value) {
+            if (value && state.blockDeliveryPlay && state.blockDeliveryPlay()) {
+                return false;
+            }
+            if (value && state.heartbeatRecoveryPending) {
+                Promise.resolve().then(options.pause).catch(function(error) {
+                    Debug.log('focuspausefailed', {message: error});
+                });
+                return false;
+            }
             if (config.pauseonfocusloss && !value) {
                 checkStrictFocus();
                 clearDeadline();
@@ -524,6 +579,7 @@ define([
             checkStrictFocus: checkStrictFocus,
             mayAnnounceEnd: mayAnnounceEnd,
             setPlaying: setPlaying,
+            pauseAfterRejectedHeartbeat: pauseAfterRejectedHeartbeat,
             applyPictureInPicturePolicy: applyPictureInPicturePolicy,
             destroy: destroy
         };

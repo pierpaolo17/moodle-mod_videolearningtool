@@ -76,6 +76,27 @@ final class analytics_table_export_test extends \advanced_testcase {
     }
 
     /**
+     * Analytics sorting must not reveal hidden values through their ordering.
+     */
+    public function test_sort_keys_keep_suppressed_metrics_unavailable(): void {
+        $bin = [
+            'start' => 5, 'viewers' => 7, 'retention' => 70.0, 'uniqueseconds' => 60.0,
+            'repeatseconds' => 20.0, 'repeatviewers' => 4, 'reactionclusters' => 2,
+        ];
+        $keys = analytics_table_export::sort_keys([
+            $bin + ['suppressed' => true],
+            $bin + ['repeatsuppressed' => true, 'retentionsuppressed' => true],
+            $bin,
+        ], true, true);
+
+        $this->assertSame([
+            [5.0, null, null, null, null, null, null],
+            [5.0, 7, null, 60.0, null, null, 2],
+            [5.0, 7, 70.0, 60.0, 20.0, 4, 2],
+        ], $keys);
+    }
+
+    /**
      * Aggregate-state fallback exports the replay status without fabricating values.
      */
     public function test_rows_mark_unavailable_replay_metrics(): void {

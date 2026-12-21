@@ -36,6 +36,16 @@ $functions = [
         'capabilities' => 'mod/videolearningtool:participate',
     ],
 
+    'mod_videolearningtool_report_heartbeat_delivery_failure' => [
+        'classname' => 'mod_videolearningtool\\external\\report_heartbeat_delivery_failure',
+        'methodname' => 'execute',
+        'description' => 'Log a delayed browser diagnostic for a heartbeat delivery failure.',
+        'type' => 'write',
+        'ajax' => true,
+        'loginrequired' => true,
+        'capabilities' => 'mod/videolearningtool:participate',
+    ],
+
     'mod_videolearningtool_start_playback' => [
         'classname' => 'mod_videolearningtool\\external\\start_playback',
         'methodname' => 'execute',

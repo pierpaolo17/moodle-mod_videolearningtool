@@ -23,6 +23,7 @@ use core_external\external_single_structure;
 use core_external\external_warnings;
 use mod_videolearningtool\local\tracker;
 use mod_videolearningtool\event\segment_saved;
+use mod_videolearningtool\event\playback_transition;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -131,6 +132,23 @@ class save_segment extends external_api {
         [$state, $segmentid, $requestreplayed] = $persistence;
 
         if ($segmentid === -1) {
+            if (!$requestreplayed && $params['endreason'] === 'heartbeat') {
+                playback_transition::create([
+                    'context' => $loaded['context'],
+                    'other' => ['origin' => \mod_videolearningtool\local\playback_origin::label($params['sessionid']),
+                        'action' => 'heartbeatrejected',
+                        'start' => $interval[0],
+                        'videotime' => $interval[1],
+                        'sessionid' => $params['sessionid'],
+                    ],
+                ])->trigger();
+            }
+            if (!$requestreplayed && in_array($params['endreason'], playback_transition::PAUSE_REASONS, true)) {
+                playback_transition::create([
+                    'context' => $loaded['context'],
+                    'other' => ['origin' => \mod_videolearningtool\local\playback_origin::label($params['sessionid']), 'action' => $params['endreason'], 'videotime' => $interval[1]],
+                ])->trigger();
+            }
             return [
                 'accepted'             => false,
                 'requestreplayed'      => $requestreplayed,
@@ -300,12 +318,12 @@ class save_segment extends external_api {
         $context = $loaded['context'];
 
         // Log only significant actions; heartbeats produce too many log entries.
-        $loggable = ['pause', 'seek', 'ended', 'beforeunload', 'pagehide'];
+        $loggable = array_merge(playback_transition::PAUSE_REASONS, ['seek', 'ended', 'beforeunload', 'pagehide']);
         if (!$requestreplayed && $segmentid !== null && in_array($params['endreason'], $loggable, true)) {
             $event = segment_saved::create([
                 'objectid' => $segmentid,
                 'context'  => $context,
-                'other'    => [
+                'other'    => ['origin' => \mod_videolearningtool\local\playback_origin::label($params['sessionid']),
                     'videotimestart' => $interval[0],
                     'videotimeend'   => $interval[1],
                     'endreason'      => $params['endreason'],

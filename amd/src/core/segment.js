@@ -12,7 +12,7 @@ define([], function() {
 
     var INTERACTION_MIN_SECONDS = 0.25;
     var SAVE_REASONS = [
-        'heartbeat', 'pause', 'seek', 'ended', 'beforeunload', 'pagehide', 'tab',
+        'heartbeat', 'pause', 'focuspause', 'randompause', 'seek', 'ended', 'beforeunload', 'pagehide', 'tab',
         'visibilitychange', 'reaction', 'note', 'bookmark', 'interaction'
     ];
 

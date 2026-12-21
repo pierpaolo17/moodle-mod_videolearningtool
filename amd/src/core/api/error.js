@@ -172,7 +172,52 @@ define([], function() {
         return classifyAjaxError(error) === ERROR_CATEGORY_TRANSIENT;
     }
 
+    /**
+     * Classify failures of delivery separately from a negative Moodle response.
+     *
+     * @param {Error} error Normalised AJAX failure.
+     * @returns {?string} Diagnostic category or null for other errors.
+     */
+    function getDeliveryFailureCause(error) {
+        // Moodle core/ajax forwards jQuery's errorThrown without the jqXHR on a
+        // transport failure. A blocked request in Chromium can therefore reject
+        // with an empty string. A Moodle exception carries its own error code.
+        if (error && Object.prototype.hasOwnProperty.call(error, 'originalError') &&
+                [null, undefined, '', 'error'].includes(error.originalError)) {
+            return isBrowserOffline() ? 'offline' : 'network';
+        }
+        var category = classifyAjaxError(error);
+        if (category !== ERROR_CATEGORY_UNKNOWN && category !== ERROR_CATEGORY_TRANSIENT) {
+            return null;
+        }
+        var original = error && (error.originalError || error);
+        var status = getErrorStatus(error);
+        var code = getErrorCode(error);
+        var message = getErrorMessage(error);
+        var statusText = original && String(original.statusText || '').toLowerCase();
+        if (statusText === 'abort') {
+            return null;
+        }
+        if (status >= 500 || status === 429 || code === 'servicenotavailable') {
+            return 'http';
+        }
+        if (status === 408 || statusText === 'timeout' || message.indexOf('timeout') !== -1) {
+            return 'timeout';
+        }
+        if (isBrowserOffline()) {
+            return 'offline';
+        }
+        if ((original && typeof original.status !== 'undefined' && Number(original.status) === 0) ||
+                code === 'networkerror' || code === 'connectionlost' ||
+                message.indexOf('network') !== -1 || message.indexOf('connection') !== -1 ||
+                message.indexOf('failed to fetch') !== -1) {
+            return 'network';
+        }
+        return null;
+    }
+
     return {
+        getDeliveryFailureCause: getDeliveryFailureCause,
         ERROR_CATEGORY_VALIDATION: ERROR_CATEGORY_VALIDATION,
         getNetworkState: getNetworkState,
         getErrorMessage: getErrorMessage,

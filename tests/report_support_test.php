@@ -21,6 +21,7 @@ use mod_videolearningtool\local\acknowledgement;
 use mod_videolearningtool\local\report_analytics_query;
 use mod_videolearningtool\local\report_event_query;
 use mod_videolearningtool\local\report_support;
+use mod_videolearningtool\local\report_table_sort;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
@@ -32,6 +33,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 #[CoversClass(report_support::class)]
+#[CoversClass(report_table_sort::class)]
 #[CoversClass(report_analytics_query::class)]
 #[CoversClass(report_event_query::class)]
 final class report_support_test extends \advanced_testcase {
@@ -53,6 +55,70 @@ final class report_support_test extends \advanced_testcase {
         $this->assertStringNotContainsString('ada@example.invalid', $withoutemail);
         $this->assertStringContainsString('ada@example.invalid', $withemail);
         $this->assertSame('#99', report_support::user_label(99, [], false));
+    }
+
+    /**
+     * Profile links keep the report's course context and identity-field policy.
+     */
+    public function test_report_user_links_to_course_profile(): void {
+        $this->resetAfterTest();
+        $course = $this->getDataGenerator()->create_course();
+        $user = $this->getDataGenerator()->create_user(['email' => 'report@example.invalid']);
+        $user->firstname = '<b>Ada & Co</b>';
+        $users = [$user->id => $user];
+        $html = report_support::user_profile_link_html($user->id, $users, false, $course->id);
+
+        $url = new \moodle_url('/user/view.php', ['id' => $user->id, 'course' => $course->id]);
+        $this->assertSame(\html_writer::link($url, s(fullname($user))), $html);
+        $this->assertStringNotContainsString('report@example.invalid', $html);
+        $this->assertSame(
+            $html . ' (report@example.invalid)',
+            report_support::user_profile_link_html($user->id, $users, true, $course->id)
+        );
+        $user->deleted = 1;
+        $this->assertSame(s(fullname($user)), report_support::user_profile_link_html($user->id, $users, false, $course->id));
+    }
+
+    /**
+     * Sorting uses numbers instead of formatted labels and keeps unavailable data last.
+     */
+    public function test_report_sort_keeps_numeric_order_and_masked_rows(): void {
+        $rows = ['ten', 'hidden', 'two', 'another two'];
+        $this->assertSame(['two', 'another two', 'ten', 'hidden'], report_table_sort::sort_rows($rows, [10, null, 2, 2], false));
+        $this->assertSame(['ten', 'two', 'another two', 'hidden'], report_table_sort::sort_rows($rows, [10, null, 2, 2], true));
+        $this->assertSame(
+            ['Zed', 'Ada', 'another Ada', 'hidden'],
+            report_table_sort::sort_rows(['Ada', 'another Ada', 'Zed', 'hidden'], ['Ada', 'Ada', 'Zed', null], true)
+        );
+    }
+
+    /**
+     * Header links preserve the active filters and reverse the selected column.
+     */
+    public function test_report_sort_links_preserve_filters_and_skip_action_columns(): void {
+        $original = $_GET;
+        $post = $_POST;
+        $_GET = ['vtsort_progress' => '0-asc', 'vtsort_notes' => '3-desc'];
+        $_POST = [];
+        try {
+            $table = new \html_table();
+            $table->head = ['Name', 'Actions'];
+            $table->data = [['Zed', 'Reset'], ['Ada', 'Reset']];
+            $url = new \moodle_url('/mod/videolearningtool/report.php', ['id' => 17, 'userid' => 5]);
+            report_table_sort::apply($table, $url, 'progress', 1, [['Zed'], ['Ada']]);
+
+            $this->assertSame([['Ada', 'Reset'], ['Zed', 'Reset']], $table->data);
+            $this->assertSame('ascending', $table->head[0]->attributes['aria-sort']);
+            $this->assertStringContainsString('vtsort_progress=0-desc', $table->head[0]->text);
+            $this->assertStringContainsString('vtsort_notes=3-desc', $table->head[0]->text);
+            $this->assertStringContainsString('userid=5', $table->head[0]->text);
+            $this->assertStringContainsString('#videolearningtool-progress-table', $table->head[0]->text);
+            $this->assertSame('Actions', $table->head[1]);
+            $this->assertSame([-1, false], report_table_sort::selection('progress', 0));
+        } finally {
+            $_GET = $original;
+            $_POST = $post;
+        }
     }
 
     /**

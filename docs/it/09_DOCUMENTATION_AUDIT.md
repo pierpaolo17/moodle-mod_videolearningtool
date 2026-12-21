@@ -1,5 +1,9 @@
 # Video Learning Tool documentation audit
 
+Video Learning Tool **1.0.3** (`2026121900`). Recupero dei segmenti in caso di interruzione della rete.
+
+La build 2026121500 integra anche gli aggiornamenti di tracciamento, report e spostamento nella timeline descritti nel changelog.
+
 Video Learning Tool **1.0.2** (`2026121101`). La versione di sviluppo aggiunge le impostazioni del player, il contenuto del docente e la posizione della presa visione.
 
 Video Learning Tool **1.0.1** (`2026121100`) incorpora le correzioni di VideoTrack fino alla 1.8.3. Vedi la [cronologia](../../CHANGELOG.md).

@@ -229,6 +229,7 @@ $string['event:bookmark_saved'] = 'Zapisano prywatną zakładkę';
 $string['event:note_deleted'] = 'Usunięto osobistą notatkę';
 $string['event:note_saved'] = 'Zapisano notatkę studenta';
 $string['event:notes_exported'] = 'Wyeksportowano notatki osobiste';
+$string['event:playback_transition'] = 'Zmiana stanu odtwarzania';
 $string['event:reaction_deleted'] = 'Usunięto reakcję';
 $string['event:reaction_saved'] = 'Przesłano reakcję';
 $string['event:report_exported'] = 'Wyeksportowano raport pojedynczych zdarzeń';
@@ -1105,6 +1106,7 @@ $string['vimeourl_help'] = 'Wklej adres URL filmu Vimeo (np. https://vimeo.com/1
 $string['vttfile'] = 'Plik napisów WebVTT';
 $string['vttfile_help'] = 'Prześlij plik napisów WebVTT (.vtt). Plik zostanie wysłany do przeglądarki studenta i wyświetlony jako napisy w odtwarzaczu wideo.';
 $string['vttfile_notice'] = 'Akceptowany format: WebVTT (.vtt). Obsługiwany jest tylko jeden plik. Plik musi odpowiadać kodowi języka podanemu powyżej.';
+$string['warning:heartbeatpaused'] = 'Nie udało się zapisać postępu. Naciśnij ponownie przycisk odtwarzania.';
 $string['warning:noteeventtriggerfailed'] = 'Notatka została zapisana, ale nie udało się zarejestrować zdarzenia w dzienniku Moodle.';
 $string['warning:notetruncated'] = 'Notatka została zapisana, ale skrócono ją do maksymalnej długości dozwolonej w witrynie.';
 $string['warning:reactioncompletionrefreshfailed'] = 'Reakcja została zapisana, ale nie udało się natychmiast zaktualizować ukończenia.';
@@ -1114,3 +1116,14 @@ $string['watch'] = 'Oglądaj';
 $string['yes'] = 'Tak';
 $string['youtubeurl'] = 'Adres URL YouTube';
 $string['youtubeurl_help'] = 'Wklej standardowy adres oglądania YouTube, krótki adres URL albo adres osadzenia.';
+
+$string['recovery:pending'] = 'Odtwarzanie wstrzymane. Serwer jest niedostępny. Ponawianie co 5 sekund. Odtwarzanie zostanie wznowione automatycznie po potwierdzeniu zapisu przez Moodle.';
+
+$string['recovery:storage'] = 'Odtwarzanie wstrzymane. Przeglądarka nie mogła zapisać postępu.';
+
+$string['recovery:rejected'] = 'Moodle nie potwierdził tego fragmentu. Obejrzyj go ponownie:';
+
+$string['recovery:manual'] = 'Przywrócono połączenie. Naciśnij przycisk odtwarzania, aby kontynuować.';
+$string['recovery:service'] = 'Odtwarzanie wstrzymane. Sprawdź sesję Moodle i odśwież stronę aktywności.';
+
+$string['recovery:focus'] = 'Przywrócono połączenie. Wróć do okna filmu, aby automatycznie wznowić odtwarzanie.';

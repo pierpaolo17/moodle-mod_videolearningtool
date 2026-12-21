@@ -229,6 +229,7 @@ $string['event:bookmark_saved'] = 'Privates Lesezeichen gespeichert';
 $string['event:note_deleted'] = 'Persönliche Notiz gelöscht';
 $string['event:note_saved'] = 'Studentennotiz gespeichert';
 $string['event:notes_exported'] = 'Persönliche Notizen exportiert';
+$string['event:playback_transition'] = 'Änderung der Wiedergabe';
 $string['event:reaction_deleted'] = 'Reaktion gelöscht';
 $string['event:reaction_saved'] = 'Reaktion eingereicht';
 $string['event:report_exported'] = 'Bericht einzelner Ereignisse exportiert';
@@ -1105,6 +1106,7 @@ $string['vimeourl_help'] = 'Vimeo-Video-URL einfügen (z. B. https://vimeo.com/1
 $string['vttfile'] = 'Untertiteldatei (.vtt)';
 $string['vttfile_help'] = 'Laden Sie eine WebVTT-Datei (.vtt) mit Untertiteln hoch. Die Datei wird an den Browser des Studierenden übermittelt und als Untertitel im Videoplayer angezeigt.';
 $string['vttfile_notice'] = 'Akzeptiertes Format: WebVTT (.vtt). Es wird nur eine Datei unterstützt. Die Datei muss dem oben angegebenen Sprachcode entsprechen.';
+$string['warning:heartbeatpaused'] = 'Der Wiedergabefortschritt konnte nicht gespeichert werden. Drücken Sie erneut auf Wiedergabe.';
 $string['warning:noteeventtriggerfailed'] = 'Die Notiz wurde gespeichert, aber das Moodle-Protokollereignis konnte nicht aufgezeichnet werden.';
 $string['warning:notetruncated'] = 'Die Notiz wurde gespeichert, aber auf die von der Website erlaubte Höchstlänge gekürzt.';
 $string['warning:reactioncompletionrefreshfailed'] = 'Reaktion gespeichert, aber der Abschluss konnte nicht sofort aktualisiert werden.';
@@ -1114,3 +1116,14 @@ $string['watch'] = 'Ansehen';
 $string['yes'] = 'Ja';
 $string['youtubeurl'] = 'YouTube-URL';
 $string['youtubeurl_help'] = 'Fügen Sie eine Standard-, Kurz- oder Einbettungs-URL von YouTube ein.';
+
+$string['recovery:pending'] = 'Wiedergabe pausiert. Der Server ist nicht erreichbar. Neuer Versuch alle 5 Sekunden. Nach der Speicherbestätigung durch Moodle startet die Wiedergabe automatisch.';
+
+$string['recovery:storage'] = 'Wiedergabe pausiert. Der Browser konnte den Fortschritt nicht speichern.';
+
+$string['recovery:rejected'] = 'Moodle konnte diesen Abschnitt nicht bestätigen. Bitte erneut ansehen:';
+
+$string['recovery:manual'] = 'Verbindung wiederhergestellt. Zum Fortsetzen die Wiedergabe starten.';
+$string['recovery:service'] = 'Wiedergabe pausiert. Bitte Moodle-Sitzung prüfen und Aktivität neu laden.';
+
+$string['recovery:focus'] = 'Verbindung wiederhergestellt. Zum automatischen Fortsetzen zum Videofenster zurückkehren.';

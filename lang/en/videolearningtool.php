@@ -229,6 +229,7 @@ $string['event:bookmark_saved'] = 'Private bookmark saved';
 $string['event:note_deleted'] = 'Personal note deleted';
 $string['event:note_saved'] = 'Student note saved';
 $string['event:notes_exported'] = 'Personal notes exported';
+$string['event:playback_transition'] = 'Playback transition';
 $string['event:reaction_deleted'] = 'Reaction deleted';
 $string['event:reaction_saved'] = 'Reaction submitted';
 $string['event:report_exported'] = 'Individual events report exported';
@@ -1105,6 +1106,7 @@ $string['vimeourl_help'] = 'Paste the URL of the Vimeo video (e.g. https://vimeo
 $string['vttfile'] = 'Subtitle file (.vtt)';
 $string['vttfile_help'] = 'Upload a WebVTT (.vtt) subtitle file. The file will be served to the student\'s browser and displayed as subtitles in the video player.';
 $string['vttfile_notice'] = 'Accepted format: WebVTT (.vtt). Only one file is supported. The file must match the language code specified above.';
+$string['warning:heartbeatpaused'] = 'Viewing progress could not be saved. Press Play again to continue from the saved position.';
 $string['warning:noteeventtriggerfailed'] = 'The note was saved, but the Moodle log event could not be recorded.';
 $string['warning:notetruncated'] = 'The note was saved, but it was shortened to the maximum length allowed by the site.';
 $string['warning:reactioncompletionrefreshfailed'] = 'Reaction saved, but completion could not be refreshed immediately.';
@@ -1114,3 +1116,14 @@ $string['watch'] = 'Watch';
 $string['yes'] = 'Yes';
 $string['youtubeurl'] = 'YouTube URL';
 $string['youtubeurl_help'] = 'Paste a standard YouTube watch URL, short URL, or embed URL.';
+
+$string['recovery:pending'] = 'Playback paused because the server is unreachable. Retrying every 5 seconds. Playback will resume automatically when Moodle confirms the save.';
+
+$string['recovery:storage'] = 'Playback paused. The browser could not store viewing progress.';
+
+$string['recovery:rejected'] = 'Moodle could not validate this interval. Watch it again:';
+
+$string['recovery:manual'] = 'The connection is restored. Press Play to continue.';
+$string['recovery:service'] = 'Playback paused. Check your Moodle session and reload the activity.';
+
+$string['recovery:focus'] = 'Connection restored. Return to the video window to resume automatically.';

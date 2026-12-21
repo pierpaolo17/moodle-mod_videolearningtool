@@ -213,6 +213,35 @@ final class analytics_table_export {
     }
 
     /**
+     * Provides typed sort values for the same privacy-safe bins rendered by rows().
+     *
+     * @param array $bins Privacy-safe analytics bins.
+     * @param bool $repeatmetricsavailable Whether replay metrics are available.
+     * @param bool $includereactions Whether the reaction-cluster column is included.
+     * @return array Sort keys in the same order as the HTML rows.
+     */
+    public static function sort_keys(array $bins, bool $repeatmetricsavailable, bool $includereactions): array {
+        $keys = [];
+        foreach ($bins as $bin) {
+            $masked = !empty($bin['suppressed']);
+            $hidereplays = $masked || !$repeatmetricsavailable || !empty($bin['repeatsuppressed']);
+            $row = [
+                (float)$bin['start'],
+                $masked ? null : (int)$bin['viewers'],
+                $masked || !empty($bin['retentionsuppressed']) ? null : (float)$bin['retention'],
+                $masked ? null : (float)$bin['uniqueseconds'],
+                $hidereplays ? null : (float)$bin['repeatseconds'],
+                $hidereplays ? null : (int)$bin['repeatviewers'],
+            ];
+            if ($includereactions) {
+                $row[] = $masked ? null : (int)($bin['reactionclusters'] ?? 0);
+            }
+            $keys[] = $row;
+        }
+        return $keys;
+    }
+
+    /**
      * Builds a combined timeline and privacy-safe aggregate export.
      *
      * @param array $bins Privacy-safe analytics bins.

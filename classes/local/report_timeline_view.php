@@ -199,9 +199,10 @@ final class report_timeline_view {
      *
      * @param array $clusters Privacy-safe reaction clusters.
      * @param float $duration Video duration in seconds.
+     * @param \moodle_url|null $sorturl Activity report URL when the table should be sortable.
      * @return string Accessible cluster table HTML.
      */
-    public static function reaction_clusters(array $clusters, float $duration): string {
+    public static function reaction_clusters(array $clusters, float $duration, ?\moodle_url $sorturl = null): string {
         global $OUTPUT;
 
         if (!$clusters) {
@@ -216,14 +217,17 @@ final class report_timeline_view {
             get_string('report:analytics_reaction_events', 'mod_videolearningtool'),
             get_string('report:analytics_reaction_students', 'mod_videolearningtool'),
         ];
+        $keys = [];
         foreach ($clusters as $cluster) {
             $timestamp = max(0.0, (float)($cluster['timestamp'] ?? 0));
-            $table->data[] = [
-                videolearningtool_format_video_timestamp($timestamp, $duration),
-                format_string((string)($cluster['reactionlabel'] ?? '')),
-                (int)($cluster['count'] ?? 0),
-                (int)($cluster['students'] ?? 0),
-            ];
+            $label = format_string((string)($cluster['reactionlabel'] ?? ''));
+            $count = (int)($cluster['count'] ?? 0);
+            $students = (int)($cluster['students'] ?? 0);
+            $table->data[] = [videolearningtool_format_video_timestamp($timestamp, $duration), $label, $count, $students];
+            $keys[] = [$timestamp, strip_tags($label), $count, $students];
+        }
+        if ($sorturl !== null) {
+            report_table_sort::apply($table, $sorturl, 'clusters', 4, $keys);
         }
 
         return $OUTPUT->heading(get_string('report:analytics_reactionclusters_title', 'mod_videolearningtool'), 4) .

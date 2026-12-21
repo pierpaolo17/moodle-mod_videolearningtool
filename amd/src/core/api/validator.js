@@ -38,6 +38,7 @@ define([], function() {
         mod_videolearningtool_save_integrity_event: true,
         mod_videolearningtool_start_playback: true,
         mod_videolearningtool_save_segment: true,
+        mod_videolearningtool_report_heartbeat_delivery_failure: true,
         mod_videolearningtool_save_reaction: true,
         mod_videolearningtool_delete_reaction: true,
         mod_videolearningtool_save_note: true,

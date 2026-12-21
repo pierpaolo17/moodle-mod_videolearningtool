@@ -1,6 +1,6 @@
-# Video Learning Tool 1.0.2 file inventory
+# Video Learning Tool 1.0.3 file inventory
 
-Current component: **1.0.2** (`2026121101`).
+Current component: **1.0.3** (`2026121800`).
 
 | File | Purpose |
 | --- | --- |
@@ -182,6 +182,7 @@ Current component: **1.0.2** (`2026121101`).
 | `classes/event/note_deleted.php` | Fired when a student soft-deletes one of their own personal note events. |
 | `classes/event/note_saved.php` | Fired when a student saves a personal timestamped note while watching the video. |
 | `classes/event/notes_exported.php` | Fired when a teacher exports student personal notes from a Video Learning Tool report. |
+| `classes/event/playback_transition.php` | Logs playback starts and pause requests with rejected viewing segments. |
 | `classes/event/reaction_deleted.php` | Fired when a student soft-deletes one of their own reaction events. |
 | `classes/event/reaction_saved.php` | Fired when a student submits a reaction while watching the video. |
 | `classes/event/report_exported.php` | Fired when a teacher exports a Video Learning Tool report. |
@@ -252,6 +253,7 @@ Current component: **1.0.2** (`2026121101`).
 | `classes/local/report_integrity_view.php` | Privacy-safe enabled, disabled and control-only integrity presentation states. |
 | `classes/local/report_summary_view.php` | Privacy-safe reaction, bookmark and acknowledgement presentation summaries. |
 | `classes/local/report_support.php` | Teacher-report presentation, option, highlight and reaction-clustering support. |
+| `classes/local/report_table_sort.php` | Sortable teacher report table headers and rows. |
 | `classes/local/report_time_filter.php` | Date boundaries, structured/legacy request parsing and accessible duration controls for teacher reports. |
 | `classes/local/report_timeline_view.php` | Teacher Analytics interval, chart, legend and reaction-cluster presentation. |
 | `classes/local/report_view.php` | Shared teacher Analytics methodology, privacy-warning and download controls. |
@@ -528,6 +530,7 @@ Current component: **1.0.2** (`2026121101`).
 | `tests/save_reaction_test.php` | Source contracts for reaction duplicate windows, cross-session limiting, locking, collaborator delegation, stable response mapping and complete pre/post-insert ordering. |
 | `tests/security_followup_test.php` | Native access, erasure, resume, POST, completion and HTML regressions. |
 | `tests/security_hardening_test.php` | Native authorisation, cohort privacy, grade clearing, HTML, lifecycle and rollback regressions. |
+| `tests/seek_progress_test.js` | Node regression checks for preserving progress during permitted seeks. |
 | `tests/smoke_amd.js` | Independent-component source, fixture, configuration or documentation. |
 | `tests/stable_release_static_test.js` | Independent-component source, fixture, configuration or documentation. |
 | `tests/student_view_contract_test.php` | Static learner-view contract for native personal disclosure sections. |

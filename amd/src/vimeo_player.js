@@ -81,7 +81,7 @@ define([
             if (response && response.accepted === true) {
                 Acknowledgement.confirmCoverage(config, response.intervaljson, false);
             }
-            return updateProgress(response);
+            return response && response.pending ? response : updateProgress(response);
         });
     }
 
@@ -283,6 +283,12 @@ define([
     function rememberVimeoUserSeek(target) {
         if (state.isProgrammaticSeek || state.seekblocked || state._vimeoBlockedSeekInProgress || isReplaySeekActive()) {
             return null;
+        }
+        var pending = getRecentVimeoUserSeek();
+        if (pending) {
+            pending.target = Tracker.normaliseTime(target);
+            pending.until = Date.now() + 3500;
+            return pending;
         }
         state._vimeoUserSeek = {
             target: Tracker.normaliseTime(target),
@@ -543,7 +549,7 @@ define([
                     return false;
                 }
                 return player.getPaused().then(function(paused) {
-                    if (paused || document.hidden || state.playing || state.focusSuspended ||
+                    if (paused || document.hidden || state.playing || state.focusSuspended || state.heartbeatRecoveryPending ||
                             (config.pauseonfocusloss && config.focuslosspolicy === 'strict' && focusGuard &&
                             !focusGuard.setPlaying(true)) || startSegment(safeCurrent) === false) {
                         return false;
@@ -611,7 +617,7 @@ define([
     }
 
     function pollVimeoRuntime() {
-        if (!player || state.focusSuspended || state.seekblocked || document.hidden) {
+        if (!player || state.focusSuspended || state.seekblocked || state.heartbeatRecoveryPending || document.hidden) {
             return;
         }
         Promise.all([
@@ -620,6 +626,9 @@ define([
             readVimeoValue('getPlaybackRate', state.playbackrate || 1),
             readVimeoValue('getDuration', state.duration || config.duration || 0)
         ]).then(function(values) {
+            if (state.heartbeatRecoveryPending) {
+                return;
+            }
             var current = Tracker.normaliseTime(values[0]);
             var paused = values[1] !== false;
             var rate = Number(values[2]) || state.playbackrate || 1;
@@ -650,9 +659,15 @@ define([
                 state: state,
                 heartbeatInterval: HEARTBEAT_INTERVAL,
                 getCurrentTime: function() {
-                    return current;
+                    return state.lasttime;
                 },
+                shouldSkip: function() { return state.seekblocked || !!getRecentVimeoUserSeek(); },
                 saveSegment: saveSegment,
+                onRejected: function(start, response) {
+                    var paused = focusGuard.pauseAfterRejectedHeartbeat(start, response);
+                    updateProgress(response);
+                    return paused;
+                },
                 hasPlayer: function() {
                     return hasPlayer(['getCurrentTime']);
                 },
@@ -721,6 +736,9 @@ define([
             Acknowledgement.observe(config, state, current, saveSegment);
             return;
         }
+        if (pendingUserSeek) {
+            return;
+        }
         if (Math.abs(current - previous) > threshold) {
             if (config.allowseekforward === false && current > previous &&
                     current > getAllowedForwardLimit() + 0.75 &&
@@ -733,7 +751,7 @@ define([
                 return;
             }
             if (state.playing) {
-                saveSegment(state.segmentstart, previous, 'seek');
+                Progress.saveSeekSnapshot(state, previous, saveSegment, Utils, PlayerCore, Log);
                 startSegment(current);
             }
         }
@@ -1057,7 +1075,8 @@ define([
 
     function closeSegment(reason) {
         return Tracker.closeAndSaveSegment(state, function() {
-            return player ? player.getCurrentTime() : state.lasttime;
+            var seek = getRecentVimeoUserSeek();
+            return seek ? seek.previous : (player ? player.getCurrentTime() : state.lasttime);
         }, saveSegment, reason, hasPlayer(null, 'currentTime')).catch(Log.debug);
     }
 
@@ -1072,9 +1091,15 @@ define([
                 state: state,
                 heartbeatInterval: HEARTBEAT_INTERVAL,
                 getCurrentTime: function() {
-                    return player.getCurrentTime();
+                    return state.lasttime;
                 },
+                shouldSkip: function() { return state.seekblocked || !!getRecentVimeoUserSeek(); },
                 saveSegment: saveSegment,
+                onRejected: function(start, response) {
+                    var paused = focusGuard.pauseAfterRejectedHeartbeat(start, response);
+                    updateProgress(response);
+                    return paused;
+                },
                 hasPlayer: function() {
                     return hasPlayer(['getCurrentTime']);
                 },
@@ -1609,7 +1634,12 @@ define([
                     data.seconds <= getAllowedForwardLimit() + 0.75) {
                 seekConfig.allowseekforward = true;
             }
-            var seek = Tracker.resolveSeek(state, data.seconds, seekConfig, 0);
+            var seek = Tracker.resolveSeek(
+                pendingUserSeek ? {lasttime: pendingUserSeek.previous} : state,
+                data.seconds,
+                seekConfig,
+                0
+            );
 
             if (seek.blocked) {
                 recoverBlockedSeek(
@@ -1622,9 +1652,15 @@ define([
             }
             if (state.playing && seek.changed) {
                 // Valid seek: close current segment, open new one.
-                saveSegment(state.segmentstart, seek.oldTime, 'seek');
-                startSegment(seek.newTime);
+                Progress.saveSeekSnapshot(state, seek.oldTime, saveSegment, Utils, PlayerCore, Log);
+                if (startSegment(seek.newTime) === false) {
+                    clearRecentVimeoUserSeek();
+                    return;
+                }
+            } else {
+                Tracker.syncTime(state, seek.newTime);
             }
+            rememberResumePosition(seek.newTime);
             clearRecentVimeoUserSeek();
         });
 
@@ -1980,9 +2016,13 @@ define([
 
     /** Returns the current video timestamp for the Vimeo player, using lasttime as sync fallback. */
     function getCurrentVideoTime() {
+        var seek = getRecentVimeoUserSeek();
+        if (seek) {
+            return seek.previous;
+        }
         if (player && typeof player.getCurrentTime === 'function') {
             return player.getCurrentTime().then(function(seconds) {
-                return Tracker.syncTime(state, seconds);
+                return Tracker.normaliseTime(seconds);
             }).catch(function(error) {
                 Log.debug(error);
                 return Tracker.normaliseTime(state.lasttime);
@@ -2184,6 +2224,28 @@ define([
             HEARTBEAT_INTERVAL = Tracker.normaliseHeartbeatInterval(config, 30);
             state.sessionid    = uuid();
             initialiseFocusGuard();
+            if (Api.attachSegmentDelivery) {
+                Api.attachSegmentDelivery(config, state, {
+                    playing: () => player ? player.getPaused().then(paused => !paused) : false,
+                    pause: () => player && player.pause(),
+                    play: () => player.play(),
+                    seek: t => player.setCurrentTime(t),
+                    close: () => closeSegment('pause'),
+                    notice: (kind, detail) => PlayerCore.showDeliveryNotice(config, kind, detail),
+                    confirm: function(response) {
+                        updateProgress(response);
+                        Acknowledgement.confirmCoverage(config, response.intervaljson, false);
+                    },
+                    rejected: function(entry, response, held) {
+                        var start = Number(entry.args.videotimestart || entry.args.videotime || 0);
+                        var end = Number(entry.args.videotimeend || start);
+                        PlayerCore.showDeliveryNotice(config, 'rejected', start.toFixed(1) + ' – ' + end.toFixed(1) + ' s');
+                        if (held && entry.args.sessionid === state.sessionid && entry.args.endreason === 'heartbeat') {
+                            focusGuard.pauseAfterRejectedHeartbeat(start, response).catch(Log.debug);
+                        }
+                    }
+                });
+            }
             if (config.intervaljson && config.duration) {
                 state.duration = Number(config.duration) || state.duration;
                 PlayerCore.updateIntervalBar(config.intervaljson, config.duration || state.duration, Log);

@@ -121,7 +121,7 @@ final class playback_recovery {
             if (
                 $samewindow && in_array(
                     (string)$row->endreason,
-                    ['pause', 'ended', 'beforeunload', 'pagehide', 'tab', 'visibilitychange', 'seek'],
+                    ['pause', 'focuspause', 'randompause', 'ended', 'beforeunload', 'pagehide', 'tab', 'visibilitychange', 'seek'],
                     true
                 )
             ) {
@@ -201,7 +201,7 @@ final class playback_recovery {
             && in_array(
                 (string)$row->endreason,
                 [
-                    'heartbeat', 'pause', 'ended', 'tab', 'visibilitychange', 'pagehide', 'beforeunload',
+                    'heartbeat', 'pause', 'focuspause', 'randompause', 'ended', 'tab', 'visibilitychange', 'pagehide', 'beforeunload',
                     'note', 'bookmark', 'reaction', 'interaction',
                 ],
                 true

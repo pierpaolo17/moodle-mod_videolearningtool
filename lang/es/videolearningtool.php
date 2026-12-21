@@ -229,6 +229,7 @@ $string['event:bookmark_saved'] = 'Marcador privado guardado';
 $string['event:note_deleted'] = 'Nota personal eliminada';
 $string['event:note_saved'] = 'Nota del estudiante guardada';
 $string['event:notes_exported'] = 'Notas personales exportadas';
+$string['event:playback_transition'] = 'Cambio en la reproducción';
 $string['event:reaction_deleted'] = 'Reacción eliminada';
 $string['event:reaction_saved'] = 'Reacción enviada';
 $string['event:report_exported'] = 'Informe de eventos individuales exportado';
@@ -1105,6 +1106,7 @@ $string['vimeourl_help'] = 'Pega la URL del vídeo de Vimeo (p. ej., https://vim
 $string['vttfile'] = 'Archivo de subtítulos (.vtt)';
 $string['vttfile_help'] = 'Suba un archivo de subtítulos WebVTT (.vtt). El archivo se enviará al navegador del estudiante y se mostrará como subtítulos en el reproductor de vídeo.';
 $string['vttfile_notice'] = 'Formato aceptado: WebVTT (.vtt). Solo se admite un archivo. El archivo debe coincidir con el código de idioma indicado arriba.';
+$string['warning:heartbeatpaused'] = 'No se pudo guardar el progreso. Pulsa Reproducir de nuevo para continuar.';
 $string['warning:noteeventtriggerfailed'] = 'La nota se guardó, pero no se pudo registrar el evento en el registro de Moodle.';
 $string['warning:notetruncated'] = 'La nota se guardó, pero se acortó a la longitud máxima permitida por el sitio.';
 $string['warning:reactioncompletionrefreshfailed'] = 'Reacción guardada, pero no se pudo actualizar la finalización inmediatamente.';
@@ -1114,3 +1116,14 @@ $string['watch'] = 'Ver';
 $string['yes'] = 'Sí';
 $string['youtubeurl'] = 'URL de YouTube';
 $string['youtubeurl_help'] = 'Pegue una URL estándar de YouTube, una URL corta o una URL incrustada.';
+
+$string['recovery:pending'] = 'Reproducción en pausa. No se puede acceder al servidor. Se reintenta cada 5 segundos. El vídeo se reanudará al confirmar Moodle el guardado.';
+
+$string['recovery:storage'] = 'Reproducción pausada. El navegador no ha podido guardar el progreso.';
+
+$string['recovery:rejected'] = 'Moodle no ha podido validar este intervalo. Vuelve a verlo:';
+
+$string['recovery:manual'] = 'Conexión restablecida. Pulsa Reproducir para continuar.';
+$string['recovery:service'] = 'Reproducción en pausa. Comprueba tu sesión de Moodle y recarga la actividad.';
+
+$string['recovery:focus'] = 'Conexión restablecida. Vuelve a la ventana del vídeo para reanudarlo automáticamente.';

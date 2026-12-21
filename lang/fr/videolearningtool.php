@@ -229,6 +229,7 @@ $string['event:bookmark_saved'] = 'Signet privé enregistré';
 $string['event:note_deleted'] = 'Note personnelle supprimée';
 $string['event:note_saved'] = 'Note de l’étudiant enregistrée';
 $string['event:notes_exported'] = 'Notes personnelles exportées';
+$string['event:playback_transition'] = 'Changement de lecture';
 $string['event:reaction_deleted'] = 'Réaction supprimée';
 $string['event:reaction_saved'] = 'Réaction soumise';
 $string['event:report_exported'] = 'Rapport des événements individuels exporté';
@@ -1105,6 +1106,7 @@ $string['vimeourl_help'] = 'Collez l’URL de la vidéo Vimeo (p. ex. https://vi
 $string['vttfile'] = 'Fichier de sous-titres (.vtt)';
 $string['vttfile_help'] = 'Téléversez un fichier de sous-titres WebVTT (.vtt). Le fichier sera transmis au navigateur de l’étudiant et affiché comme sous-titres dans le lecteur vidéo.';
 $string['vttfile_notice'] = 'Format accepté : WebVTT (.vtt). Un seul fichier est pris en charge. Le fichier doit correspondre au code de langue indiqué ci-dessus.';
+$string['warning:heartbeatpaused'] = 'La progression n’a pas pu être enregistrée. Appuyez de nouveau sur Lecture pour continuer.';
 $string['warning:noteeventtriggerfailed'] = 'La note a été enregistrée, mais l’événement n’a pas pu être inscrit dans le journal Moodle.';
 $string['warning:notetruncated'] = 'La note a été enregistrée, mais elle a été raccourcie à la longueur maximale autorisée par le site.';
 $string['warning:reactioncompletionrefreshfailed'] = 'Réaction enregistrée, mais l’achèvement n’a pas pu être actualisé immédiatement.';
@@ -1114,3 +1116,14 @@ $string['watch'] = 'Regarder';
 $string['yes'] = 'Oui';
 $string['youtubeurl'] = 'URL YouTube';
 $string['youtubeurl_help'] = 'Collez une URL YouTube standard, courte ou d’intégration.';
+
+$string['recovery:pending'] = 'Lecture en pause car le serveur est inaccessible. Nouvel essai toutes les 5 secondes. La lecture reprendra automatiquement dès que Moodle confirmera l’enregistrement.';
+
+$string['recovery:storage'] = 'Lecture en pause. Le navigateur n’a pas pu enregistrer la progression.';
+
+$string['recovery:rejected'] = 'Moodle n’a pas pu valider cet intervalle. Visionnez-le à nouveau :';
+
+$string['recovery:manual'] = 'Connexion rétablie. Appuyez sur Lecture pour continuer.';
+$string['recovery:service'] = 'Lecture en pause. Vérifiez votre session Moodle et rechargez l’activité.';
+
+$string['recovery:focus'] = 'Connexion rétablie. Revenez dans la fenêtre vidéo pour reprendre automatiquement.';

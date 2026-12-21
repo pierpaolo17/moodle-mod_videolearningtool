@@ -1,6 +1,6 @@
-# Video Learning Tool 1.0.2 file inventory
+# Video Learning Tool 1.0.3 file inventory
 
-Current component: **1.0.2** (`2026121101`).
+Current component: **1.0.3** (`2026121800`).
 
 | File | Purpose |
 | --- | --- |
@@ -182,6 +182,7 @@ Current component: **1.0.2** (`2026121101`).
 | `classes/event/note_deleted.php` | Evento Moodle `note_deleted` per audit e osservabilità. |
 | `classes/event/note_saved.php` | Evento Moodle `note_saved` per audit e osservabilità. |
 | `classes/event/notes_exported.php` | Evento Moodle `notes_exported` per audit e osservabilità. |
+| `classes/event/playback_transition.php` | Registra gli avvii di riproduzione e le pause con segmento di visione respinto. |
 | `classes/event/reaction_deleted.php` | Evento Moodle `reaction_deleted` per audit e osservabilità. |
 | `classes/event/reaction_saved.php` | Evento Moodle `reaction_saved` per audit e osservabilità. |
 | `classes/event/report_exported.php` | Evento Moodle `report_exported` per audit e osservabilità. |
@@ -252,6 +253,7 @@ Current component: **1.0.2** (`2026121101`).
 | `classes/local/report_integrity_view.php` | Stati di presentazione integrità privacy-safe attivo, disattivato e soli controlli. |
 | `classes/local/report_summary_view.php` | Riepiloghi di presentazione privacy-safe per reazioni, segnalibri e prese visione. |
 | `classes/local/report_support.php` | Supporto di presentazione, opzioni, highlight e clustering reazioni del report docente. |
+| `classes/local/report_table_sort.php` | Ordinamento delle intestazioni e delle righe nei report del docente. |
 | `classes/local/report_time_filter.php` | Limiti data, parsing strutturato/legacy e controlli durata accessibili per i report docente. |
 | `classes/local/report_timeline_view.php` | Presentazione di intervalli, grafici, legenda e cluster reazioni Analytics docente. |
 | `classes/local/report_view.php` | Controlli condivisi per metodologia, avvisi privacy e download Analytics docente. |
@@ -528,6 +530,7 @@ Current component: **1.0.2** (`2026121101`).
 | `tests/save_reaction_test.php` | Contratti sorgente per finestre duplicati, limite tra sessioni, lock, delega al collaboratore, mapping stabile della risposta e ordine pre/post-insert. |
 | `tests/security_followup_test.php` | Regressioni native su accessi, cancellazione, ripresa, POST, completamento e HTML. |
 | `tests/security_hardening_test.php` | Regressioni native su permessi, privacy delle coorti, voti, HTML, lifecycle e rollback. |
+| `tests/seek_progress_test.js` | Verifiche Node di regressione per l’avanzamento durante gli spostamenti consentiti. |
 | `tests/smoke_amd.js` | Independent-component source, fixture, configuration or documentation. |
 | `tests/stable_release_static_test.js` | Independent-component source, fixture, configuration or documentation. |
 | `tests/student_view_contract_test.php` | Contratto statico della vista learner per le sezioni personali native. |

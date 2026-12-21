@@ -29,19 +29,23 @@ define([
      * @returns {boolean} True when the browser accepted the beacon for sending.
      */
     function sendSegment(config, state, start, end, Utils) {
-        if (!config || !state || !window.navigator || typeof window.navigator.sendBeacon !== 'function') {
-            return false;
-        }
-        if (!config.beaconurl || !Utils || typeof Utils.isSafeBeaconUrl !== 'function' || !Utils.isSafeBeaconUrl(config.beaconurl)) {
-            Debug.log('beaconunsafe');
-            return false;
-        }
-
         var args = Api.buildSegmentArgs(config, state, start, end, 'beforeunload');
         if (!args) {
             return false;
         }
+        if (state.journalUnload) {
+            return state.journalUnload(args, function(payload) {
+                return transmit(config, payload, Utils);
+            });
+        }
+        return transmit(config, args, Utils);
+    }
 
+    function transmit(config, args, Utils) {
+        if (!window.navigator || typeof window.navigator.sendBeacon !== 'function' ||
+                !config.beaconurl || !Utils || !Utils.isSafeBeaconUrl(config.beaconurl)) {
+            return false;
+        }
         try {
             var payload = [{
                 index: 0,
