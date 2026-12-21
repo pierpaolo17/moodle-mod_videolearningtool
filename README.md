@@ -2,7 +2,7 @@
 
 [![Moodle Plugin CI](https://github.com/pierpaolo17/moodle-mod_videolearningtool/actions/workflows/ci.yml/badge.svg)](https://github.com/pierpaolo17/moodle-mod_videolearningtool/actions/workflows/ci.yml)
 
-Current release documented by this tree: **1.0.2**. Moodle version: **2026121101**.
+Current release documented by this tree: **1.0.3**. Moodle version: **2026121900**.
 Supported target branches: Moodle **5.0–5.3**, verified through one shared CI matrix.
 
 Video Learning Tool supports active learning with video: learners watch, record
@@ -10,6 +10,12 @@ reactions at meaningful moments, keep private notes/bookmarks and identify mater
 to revisit. Teachers inspect aggregate and individual viewing/interaction reports
 and configurable CSV exports. Completion can combine configured viewing coverage,
 reactions and acknowledgement. These features do not prove attention or learning.
+
+## Playback during a Moodle connection loss
+
+While a tracking window is open, the browser queues the original requests locally. An unconfirmed heartbeat allows a short grace period before playback pauses. The player retries every five seconds. After confirmation, active playback can resume automatically when the video window has focus. If the browser prevents autoplay, press Play. A segment rejected by Moodle earns no credit.
+
+In playback logs, S1, S2, … identify Moodle login sessions for the learner. T1, T2, … identify tabs within a session. A tab opened in another window also receives a tab label.
 
 ## Sources and functionality
 
@@ -52,7 +58,7 @@ to existing-data/log reads under the maintainer's zero-change requirement.
 ## Documentation and support
 
 - [Documentation index](docs/en/00_INDEX.md) and [Italian documentation](docs/it/00_INDEX.md).
-- [Release history and 1.0.2 changes](CHANGELOG.md).
+- [Release history and 1.0.3 changes](CHANGELOG.md).
 - [Database schema](docs/VIDEOLEARNINGTOOL_DB_ER_SCHEMA.md).
 - [Privacy](PRIVACY.md).
 - [Issues](https://github.com/pierpaolo17/moodle-mod_videolearningtool/issues).

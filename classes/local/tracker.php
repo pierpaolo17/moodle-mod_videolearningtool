@@ -35,6 +35,9 @@ class tracker {
     /** Maximum cumulative provider/server clock drift accepted by the playback ledger. */
     private const SERVER_CREDIT_TOLERANCE_SECONDS = 1.0;
 
+    /** Maximum gap between two validated coverage intervals. */
+    private const COVERAGE_GAP_SECONDS = 1.0;
+
     /** Maximum instrumentation gap tolerated at the beginning of the first watched interval. */
     private const PLAYBACK_START_TOLERANCE_SECONDS = 0.25;
 
@@ -144,9 +147,10 @@ class tracker {
      * Merges overlapping intervals while preserving watched coverage.
      *
      * @param array $intervals Interval list.
+     * @param float $maxgap Maximum gap to bridge between intervals rounded to milliseconds.
      * @return array Merged interval list.
      */
-    public static function merge_intervals(array $intervals): array {
+    public static function merge_intervals(array $intervals, float $maxgap = 0.0): array {
         if (!$intervals) {
             return [];
         }
@@ -155,7 +159,8 @@ class tracker {
         });
         $merged = [];
         foreach ($intervals as $interval) {
-            if (!$merged || $interval[0] > $merged[count($merged) - 1][1]) {
+            $previous = $merged ? $merged[count($merged) - 1] : null;
+            if ($previous === null || $interval[0] > ($maxgap > 0.0 ? round($previous[1] + $maxgap, 3) : $previous[1])) {
                 $merged[] = $interval;
                 continue;
             }
@@ -647,6 +652,23 @@ class tracker {
     }
 
     /**
+     * Get the predecessor for a delayed playback start, including closed sessions.
+     *
+     * @param int $instanceid Activity instance.
+     * @param int $userid Learner.
+     * @return string Most recent handshake id or 'none' for a fresh ledger.
+     */
+    public static function latest_playback_start(int $instanceid, int $userid): string {
+        global $DB;
+        $rows = $DB->get_records('videolearningtool_seg', [
+            'videolearningtoolid' => $instanceid,
+            'userid' => $userid,
+            'endreason' => 'playstart',
+        ], 'id DESC', 'id,requestid', 0, 1);
+        return $rows ? (string)reset($rows)->requestid : 'none';
+    }
+
+    /**
      * Establish a playback-credit window without granting watched time.
      *
      * @param \stdClass $videolearningtool Activity instance.
@@ -656,6 +678,7 @@ class tracker {
      * @param string $requestid Idempotency request id.
      * @param float $videotime Current provider time.
      * @param int $nowmilliseconds Current server time in milliseconds.
+     * @param string $previousstart Optional predecessor for conditional replay.
      * @return array State and retry information.
      */
     public static function begin_playback(
@@ -665,7 +688,8 @@ class tracker {
         string $sessionid,
         string $requestid,
         float $videotime,
-        int $nowmilliseconds
+        int $nowmilliseconds,
+        string $previousstart = ''
     ): array {
         global $DB;
 
@@ -715,6 +739,16 @@ class tracker {
                 }
                 $requestreplayed = true;
             } else {
+                if (
+                    $previousstart !== '' && !hash_equals(
+                        self::latest_playback_start((int)$videolearningtool->id, $userid),
+                        $previousstart
+                    )
+                ) {
+                    $transaction->allow_commit();
+                    $lock->release();
+                    return ['state' => $state, 'requestreplayed' => false, 'stale' => true];
+                }
                 $DB->insert_record('videolearningtool_seg', $handshake);
                 $state->serverlastactivity = $nowmilliseconds;
                 $state->serverplaybacksessionid = $sessionid;
@@ -916,6 +950,8 @@ class tracker {
                         (string)$segment->endreason,
                         [
                             'pause',
+                            'focuspause',
+                            'randompause',
                             'ended',
                             'beforeunload',
                             'pagehide',
@@ -950,7 +986,10 @@ class tracker {
                     $duration,
                     (string)($segment->endreason ?? '')
                 );
-                $mergedintervals = self::merge_intervals(array_merge($storedintervals, [$coverageinterval]));
+                $mergedintervals = self::merge_intervals(
+                    array_merge($storedintervals, [$coverageinterval]),
+                    self::COVERAGE_GAP_SECONDS
+                );
             }
             $mergedintervals = self::normalise_start_boundary($mergedintervals, $duration);
             $covered = self::covered_seconds($mergedintervals);
@@ -1079,7 +1118,7 @@ class tracker {
                 $lastposition = $normalised[1];
             }
         }
-        $mergedintervals = self::merge_intervals($intervals);
+        $mergedintervals = self::merge_intervals($intervals, self::COVERAGE_GAP_SECONDS);
         $mergedintervals = self::normalise_start_boundary($mergedintervals, $duration);
         return [
             'intervals' => self::cap_intervals($mergedintervals),

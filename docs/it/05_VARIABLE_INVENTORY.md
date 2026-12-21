@@ -36,6 +36,7 @@ Main table for videolearningtool instances
 | `videoid` | `char`(32) | nullable; default `` |  |
 | `videosource` | `char`(20) | NOT NULL; default `youtube` | youtube \| vimeo \| upload |
 | `videourl` | `text` | nullable | URL Vimeo o riferimento al nome del file caricato |
+| `microsoftreference` | `text` | ammette NULL | Identità Microsoft facoltativa e associazione al servizio locale |
 | `playbackspeeds` | `char`(100) | nullable; default `` | Velocità consentite separate da virgola; vuoto = default sito |
 | `autoplay` | `int`(1) | NOT NULL; default `0` | Avvia automaticamente il video |
 | `loopenabled` | `int`(1) | NOT NULL; default `0` | Ripeti il video al termine |
@@ -71,10 +72,10 @@ Main table for videolearningtool instances
 | `acknowledgementtext` | `text` | nullable | Dichiarazione di presa visione scritta dal docente |
 | `acknowledgementformat` | `int`(4) | NOT NULL; default `1` | Formato del testo della dichiarazione |
 | `acknowledgementtiming` | `int`(1) | NOT NULL; default `0` | 0=conferma in qualsiasi momento; 1=solo dopo l’ultimo secondo |
-| `ackposition` | `int`(1) | NOT NULL; default `0` | 0 = page bottom; 1 = below player |
-| `teachervisibility` | `int`(1) | NOT NULL; default `0` | 0 = hidden; 1 = immediate; 2 = after completion |
-| `teachercontent` | `text` | nullable | Teacher-authored content with embedded file URLs |
-| `teachercontentformat` | `int`(4) | NOT NULL; default `1` | Moodle text format |
+| `ackposition` | `int`(1) | NOT NULL; default `0` | 0 = fondo pagina; 1 = sotto il player |
+| `teachervisibility` | `int`(1) | NOT NULL; default `0` | 0 = nascosto; 1 = subito; 2 = dopo il completamento |
+| `teachercontent` | `text` | nullable | Contenuto del docente con URL dei file incorporati |
+| `teachercontentformat` | `int`(4) | NOT NULL; default `1` | Formato del testo Moodle |
 | `completionacknowledgement` | `int`(1) | NOT NULL; default `0` | Usa la presa visione corrente come condizione di completamento |
 | `forumpostingenabled` | `int`(1) | NOT NULL; default `0` | Consenti di comporre una discussione Forum dal tempo video corrente |
 | `linkedforumid` | `int`(10) | NOT NULL; default `0` | ID dell’istanza Forum collegata nello stesso corso |

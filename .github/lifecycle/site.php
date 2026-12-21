@@ -269,7 +269,16 @@ function videolearningtool_ci_seed(string $label, int $expectedversion): array {
     }
     videolearningtool_ci_check(count($proof['snapshot']['grades']) === 1, 'Fixture has an active learner grade');
     videolearningtool_ci_check(count($proof['snapshot']['completion']) === 1, 'Fixture has native completion');
-    videolearningtool_ci_check(count($proof['functions']) === 9, 'Baseline registers nine AJAX methods');
+    $functions = [];
+    require($CFG->dirroot . '/mod/videolearningtool/db/services.php');
+    $expected = array_keys(array_filter($functions, static fn($definition) => !empty($definition['ajax'])));
+    $registered = $proof['functions'];
+    sort($expected, SORT_STRING);
+    sort($registered, SORT_STRING);
+    videolearningtool_ci_check(
+        $expected && $registered === $expected,
+        'AJAX methods expected [' . implode(', ', $expected) . '] and registered [' . implode(', ', $registered) . ']'
+    );
     return $proof;
 }
 

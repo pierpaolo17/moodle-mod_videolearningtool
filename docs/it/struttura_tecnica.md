@@ -41,3 +41,5 @@ Questa pagina è una mappa di navigazione. Per il contratto completo usare i doc
 
 Vedere [`02_ARCHITECTURE.md`](02_ARCHITECTURE.md), [`06_RUNTIME_FLOWS.md`](06_RUNTIME_FLOWS.md) e il
 [riferimento database/ER](../VIDEOLEARNINGTOOL_DB_ER_SCHEMA.md).
+
+La tabella attività conserva la posizione della presa visione e la visibilità, il testo e il formato del contenuto docente. [Schema ER](../VIDEOLEARNINGTOOL_DB_ER_SCHEMA.svg).

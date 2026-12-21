@@ -643,6 +643,9 @@
 }
 
 .videolearningtool-interval-bar {
+    /* Keep watched intervals distinct in both light and dark themes. */
+    --videolearningtool-interval-bg: #dbeafe;
+    --videolearningtool-interval-fill: #166534;
     display: block;
     width: 100%;
     height: 12px;

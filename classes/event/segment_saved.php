@@ -18,7 +18,7 @@ namespace mod_videolearningtool\event;
 
 /**
  * Fired when a student's viewing segment is saved to the database.
- * Logged on heartbeat, pause, seek, tab-change and page-hide.
+ * Logged on significant validated playback boundaries.
  *
  * @package    mod_videolearningtool
  * @copyright  2026 videotrack contributors
@@ -49,7 +49,14 @@ class segment_saved extends \core\event\base {
      * @return string Event description.
      */
     public function get_description(): string {
-        return "The user with id '{$this->userid}' saved a viewing segment " .
+        $origin = empty($this->other['origin']) ? '' : '[' . $this->other['origin'] . '] ';
+        if (in_array($this->other['endreason'], playback_transition::PAUSE_REASONS, true)) {
+            $action = playback_transition::action_description($this->other['endreason']);
+            return $origin . "{$action} for user '{$this->userid}' in Video Learning Tool module '{$this->contextinstanceid}' "
+                . "(start={$this->other['videotimestart']}, end={$this->other['videotimeend']}, "
+                . "reason={$this->other['endreason']}, segment validated).";
+        }
+        return $origin . "The user with id '{$this->userid}' saved a viewing segment " .
                "(start={$this->other['videotimestart']}, end={$this->other['videotimeend']}, " .
                "reason={$this->other['endreason']}) " .
                "in the videolearningtool activity with course module id '{$this->contextinstanceid}'.";

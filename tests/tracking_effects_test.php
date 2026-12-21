@@ -282,6 +282,52 @@ final class tracking_effects_test extends \advanced_testcase {
     }
 
     /**
+     * Playback starts are idempotent and automatic pauses retain their reason in the Moodle log.
+     */
+    public function test_playback_transition_audit_keeps_pause_cause(): void {
+        global $DB;
+
+        $this->resetAfterTest();
+        $fixture = $this->fixture(20.0);
+        $cmid = (int)$fixture['cm']->id;
+        $session = $fixture['sessionid'];
+        $originalpost = $_POST;
+        $_POST['sesskey'] = sesskey();
+        $sink = $this->redirectEvents();
+        try {
+            $arguments = [$cmid, $session, md5('audit-start'), 0.0];
+            $started = \mod_videolearningtool\external\start_playback::execute(...$arguments);
+            $retry = \mod_videolearningtool\external\start_playback::execute(...$arguments);
+            $this->assertFalse($started['requestreplayed']);
+            $this->assertTrue($retry['requestreplayed']);
+            $DB->set_field('videolearningtool_state', 'serverlastactivity', (int)round(microtime(true) * 1000) - 5000, [
+                'videolearningtoolid' => $fixture['activity']->id,
+                'userid' => $fixture['user']->id,
+            ]);
+            $pause = save_segment::execute($cmid, $session, md5('audit-focus'), 0, 1, 100, 101, 1, 'focuspause', 20);
+            $this->assertTrue($pause['accepted']);
+
+            // The focus pause closed the playback window. This late segment stays rejected and is logged once.
+            $late = [$cmid, $session, md5('audit-random'), 1.0, 2.0, 101, 102, 1.0, 'randompause', 20.0];
+            $this->assertFalse(save_segment::execute(...$late)['accepted']);
+            $this->assertTrue(save_segment::execute(...$late)['requestreplayed']);
+
+            $actions = [];
+            foreach ($sink->get_events() as $event) {
+                if ($event instanceof \mod_videolearningtool\event\playback_transition) {
+                    $actions[] = $event->other['action'];
+                } else if ($event instanceof \mod_videolearningtool\event\segment_saved) {
+                    $actions[] = $event->other['endreason'];
+                }
+            }
+            $this->assertSame(['playstart', 'focuspause', 'randompause'], $actions);
+        } finally {
+            $sink->close();
+            $_POST = $originalpost;
+        }
+    }
+
+    /**
      * Build a real enrolled learner, automatic-completion activity and explicit server playback window.
      *
      * @param float $duration Authoritative teacher-configured duration.

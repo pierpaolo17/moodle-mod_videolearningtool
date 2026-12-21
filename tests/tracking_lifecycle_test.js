@@ -223,7 +223,7 @@ async function strictFocusBoundary() {
     assert.strictEqual(pauses, 1);
     assert.strictEqual(await pending, null, 'a stale playback handshake cannot start a segment');
     await state._segmentSaveQueue;
-    assert.deepStrictEqual(saved, [[20, 36, 'pause']], 'a delayed timer cannot credit beyond the five-second grace');
+    assert.deepStrictEqual(saved, [[20, 36, 'focuspause']], 'a delayed timer cannot credit beyond the five-second grace');
     assert.strictEqual(t.openSegment(state, 99, 118, 1), null);
     assert.strictEqual(state.segmentstart, null);
     assert.strictEqual(t.shouldSaveHeartbeat(state, 5, 200), false);
@@ -242,7 +242,7 @@ async function strictFocusBoundary() {
     h.emit('visibilitychange');
     assert.strictEqual(pauses, 2, 'tab hiding pauses immediately');
     await state._segmentSaveQueue;
-    assert.deepStrictEqual(saved[1], [36, 40, 'tab']);
+    assert.deepStrictEqual(saved[1], [36, 40, 'focuspause']);
     assert.strictEqual(guard.mayAnnounceEnd(100), false, 'background ended callback');
     guard.destroy();
 }
@@ -276,6 +276,7 @@ async function youtubeStrictEnded() {
     focused = true; time = 95;
     youtube.testEvent({data: 1});
     await pause();
+    h.time(105000); // Five seconds of normal playback from 95 to the end.
     time = 100;
     h.stubs['mod_videolearningtool/core/api/transport'].send = () =>
         Promise.resolve({accepted: true, intervaljson: '[[0,24],[95,100]]'});

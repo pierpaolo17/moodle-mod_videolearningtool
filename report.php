@@ -22,6 +22,8 @@
  * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use mod_videolearningtool\local\report_table_sort;
+
 require_once(__DIR__ . '/../../config.php');
 require_once(__DIR__ . '/locallib.php');
 
@@ -743,7 +745,8 @@ if ($mode === 'analytics') {
         echo \mod_videolearningtool\local\report_integrity_view::integrity_summary(
             $integritysummary,
             $minusers,
-            count($integrityinstances)
+            count($integrityinstances),
+            $PAGE->url
         );
     } else if ($integrityfocuscontrolsenabled) {
         echo \mod_videolearningtool\local\report_integrity_view::integrity_controls_without_recording_summary();
@@ -798,13 +801,13 @@ if ($mode === 'analytics') {
             get_string('report:analytics_noviewingdata_events', 'mod_videolearningtool'),
             'info'
         );
-        echo \mod_videolearningtool\local\report_timeline_view::reaction_clusters($reactionclusters, $duration);
+        echo \mod_videolearningtool\local\report_timeline_view::reaction_clusters($reactionclusters, $duration, $PAGE->url);
         echo $OUTPUT->footer();
         exit;
     }
     if ($viewingprivacysuppressed) {
         if ($reactionclusters) {
-            echo \mod_videolearningtool\local\report_timeline_view::reaction_clusters($reactionclusters, $duration);
+            echo \mod_videolearningtool\local\report_timeline_view::reaction_clusters($reactionclusters, $duration, $PAGE->url);
         }
         echo $OUTPUT->footer();
         exit;
@@ -863,7 +866,7 @@ if ($mode === 'analytics') {
         $showreactionanalytics && !empty($reactionclusters),
         $hasmaskedbins
     );
-    echo \mod_videolearningtool\local\report_timeline_view::reaction_clusters($reactionclusters, $duration);
+    echo \mod_videolearningtool\local\report_timeline_view::reaction_clusters($reactionclusters, $duration, $PAGE->url);
     echo $OUTPUT->heading(get_string('report:analytics_retention_title', 'mod_videolearningtool'), 4);
     echo \mod_videolearningtool\local\report_timeline_view::analytics_retention($analytics['bins'], $duration);
 
@@ -931,6 +934,12 @@ if ($mode === 'analytics') {
         $showreactionanalytics,
         $minusers
     );
+    $keys = \mod_videolearningtool\local\analytics_table_export::sort_keys(
+        $analytics['bins'],
+        $repeatmetricsavailable,
+        $showreactionanalytics
+    );
+    report_table_sort::apply($table, $PAGE->url, 'analytics', count($table->head), $keys);
     echo html_writer::table($table);
     echo $OUTPUT->footer();
     exit;
@@ -1203,6 +1212,7 @@ $baseparams = [
     'notecreatedto' => $notecreatedto,
 ];
 $baseurl = new moodle_url('/mod/videolearningtool/report.php', $baseparams);
+$reporttableurl = new moodle_url($baseurl, $notepage > 0 ? ['notepage' => $notepage] : []);
 $hasvideotimefilter = ($timefrom !== null || $timeto !== null);
 
 // Load grade_get_grades once for all report sections.
@@ -2411,6 +2421,7 @@ if ($mode === 'student') {
         if ($hasgrade && $cangrade) {
             $heads[] = get_string('report:grade', 'mod_videolearningtool');
         }
+        $sortablecolumns = count($heads);
         if ($canviewfullreport && has_capability('mod/videolearningtool:managereactions', $context)) {
             $heads[] = get_string('report:actions', 'mod_videolearningtool');
         }
@@ -2418,6 +2429,7 @@ if ($mode === 'student') {
         $table = new html_table();
         $table->caption = get_string('report:perstudent', 'mod_videolearningtool');
         $table->head = $heads;
+        $progresskeys = [];
 
         $staters = $getstaterecordset();
         foreach ($staters as $state) {
@@ -2426,18 +2438,35 @@ if ($mode === 'student') {
                 continue;
             }
             $row = [
-                \mod_videolearningtool\local\report_support::user_label_html((int)$state->userid, $usermap, $canviewemail),
+                \mod_videolearningtool\local\report_support::user_profile_link_html(
+                    (int)$state->userid,
+                    $usermap,
+                    $canviewemail,
+                    (int)$course->id
+                ),
                 videolearningtool_format_seconds((float)$state->uniquecoveredseconds),
                 format_float((float)$state->completionpercent, 2),
                 videolearningtool_format_seconds((float)$state->lastposition),
                 $state->iscompleted ? get_string('yes', 'mod_videolearningtool') : get_string('no', 'mod_videolearningtool'),
             ];
 
+            $keys = [
+                fullname($user),
+                (float)$state->uniquecoveredseconds,
+                (float)$state->completionpercent,
+                (float)$state->lastposition,
+                (int)$state->iscompleted,
+            ];
+
             if (!empty($videolearningtool->bookmarksenabled)) {
-                $row[] = (string)($bookmarkcounts[(int)$state->userid] ?? 0);
+                $count = (int)($bookmarkcounts[(int)$state->userid] ?? 0);
+                $keys[] = $count;
+                $row[] = (string)$count;
             }
             if (!empty($videolearningtool->integrityindicatorsenabled)) {
-                $row[] = (string)($integritycounts[(int)$state->userid] ?? 0);
+                $count = (int)($integritycounts[(int)$state->userid] ?? 0);
+                $keys[] = $count;
+                $row[] = (string)$count;
             }
             if (\mod_videolearningtool\local\acknowledgement::is_enabled($videolearningtool)) {
                 $ackrecord = $acknowledgementrecords[(int)$state->userid] ?? null;
@@ -2459,6 +2488,13 @@ if ($mode === 'student') {
                 $row[] = $hasackprogress
                     ? format_float((float)$ackrecord->viewedpercent, 2) . '%'
                     : '';
+                array_push(
+                    $keys,
+                    (int)(bool)$ackrecord,
+                    $ackrecord ? (int)$ackrecord->timeconfirmed : null,
+                    $hasackprogress ? (float)$ackrecord->viewedseconds : null,
+                    $hasackprogress ? (float)$ackrecord->viewedpercent : null
+                );
             }
 
             if ($hasgrade && $cangrade) {
@@ -2557,6 +2593,7 @@ if ($mode === 'student') {
                 }
 
                 $row[] = $gradecell;
+                $keys[] = $currentgrade === '' ? null : (float)$currentgrade;
             }
 
             // Reset one student's progress (only for users with the manage capability).
@@ -2591,8 +2628,10 @@ if ($mode === 'student') {
             }
 
             $table->data[] = $row;
+            $progresskeys[] = $keys;
         }
         $staters->close();
+        report_table_sort::apply($table, $reporttableurl, 'progress', $sortablecolumns, $progresskeys);
         echo html_writer::table($table);
     }
 
@@ -2614,6 +2653,7 @@ if ($mode === 'student') {
             'info',
             false
         );
+        $reactionkeys = [];
         $studenteventrs = $getstudenteventrecordset();
         foreach ($studenteventrs as $event) {
             $eventuserid = (int)$event->userid;
@@ -2632,7 +2672,12 @@ if ($mode === 'student') {
                 'replayend' => $replaytimestamp + $window,
             ]);
             $reactiontable->data[] = [
-                \mod_videolearningtool\local\report_support::user_label_html($eventuserid, $usermap, $canviewemail),
+                \mod_videolearningtool\local\report_support::user_profile_link_html(
+                    $eventuserid,
+                    $usermap,
+                    $canviewemail,
+                    (int)$course->id
+                ),
                 videolearningtool_format_seconds($replaytimestamp),
                 html_writer::span($reactionhtml, 'videolearningtool-report-icon'),
                 html_writer::span(
@@ -2640,8 +2685,10 @@ if ($mode === 'student') {
                     'videolearningtool-replay-inline'
                 ),
             ];
+            $reactionkeys[] = [fullname($user), (float)$event->videotime, (string)($reaction->label ?? $event->reactionlabel)];
         }
         $studenteventrs->close();
+        report_table_sort::apply($reactiontable, $reporttableurl, 'reactions', 3, $reactionkeys);
         echo html_writer::table($reactiontable);
     }
     echo html_writer::end_div();
@@ -2655,7 +2702,9 @@ if ($mode === 'student') {
     if (!empty($videolearningtool->integrityindicatorsenabled)) {
         echo \mod_videolearningtool\local\report_integrity_view::integrity_summary(
             $reportintegritysummary,
-            $reportminusers
+            $reportminusers,
+            1,
+            $reporttableurl
         );
     }
     if (\mod_videolearningtool\local\acknowledgement::is_enabled($videolearningtool)) {
@@ -2915,6 +2964,7 @@ if ($mode === 'student') {
         $replayoffset = $window;
         $replaynotice = get_string('report:replayoffsetnotice', 'mod_videolearningtool', $replayoffset);
         echo $OUTPUT->notification($replaynotice, 'info', false);
+        $heatmapkeys = [];
         foreach ($clusters as $cluster) {
             $reactionhtml = $cluster['reaction']
                 ? videolearningtool_render_reaction_icon($cluster['reaction'], $context)
@@ -2937,7 +2987,14 @@ if ($mode === 'student') {
                     'videolearningtool-replay-inline'
                 ),
             ];
+            $heatmapkeys[] = [
+                (float)$cluster['timestamp'],
+                (string)$cluster['reactionlabel'],
+                (int)$cluster['count'],
+                (int)$cluster['students'],
+            ];
         }
+        report_table_sort::apply($table, $reporttableurl, 'heatmap', 4, $heatmapkeys);
         echo html_writer::table($table);
     }
 }
@@ -2957,15 +3014,43 @@ if ($mode === 'student' && !empty($videolearningtool->studentnotesenabled)) {
     if ($notecount > 0) {
         $notepage = min($notepage, (int)floor(($notecount - 1) / $notelimit));
     }
-    $notes = $DB->get_records_select(
-        'videolearningtool_reactev',
-        $notewhere,
-        $noteparams,
-        'userid ASC, videotime ASC, id ASC',
-        'id, userid, videotime, notetext, timecreated',
-        $notepage * $notelimit,
-        $notelimit
-    );
+    [$notecolumn, $notedescending] = report_table_sort::selection('notes', 4);
+    if ($notecolumn < 0) {
+        $notes = $DB->get_records_select(
+            'videolearningtool_reactev',
+            $notewhere,
+            $noteparams,
+            'userid ASC, videotime ASC, id ASC',
+            'id, userid, videotime, notetext, timecreated',
+            $notepage * $notelimit,
+            $notelimit
+        );
+    } else {
+        $userjoin = '';
+        if ($notecolumn === 0) {
+            [$sortfield, $nameparams] = \core_user\fields::get_sql_fullname('u');
+            $noteparams += $nameparams;
+            $userjoin = 'LEFT JOIN {user} u ON u.id = n.userid';
+        } else {
+            $sortfield = match ($notecolumn) {
+                1 => 'n.videotime',
+                2 => $DB->sql_order_by_text('n.notetext', 4000),
+                3 => 'n.timecreated',
+            };
+        }
+        $direction = $notedescending ? 'DESC' : 'ASC';
+        $notes = $DB->get_records_sql(
+            "SELECT n.id, n.userid, n.videotime, n.notetext, n.timecreated
+               FROM (SELECT id, userid, videotime, notetext, timecreated
+                       FROM {videolearningtool_reactev}
+                      WHERE $notewhere) n
+                    $userjoin
+           ORDER BY $sortfield $direction, n.id ASC",
+            $noteparams,
+            $notepage * $notelimit,
+            $notelimit
+        );
+    }
 
     echo html_writer::start_div('videolearningtool-notes-report mt-4');
     echo $OUTPUT->heading(get_string('report:notes_title', 'mod_videolearningtool'), 3);
@@ -2980,7 +3065,12 @@ if ($mode === 'student' && !empty($videolearningtool->studentnotesenabled)) {
     $ntable->attributes['class'] = 'generaltable';
     $ntable->caption = get_string('report:notes_title', 'mod_videolearningtool');
     foreach ($notes as $note) {
-        $username = \mod_videolearningtool\local\report_support::user_label_html((int)$note->userid, $usermap, $canviewemail);
+        $username = \mod_videolearningtool\local\report_support::user_profile_link_html(
+            (int)$note->userid,
+            $usermap,
+            $canviewemail,
+            (int)$course->id
+        );
         $ntable->data[] = [
             $username,
             videolearningtool_format_seconds((float)$note->videotime),
@@ -2992,7 +3082,9 @@ if ($mode === 'student' && !empty($videolearningtool->studentnotesenabled)) {
     if ($notecount === 0) {
         echo $OUTPUT->notification(get_string('report:nonotes', 'mod_videolearningtool'), 'notifymessage');
     } else {
-        $pagingurl = new moodle_url('/mod/videolearningtool/report.php', $baseparams + ['mode' => 'student']);
+        report_table_sort::apply($ntable, $reporttableurl, 'notes', 4);
+        $pagingurl = report_table_sort::url($baseurl);
+        $pagingurl->set_anchor($ntable->attributes['id']);
         echo $OUTPUT->paging_bar($notecount, $notepage, $notelimit, $pagingurl, 'notepage');
         echo html_writer::table($ntable);
         echo $OUTPUT->paging_bar($notecount, $notepage, $notelimit, $pagingurl, 'notepage');

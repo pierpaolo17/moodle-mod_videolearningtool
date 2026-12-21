@@ -1,6 +1,6 @@
 # Video Learning Tool database and Entity–Relationship reference
 
-- **Current tree / albero corrente:** Video Learning Tool 1.0.2 / 2026121101
+- **Current tree / albero corrente:** Video Learning Tool 1.0.3 / 2026121900
 - **XMLDB source / sorgente XMLDB:** `db/install.xml` (`2026121101`)
 - **Supported Moodle / Moodle supportato:** 5.0–5.3
 
@@ -97,3 +97,12 @@ Il campo TEXT nullable conserva facoltativamente identità drive/video e associa
 al servizio locale. Nessuna nuova foreign key o indice, token o identità studente.
 Il backup omette l’ID del servizio; il restore richiede associazione deliberata.
 Video attivo e tabelle studente restano separati.
+
+## Activity presentation / Presentazione attività
+
+| `videolearningtool` | XMLDB | Default | Meaning / Significato |
+|---|---|---|---|
+| `ackposition` | INT(1) NOT NULL | 0 | Acknowledgement position / Posizione della presa visione |
+| `teachervisibility` | INT(1) NOT NULL | 0 | Teacher content visibility / Visibilità del contenuto docente |
+| `teachercontent` | TEXT nullable | NULL | Formatted teacher content / Contenuto formattato del docente |
+| `teachercontentformat` | INT(4) NOT NULL | 1 | Moodle text format / Formato del testo Moodle |

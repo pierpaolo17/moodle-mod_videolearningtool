@@ -175,13 +175,25 @@ define([
      * @param {Function} getCurrentTime Current-time provider.
      * @param {Function} saveSegment Segment persistence callback.
      * @param {number=} now Optional wallclock timestamp in seconds.
+     * @param {Function=} onRejected Pause the provider at a confirmed position.
+     * @param {Function=} shouldSkip Whether the provider is in the middle of a seek.
      * @returns {Promise<boolean>} True when a heartbeat segment was saved.
      */
-    function saveHeartbeatIfDue(state, enqueueSegmentSave, heartbeatInterval, getCurrentTime, saveSegment, now) {
+    function saveHeartbeatIfDue(state, enqueueSegmentSave, heartbeatInterval, getCurrentTime, saveSegment, now,
+            onRejected, shouldSkip) {
+        /**
+         * Check whether a seek currently prevents a heartbeat.
+         *
+         * @returns {boolean} Whether to defer the save.
+         */
+        function isSeekPending() {
+            return typeof shouldSkip === 'function' && safeBooleanCallback(shouldSkip, true, state, 'heartbeat:skiperror');
+        }
+
         return enqueueSegmentSave(state, function() {
             var timestamp = typeof now === 'number' ? now : Math.floor(Date.now() / 1000);
 
-            if (!shouldSaveHeartbeat(state, heartbeatInterval, timestamp)) {
+            if (!shouldSaveHeartbeat(state, heartbeatInterval, timestamp) || isSeekPending()) {
                 return Promise.resolve(false);
             }
 
@@ -196,7 +208,8 @@ define([
             var cursor = TrackerState.segmentCursor(state);
 
             return resolveCurrentTime(getCurrentTime, state).then(function(currentTime) {
-                if (!isTransitionCurrent(state, transitionToken) || state._heartbeatSerial !== heartbeatSerial) {
+                if (!isTransitionCurrent(state, transitionToken) || state._heartbeatSerial !== heartbeatSerial ||
+                        state._segmentCursor !== cursor || isSeekPending()) {
                     state.heartbeatPending = false;
                     emit(state, 'heartbeat:skipped', {reason: 'stale-state'});
                     return false;
@@ -219,6 +232,19 @@ define([
                     state.heartbeatPending = false;
                     if (result === null || result === false || (result && result.accepted === false)) {
                         emit(state, 'heartbeat:skipped', {reason: 'not-accepted'});
+                        if (result && result.accepted === false && typeof onRejected === 'function' &&
+                                state._segmentCursor === cursor && isTransitionCurrent(state, transitionToken)) {
+                            // Detach before asking the player to pause. Its pause event must not
+                            // send the rejected interval a second time.
+                            state.segmentstart = null;
+                            state.wallclockstart = null;
+                            state._segmentCursor = null;
+                            markPaused(state, {reason: 'heartbeat-rejected'});
+                            stopPolling(state);
+                            return Promise.resolve(onRejected(cursor.start, result)).then(function() {
+                                return false;
+                            });
+                        }
                         return false;
                     }
                     // A boundary may already have detached this cursor. Advance it for
@@ -284,7 +310,10 @@ define([
             enqueueSegmentSave,
             options.heartbeatInterval,
             options.getCurrentTime,
-            options.saveSegment
+            options.saveSegment,
+            undefined,
+            options.onRejected,
+            shouldSkip
         ).then(function(saved) {
             emit(state, 'heartbeat:complete', {saved: !!saved});
             return saved;

@@ -38,16 +38,19 @@ final class report_integrity_view {
      * @param array $summary Per-event-type counts and suppression state.
      * @param int $minusers Privacy threshold.
      * @param int $enabledactivitycount Number of activities with signal recording enabled.
+     * @param \moodle_url|null $sorturl Activity report URL when the table should be sortable.
      * @return string Summary section.
      */
     public static function integrity_summary(
         array $summary,
         int $minusers,
-        int $enabledactivitycount = 1
+        int $enabledactivitycount = 1,
+        ?\moodle_url $sorturl = null
     ): string {
         global $OUTPUT;
 
         $rows = [];
+        $keys = [];
         $hassuppressed = false;
         foreach (\mod_videolearningtool\local\integrity::EVENT_TYPES as $eventtype) {
             $item = $summary[$eventtype] ?? [];
@@ -57,11 +60,11 @@ final class report_integrity_view {
             $suppressed = !empty($item['suppressed']);
             $hassuppressed = $hassuppressed || $suppressed;
             $hidden = get_string('report:analytics_notavailable_privacy', 'mod_videolearningtool');
-            $rows[] = [
-                get_string(\mod_videolearningtool\local\integrity::label_string($eventtype), 'mod_videolearningtool'),
-                $suppressed ? $hidden : (string)(int)($item['eventcount'] ?? 0),
-                $suppressed ? $hidden : (string)(int)($item['studentcount'] ?? 0),
-            ];
+            $label = get_string(\mod_videolearningtool\local\integrity::label_string($eventtype), 'mod_videolearningtool');
+            $events = $suppressed ? null : (int)($item['eventcount'] ?? 0);
+            $students = $suppressed ? null : (int)($item['studentcount'] ?? 0);
+            $rows[] = [$label, (string)($events ?? $hidden), (string)($students ?? $hidden)];
+            $keys[] = [$label, $events, $students];
         }
 
         $content = self::integrity_intro();
@@ -86,6 +89,9 @@ final class report_integrity_view {
                 get_string('integrity:students', 'mod_videolearningtool'),
             ];
             $table->data = $rows;
+            if ($sorturl !== null) {
+                report_table_sort::apply($table, $sorturl, 'integrity', 3, $keys);
+            }
             $content .= html_writer::table($table);
             if ($hassuppressed) {
                 $content .= $OUTPUT->notification(

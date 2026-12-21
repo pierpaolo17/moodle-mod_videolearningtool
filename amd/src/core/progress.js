@@ -7,7 +7,7 @@
  * @module mod_videolearningtool/core/progress
  */
 /* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-param-type, jsdoc/check-param-names, max-len, no-control-regex, promise/always-return, promise/no-nesting, promise/catch-or-return, no-throw-literal, promise/no-return-wrap, complexity */
-define([], function() {
+define(['mod_videolearningtool/core/tracker'], function(Tracker) {
     'use strict';
 
 
@@ -192,7 +192,7 @@ define([], function() {
 
 
     /**
-     * Merge existing intervals with the currently open in-memory segment.
+     * Merge confirmed coverage, queued boundaries and the current in-memory segment.
      *
      * @param {Object} state Mutable player state.
      * @param {number} current Current media time.
@@ -210,7 +210,12 @@ define([], function() {
         if (PlayerCore && typeof PlayerCore.parseIntervals === 'function') {
             intervals = PlayerCore.parseIntervals((state && state.intervaljson) || '[]', Log);
         }
-        if (state && state.playing && duration > 0 && state.segmentstart !== null &&
+        if (state && state.pendingSegmentSnapshots) {
+            state.pendingSegmentSnapshots.forEach(function(snapshot) {
+                intervals.push([snapshot.cursor.start, snapshot.end]);
+            });
+        }
+        if (state && state.playing && !state.isSeeking && !state.seekblocked && duration > 0 && state.segmentstart !== null &&
                 typeof state.segmentstart !== 'undefined') {
             start = Math.max(0, Number(state.segmentstart) || 0);
             end = Math.min(duration, Math.max(start, Number(current) || 0));
@@ -242,6 +247,7 @@ define([], function() {
             covered += Math.max(0, seg[1] - seg[0]);
         });
         if (duration > 0) {
+            covered = Math.min(duration, Math.max(covered, Number(state.confirmedCovered) || 0));
             percent = Math.min(100, Math.max(0, (covered / duration) * 100));
         }
         return {intervals: intervals, covered: covered, percent: percent};
@@ -255,19 +261,20 @@ define([], function() {
      * @param {Object} Utils Shared utility module.
      * @param {Object} PlayerCore Shared player core module.
      * @param {Object} Log Moodle log module.
+     * @param {boolean=} allowDecrease Reconcile the display after a failed seek snapshot.
      */
-    function updateLiveProgress(state, current, Utils, PlayerCore, Log) {
+    function updateLiveProgress(state, current, Utils, PlayerCore, Log, allowDecrease) {
         var coveredNode;
         var snapshot;
         if (!state || !(state.configuredduration || state.duration) || !PlayerCore ||
                 typeof PlayerCore.updateIntervalBar !== 'function') {
             return;
         }
-        if (state.segmentstart === null || typeof state.segmentstart === 'undefined') {
+        if ((state.segmentstart === null || typeof state.segmentstart === 'undefined') && !(state.pendingSegmentSnapshots || []).length && !allowDecrease) {
             return;
         }
         snapshot = buildLiveSnapshot(state, current, PlayerCore, Log);
-        snapshot.percent = monotonicPercent(state, snapshot.percent, false);
+        snapshot.percent = monotonicPercent(state, snapshot.percent, allowDecrease);
         PlayerCore.updateIntervalBar(snapshot.intervals, state.configuredduration || state.duration, Log);
         updatePercentText(snapshot.percent);
         updateFallbackProgress(snapshot.percent, false);
@@ -277,7 +284,30 @@ define([], function() {
         }
     }
 
+    /**
+     * Flush the watched part before a seek and remove tentative progress if the save fails.
+     *
+     * @param {Object} state Mutable player state.
+     * @param {number} end Last position before the jump.
+     * @param {Function} saveSegment Provider persistence callback.
+     * @param {Object} Utils Shared utility module.
+     * @param {Object} PlayerCore Shared player module.
+     * @param {Object} Log Moodle log module.
+     */
+    function saveSeekSnapshot(state, end, saveSegment, Utils, PlayerCore, Log) {
+        if (state.segmentstart === null || end <= state.segmentstart) {
+            return;
+        }
+        Tracker.saveOpenSegmentSnapshot(state, end, saveSegment, 'seek').then(function(response) {
+            updateLiveProgress(state, state.lasttime, Utils, PlayerCore, Log, !response || response.accepted === false);
+        }).catch(function(error) {
+            updateLiveProgress(state, state.lasttime, Utils, PlayerCore, Log, true);
+            Log.debug(error);
+        });
+    }
+
     return {
+        saveSeekSnapshot: saveSeekSnapshot,
         updateProgress: updateProgress,
         updateLiveProgress: updateLiveProgress,
         formatPercent: formatPercent

@@ -47,7 +47,52 @@ define([], function() {
         return ('sess' + identifier).substring(0, 52);
     }
 
+    function tabIdentity() {
+        var key = 'mod_videolearningtool:playback-tab';
+        var id = uuid();
+        try {
+            var stored = window.sessionStorage.getItem(key);
+            var channel = typeof window.BroadcastChannel === 'function' ? new window.BroadcastChannel(key) : null;
+            if (stored && channel) {
+                id = stored;
+            }
+            window.sessionStorage.setItem(key, id);
+            if (!channel) {
+                return Promise.resolve(id);
+            }
+            var owner = uuid();
+            var ready = !stored;
+            channel.onmessage = function(event) {
+                var msg = event.data || {};
+                if (msg.id !== id || msg.owner === owner) {
+                    return;
+                }
+                if (msg.probe && (ready || owner < msg.owner)) {
+                    channel.postMessage({id: id, owner: owner, reply: msg.owner});
+                } else if (msg.reply === owner && !ready) {
+                    id = uuid();
+                    window.sessionStorage.setItem(key, id);
+                }
+            };
+            window.addEventListener('pagehide', function(event) {
+                if (!event.persisted) {
+                    channel.close();
+                }
+            });
+            if (ready) {
+                return Promise.resolve(id);
+            }
+            channel.postMessage({id: id, owner: owner, probe: true});
+            return new Promise(function(resolve) {
+                window.setTimeout(function() { ready = true; resolve(id); }, 100);
+            });
+        } catch (error) {
+            return Promise.resolve(id);
+        }
+    }
+
     return {
-        uuid: uuid
+        uuid: uuid,
+        tabIdentity: tabIdentity
     };
 });

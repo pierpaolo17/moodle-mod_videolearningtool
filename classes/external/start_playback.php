@@ -45,6 +45,8 @@ final class start_playback extends external_api {
             'sessionid' => new external_value(PARAM_ALPHANUMEXT, 'Browser session ID'),
             'requestid' => new external_value(PARAM_ALPHANUMEXT, 'Idempotency request ID'),
             'videotime' => new external_value(PARAM_FLOAT, 'Current video time in seconds'),
+            'previousstart' => new external_value(PARAM_ALPHANUMEXT, 'Previous handshake id', VALUE_DEFAULT, ''),
+            'tabid' => new external_value(PARAM_ALPHANUMEXT, 'Diagnostic tab id', VALUE_DEFAULT, ''),
         ]);
     }
 
@@ -55,13 +57,17 @@ final class start_playback extends external_api {
      * @param string $sessionid Browser session ID.
      * @param string $requestid Idempotency request ID.
      * @param float $videotime Current video time.
+     * @param string $previousstart Expected predecessor for queued playback starts.
+     * @param string $tabid Optional diagnostic tab identifier.
      * @return array
      */
     public static function execute(
         int $cmid,
         string $sessionid,
         string $requestid,
-        float $videotime
+        float $videotime,
+        string $previousstart = '',
+        string $tabid = ''
     ): array {
         global $USER;
 
@@ -69,7 +75,9 @@ final class start_playback extends external_api {
             'cmid',
             'sessionid',
             'requestid',
-            'videotime'
+            'videotime',
+            'previousstart',
+            'tabid'
         ));
         $params['cmid'] = helper::validate_positive_id((int)$params['cmid'], 'cmid');
         $params['sessionid'] = helper::validate_session_id($params['sessionid']);
@@ -94,8 +102,21 @@ final class start_playback extends external_api {
             $params['sessionid'],
             $params['requestid'],
             $videotime,
-            (int)round(microtime(true) * 1000)
+            (int)round(microtime(true) * 1000),
+            $params['previousstart']
         );
+
+        if (!empty($result['stale'])) {
+            return ['accepted' => false, 'requestreplayed' => false, 'warnings' => []];
+        }
+
+        if (empty($result['requestreplayed'])) {
+            $origin = \mod_videolearningtool\local\playback_origin::register($params['sessionid'], substr($params['tabid'], 0, 64));
+            \mod_videolearningtool\event\playback_transition::create([
+                'context' => $loaded['context'],
+                'other' => ['origin' => $origin, 'action' => 'playstart', 'videotime' => round($videotime, 3)],
+            ])->trigger();
+        }
 
         return [
             'accepted' => true,

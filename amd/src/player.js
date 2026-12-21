@@ -248,7 +248,7 @@ define([
             if (response && response.accepted === true) {
                 Acknowledgement.confirmCoverage(config, response.intervaljson, false);
             }
-            return updateProgress(response);
+            return response && response.pending ? response : updateProgress(response);
         });
     }
 
@@ -267,7 +267,7 @@ define([
     }
 
     function closeCurrentSegment(reason) {
-        return Tracker.closeAndSaveSegment(state, getCurrentVideoTime, saveSegment, reason, hasPlayer(null, 'currentTime'))
+        return Tracker.closeAndSaveSegment(state, getTrackedVideoTime, saveSegment, reason, hasPlayer(null, 'currentTime'))
             .catch(Log.debug);
     }
 
@@ -386,7 +386,6 @@ define([
         var currentRate = enforceMaxPlaybackRate('YouTube segment start playback rate');
         Tracker.openSegment(state, currentTime, wallclock, currentRate);
         state.lastSeekPollAt = Date.now();
-        state._ignoreNextSeekPoll = true;
         markAllowedForwardTime(currentTime);
         updateLiveIntervalBar(currentTime);
         setReactionButtons(true);
@@ -398,10 +397,15 @@ define([
                     Tracker.runHeartbeat({
                         state: state,
                         heartbeatInterval: HEARTBEAT_INTERVAL,
-                        getCurrentTime: getCurrentVideoTime,
+                        getCurrentTime: function() { return state.lasttime; },
                         saveSegment: saveSegment,
+                        onRejected: function(start, response) {
+                            var paused = focusGuard.pauseAfterRejectedHeartbeat(start, response);
+                            updateProgress(response);
+                            return paused;
+                        },
                         hasPlayer: function() { return hasPlayer(['getCurrentTime']); },
-                        shouldSkip: function() { return state.seekblocked || state.isSeeking; },
+                        shouldSkip: function() { return state.seekblocked || state.isSeeking || state.isProgrammaticSeek; },
                         log: Log
                     });
                 }
@@ -425,8 +429,8 @@ define([
         var destination = Tracker.normaliseTime(target);
         var previous = Tracker.normaliseTime(player.getCurrentTime());
         var wasPlaying = !!state.playing;
-        if (wasPlaying) {
-            Tracker.saveOpenSegmentSnapshot(state, previous, saveSegment, 'seek').catch(Log.debug);
+        if (wasPlaying && !state.isProgrammaticSeek) {
+            Progress.saveSeekSnapshot(state, previous, saveSegment, Utils, PlayerCore, Log);
         }
         Tracker.markProgrammaticSeek(state);
         Adapter.seek(destination, function(safeTarget) {
@@ -462,18 +466,9 @@ define([
         if (!hasPlayer(['getCurrentTime'])) {
             return;
         }
-        // Ignore polling during programmatic seeks (replay, resume, skip buttons).
-        // Reset the flag here so it stays active for exactly one polling cycle.
         var polledTime = player.getCurrentTime();
-        if (state._ignoreNextSeekPoll) {
-            state._ignoreNextSeekPoll = false;
-            Tracker.syncTime(state, polledTime);
-            rememberResumePosition(polledTime);
-            markAllowedForwardTime(polledTime);
-            updateLiveIntervalBar(polledTime);
-            return;
-        }
         if (Tracker.consumeProgrammaticSeek(state, polledTime)) {
+            rememberResumePosition(polledTime);
             markAllowedForwardTime(polledTime);
             updateLiveIntervalBar(polledTime);
             return;
@@ -561,7 +556,7 @@ define([
             if (state.playing) {
                 // Match Vimeo's proven seek contract: persist only up to the
                 // pre-seek position and never credit the skipped interval.
-                Tracker.saveOpenSegmentSnapshot(state, seek.oldTime, saveSegment, 'seek').catch(Log.debug);
+                Progress.saveSeekSnapshot(state, seek.oldTime, saveSegment, Utils, PlayerCore, Log);
                 Tracker.openSegment(state, seek.newTime, Math.floor(Date.now() / 1000), state.playbackrate);
             }
         }
@@ -674,7 +669,7 @@ define([
                 return Tracker.sendUnloadBeacon({
                     state: state,
                     hasPlayer: function() { return hasPlayer(['getCurrentTime']); },
-                    getCurrentTime: getCurrentVideoTime,
+                    getCurrentTime: getTrackedVideoTime,
                     sendSegment: function(start, end) {
                         return PlayerCore.sendBeaconSegment(config, state, start, end, Utils, Log);
                     }
@@ -1106,9 +1101,22 @@ define([
 
     /** Returns the current video timestamp for the YouTube player. */
     function getCurrentVideoTime() {
-        return Adapter.getCurrentTime(state, function() {
+        return Adapter.getCurrentTime({lasttime: state.lasttime}, function() {
             return player && player.getCurrentTime ? player.getCurrentTime() : state.lasttime;
         }, Log, 'YouTube');
+    }
+
+    /**
+     * A pause or hide can arrive before the polling loop has observed a seek.
+     *
+     * @returns {number} End of the current contiguous playback segment.
+     */
+    function getTrackedVideoTime() {
+        var previous = Tracker.normaliseTime(state.lasttime);
+        var current = Tracker.normaliseTime(getCurrentVideoTime());
+        var elapsed = state.lastSeekPollAt ? Math.max(0, (Date.now() - state.lastSeekPollAt) / 1000) : 0;
+        var expected = elapsed * Math.max(Number(state.playbackrate) || 1, 1);
+        return Math.abs(current - previous) > Math.max(1.5, expected + 1) ? previous : current;
     }
 
     /**
@@ -1136,7 +1144,7 @@ define([
         focusGuard = FocusGuard.create({
             config: config,
             state: state,
-            getCurrentTime: getCurrentVideoTime,
+            getCurrentTime: getTrackedVideoTime,
             saveSegment: saveSegment,
             rewind: function(target) {
                 seekProgrammatically(target, 'YouTube focus rewind');
@@ -1303,6 +1311,28 @@ define([
             HEARTBEAT_INTERVAL = Tracker.normaliseHeartbeatInterval(config, 30);
             state.sessionid = uuid();
             initialiseFocusGuard();
+            if (Api.attachSegmentDelivery) {
+                Api.attachSegmentDelivery(config, state, {
+                    playing: () => !!(player && player.getPlayerState && player.getPlayerState() === YT.PlayerState.PLAYING),
+                    pause: () => player && player.pauseVideo(),
+                    play: () => player.playVideo(),
+                    seek: t => player.seekTo(t, true),
+                    close: () => closeCurrentSegment('pause'),
+                    notice: (kind, detail) => PlayerCore.showDeliveryNotice(config, kind, detail),
+                    confirm: function(response) {
+                        updateProgress(response);
+                        Acknowledgement.confirmCoverage(config, response.intervaljson, false);
+                    },
+                    rejected: function(entry, response, held) {
+                        var start = Number(entry.args.videotimestart || entry.args.videotime || 0);
+                        var end = Number(entry.args.videotimeend || start);
+                        PlayerCore.showDeliveryNotice(config, 'rejected', start.toFixed(1) + ' – ' + end.toFixed(1) + ' s');
+                        if (held && entry.args.sessionid === state.sessionid && entry.args.endreason === 'heartbeat') {
+                            focusGuard.pauseAfterRejectedHeartbeat(start, response).catch(Log.debug);
+                        }
+                    }
+                });
+            }
             // Draw the interval bar with data already saved from previous sessions.
             if (config.intervaljson && config.duration) {
                 updateIntervalBar(config.intervaljson, config.duration);

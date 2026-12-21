@@ -50,5 +50,8 @@ function xmldb_videolearningtool_upgrade(int $oldversion): bool {
         }
         upgrade_mod_savepoint(true, 2026121101, 'videolearningtool');
     }
+    if ($oldversion < 2026121500) {
+        upgrade_mod_savepoint(true, 2026121500, 'videolearningtool');
+    }
     return true;
 }

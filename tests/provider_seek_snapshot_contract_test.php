@@ -91,8 +91,8 @@ final class provider_seek_snapshot_contract_test extends advanced_testcase {
         $this->assertNotFalse($seeked);
         $this->assertNotFalse($ratechange);
         $seekedsection = substr($source, $seeked, $ratechange - $seeked);
-        $snapshot = strpos($seekedsection, "saveSegment(state.segmentstart, seek.oldTime, 'seek');");
-        $newsegment = strpos($seekedsection, 'startSegment(seek.newTime);');
+        $snapshot = strpos($seekedsection, "Progress.saveSeekSnapshot(state, seek.oldTime, saveSegment");
+        $newsegment = strpos($seekedsection, 'startSegment(seek.newTime)');
         $this->assertNotFalse($snapshot);
         $this->assertNotFalse($newsegment);
         $this->assertLessThan($newsegment, $snapshot);

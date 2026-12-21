@@ -102,7 +102,7 @@ class helper extends external_api {
     public static function validate_end_reason(string $endreason): string {
         // Keep this list aligned with SAVE_REASONS in amd/src/core/segment.js.
         $allowed = [
-            'heartbeat', 'pause', 'seek', 'ended', 'beforeunload', 'pagehide', 'tab',
+            'heartbeat', 'pause', 'focuspause', 'randompause', 'seek', 'ended', 'beforeunload', 'pagehide', 'tab',
             'visibilitychange', 'reaction', 'note', 'bookmark', 'interaction',
         ];
         if (\core_text::strlen($endreason) > 32 || !in_array($endreason, $allowed, true)) {

@@ -141,6 +141,22 @@ final class tracker_test extends advanced_testcase {
     }
 
     /**
+     * Coverage bridges gaps up to one second between validated segments.
+     */
+    public function test_aggregate_segments_bridges_only_bounded_internal_gaps(): void {
+        $segments = [
+            (object)['id' => 1, 'timecreated' => 1, 'videotimestart' => 70.0, 'videotimeend' => 81.226],
+            (object)['id' => 2, 'timecreated' => 2, 'videotimestart' => 81.803, 'videotimeend' => 90.0],
+            (object)['id' => 3, 'timecreated' => 3, 'videotimestart' => 91.0, 'videotimeend' => 95.0],
+            (object)['id' => 4, 'timecreated' => 4, 'videotimestart' => 96.001, 'videotimeend' => 100.0],
+        ];
+        $aggregate = tracker::aggregate_segments($segments, 101.0);
+
+        $this->assertSame([[70.0, 95.0], [96.001, 100.0]], $aggregate['intervals']);
+        $this->assertSame(28.999, $aggregate['coveredseconds']);
+    }
+
+    /**
      * Optional credits and a later rewatch affect the resume position only.
      */
     public function test_optional_tail_does_not_add_certified_coverage(): void {
@@ -359,8 +375,8 @@ final class tracker_test extends advanced_testcase {
         for ($i = 0; $i < tracker::MAX_INTERVALS + 5; $i++) {
             $segments[] = (object)[
                 'id' => $i + 1,
-                'videotimestart' => (float)($i * 2),
-                'videotimeend' => (float)($i * 2 + 1),
+                'videotimestart' => (float)($i * 3),
+                'videotimeend' => (float)($i * 3 + 1),
                 'timecreated' => $i + 1,
             ];
         }
@@ -768,6 +784,21 @@ final class tracker_test extends advanced_testcase {
             108000
         );
         $this->assertSame($sessionb, (string)$secondtab['state']->serverplaybacksessionid);
+
+        // A delayed start must not reopen an earlier session after another tab took over.
+        $stale = tracker::begin_playback(
+            $videolearningtool,
+            $cm,
+            $user->id,
+            $sessiona,
+            md5('queued-start'),
+            6.0,
+            108500,
+            str_repeat('c', 32)
+        );
+        $this->assertTrue($stale['stale']);
+        $this->assertSame($sessionb, (string)$stale['state']->serverplaybacksessionid);
+        $this->assertFalse($DB->record_exists('videolearningtool_seg', ['requestid' => md5('queued-start')]));
 
         $stalefirsttab = clone $afterpause;
         $stalefirsttab->sessionid = $sessiona;

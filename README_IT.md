@@ -2,7 +2,7 @@
 
 [![Moodle Plugin CI](https://github.com/pierpaolo17/moodle-mod_videolearningtool/actions/workflows/ci.yml/badge.svg)](https://github.com/pierpaolo17/moodle-mod_videolearningtool/actions/workflows/ci.yml)
 
-Release corrente documentata da questo albero: **1.0.2**. Versione Moodle: **2026121101**.
+Release corrente documentata da questo albero: **1.0.3**. Versione Moodle: **2026121900**.
 Rami obiettivo: Moodle **5.0–5.3**, con un solo codice e una matrice CI condivisa.
 
 Video Learning Tool supporta la didattica attiva con video: gli studenti guardano,
@@ -10,6 +10,12 @@ esprimono reazioni nei punti significativi, tengono note/segnalibri personali e
 individuano contenuti da rivedere. Il docente consulta report aggregati/individuali
 ed esportazioni CSV configurabili. Il completamento può combinare copertura della
 visione, reazioni e presa visione. Questi dati non dimostrano attenzione o apprendimento.
+
+## Riproduzione in caso di interruzione del collegamento con Moodle
+
+Durante una sessione di visione già avviata, il browser conserva localmente le richieste da inviare. Se manca la conferma di un heartbeat, il video può proseguire per un breve intervallo prima della pausa. Il player riprova ogni cinque secondi. Dopo la conferma di Moodle, la riproduzione può riprendere automaticamente quando la finestra del video è attiva. Se il browser impedisce la ripartenza automatica, premi Play. Un segmento respinto da Moodle non viene conteggiato.
+
+Nei log di riproduzione, S1, S2, … identificano le sessioni di accesso dello studente. T1, T2, … distinguono le schede della stessa sessione, comprese quelle aperte in un’altra finestra.
 
 ## Sorgenti e funzioni
 
@@ -53,7 +59,7 @@ il requisito di zero modifiche del manutentore.
 ## Documentazione e supporto
 
 - [Indice italiano](docs/it/00_INDEX.md) e [documentazione inglese](docs/en/00_INDEX.md).
-- [Cronologia e modifiche della 1.0.2](CHANGELOG.md).
+- [Cronologia e modifiche della 1.0.3](CHANGELOG.md).
 - [Schema database](docs/VIDEOLEARNINGTOOL_DB_ER_SCHEMA.md).
 - [Privacy](PRIVACY_IT.md).
 - [Segnalazioni](https://github.com/pierpaolo17/moodle-mod_videolearningtool/issues).

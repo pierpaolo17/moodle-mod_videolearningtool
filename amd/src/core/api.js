@@ -12,8 +12,10 @@ define([
     'mod_videolearningtool/core/api/transport',
     'mod_videolearningtool/core/api/scope',
     'mod_videolearningtool/core/segment',
-    'mod_videolearningtool/core/session'
-], function(Debug, Validator, AjaxError, Retry, Transport, Scope, Segment, Session) {
+    'mod_videolearningtool/core/session',
+    'mod_videolearningtool/core/api/heartbeat_diagnostics',
+    'mod_videolearningtool/core/api/segment_delivery'
+], function(Debug, Validator, AjaxError, Retry, Transport, Scope, Segment, Session, HeartbeatDiagnostics, SegmentDelivery) {
     'use strict';
 
     /**
@@ -27,6 +29,7 @@ define([
      * @property {number=} retryDelay Retry delay in milliseconds.
      * @property {boolean=} deferWhenOffline Resolve to null when the browser reports offline.
      * @property {Object=} requestScope Stale-continuation guard created by createRequestScope().
+     * @property {Function=} onDeliveryFailure Optional callback for a terminal delivery failure.
      */
 
     /**
@@ -81,6 +84,9 @@ define([
 
         if (options.deferWhenOffline && AjaxError.isBrowserOffline()) {
             Debug.log('ajaxdeferredoffline', {method: safeMethodName});
+            if (options.onDeliveryFailure) {
+                options.onDeliveryFailure('offline');
+            }
             return Promise.resolve(null);
         }
 
@@ -107,6 +113,9 @@ define([
         }
 
         return attemptRequest(0).catch(function(error) {
+            if (options.onDeliveryFailure) {
+                options.onDeliveryFailure(AjaxError.getDeliveryFailureCause(error));
+            }
             if (AjaxError.classifyAjaxError(error) === AjaxError.ERROR_CATEGORY_VALIDATION &&
                     AjaxError.getErrorMessage(error) === 'invalid-method') {
                 return Promise.reject(error);
@@ -184,6 +193,16 @@ define([
         if (!args) {
             return Promise.resolve(null);
         }
+        if (args.endreason === 'heartbeat') {
+            options = Object.assign({}, options, {
+                onDeliveryFailure: function(cause) {
+                    HeartbeatDiagnostics.record(config, args, cause, call);
+                }
+            });
+        }
+        if (state.segmentDelivery) {
+            return state.segmentDelivery('mod_videolearningtool_save_segment', args);
+        }
         return call('mod_videolearningtool_save_segment', args, options);
     }
 
@@ -203,6 +222,7 @@ define([
         if (!config || config.trackingenabled === false) {
             return Promise.resolve({accepted: true, preview: true});
         }
+        HeartbeatDiagnostics.resume(config, call);
         if (state._playbackStartPending && state._playbackStartPromise) {
             return state._playbackStartPromise;
         }
@@ -223,16 +243,25 @@ define([
         var request = previous.catch(function() {
             return null;
         }).then(function() {
-            if (state.focusSuspended || serial !== state._playbackStartSerial ||
+            if (state.focusSuspended || state.heartbeatRecoveryPending || serial !== state._playbackStartSerial ||
                     (typeof document !== 'undefined' && document.hidden)) {
                 return null;
             }
-            return call('mod_videolearningtool_start_playback', {
+            var args = {
                 cmid: config.cmid,
                 sessionid: state.sessionid,
                 requestid: Session.uuid(),
                 videotime: Math.max(0, Number(videotime) || 0)
-            }, options);
+            };
+            if (state.segmentDelivery) {
+                args.previousstart = state.previousPlaybackStart;
+                state.previousPlaybackStart = args.requestid;
+                return state.tabIdentity.then(function(tabid) {
+                    args.tabid = tabid;
+                    return state.segmentDelivery('mod_videolearningtool_start_playback', args);
+                });
+            }
+            return call('mod_videolearningtool_start_playback', args, options);
         }).then(function(response) {
             var result = serial === state._playbackStartSerial && response && response.accepted ? response : null;
             clearPending();
@@ -258,6 +287,14 @@ define([
 
     return {
         call: call,
+        attachSegmentDelivery: function(config, state, player) {
+            state.tabIdentity = Session.tabIdentity();
+            state.previousPlaybackStart = config.previousstart;
+            config.reportDeliveryFailure = function(args, cause) {
+                HeartbeatDiagnostics.record(config, args, cause, call);
+            };
+            SegmentDelivery.attach(config, state, call, player);
+        },
         createRequestScope: Scope.createRequestScope,
         getNetworkState: AjaxError.getNetworkState,
         classifyAjaxError: AjaxError.classifyAjaxError,

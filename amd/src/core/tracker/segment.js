@@ -197,6 +197,9 @@ define([
             return Promise.resolve(null);
         }
         var saveReason = Segment.normaliseSaveReason(reason);
+        var pending = state.pendingSegmentSnapshots || (state.pendingSegmentSnapshots = []);
+        var snapshot = {cursor: cursor, end: knownEnd};
+        pending.push(snapshot);
 
         return enqueueSegmentSave(state, function() {
             start = cursor.start;
@@ -215,6 +218,8 @@ define([
                 });
                 throw error;
             });
+        }).finally(function() {
+            pending.splice(pending.indexOf(snapshot), 1);
         });
     }
 
@@ -259,7 +264,7 @@ define([
 
             return resolveCurrentTime(getCurrentTime, state).then(function(currentTime) {
                 var saveReason = Segment.normaliseSaveReason(reason);
-                if (!isTransitionCurrent(state, transitionToken)) {
+                if (!isTransitionCurrent(state, transitionToken) || state._segmentCursor !== cursor) {
                     emit(state, 'progress:skipped', {reason: saveReason, start: start, end: start, stale: true});
                     return null;
                 }

@@ -1,9 +1,28 @@
 # Video Learning Tool changelog
 
+## 1.0.3 - 2026-12-18
+
+- Verify the installed AJAX function names against the component declarations during the lifecycle check.
+- Refresh 17 AMD modules and their source maps from the native Moodle build.
+- Complete playback-origin API documentation and resolve playback diagnostics coding-standard findings.
+
+- Preserve the original order of identical report labels in descending sorts. Verify automatic attention pauses separately from manual pauses and check the heartbeat diagnostics endpoint in the AJAX contract.
+
+- Persist playback requests locally and pause the player when delivery fails. Retry every five seconds,
+  in capture order, with the original request IDs. Resume active playback after server confirmation.
+- Keep existing server credit limits and distinguish a rejected segment from a transport failure.
+- Scope pending segments to the learner and video. Handle quota failures and delayed playback starts.
+
 ## 1.0.2 - development
 
 - Reorganise playback settings and provider preparation. Add formatted teacher content,
   acknowledgement placement, a reaction bar under the player and course navigation.
+
+- Bridge gaps of up to one second between server-validated viewing intervals when updating or rebuilding coverage.
+- Pause and rewind after the first explicit heartbeat rejection, allowing the learner to start a fresh tracking window.
+- Log playback starts and distinguish player, focus and random attention pauses in Moodle logs.
+- Preserve saved coverage during permitted seeks. Keep the existing seek restrictions.
+- Add sortable teacher report tables and link student names to course profiles.
 
 ## 1.0.1 - 2026-12-11
 
