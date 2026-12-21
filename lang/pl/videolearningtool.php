@@ -601,6 +601,12 @@ $string['reactionsheader'] = 'Reakcje';
 $string['reactionsreadyannounce'] = 'Reakcje są teraz dostępne.';
 $string['reactionsrequired'] = 'Wymagaj minimalnej liczby różnych reakcji';
 $string['reactionx'] = 'Reakcja {$a}';
+$string['recovery:focus'] = 'Przywrócono połączenie. Wróć do okna filmu, aby automatycznie wznowić odtwarzanie.';
+$string['recovery:manual'] = 'Przywrócono połączenie. Naciśnij przycisk odtwarzania, aby kontynuować.';
+$string['recovery:pending'] = 'Odtwarzanie wstrzymane. Moodle jest niedostępny. Odtwarzacz ponawia próbę co 5 sekund. Gdy Moodle potwierdzi zapis i okno filmu będzie aktywne, odtwarzacz spróbuje wznowić odtwarzanie.';
+$string['recovery:rejected'] = 'Moodle nie potwierdził tego fragmentu. Obejrzyj go ponownie:';
+$string['recovery:service'] = 'Odtwarzanie wstrzymane. Sprawdź sesję Moodle i odśwież stronę aktywności.';
+$string['recovery:storage'] = 'Odtwarzanie wstrzymane. Przeglądarka nie mogła zapisać postępu.';
 $string['removenote'] = 'Usuń notatkę';
 $string['removenotelabel'] = 'Usuń notatkę';
 $string['removereaction'] = 'Usuń reakcję';
@@ -1116,14 +1122,3 @@ $string['watch'] = 'Oglądaj';
 $string['yes'] = 'Tak';
 $string['youtubeurl'] = 'Adres URL YouTube';
 $string['youtubeurl_help'] = 'Wklej standardowy adres oglądania YouTube, krótki adres URL albo adres osadzenia.';
-
-$string['recovery:pending'] = 'Odtwarzanie wstrzymane. Serwer jest niedostępny. Ponawianie co 5 sekund. Odtwarzanie zostanie wznowione automatycznie po potwierdzeniu zapisu przez Moodle.';
-
-$string['recovery:storage'] = 'Odtwarzanie wstrzymane. Przeglądarka nie mogła zapisać postępu.';
-
-$string['recovery:rejected'] = 'Moodle nie potwierdził tego fragmentu. Obejrzyj go ponownie:';
-
-$string['recovery:manual'] = 'Przywrócono połączenie. Naciśnij przycisk odtwarzania, aby kontynuować.';
-$string['recovery:service'] = 'Odtwarzanie wstrzymane. Sprawdź sesję Moodle i odśwież stronę aktywności.';
-
-$string['recovery:focus'] = 'Przywrócono połączenie. Wróć do okna filmu, aby automatycznie wznowić odtwarzanie.';

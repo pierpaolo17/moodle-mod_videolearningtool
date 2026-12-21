@@ -102,6 +102,7 @@ final class ajax_contract_test extends advanced_testcase {
             'save_bookmark.php' => 'load_and_validate_context',
             'delete_bookmark.php' => 'load_and_validate_participant_context',
             'save_integrity_event.php' => 'load_and_validate_context',
+            'report_heartbeat_delivery_failure.php' => 'load_and_validate_context',
         ];
 
         $functions = [];

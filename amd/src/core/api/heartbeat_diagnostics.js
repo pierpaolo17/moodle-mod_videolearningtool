@@ -3,7 +3,8 @@
  *
  * @module mod_videolearningtool/core/api/heartbeat_diagnostics
  */
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-param-type, promise/always-return, promise/catch-or-return */
+/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-param-type */
+/* eslint-disable promise/always-return, promise/catch-or-return */
 define(['mod_videolearningtool/core/api/error'], function(AjaxError) {
     'use strict';
 

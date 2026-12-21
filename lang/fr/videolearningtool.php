@@ -601,6 +601,12 @@ $string['reactionsheader'] = 'Réactions';
 $string['reactionsreadyannounce'] = 'Les réactions sont maintenant disponibles.';
 $string['reactionsrequired'] = 'Exiger un nombre minimal de réactions distinctes';
 $string['reactionx'] = 'Réaction {$a}';
+$string['recovery:focus'] = 'Connexion rétablie. Revenez dans la fenêtre vidéo pour reprendre automatiquement.';
+$string['recovery:manual'] = 'Connexion rétablie. Appuyez sur Lecture pour continuer.';
+$string['recovery:pending'] = 'Lecture en pause. Moodle est inaccessible. Le lecteur réessaie toutes les 5 secondes. Il tente de reprendre la lecture une fois que Moodle a confirmé l’enregistrement et que la fenêtre vidéo est active.';
+$string['recovery:rejected'] = 'Moodle n’a pas pu valider cet intervalle. Visionnez-le à nouveau :';
+$string['recovery:service'] = 'Lecture en pause. Vérifiez votre session Moodle et rechargez l’activité.';
+$string['recovery:storage'] = 'Lecture en pause. Le navigateur n’a pas pu enregistrer la progression.';
 $string['removenote'] = 'Supprimer la note';
 $string['removenotelabel'] = 'Supprimer la note';
 $string['removereaction'] = 'Supprimer la réaction';
@@ -1116,14 +1122,3 @@ $string['watch'] = 'Regarder';
 $string['yes'] = 'Oui';
 $string['youtubeurl'] = 'URL YouTube';
 $string['youtubeurl_help'] = 'Collez une URL YouTube standard, courte ou d’intégration.';
-
-$string['recovery:pending'] = 'Lecture en pause car le serveur est inaccessible. Nouvel essai toutes les 5 secondes. La lecture reprendra automatiquement dès que Moodle confirmera l’enregistrement.';
-
-$string['recovery:storage'] = 'Lecture en pause. Le navigateur n’a pas pu enregistrer la progression.';
-
-$string['recovery:rejected'] = 'Moodle n’a pas pu valider cet intervalle. Visionnez-le à nouveau :';
-
-$string['recovery:manual'] = 'Connexion rétablie. Appuyez sur Lecture pour continuer.';
-$string['recovery:service'] = 'Lecture en pause. Vérifiez votre session Moodle et rechargez l’activité.';
-
-$string['recovery:focus'] = 'Connexion rétablie. Revenez dans la fenêtre vidéo pour reprendre automatiquement.';

@@ -601,6 +601,12 @@ $string['reactionsheader'] = 'Reactions';
 $string['reactionsreadyannounce'] = 'Reactions are now available.';
 $string['reactionsrequired'] = 'Require a minimum number of distinct reactions';
 $string['reactionx'] = 'Reaction {$a}';
+$string['recovery:focus'] = 'Connection restored. Return to the video window to resume automatically.';
+$string['recovery:manual'] = 'The connection is restored. Press Play to continue.';
+$string['recovery:pending'] = 'Playback paused. Moodle is unreachable. The player retries every 5 seconds and tries to resume when Moodle confirms the save and the video window is active.';
+$string['recovery:rejected'] = 'Moodle could not validate this interval. Watch it again:';
+$string['recovery:service'] = 'Playback paused. Check your Moodle session and reload the activity.';
+$string['recovery:storage'] = 'Playback paused. The browser could not store viewing progress.';
 $string['removenote'] = 'Remove note';
 $string['removenotelabel'] = 'Remove note';
 $string['removereaction'] = 'Remove reaction';
@@ -1116,14 +1122,3 @@ $string['watch'] = 'Watch';
 $string['yes'] = 'Yes';
 $string['youtubeurl'] = 'YouTube URL';
 $string['youtubeurl_help'] = 'Paste a standard YouTube watch URL, short URL, or embed URL.';
-
-$string['recovery:pending'] = 'Playback paused because the server is unreachable. Retrying every 5 seconds. Playback will resume automatically when Moodle confirms the save.';
-
-$string['recovery:storage'] = 'Playback paused. The browser could not store viewing progress.';
-
-$string['recovery:rejected'] = 'Moodle could not validate this interval. Watch it again:';
-
-$string['recovery:manual'] = 'The connection is restored. Press Play to continue.';
-$string['recovery:service'] = 'Playback paused. Check your Moodle session and reload the activity.';
-
-$string['recovery:focus'] = 'Connection restored. Return to the video window to resume automatically.';

@@ -601,6 +601,12 @@ $string['reactionsheader'] = 'Reações';
 $string['reactionsreadyannounce'] = 'As reações estão agora disponíveis.';
 $string['reactionsrequired'] = 'Exigir um número mínimo de reações distintas';
 $string['reactionx'] = 'Reação {$a}';
+$string['recovery:focus'] = 'Ligação restabelecida. Volte à janela do vídeo para retomar automaticamente.';
+$string['recovery:manual'] = 'Ligação restabelecida. Prima Reproduzir para continuar.';
+$string['recovery:pending'] = 'Reprodução em pausa. Não foi possível contactar o Moodle. O leitor volta a tentar a cada 5 segundos e tenta retomar a reprodução quando o Moodle confirma a gravação e a janela do vídeo está ativa.';
+$string['recovery:rejected'] = 'O Moodle não conseguiu validar este intervalo. Veja-o novamente:';
+$string['recovery:service'] = 'Reprodução em pausa. Verifique a sessão no Moodle e recarregue a atividade.';
+$string['recovery:storage'] = 'Reprodução em pausa. O navegador não conseguiu guardar o progresso.';
 $string['removenote'] = 'Remover nota';
 $string['removenotelabel'] = 'Remover nota';
 $string['removereaction'] = 'Remover reação';
@@ -1116,14 +1122,3 @@ $string['watch'] = 'Ver';
 $string['yes'] = 'Sim';
 $string['youtubeurl'] = 'URL do YouTube';
 $string['youtubeurl_help'] = 'Cole um URL padrão do YouTube, um URL curto ou um URL de incorporação.';
-
-$string['recovery:pending'] = 'Reprodução em pausa porque o servidor está inacessível. Nova tentativa a cada 5 segundos. A reprodução será retomada automaticamente quando o Moodle confirmar a gravação.';
-
-$string['recovery:storage'] = 'Reprodução em pausa. O navegador não conseguiu guardar o progresso.';
-
-$string['recovery:rejected'] = 'O Moodle não conseguiu validar este intervalo. Veja-o novamente:';
-
-$string['recovery:manual'] = 'Ligação restabelecida. Prima Reproduzir para continuar.';
-$string['recovery:service'] = 'Reprodução em pausa. Verifique a sessão no Moodle e recarregue a atividade.';
-
-$string['recovery:focus'] = 'Ligação restabelecida. Volte à janela do vídeo para retomar automaticamente.';

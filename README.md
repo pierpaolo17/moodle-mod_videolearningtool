@@ -11,6 +11,12 @@ to revisit. Teachers inspect aggregate and individual viewing/interaction report
 and configurable CSV exports. Completion can combine configured viewing coverage,
 reactions and acknowledgement. These features do not prove attention or learning.
 
+## Playback during a Moodle connection loss
+
+While a tracking window is open, the browser queues the original requests locally. An unconfirmed heartbeat allows a short grace period before playback pauses. The player retries every five seconds. After confirmation, active playback can resume automatically when the video window has focus. If the browser prevents autoplay, press Play. A segment rejected by Moodle earns no credit.
+
+In playback logs, S1, S2, … identify Moodle login sessions for the learner. T1, T2, … identify tabs within a session. A tab opened in another window also receives a tab label.
+
 ## Sources and functionality
 
 HTML5, YouTube and Vimeo are enabled by default and can be controlled by the site

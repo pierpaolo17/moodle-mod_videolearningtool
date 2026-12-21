@@ -124,13 +124,17 @@ final class report_table_sort {
                 asort($present, SORT_NUMERIC);
             }
         } else {
-            // PHP sort is stable. Reverse the input before reversing the order so ties stay stable too.
-            if ($descending) {
-                $present = array_reverse($present, true);
+            // Sort distinct labels with Moodle's locale rules, then stably sort rows by the resulting ranks.
+            $labels = array_unique($present);
+            \core_collator::asort($labels);
+            $ranks = array_flip(array_values($labels));
+            foreach ($present as $key => $label) {
+                $present[$key] = $ranks[$label];
             }
-            \core_collator::asort($present);
             if ($descending) {
-                $present = array_reverse($present, true);
+                arsort($present, SORT_NUMERIC);
+            } else {
+                asort($present, SORT_NUMERIC);
             }
         }
 

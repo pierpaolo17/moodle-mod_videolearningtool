@@ -10,6 +10,14 @@ function(Journal, AjaxError) {
     const RETRY_MS = 5000;
     const TIMEOUT_MS = 3000;
 
+    /**
+     * Attach the persistent delivery queue to a tracked player.
+     *
+     * @param {Object} config Activity settings.
+     * @param {Object} state Playback state.
+     * @param {Function} send AJAX transport.
+     * @param {Object} player Provider controls and notices.
+     */
     function attach(config, state, send, player) {
         if (!config.trackingenabled || !(config.deliverykey || config.resumestoragekey)) {
             return;
@@ -29,6 +37,11 @@ function(Journal, AjaxError) {
         let refused = false;
         let leaving = false;
 
+        /**
+         * Pause active playback and close its capture cursor.
+         *
+         * @param {*} reallyPlaying Provider playback status.
+         */
         function stop(reallyPlaying) {
             stopped = Promise.resolve(reallyPlaying).then(async function(playing) {
                 if (playing && !leaving) {
@@ -46,6 +59,11 @@ function(Journal, AjaxError) {
             });
         }
 
+        /**
+         * Suspend playback until Moodle confirms delivery.
+         *
+         * @param {Object} entry Pending request.
+         */
         function hold(entry) {
             if (held || fatal) {
                 return;
@@ -62,6 +80,11 @@ function(Journal, AjaxError) {
             stop(player.playing());
         }
 
+        /**
+         * Stop delivery and notify the learner about an unrecoverable error.
+         *
+         * @param {string} reason Notice identifier.
+         */
         function fail(reason) {
             fatal = reason;
             resume = false;
@@ -72,6 +95,9 @@ function(Journal, AjaxError) {
             waiters.clear();
         }
 
+        /**
+         * Schedule a retry relative to the most recent send attempt.
+         */
         function schedule() {
             if (timer !== null || fatal || leaving) {
                 return;
@@ -82,6 +108,13 @@ function(Journal, AjaxError) {
             }, Math.max(0, RETRY_MS - (Date.now() - lastAttempt)));
         }
 
+        /**
+         * Resolve the caller waiting for this request.
+         *
+         * @param {Object} entry Journal entry.
+         * @param {?Object} response Server response or pending result.
+         * @returns {boolean} Whether a caller was waiting.
+         */
         function acknowledge(entry, response) {
             const waiter = waiters.get(entry.args.requestid);
             if (waiter) {
@@ -91,6 +124,12 @@ function(Journal, AjaxError) {
             return Boolean(waiter);
         }
 
+        /**
+         * Retain the original request and arrange another delivery attempt.
+         *
+         * @param {Object} entry Pending journal entry.
+         * @param {string=} cause Transport failure category.
+         */
         function defer(entry, cause) {
             // Let the heartbeat advance its capture cursor before its queued pause closes the tail.
             acknowledge(entry, entry.method.endsWith('_start_playback') ? null : {pending: true});
@@ -121,6 +160,11 @@ function(Journal, AjaxError) {
             schedule();
         }
 
+        /**
+         * Resume eligible playback once the journal is empty.
+         *
+         * @returns {Promise<void>} Resolves after processing the recovery state.
+         */
         async function release() {
             if (!held || fatal || leaving) {
                 return;
@@ -172,6 +216,11 @@ function(Journal, AjaxError) {
             }
         }
 
+        /**
+         * Deliver queued requests in capture order.
+         *
+         * @returns {Promise<void>} Resolves after the current delivery attempt.
+         */
         async function flush() {
             if (sending || timer !== null || fatal || leaving) {
                 return;
@@ -232,6 +281,9 @@ function(Journal, AjaxError) {
             }
         }
 
+        /**
+         * Retry a deferred automatic resume when the video window regains focus.
+         */
         function recoverFocus() {
             if (!resumeOnFocus || fatal || leaving || document.hidden ||
                     (typeof document.hasFocus === 'function' && !document.hasFocus())) {

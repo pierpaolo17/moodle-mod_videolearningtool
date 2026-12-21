@@ -601,6 +601,12 @@ $string['reactionsheader'] = 'Reaktionen';
 $string['reactionsreadyannounce'] = 'Reaktionen sind jetzt verfügbar.';
 $string['reactionsrequired'] = 'Eine Mindestanzahl unterschiedlicher Reaktionen verlangen';
 $string['reactionx'] = 'Reaktion {$a}';
+$string['recovery:focus'] = 'Verbindung wiederhergestellt. Zum automatischen Fortsetzen zum Videofenster zurückkehren.';
+$string['recovery:manual'] = 'Verbindung wiederhergestellt. Zum Fortsetzen die Wiedergabe starten.';
+$string['recovery:pending'] = 'Wiedergabe pausiert. Moodle ist nicht erreichbar. Der Player versucht es alle 5 Sekunden erneut. Sobald Moodle die Speicherung bestätigt und das Videofenster aktiv ist, versucht der Player, die Wiedergabe fortzusetzen.';
+$string['recovery:rejected'] = 'Moodle konnte diesen Abschnitt nicht bestätigen. Bitte erneut ansehen:';
+$string['recovery:service'] = 'Wiedergabe pausiert. Bitte Moodle-Sitzung prüfen und Aktivität neu laden.';
+$string['recovery:storage'] = 'Wiedergabe pausiert. Der Browser konnte den Fortschritt nicht speichern.';
 $string['removenote'] = 'Notiz entfernen';
 $string['removenotelabel'] = 'Notiz entfernen';
 $string['removereaction'] = 'Reaktion entfernen';
@@ -1116,14 +1122,3 @@ $string['watch'] = 'Ansehen';
 $string['yes'] = 'Ja';
 $string['youtubeurl'] = 'YouTube-URL';
 $string['youtubeurl_help'] = 'Fügen Sie eine Standard-, Kurz- oder Einbettungs-URL von YouTube ein.';
-
-$string['recovery:pending'] = 'Wiedergabe pausiert. Der Server ist nicht erreichbar. Neuer Versuch alle 5 Sekunden. Nach der Speicherbestätigung durch Moodle startet die Wiedergabe automatisch.';
-
-$string['recovery:storage'] = 'Wiedergabe pausiert. Der Browser konnte den Fortschritt nicht speichern.';
-
-$string['recovery:rejected'] = 'Moodle konnte diesen Abschnitt nicht bestätigen. Bitte erneut ansehen:';
-
-$string['recovery:manual'] = 'Verbindung wiederhergestellt. Zum Fortsetzen die Wiedergabe starten.';
-$string['recovery:service'] = 'Wiedergabe pausiert. Bitte Moodle-Sitzung prüfen und Aktivität neu laden.';
-
-$string['recovery:focus'] = 'Verbindung wiederhergestellt. Zum automatischen Fortsetzen zum Videofenster zurückkehren.';

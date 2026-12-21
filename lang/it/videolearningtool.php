@@ -601,6 +601,12 @@ $string['reactionsheader'] = 'Reazioni';
 $string['reactionsreadyannounce'] = 'Le reazioni sono ora disponibili.';
 $string['reactionsrequired'] = 'Richiedi un numero minimo di reazioni distinte';
 $string['reactionx'] = 'Reazione {$a}';
+$string['recovery:focus'] = 'Connessione ripristinata. Torna alla finestra del video per riprendere automaticamente.';
+$string['recovery:manual'] = 'Connessione ripristinata. Premi Play per continuare.';
+$string['recovery:pending'] = 'Riproduzione in pausa. Moodle non è raggiungibile. Il player riprova ogni 5 secondi e tenta di ripartire quando Moodle conferma il salvataggio e la finestra del video è attiva.';
+$string['recovery:rejected'] = 'Moodle non ha potuto convalidare questo intervallo. Riguardalo:';
+$string['recovery:service'] = 'Riproduzione in pausa. Verifica la sessione Moodle e ricarica l’attività.';
+$string['recovery:storage'] = 'Riproduzione in pausa. Il browser non è riuscito a salvare i progressi.';
 $string['removenote'] = 'Rimuovi nota';
 $string['removenotelabel'] = 'Rimuovi nota';
 $string['removereaction'] = 'Rimuovi reazione';
@@ -1116,14 +1122,3 @@ $string['watch'] = 'Guarda';
 $string['yes'] = 'Sì';
 $string['youtubeurl'] = 'URL YouTube';
 $string['youtubeurl_help'] = 'Incollare un URL YouTube standard, breve o di incorporamento.';
-
-$string['recovery:pending'] = 'Riproduzione in pausa perché il server non è raggiungibile. Nuovo tentativo ogni 5 secondi. Il video ripartirà automaticamente quando Moodle confermerà il salvataggio.';
-
-$string['recovery:storage'] = 'Riproduzione in pausa. Il browser non è riuscito a salvare i progressi.';
-
-$string['recovery:rejected'] = 'Moodle non ha potuto convalidare questo intervallo. Riguardalo:';
-
-$string['recovery:manual'] = 'Connessione ripristinata. Premi Play per continuare.';
-$string['recovery:service'] = 'Riproduzione in pausa. Verifica la sessione Moodle e ricarica l’attività.';
-
-$string['recovery:focus'] = 'Connessione ripristinata. Torna alla finestra del video per riprendere automaticamente.';

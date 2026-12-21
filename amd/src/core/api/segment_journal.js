@@ -9,6 +9,12 @@ define([], function() {
     // Separate keys keep one tab's acknowledgement from replacing another tab's writes.
     var sequence = 0;
 
+    /**
+     * Build the storage prefix for this learner and video.
+     *
+     * @param {Object} config Activity settings.
+     * @returns {string} Journal key prefix.
+     */
     function prefix(config) {
         return (config.deliverykey || config.resumestoragekey) + ':pending:v1:';
     }

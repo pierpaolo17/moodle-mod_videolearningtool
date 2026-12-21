@@ -601,6 +601,12 @@ $string['reactionsheader'] = 'Reacciones';
 $string['reactionsreadyannounce'] = 'Las reacciones ya están disponibles.';
 $string['reactionsrequired'] = 'Exigir un número mínimo de reacciones distintas';
 $string['reactionx'] = 'Reacción {$a}';
+$string['recovery:focus'] = 'Conexión restablecida. Vuelve a la ventana del vídeo para reanudarlo automáticamente.';
+$string['recovery:manual'] = 'Conexión restablecida. Pulsa Reproducir para continuar.';
+$string['recovery:pending'] = 'Reproducción en pausa. No se puede acceder a Moodle. El reproductor vuelve a intentarlo cada 5 segundos e intenta reanudar la reproducción cuando Moodle confirma que se han guardado los datos y la ventana del vídeo está activa.';
+$string['recovery:rejected'] = 'Moodle no ha podido validar este intervalo. Vuelve a verlo:';
+$string['recovery:service'] = 'Reproducción en pausa. Comprueba tu sesión de Moodle y recarga la actividad.';
+$string['recovery:storage'] = 'Reproducción pausada. El navegador no ha podido guardar el progreso.';
 $string['removenote'] = 'Eliminar nota';
 $string['removenotelabel'] = 'Eliminar nota';
 $string['removereaction'] = 'Eliminar reacción';
@@ -1116,14 +1122,3 @@ $string['watch'] = 'Ver';
 $string['yes'] = 'Sí';
 $string['youtubeurl'] = 'URL de YouTube';
 $string['youtubeurl_help'] = 'Pegue una URL estándar de YouTube, una URL corta o una URL incrustada.';
-
-$string['recovery:pending'] = 'Reproducción en pausa. No se puede acceder al servidor. Se reintenta cada 5 segundos. El vídeo se reanudará al confirmar Moodle el guardado.';
-
-$string['recovery:storage'] = 'Reproducción pausada. El navegador no ha podido guardar el progreso.';
-
-$string['recovery:rejected'] = 'Moodle no ha podido validar este intervalo. Vuelve a verlo:';
-
-$string['recovery:manual'] = 'Conexión restablecida. Pulsa Reproducir para continuar.';
-$string['recovery:service'] = 'Reproducción en pausa. Comprueba tu sesión de Moodle y recarga la actividad.';
-
-$string['recovery:focus'] = 'Conexión restablecida. Vuelve a la ventana del vídeo para reanudarlo automáticamente.';

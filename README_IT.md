@@ -11,6 +11,12 @@ individuano contenuti da rivedere. Il docente consulta report aggregati/individu
 ed esportazioni CSV configurabili. Il completamento può combinare copertura della
 visione, reazioni e presa visione. Questi dati non dimostrano attenzione o apprendimento.
 
+## Riproduzione in caso di interruzione del collegamento con Moodle
+
+Durante una sessione di visione già avviata, il browser conserva localmente le richieste da inviare. Se manca la conferma di un heartbeat, il video può proseguire per un breve intervallo prima della pausa. Il player riprova ogni cinque secondi. Dopo la conferma di Moodle, la riproduzione può riprendere automaticamente quando la finestra del video è attiva. Se il browser impedisce la ripartenza automatica, premi Play. Un segmento respinto da Moodle non viene conteggiato.
+
+Nei log di riproduzione, S1, S2, … identificano le sessioni di accesso dello studente. T1, T2, … distinguono le schede della stessa sessione, comprese quelle aperte in un’altra finestra.
+
 ## Sorgenti e funzioni
 
 HTML5, YouTube e Vimeo sono abilitate di default e controllabili dall'amministratore.

@@ -179,7 +179,13 @@ define([
      * @param {Function=} shouldSkip Whether the provider is in the middle of a seek.
      * @returns {Promise<boolean>} True when a heartbeat segment was saved.
      */
-    function saveHeartbeatIfDue(state, enqueueSegmentSave, heartbeatInterval, getCurrentTime, saveSegment, now, onRejected, shouldSkip) {
+    function saveHeartbeatIfDue(state, enqueueSegmentSave, heartbeatInterval, getCurrentTime, saveSegment, now,
+            onRejected, shouldSkip) {
+        /**
+         * Check whether a seek currently prevents a heartbeat.
+         *
+         * @returns {boolean} Whether to defer the save.
+         */
         function isSeekPending() {
             return typeof shouldSkip === 'function' && safeBooleanCallback(shouldSkip, true, state, 'heartbeat:skiperror');
         }

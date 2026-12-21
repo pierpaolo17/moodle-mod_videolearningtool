@@ -2,6 +2,8 @@
 
 ## 1.0.3 - 2026-12-18
 
+- Preserve the original order of identical report labels in descending sorts. Verify automatic attention pauses separately from manual pauses and check the heartbeat diagnostics endpoint in the AJAX contract.
+
 - Persist playback requests locally and pause the player when delivery fails. Retry every five seconds,
   in capture order, with the original request IDs. Resume active playback after server confirmation.
 - Keep existing server credit limits and distinguish a rejected segment from a transport failure.
