@@ -344,6 +344,8 @@ $string['intervalbar_title'] = 'देखे गए अंतराल — ह�
 $string['invalidvideosource'] = 'अमान्य वीडियो स्रोत।';
 $string['invalidvimeourl'] = 'मान्य Vimeo URL नहीं।';
 $string['invalidyoutubeurl'] = 'अमान्य YouTube URL।';
+$string['log:deliverytimes'] = 'ब्राउज़र में विफलता: {$a->client}; Moodle में दर्ज समय: {$a->server}';
+$string['log:queuedsegment'] = 'Moodle ने उपयोगकर्ता {$a->userid} के कतारबद्ध वीडियो अंतराल की पुष्टि की (आरंभ={$a->start}, अंत={$a->end}, कारण={$a->reason}, खंड={$a->id})।';
 $string['logicand'] = 'सभी सक्षम प्रतिक्रिया मानदंड (AND)';
 $string['logicor'] = 'कम से कम एक सक्षम प्रतिक्रिया मानदंड (OR)';
 $string['loop'] = 'लूप में दोहराएं';
@@ -1122,5 +1124,3 @@ $string['watch'] = 'देखें';
 $string['yes'] = 'हाँ';
 $string['youtubeurl'] = 'YouTube URL';
 $string['youtubeurl_help'] = 'सामान्य YouTube watch URL, short URL या embed URL चिपकाएँ।';
-$string['log:deliverytimes'] = 'ब्राउज़र में विफलता: {$a->client}; Moodle में दर्ज समय: {$a->server}';
-$string['log:queuedsegment'] = 'Moodle ने उपयोगकर्ता {$a->userid} के कतारबद्ध वीडियो अंतराल की पुष्टि की (आरंभ={$a->start}, अंत={$a->end}, कारण={$a->reason}, खंड={$a->id})।';

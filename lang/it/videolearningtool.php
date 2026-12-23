@@ -344,6 +344,8 @@ $string['intervalbar_title'] = 'Intervalli visti — i segmenti verdi indicano l
 $string['invalidvideosource'] = 'Sorgente video non valida.';
 $string['invalidvimeourl'] = 'L’URL non sembra essere un URL Vimeo valido.';
 $string['invalidyoutubeurl'] = 'URL YouTube non valido.';
+$string['log:deliverytimes'] = 'Guasto nel browser: {$a->client}; registrazione Moodle: {$a->server}';
+$string['log:queuedsegment'] = 'Moodle ha validato un intervallo di visione in coda per l’utente {$a->userid} (inizio={$a->start}, fine={$a->end}, motivo={$a->reason}, segmento={$a->id}).';
 $string['logicand'] = 'Tutti i criteri di reazione abilitati (AND)';
 $string['logicor'] = 'Almeno un criterio di reazione abilitato (OR)';
 $string['loop'] = 'Ripeti in loop';
@@ -1122,5 +1124,3 @@ $string['watch'] = 'Guarda';
 $string['yes'] = 'Sì';
 $string['youtubeurl'] = 'URL YouTube';
 $string['youtubeurl_help'] = 'Incollare un URL YouTube standard, breve o di incorporamento.';
-$string['log:deliverytimes'] = 'Guasto nel browser: {$a->client}; registrazione Moodle: {$a->server}';
-$string['log:queuedsegment'] = 'Moodle ha validato un intervallo di visione in coda per l’utente {$a->userid} (inizio={$a->start}, fine={$a->end}, motivo={$a->reason}, segmento={$a->id}).';

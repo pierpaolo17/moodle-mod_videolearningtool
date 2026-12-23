@@ -344,6 +344,8 @@ $string['intervalbar_title'] = 'Gesehene Intervalle — grüne Segmente zeigen b
 $string['invalidvideosource'] = 'Ungültige Videoquelle.';
 $string['invalidvimeourl'] = 'Keine gültige Vimeo-URL.';
 $string['invalidyoutubeurl'] = 'Ungültige YouTube-URL.';
+$string['log:deliverytimes'] = 'Fehler im Browser: {$a->client}; Moodle-Protokoll: {$a->server}';
+$string['log:queuedsegment'] = 'Moodle hat ein zwischengespeichertes Wiedergabeintervall für Nutzer {$a->userid} bestätigt (Start={$a->start}, Ende={$a->end}, Grund={$a->reason}, Segment={$a->id}).';
 $string['logicand'] = 'Alle aktivierten Reaktionskriterien (AND)';
 $string['logicor'] = 'Mindestens ein aktiviertes Reaktionskriterium (OR)';
 $string['loop'] = 'Wiederholen';
@@ -1122,5 +1124,3 @@ $string['watch'] = 'Ansehen';
 $string['yes'] = 'Ja';
 $string['youtubeurl'] = 'YouTube-URL';
 $string['youtubeurl_help'] = 'Fügen Sie eine Standard-, Kurz- oder Einbettungs-URL von YouTube ein.';
-$string['log:deliverytimes'] = 'Fehler im Browser: {$a->client}; Moodle-Protokoll: {$a->server}';
-$string['log:queuedsegment'] = 'Moodle hat ein zwischengespeichertes Wiedergabeintervall für Nutzer {$a->userid} bestätigt (Start={$a->start}, Ende={$a->end}, Grund={$a->reason}, Segment={$a->id}).';

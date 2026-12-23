@@ -344,6 +344,8 @@ $string['intervalbar_title'] = 'Intervalos vistos — segmentos verdes = partes 
 $string['invalidvideosource'] = 'Fuente de vídeo no válida.';
 $string['invalidvimeourl'] = 'La URL no parece ser válida para Vimeo.';
 $string['invalidyoutubeurl'] = 'URL de YouTube no válida.';
+$string['log:deliverytimes'] = 'Fallo en el navegador: {$a->client}; registro de Moodle: {$a->server}';
+$string['log:queuedsegment'] = 'Moodle ha validado un intervalo de reproducción pendiente del usuario {$a->userid} (inicio={$a->start}, fin={$a->end}, motivo={$a->reason}, segmento={$a->id}).';
 $string['logicand'] = 'Todos los criterios de reacción habilitados (AND)';
 $string['logicor'] = 'Al menos un criterio de reacción habilitado (OR)';
 $string['loop'] = 'Repetir en bucle';
@@ -1122,5 +1124,3 @@ $string['watch'] = 'Ver';
 $string['yes'] = 'Sí';
 $string['youtubeurl'] = 'URL de YouTube';
 $string['youtubeurl_help'] = 'Pegue una URL estándar de YouTube, una URL corta o una URL incrustada.';
-$string['log:deliverytimes'] = 'Fallo en el navegador: {$a->client}; registro de Moodle: {$a->server}';
-$string['log:queuedsegment'] = 'Moodle ha validado un intervalo de reproducción pendiente del usuario {$a->userid} (inicio={$a->start}, fin={$a->end}, motivo={$a->reason}, segmento={$a->id}).';

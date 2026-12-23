@@ -1,6 +1,6 @@
 # Video Learning Tool documentation audit
 
-Video Learning Tool **1.0.3** (`2026122300`). Recupero dei segmenti in caso di interruzione della rete.
+Video Learning Tool **1.0.3** (`2026122301`). Recupero dei segmenti in caso di interruzione della rete.
 
 La build 2026121500 integra anche gli aggiornamenti di tracciamento, report e spostamento nella timeline descritti nel changelog.
 

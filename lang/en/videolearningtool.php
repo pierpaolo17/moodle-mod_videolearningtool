@@ -344,6 +344,8 @@ $string['intervalbar_title'] = 'Watched intervals — green segments indicate po
 $string['invalidvideosource'] = 'Invalid video source.';
 $string['invalidvimeourl'] = 'The URL does not appear to be a valid Vimeo video URL.';
 $string['invalidyoutubeurl'] = 'Invalid YouTube URL.';
+$string['log:deliverytimes'] = 'Browser failure: {$a->client}; Moodle log: {$a->server}';
+$string['log:queuedsegment'] = 'Moodle validated a queued viewing interval for user {$a->userid} (start={$a->start}, end={$a->end}, reason={$a->reason}, segment={$a->id}).';
 $string['logicand'] = 'All enabled reaction criteria (AND)';
 $string['logicor'] = 'At least one enabled reaction criterion (OR)';
 $string['loop'] = 'Loop';
@@ -1122,5 +1124,3 @@ $string['watch'] = 'Watch';
 $string['yes'] = 'Yes';
 $string['youtubeurl'] = 'YouTube URL';
 $string['youtubeurl_help'] = 'Paste a standard YouTube watch URL, short URL, or embed URL.';
-$string['log:deliverytimes'] = 'Browser failure: {$a->client}; Moodle log: {$a->server}';
-$string['log:queuedsegment'] = 'Moodle validated a queued viewing interval for user {$a->userid} (start={$a->start}, end={$a->end}, reason={$a->reason}, segment={$a->id}).';

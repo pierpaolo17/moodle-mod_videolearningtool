@@ -31,8 +31,9 @@ Feature: YouTube provider contracts remain deterministic in the browser
     Then the playback credit window for "student1" in "YouTube provider contracts" is closed by an accepted pause
     When I seek the deterministic Video Learning Tool "youtube" provider to "5" seconds
     Then the "youtube" provider time is between "4" and "6"
+    And the Video Learning Tool browser resume position reaches "5" seconds
     When I seek the deterministic Video Learning Tool "youtube" provider to "30" seconds
-    Then the "youtube" provider matches "student1" frontier in "YouTube provider contracts"
+    Then the "youtube" provider time is between "4.75" and "5.25"
 
   Scenario: No-forward-seek playback still persists periodic heartbeats before pause
     Given the following config values are set as admin:

@@ -53,6 +53,22 @@ class behat_mod_videolearningtool extends behat_base {
     }
 
     /**
+     * Wait for the player to observe a seek and save the trusted position.
+     *
+     * @Then /^the Video Learning Tool browser resume position reaches "([0-9]+)" seconds$/
+     * @param int $seconds Expected position after the seek.
+     */
+    public function browser_resume_position_reaches(int $seconds): void {
+        $condition = "(function() {var node = document.querySelector('[id^=\"mod-videolearningtool-player-config-\"]');"
+            . "var key = JSON.parse(node.textContent).resumestoragekey;"
+            . "var hint = JSON.parse(localStorage.getItem(key));"
+            . "return !!hint && hint.position === " . $seconds . ";}())";
+        if (!$this->getSession()->wait(7000, $condition)) {
+            throw new ExpectationException("Player did not record the seek to $seconds seconds.", $this->getSession());
+        }
+    }
+
+    /**
      * Store a scoped hint and a conflicting legacy hint without writing tracking evidence.
      *
      * @When /^I store a Video Learning Tool browser resume hint of "([0-9]+)" seconds$/

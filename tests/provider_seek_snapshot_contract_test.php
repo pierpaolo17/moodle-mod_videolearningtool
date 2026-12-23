@@ -36,12 +36,13 @@ final class provider_seek_snapshot_contract_test extends advanced_testcase {
         $source = file_get_contents(__DIR__ . '/../amd/src/player.js');
         $this->assertIsString($source);
 
-        $start = strpos($source, 'function blockForwardSeek(target, fallbackTime, previousTime)');
+        $start = strpos($source, 'function blockForwardSeek(target, previousTime)');
         $end = strpos($source, 'function saveSegment(', $start);
         $this->assertNotFalse($start);
         $this->assertNotFalse($end);
         $section = substr($source, $start, $end - $start);
 
+        $this->assertStringContainsString('var fallback = Tracker.normaliseTime(previous);', $section);
         $snapshot = strpos($section, "Tracker.saveOpenSegmentSnapshot(state, previous, saveSegment, 'seek')");
         $rollback = strpos($section, 'Adapter.seek(fallback');
         $this->assertNotFalse($snapshot);

@@ -86,7 +86,7 @@ Feature: HTML5 acknowledgement contracts remain stable in the browser
     And I log in as "student1"
     When I am on the "Study material" "videolearningtool activity" page
     Then I should see "Read the study guide."
-    And ".videolearningtool-player-wrap + .videolearningtool-acknowledgement" "css_element" should exist
+    And ".videolearningtool-player-wrap + .videolearningtool-delivery-notice + .videolearningtool-acknowledgement" "css_element" should exist
     When I follow "Back to course"
     Then I should see "Study material"
     And ".videolearningtool-player-wrap" "css_element" should not exist

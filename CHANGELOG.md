@@ -2,6 +2,9 @@
 
 ## 1.0.3 - 2026-12-18
 
+- Build 2026122301: restore language key ordering and align the browser and snapshot checks with
+  the delivery notice placement and the trusted YouTube rollback position.
+
 - Build 2026122300: show delivery notices below the player, keep provisional intervals visible during retries,
   log recovered segments and both diagnostic times, and return blocked YouTube jumps to the preceding position.
 

@@ -1,6 +1,6 @@
 # Video Learning Tool documentation audit
 
-Video Learning Tool **1.0.3** (`2026122300`). Playback recovery after a network interruption.
+Video Learning Tool **1.0.3** (`2026122301`). Playback recovery after a network interruption.
 
 Build 2026121500 also includes the tracking, report and seek updates in the changelog.
 

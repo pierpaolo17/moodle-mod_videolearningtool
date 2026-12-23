@@ -344,6 +344,8 @@ $string['intervalbar_title'] = 'Obejrzane fragmenty — zielone segmenty oznacza
 $string['invalidvideosource'] = 'Nieprawidłowe źródło wideo.';
 $string['invalidvimeourl'] = 'Nieprawidłowy adres URL Vimeo.';
 $string['invalidyoutubeurl'] = 'Nieprawidłowy adres URL YouTube.';
+$string['log:deliverytimes'] = 'Awaria w przeglądarce: {$a->client}; zapis w Moodle: {$a->server}';
+$string['log:queuedsegment'] = 'Moodle zatwierdził oczekujący przedział odtwarzania użytkownika {$a->userid} (początek={$a->start}, koniec={$a->end}, powód={$a->reason}, segment={$a->id}).';
 $string['logicand'] = 'Wszystkie włączone kryteria reakcji (AND)';
 $string['logicor'] = 'Co najmniej jedno włączone kryterium reakcji (OR)';
 $string['loop'] = 'Zapętlaj';
@@ -1122,5 +1124,3 @@ $string['watch'] = 'Oglądaj';
 $string['yes'] = 'Tak';
 $string['youtubeurl'] = 'Adres URL YouTube';
 $string['youtubeurl_help'] = 'Wklej standardowy adres oglądania YouTube, krótki adres URL albo adres osadzenia.';
-$string['log:deliverytimes'] = 'Awaria w przeglądarce: {$a->client}; zapis w Moodle: {$a->server}';
-$string['log:queuedsegment'] = 'Moodle zatwierdził oczekujący przedział odtwarzania użytkownika {$a->userid} (początek={$a->start}, koniec={$a->end}, powód={$a->reason}, segment={$a->id}).';
