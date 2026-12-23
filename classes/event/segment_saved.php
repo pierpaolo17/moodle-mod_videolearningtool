@@ -50,6 +50,15 @@ class segment_saved extends \core\event\base {
      */
     public function get_description(): string {
         $origin = empty($this->other['origin']) ? '' : '[' . $this->other['origin'] . '] ';
+        if (!empty($this->other['recovered'])) {
+            return $origin . get_string('log:queuedsegment', 'mod_videolearningtool', (object)[
+                'userid' => $this->userid,
+                'start' => $this->other['videotimestart'],
+                'end' => $this->other['videotimeend'],
+                'reason' => $this->other['endreason'],
+                'id' => $this->objectid,
+            ]);
+        }
         if (in_array($this->other['endreason'], playback_transition::PAUSE_REASONS, true)) {
             $action = playback_transition::action_description($this->other['endreason']);
             return $origin . "{$action} for user '{$this->userid}' in Video Learning Tool module '{$this->contextinstanceid}' "

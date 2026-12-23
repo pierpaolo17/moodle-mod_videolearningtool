@@ -2,6 +2,9 @@
 
 ## 1.0.3 - 2026-12-18
 
+- Build 2026122300: show delivery notices below the player, keep provisional intervals visible during retries,
+  log recovered segments and both diagnostic times, and return blocked YouTube jumps to the preceding position.
+
 - Verify the installed AJAX function names against the component declarations during the lifecycle check.
 - Refresh 17 AMD modules and their source maps from the native Moodle build.
 - Complete playback-origin API documentation and resolve playback diagnostics coding-standard findings.

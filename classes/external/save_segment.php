@@ -57,6 +57,7 @@ class save_segment extends external_api {
             'playbackrate' => new external_value(PARAM_FLOAT, 'Playback rate'),
             'endreason' => new external_value(PARAM_ALPHANUMEXT, 'End reason'),
             'durationseconds' => new external_value(PARAM_FLOAT, 'Known duration in seconds', VALUE_DEFAULT, 0),
+            'recovered' => new external_value(PARAM_BOOL, 'Delivery from the pending queue', VALUE_DEFAULT, false),
         ]);
     }
 
@@ -73,6 +74,7 @@ class save_segment extends external_api {
      * @param float $playbackrate Playback rate reported by the player.
      * @param string $endreason Segment end reason.
      * @param float $durationseconds Client-known duration in seconds.
+     * @param bool $recovered Whether the client is delivering a deferred segment.
      * @return array
      */
     public static function execute(
@@ -85,11 +87,13 @@ class save_segment extends external_api {
         int $wallclockend,
         float $playbackrate,
         string $endreason,
-        float $durationseconds = 0.0
+        float $durationseconds = 0.0,
+        bool $recovered = false
     ): array {
         global $USER, $DB;
         $input = compact('cmid', 'sessionid', 'requestid', 'videotimestart', 'videotimeend');
         $input += compact('wallclockstart', 'wallclockend', 'playbackrate', 'endreason', 'durationseconds');
+        $input['recovered'] = $recovered;
         $params = self::validated_parameters($input);
         helper::require_ajax_sesskey();
         $loaded = helper::load_and_validate_context((int)$params['cmid']);
@@ -323,7 +327,8 @@ class save_segment extends external_api {
 
         // Log only significant actions; heartbeats produce too many log entries.
         $loggable = array_merge(playback_transition::PAUSE_REASONS, ['seek', 'ended', 'beforeunload', 'pagehide']);
-        if (!$requestreplayed && $segmentid !== null && in_array($params['endreason'], $loggable, true)) {
+        $logsegment = $params['recovered'] || in_array($params['endreason'], $loggable, true);
+        if (!$requestreplayed && $segmentid !== null && $logsegment) {
             $event = segment_saved::create([
                 'objectid' => $segmentid,
                 'context'  => $context,
@@ -331,6 +336,7 @@ class save_segment extends external_api {
                     'videotimestart' => $interval[0],
                     'videotimeend'   => $interval[1],
                     'endreason'      => $params['endreason'],
+                    'recovered'      => $params['recovered'],
                 ],
             ]);
             $event->trigger();

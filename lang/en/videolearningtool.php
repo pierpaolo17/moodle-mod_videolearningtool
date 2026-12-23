@@ -1122,3 +1122,5 @@ $string['watch'] = 'Watch';
 $string['yes'] = 'Yes';
 $string['youtubeurl'] = 'YouTube URL';
 $string['youtubeurl_help'] = 'Paste a standard YouTube watch URL, short URL, or embed URL.';
+$string['log:deliverytimes'] = 'Browser failure: {$a->client}; Moodle log: {$a->server}';
+$string['log:queuedsegment'] = 'Moodle validated a queued viewing interval for user {$a->userid} (start={$a->start}, end={$a->end}, reason={$a->reason}, segment={$a->id}).';

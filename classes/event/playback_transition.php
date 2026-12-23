@@ -81,9 +81,14 @@ class playback_transition extends \core\event\base {
                 default => 'unspecified delivery failure',
             };
             $occurredat = (int)$this->other['occurredat'];
-            $reportedtime = $occurredat > 0 ? gmdate('c', $occurredat) : 'unavailable';
+            $format = get_string('strftimedatetimeaccurate', 'langconfig');
+            $reportedtime = $occurredat > 0 ? userdate($occurredat, $format) : 'unavailable';
+            $times = get_string('log:deliverytimes', 'mod_videolearningtool', (object)[
+                'client' => $reportedtime,
+                'server' => userdate($this->timecreated, $format),
+            ]);
             return $origin . "The browser reported a heartbeat delivery failure for user '{$this->userid}' in module "
-                . "'{$this->contextinstanceid}' ({$cause}, client time={$reportedtime}, "
+                . "'{$this->contextinstanceid}' ({$cause}, {$times}, "
                 . "video time={$this->other['videotime']}, session={$this->other['sessionid']}).";
         }
         $action = self::action_description($this->other['action']);

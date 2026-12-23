@@ -1122,3 +1122,5 @@ $string['watch'] = 'देखें';
 $string['yes'] = 'हाँ';
 $string['youtubeurl'] = 'YouTube URL';
 $string['youtubeurl_help'] = 'सामान्य YouTube watch URL, short URL या embed URL चिपकाएँ।';
+$string['log:deliverytimes'] = 'ब्राउज़र में विफलता: {$a->client}; Moodle में दर्ज समय: {$a->server}';
+$string['log:queuedsegment'] = 'Moodle ने उपयोगकर्ता {$a->userid} के कतारबद्ध वीडियो अंतराल की पुष्टि की (आरंभ={$a->start}, अंत={$a->end}, कारण={$a->reason}, खंड={$a->id})।';

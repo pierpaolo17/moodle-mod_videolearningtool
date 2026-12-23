@@ -2,7 +2,7 @@
 
 [![Moodle Plugin CI](https://github.com/pierpaolo17/moodle-mod_videolearningtool/actions/workflows/ci.yml/badge.svg)](https://github.com/pierpaolo17/moodle-mod_videolearningtool/actions/workflows/ci.yml)
 
-Current release documented by this tree: **1.0.3**. Moodle version: **2026121900**.
+Current release documented by this tree: **1.0.3**. Moodle version: **2026122300**.
 Supported target branches: Moodle **5.0–5.3**, verified through one shared CI matrix.
 
 Video Learning Tool supports active learning with video: learners watch, record
@@ -64,3 +64,7 @@ to existing-data/log reads under the maintainer's zero-change requirement.
 - [Issues](https://github.com/pierpaolo17/moodle-mod_videolearningtool/issues).
 
 GPLv3 or later. Original source copyright notices are retained.
+
+The network notice appears below the video. Queued viewing intervals remain provisional until Moodle confirms them. The diagnostic shows browser failure time and Moodle log time in the viewer’s timezone.
+
+Follow-up: verify browser focus and visibility events with the display device reported during the two-screen test (https://amzn.eu/d/07siyWE2).

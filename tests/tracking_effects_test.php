@@ -251,6 +251,31 @@ final class tracking_effects_test extends \advanced_testcase {
     }
 
     /**
+     * A recovered heartbeat emits one validated interval even when the response is requested again.
+     */
+    public function test_recovered_heartbeat_is_logged_once(): void {
+        $this->resetAfterTest();
+        $fixture = $this->fixture();
+        $originalpost = $_POST;
+        $_POST['sesskey'] = sesskey();
+        $sink = $this->redirectEvents();
+        try {
+            $args = [(int)$fixture['cm']->id, $fixture['sessionid'], md5('queued'), 0, 5, 100, 105, 1, 'heartbeat', 100, true];
+            $this->assertTrue(save_segment::execute(...$args)['accepted']);
+            $this->assertTrue(save_segment::execute(...$args)['requestreplayed']);
+            $events = array_values(array_filter(
+                $sink->get_events(),
+                static fn($event) => $event instanceof \mod_videolearningtool\event\segment_saved
+            ));
+            $this->assertCount(1, $events);
+            $this->assertTrue((bool)$events[0]->other['recovered']);
+        } finally {
+            $sink->close();
+            $_POST = $originalpost;
+        }
+    }
+
+    /**
      * Personal items inside optional credits retain their media time after a fresh database read.
      */
     public function test_personal_items_beyond_the_certified_end(): void {

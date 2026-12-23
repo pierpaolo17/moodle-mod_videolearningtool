@@ -648,18 +648,61 @@ async function youtubeForbiddenSeekAfterReplay() {
         await pause();
     }
     assert.deepStrictEqual(rates, []);
+    provider.testState.intervaljson = '[[0,105],[200,220]]';
     current = 500;
     h.time(106000);
     poll();
     await provider.testState._segmentSaveQueue;
-    assert.deepStrictEqual(seeks, [100, 105], 'an actual forbidden jump still returns to the trusted frontier');
+    assert.deepStrictEqual(seeks, [100, 105], 'a forbidden jump returns to the preceding position despite later historical coverage');
     assert.ok(rates.length > 0 && rates.every(value => value === 0.5), 'genuine violations still apply the configured recovery');
     const segments = h.requests.filter(x => x.method === 'mod_videolearningtool_save_segment').map(x => x.args);
     assert.ok(segments.length > 0);
     segments.forEach(segment => assert.ok(segment.videotimeend <= 105, 'the skipped gap is never credited'));
 }
+async function queuedHeartbeatRecovery() {
+    const h = harness();
+    const prefix = 'mod_videolearningtool/';
+    const config = {trackingenabled: true, deliverykey: 'learner-video', cmid: 47, heartbeatinterval: 5};
+    const state = {sessionid: 'tab', duration: 100, intervaljson: '[[0,5]]', playing: true, segmentstart: 10};
+    const storage = new Map();
+    h.window.localStorage = {
+        get length() { return storage.size; }, key: i => [...storage.keys()][i],
+        setItem: (k, v) => storage.set(k, v), getItem: k => storage.get(k), removeItem: k => storage.delete(k)
+    };
+    h.stubs[prefix + 'core/api/error'].getDeliveryFailureCause = () => 'network';
+    config.reportDeliveryFailure = () => {};
+    const sent = [], confirmations = [];
+    const method = 'mod_videolearningtool_save_segment';
+    const args = {cmid: 47, sessionid: 'tab', requestid: 'same-request', endreason: 'heartbeat',
+        videotimestart: 5, videotimeend: 10, wallclockstart: 90};
+    const send = async (name, payload) => {
+        sent.push(json(payload));
+        if (sent.length === 1) throw Error('offline');
+        return {accepted: true, intervaljson: '[[0,10]]'};
+    };
+    h.load(prefix + 'core/api/segment_delivery').attach(config, state, send, {
+        notice() {}, playing: () => false, close() {}, confirm: r => confirmations.push(r)
+    });
+    await pause();
+    const pending = await state.segmentDelivery(method, args);
+    assert.ok(pending.pending);
+    assert.strictEqual(storage.size, 1);
+    const counter = {textContent: ''};
+    h.nodes.set('videolearningtool-covered-seconds', counter);
+    h.load(prefix + 'core/progress').updateLiveProgress(state, 11, {formatSeconds: String}, h.core);
+    assert.strictEqual(counter.textContent, '11', 'pending heartbeat bridges confirmed coverage and live tail');
+    assert.strictEqual(state.intervaljson, '[[0,5]]', 'provisional coverage stays separate');
+    await pause();
+    for (const [id, callback] of [...h.timers]) { h.timers.delete(id); callback(); }
+    await pause();
+    assert.deepStrictEqual(sent, [args, {...args, recovered: true}]);
+    assert.strictEqual(storage.size, 0);
+    assert.strictEqual(state.pendingDeliveryIntervals.size, 0);
+    assert.strictEqual(confirmations.length, 1);
+}
+
 (async () => {
-    for (const test of [boundaryRace, rejectionAndNewSegment, tabPauseAndScroll, strictFocusBoundary, youtubeStrictEnded,
+    for (const test of [queuedHeartbeatRecovery, boundaryRace, rejectionAndNewSegment, tabPauseAndScroll, strictFocusBoundary, youtubeStrictEnded,
         configuredEndDuringCredits, configuredEndScopeAndSeek, focusPolicyScope, randomPause,
         personalItemClickTime, vimeoReplayStorage, focusRewindAndResume, durationAndStaleResponses, youtubeHeartbeat, programmaticSeekStateEvents,
         youtubeReportReplay, youtubeForbiddenSeekAfterReplay]) {

@@ -202,13 +202,11 @@ define([
         return getPlaybackRatePenalty();
     }
 
-    function blockForwardSeek(target, fallbackTime, previousTime) {
-        var allowed = getAllowedForwardLimit();
+    function blockForwardSeek(target, previousTime) {
         var previous = typeof previousTime === 'number' ? previousTime : Tracker.normaliseTime(state.lasttime);
-        var fallback = typeof fallbackTime === 'number' ? fallbackTime : previous;
+        var fallback = Tracker.normaliseTime(previous);
         var wasPlaying = !!state.playing;
         var recoveryRate;
-        fallback = Math.max(0, Tracker.normaliseTime(Math.max(fallback, allowed)));
         if (target <= fallback + 0.75 || isForwardTargetAlreadyWatched(target, 0.75)) {
             return false;
         }
@@ -218,8 +216,7 @@ define([
         }
         if (wasPlaying) {
             // Persist only what actually played before the forbidden jump. The
-            // rollback destination may be farther ahead because it was watched
-            // in an older session, but that gap must not consume fresh credit.
+            // previous sample is the rollback point even if later intervals were watched in an older session.
             Tracker.saveOpenSegmentSnapshot(state, previous, saveSegment, 'seek').catch(Log.debug);
         }
         recoveryRate = getBlockedSeekPlaybackRate(fallback, previous);
@@ -502,7 +499,7 @@ define([
         var looksLikePlayback = current > previous && current <= previous + threshold &&
                 (isNormalForwardPlayback(current, rate) || isForwardSeekRecoveryPlayback(current, previous, threshold, now));
         if (config.allowseekforward === false && current > allowedLimit + 0.75 && !looksLikePlayback &&
-                blockForwardSeek(current, allowedLimit)) {
+                blockForwardSeek(current, previous)) {
             return;
         }
         if (config.allowseekforward === false && current > allowedLimit + 0.75 && looksLikePlayback) {
@@ -515,7 +512,7 @@ define([
         }
         if (Math.abs(delta) > threshold) {
             if (config.allowseekforward === false && current > previous && !isForwardTargetAlreadyWatched(current, 0.75) &&
-                    blockForwardSeek(current, allowedLimit, previous)) {
+                    blockForwardSeek(current, previous)) {
                 return;
             }
             var seekconfig = config;

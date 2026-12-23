@@ -1122,3 +1122,5 @@ $string['watch'] = 'Regarder';
 $string['yes'] = 'Oui';
 $string['youtubeurl'] = 'URL YouTube';
 $string['youtubeurl_help'] = 'Collez une URL YouTube standard, courte ou d’intégration.';
+$string['log:deliverytimes'] = 'Incident dans le navigateur : {$a->client} ; enregistrement Moodle : {$a->server}';
+$string['log:queuedsegment'] = 'Moodle a validé un intervalle de lecture en attente pour l’utilisateur {$a->userid} (début={$a->start}, fin={$a->end}, motif={$a->reason}, segment={$a->id}).';

@@ -1122,3 +1122,5 @@ $string['watch'] = 'Ver';
 $string['yes'] = 'Sí';
 $string['youtubeurl'] = 'URL de YouTube';
 $string['youtubeurl_help'] = 'Pegue una URL estándar de YouTube, una URL corta o una URL incrustada.';
+$string['log:deliverytimes'] = 'Fallo en el navegador: {$a->client}; registro de Moodle: {$a->server}';
+$string['log:queuedsegment'] = 'Moodle ha validado un intervalo de reproducción pendiente del usuario {$a->userid} (inicio={$a->start}, fin={$a->end}, motivo={$a->reason}, segmento={$a->id}).';

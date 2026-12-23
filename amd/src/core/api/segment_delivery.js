@@ -23,6 +23,8 @@ function(Journal, AjaxError) {
             return;
         }
         const waiters = new Map();
+        const immediate = new Set();
+        state.pendingDeliveryIntervals = new Map();
         let sending = false;
         let timer = null;
         let lastAttempt = 0;
@@ -131,6 +133,10 @@ function(Journal, AjaxError) {
          * @param {string=} cause Transport failure category.
          */
         function defer(entry, cause) {
+            if (entry.method.endsWith('_save_segment')) {
+                state.pendingDeliveryIntervals.set(entry.args.requestid, [entry.args.videotimestart, entry.args.videotimeend]);
+            }
+            immediate.clear();
             // Let the heartbeat advance its capture cursor before its queued pause closes the tail.
             acknowledge(entry, entry.method.endsWith('_start_playback') ? null : {pending: true});
             if (cause && entry.args.endreason === 'heartbeat') {
@@ -231,7 +237,10 @@ function(Journal, AjaxError) {
                     lastAttempt = Date.now();
                     let response;
                     try {
-                        response = await send(entry.method, entry.args, {timeout: TIMEOUT_MS, retries: 0});
+                        const firstAttempt = immediate.delete(entry.args.requestid);
+                        const recovered = entry.method.endsWith('_save_segment') && !firstAttempt;
+                        const args = recovered ? Object.assign({}, entry.args, {recovered: true}) : entry.args;
+                        response = await send(entry.method, args, {timeout: TIMEOUT_MS, retries: 0});
                     } catch (error) {
                         const cause = AjaxError.getDeliveryFailureCause(error);
                         if (cause || AjaxError.isTransientAjaxError(error)) {
@@ -253,6 +262,7 @@ function(Journal, AjaxError) {
                         graceTimer = null;
                     }
                     Journal.remove(config, entry);
+                    state.pendingDeliveryIntervals.delete(entry.args.requestid);
                     const live = acknowledge(entry, response);
                     if (!response.accepted) {
                         refused = true;
@@ -322,6 +332,9 @@ function(Journal, AjaxError) {
             }
             try {
                 Journal.append(config, method, args);
+                if (!held && timer === null) {
+                    immediate.add(args.requestid);
+                }
             } catch (error) {
                 fail('storage');
                 return Promise.resolve(null);
@@ -345,6 +358,9 @@ function(Journal, AjaxError) {
                 }
                 if (args.videotimeend > args.videotimestart) {
                     Journal.append(config, 'mod_videolearningtool_save_segment', args);
+                    if (!held && timer === null) {
+                        immediate.add(args.requestid);
+                    }
                     if (!entries.length && sendBeacon) {
                         sendBeacon(args);
                     }

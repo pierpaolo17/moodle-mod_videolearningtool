@@ -1122,3 +1122,5 @@ $string['watch'] = 'Oglądaj';
 $string['yes'] = 'Tak';
 $string['youtubeurl'] = 'Adres URL YouTube';
 $string['youtubeurl_help'] = 'Wklej standardowy adres oglądania YouTube, krótki adres URL albo adres osadzenia.';
+$string['log:deliverytimes'] = 'Awaria w przeglądarce: {$a->client}; zapis w Moodle: {$a->server}';
+$string['log:queuedsegment'] = 'Moodle zatwierdził oczekujący przedział odtwarzania użytkownika {$a->userid} (początek={$a->start}, koniec={$a->end}, powód={$a->reason}, segment={$a->id}).';

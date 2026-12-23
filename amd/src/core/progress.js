@@ -210,6 +210,11 @@ define(['mod_videolearningtool/core/tracker'], function(Tracker) {
         if (PlayerCore && typeof PlayerCore.parseIntervals === 'function') {
             intervals = PlayerCore.parseIntervals((state && state.intervaljson) || '[]', Log);
         }
+        if (state && state.pendingDeliveryIntervals) {
+            state.pendingDeliveryIntervals.forEach(function(interval) {
+                intervals.push(interval.slice());
+            });
+        }
         if (state && state.pendingSegmentSnapshots) {
             state.pendingSegmentSnapshots.forEach(function(snapshot) {
                 intervals.push([snapshot.cursor.start, snapshot.end]);

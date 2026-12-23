@@ -1122,3 +1122,5 @@ $string['watch'] = 'Guarda';
 $string['yes'] = 'Sì';
 $string['youtubeurl'] = 'URL YouTube';
 $string['youtubeurl_help'] = 'Incollare un URL YouTube standard, breve o di incorporamento.';
+$string['log:deliverytimes'] = 'Guasto nel browser: {$a->client}; registrazione Moodle: {$a->server}';
+$string['log:queuedsegment'] = 'Moodle ha validato un intervallo di visione in coda per l’utente {$a->userid} (inizio={$a->start}, fine={$a->end}, motivo={$a->reason}, segmento={$a->id}).';
